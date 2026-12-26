@@ -207,10 +207,10 @@ function Get-WinForgeMaintenancePlanItems {
     # (Windows, drivers, programas, navegadores e Store, já com a internet de antes do reparo de rede); limpar; reparar a
     # rede; conferir o disco e otimizar por último. Depois: os ajustes, com a pessoa de volta.
     # O registro não entra: a Microsoft não dá suporte a limpadores de registro, e a limpeza não deixa o PC mais rápido
-    # (KB 2563254). Ele fica em Limpeza > Limpar o registro e no Verificar o PC, desmarcado, para quem quiser.
+    # (KB 2563254).
     # As atualizações antecipadas ("Receba as atualizações mais recentes assim que estiverem disponíveis") também não: são
     # uma escolha da pessoa, e não manutenção. A Microsoft diz que, ligada ou não, as atualizações de segurança chegam do
-    # mesmo jeito, e que ligada o PC pode reiniciar mais vezes por mês. Desligá-la a cada Otimizar desfazia a escolha de
+    # mesmo jeito, e que ligada o PC pode reiniciar mais vezes por mês. Desligá-la a cada Otimizar desfaria a escolha de
     # quem a ligou; ela aparece na revisão dos ajustes, no fim, marcada conforme o Windows está.
     # A limpeza (que esvazia a Lixeira, quando a pessoa pede) vem ANTES dos atalhos quebrados e dos restos de programas,
     # que vão para a Lixeira: depois deles, ela apagaria de vez o que acabou de ir para lá, e a promessa de "vão para a
@@ -231,19 +231,19 @@ function Get-WinForgeMaintenancePlanItems {
         (New-WinForgePlanItem -Id "folders" -Phase Before -WithYou -Title (Get-WinForgeText 'Organizar Downloads, Documentos e Imagens')),
 
         # Só as assinaturas do antivírus (segundos), na Rápida: a verificação, que leva minutos, fica para as outras.
-        (New-WinForgePlanItem -Id "signatures" -Phase Auto -Title (Get-WinForgeText 'Atualizar assinaturas do antivírus') -Levels Quick),
+        (New-WinForgePlanItem -Id "signatures" -Phase Auto -Title (Get-WinForgeText 'Atualizar o antivírus') -Levels Quick),
         # Atualiza o antivírus e faz a verificação rápida do Windows Defender.
         (New-WinForgePlanItem -Id "security" -Phase Auto -Title (Get-WinForgeText 'Verificar vírus') -Levels Recommended, Full),
         # Só sem reinício pendente; com ele, fica para a próxima vez.
-        (New-WinForgePlanItem -Id "components" -Phase Auto -Title (Get-WinForgeText 'Limpar componentes do Windows (WinSxS)')),
+        (New-WinForgePlanItem -Id "components" -Phase Auto -Title (Get-WinForgeText 'Limpar componentes do Windows')),
         # O reparo completo, mesmo sem sinal de dano, antes das atualizações; não mexe nos arquivos da pessoa.
-        (New-WinForgePlanItem -Id "repair" -Phase Auto -Title (Get-WinForgeText 'Reparar o Windows (DISM + SFC)')),
+        (New-WinForgePlanItem -Id "repair" -Phase Auto -Title (Get-WinForgeText 'Reparar o Windows')),
         # As atualizações do Windows; drivers opcionais, prévias e uma versão nova ficam de fora.
         (New-WinForgePlanItem -Id "windows-update" -Phase Auto -Title (Get-WinForgeText 'Atualizar o Windows') -Levels Recommended, Full),
         # Procura hardware novo; o Windows instala o driver que já tiver para ele.
         (New-WinForgePlanItem -Id "drivers" -Phase Auto -Title (Get-WinForgeText 'Detectar dispositivos e drivers')),
         # A pessoa escolhe o que atualizar antes da parte automática.
-        (New-WinForgePlanItem -Id "winget" -Phase Auto -Title (Get-WinForgeText 'Atualizar programas (winget)') -Levels Recommended, Full),
+        (New-WinForgePlanItem -Id "winget" -Phase Auto -Title (Get-WinForgeText 'Atualizar programas') -Levels Recommended, Full),
         # Edge, Chrome e Firefox, os que estiverem instalados.
         (New-WinForgePlanItem -Id "browsers" -Phase Auto -Title (Get-WinForgeText 'Atualizar os navegadores') -Levels Recommended, Full),
         # O mesmo pedido do botão Obter atualizações; a Store instala em segundo plano.
@@ -255,13 +255,13 @@ function Get-WinForgeMaintenancePlanItems {
         # Pastas de programas desinstalados pelo WinForge; a pessoa escolhe antes da parte automática.
         (New-WinForgePlanItem -Id "leftovers" -Phase Auto -Title (Get-WinForgeText 'Restos de programas desinstalados')),
         # Limpa o DNS; refaz as configurações de rede só se a internet estiver falhando.
-        (New-WinForgePlanItem -Id "network" -Phase Auto -Title (Get-WinForgeText 'Reparar rede e DNS')),
+        (New-WinForgePlanItem -Id "network" -Phase Auto -Title (Get-WinForgeText 'Reparar a rede')),
         # Confere o disco com o Windows aberto; se precisar de reparo ao reiniciar, o Otimizar pergunta no fim.
-        (New-WinForgePlanItem -Id "chkdsk" -Phase Auto -Title (Get-WinForgeText 'Verificar o sistema de arquivos (CHKDSK)')),
+        (New-WinForgePlanItem -Id "chkdsk" -Phase Auto -Title (Get-WinForgeText 'Procurar erros no disco')),
         # Só num SSD (o TRIM, segundos), na Rápida e na Recomendada: num HD, desfragmentar pode levar horas.
-        (New-WinForgePlanItem -Id "trim" -Phase Auto -Title (Get-WinForgeText 'Otimizar a unidade do sistema') -Levels Quick, Recommended),
+        (New-WinForgePlanItem -Id "trim" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema') -Levels Quick, Recommended),
         # Deixa o disco em ordem (TRIM no SSD, desfragmentação no HD).
-        (New-WinForgePlanItem -Id "optimize" -Phase Auto -Title (Get-WinForgeText 'Otimizar a unidade do sistema')),
+        (New-WinForgePlanItem -Id "optimize" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema')),
 
         # Cada ajuste vem marcado se já está em uso; a pessoa marca o que aplicar.
         (New-WinForgePlanItem -Id "tweaks" -Phase After -WithYou -Title (Get-WinForgeText 'Revisar os ajustes do Windows'))
@@ -516,10 +516,10 @@ function Confirm-WinForgeProgramsClosed {
     $open = @(Get-WinForgeOpenPrograms)
 
     if ($open.Count -gt 0) {
-        Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Salve seu trabalho e feche os programas abertos: {0}.' "$(Format-WinForgeOpenPrograms -Names $open)")
+        Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'Salve seu trabalho e feche os programas abertos: {0}.' "$(Format-WinForgeOpenPrograms -Names $open)")
     }
     else {
-        Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Salve seu trabalho e feche todos os programas antes de otimizar.')
+        Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'Salve seu trabalho e feche todos os programas antes de otimizar.')
     }
 
     # Uma entrada que terminou (Ctrl+Z, entrada redirecionada) faz a pergunta desistir: conta como cancelar, sem derrubar
@@ -536,7 +536,7 @@ function Confirm-WinForgeProgramsClosed {
 
             if ($open.Count -eq 0) { return $true }
 
-            Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Ainda abertos: {0}.' "$(Format-WinForgeOpenPrograms -Names $open)")
+            Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'Ainda abertos: {0}.' "$(Format-WinForgeOpenPrograms -Names $open)")
 
             $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Fechar esses programas antes?') -ShowMenu -TextPrompt (Get-WinForgeText 'Opção (V = verificar de novo, C = começar assim mesmo, X = cancelar)') -Options @(
                 @{ Key = "V"; Label = (Get-WinForgeText 'Já fechei, verificar de novo'); Accent = $true },
@@ -565,7 +565,8 @@ function Confirm-WinForgeMaintenancePreflight {
     $session = Get-WinForgeSessionInfo
 
     if ($session.UserMismatch) {
-        Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O WinForge foi aberto com a senha de outra conta: pastas, inicialização e ajustes vão valer para aquela conta.')
+        $protection = Get-WinForgeAdministratorProtectionText
+        Write-WinForgeStatus -Type Warning -Notice -Message $(if ($protection) { "$protection $(Get-WinForgeText 'Pastas, inicialização e ajustes vão valer para aquela conta.')" } else { (Get-WinForgeText 'O WinForge foi aberto com a senha de outra conta: pastas, inicialização e ajustes vão valer para aquela conta.') })
 
         if (-not (Confirm-WinForgeAction (Get-WinForgeText 'Continuar mesmo assim?') -DefaultKey N -YesLabel (Get-WinForgeText 'Continuar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
             return $false
@@ -649,7 +650,7 @@ function Read-WinForgeMaintenanceDetails {
             $details.WingetPlan = [PSCustomObject]@{ Action = "Unavailable"; Ids = @(); Packages = @() }
         }
         else {
-            Write-WinForgeSection -Title (Get-WinForgeText 'Atualizar programas (winget)')
+            Write-WinForgeSection -Title (Get-WinForgeText 'Atualizar programas')
 
             # Edge, Chrome e Firefox ficam com a etapa dos navegadores, pelo atualizador de cada um: na lista do winget,
             # um "Não atualizar" ou um Firefox desmarcado seria desfeito por ela, e "Atualizar todos" os atualizaria duas
@@ -658,7 +659,7 @@ function Read-WinForgeMaintenanceDetails {
                 $details.WingetPlan = Get-WinForgeWingetUpgradePlan -SkipBrowsers -Read $WingetRead
             }
             catch {
-                $why = ([string]$_.Exception.Message).Trim().TrimEnd('.')
+                $why = Get-WinForgeErrorReason -ErrorRecord $_
                 Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível consultar o winget: {0}.' "$why")
                 $details.WingetPlan = [PSCustomObject]@{ Action = "Error"; Detail = $why; Ids = @(); Packages = @() }
             }
@@ -675,8 +676,8 @@ function Read-WinForgeMaintenanceDetails {
             $details.LeftoversResult = $selection.Result
         }
         catch {
-            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar os restos: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-            $details.LeftoversResult = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.')
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar os restos: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+            $details.LeftoversResult = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_)
         }
     }
 
@@ -705,7 +706,7 @@ function Confirm-WinForgeAutomaticPhase {
     # O último clique antes da parte demorada: ela roda sem perguntas, e a pessoa pode sair de perto até a revisão dos
     # ajustes, no fim.
     Write-Host ""
-    Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'A parte automática segue sozinha e pode levar mais de uma hora. No fim, falta revisar os ajustes.')
+    Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'A parte automática segue sozinha e pode levar mais de uma hora. No fim, falta revisar os ajustes.')
 
     # Uma entrada que terminou (Ctrl+Z, entrada redirecionada) conta como "não": as telas com você já mudaram o PC, e o
     # resumo e o fim do Otimizar ainda têm de aparecer. Na janela, o Enter faz o mesmo que o botão em destaque.
@@ -756,14 +757,14 @@ function Invoke-WinForgeMaintenanceShortcuts {
     }
 
     foreach ($shortcut in $broken) {
-        Write-WinForgeKeyValue -Label $shortcut.Name -Value (Get-WinForgeText 'aponta para {0}, que não existe mais' "$($shortcut.Target)")
+        Write-WinForgeKeyValue -Label $shortcut.Name -Value (Get-WinForgeText 'Aponta para {0}, que não existe mais' "$($shortcut.Target)")
     }
 
     $finding = New-WinForgeCheckupFinding -Id "shortcuts" -Label (Get-WinForgeText 'Atalhos') -Value (Format-WinForgeCount -Count $broken.Count -One (Get-WinForgeText 'atalho quebrado') -Many (Get-WinForgeText 'atalhos quebrados')) -Fix "shortcuts" -FixLabel $title -Data $broken
     $result = Invoke-WinForgeCheckupFix -Finding $finding
     $detail = [string]$result.Detail
 
-    if ($result.Kind -eq "Ok" -and $detail) { Write-WinForgeStatus -Type Success -Message "$($detail.Substring(0, 1).ToUpper())$($detail.Substring(1))." }
+    if ($result.Kind -eq "Ok" -and $detail) { Write-WinForgeStatus -Type Success -Message "$($detail.Substring(0, 1).ToUpperInvariant())$($detail.Substring(1))." }
 
     return $result
 }
@@ -773,7 +774,7 @@ function Invoke-WinForgeMaintenanceTrim {
     # A unidade do sistema na Rápida e na Recomendada: num SSD, o TRIM (Start-WinForgeDriveOptimization, segundos). Num
     # HD, desfragmentar leva de minutos a horas: fica para a Completa (e para a otimização semanal do próprio Windows). Sem
     # saber o tipo do disco, também, pelo mesmo cuidado.
-    $title = (Get-WinForgeText 'Otimizar a unidade do sistema')
+    $title = (Get-WinForgeText 'Otimizar o disco do sistema')
     $media = ""
 
     # A unidade que o próprio Windows informa (Get-WinForgeSystemDrive), e não a variável SystemDrive da conta.
@@ -871,9 +872,9 @@ function Invoke-WinForgeMaintenanceStepAction {
         "windows-update" { Install-WinForgePendingUpdates -Embedded -PassThru }
         "drivers"       { Invoke-WinForgeDeviceScan -Embedded -PassThru }
         "winget" {
-            if ([bool](Get-WinForgeJsonValue -Object $Details -Name "SkipDownloads" -Default $false)) { return (Skip-WinForgeMeteredStep -Title (Get-WinForgeText 'Atualizar programas (winget)')) }
+            if ([bool](Get-WinForgeJsonValue -Object $Details -Name "SkipDownloads" -Default $false)) { return (Skip-WinForgeMeteredStep -Title (Get-WinForgeText 'Atualizar programas')) }
 
-            Enter-WinForgeAction -Title (Get-WinForgeText 'Atualizar programas (winget)') -Embedded
+            Enter-WinForgeAction -Title (Get-WinForgeText 'Atualizar programas') -Embedded
 
             if ($null -eq $Details.WingetPlan) {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'As atualizações do winget não foram revisadas nesta execução.')
@@ -919,7 +920,7 @@ function Invoke-WinForgeMaintenanceStepAction {
             # recusa a limpeza (0x800F0806): ela fica para a próxima vez, sem virar uma falha. Os outros motivos de reinício
             # (um driver, um nome novo do PC) não atrapalham o DISM e não seguram a etapa.
             if (Test-WinForgeServicingRebootPending) {
-                Enter-WinForgeAction -Title (Get-WinForgeText 'Limpar componentes do Windows (WinSxS)') -Embedded
+                Enter-WinForgeAction -Title (Get-WinForgeText 'Limpar componentes do Windows') -Embedded
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Há um reinício pendente: o Windows só limpa os componentes depois de reiniciar. A limpeza fica para o próximo Otimizar.')
                 New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'reinício pendente; fica para depois de reiniciar')
             }
@@ -937,8 +938,8 @@ function Invoke-WinForgeMaintenanceStepAction {
         # reiniciar, sem virar uma falha.
         "repair" {
             if (Test-WinForgeServicingRebootPending) {
-                Enter-WinForgeAction -Title (Get-WinForgeText 'Reparar o Windows (DISM + SFC)') -Embedded
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Há um reinício pendente: o DISM e o SFC só reparam depois de reiniciar. Depois do reinício, use Reparo > Reparar o Windows (DISM + SFC).')
+                Enter-WinForgeAction -Title (Get-WinForgeText 'Reparar o Windows') -Embedded
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Há um reinício pendente, e o reparo só roda depois dele: reinicie e use Reparo > Reparar o Windows.')
                 New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'reinício pendente; rode depois de reiniciar')
             }
             else {
@@ -1196,7 +1197,7 @@ function Show-WinForgeMaintenanceSummary {
         Write-WinForgeSection -Title (Get-WinForgeText 'Antes e depois')
 
         foreach ($row in $comparison) {
-            Write-WinForgeKeyValue -Label $row.Label -Value $row.Text -LabelWidth 34
+            Write-WinForgeKeyValue -Label $row.Label -Value (ConvertTo-WinForgeHeadline -Text $row.Text) -LabelWidth 34
         }
     }
 
@@ -1209,7 +1210,7 @@ function Show-WinForgeMaintenanceSummary {
     # A mesma conta da faixa de resultado (Get-WinForgeMaintenanceResult): tudo ignorado não é "tudo concluído".
     if ($null -eq $Verdict) { $Verdict = Get-WinForgeMaintenanceResult -Results $summaryResults -Before $Before -After $After }
     $detail = [string]$Verdict.Detail
-    $sentence = $(if ($detail) { $detail.Substring(0, 1).ToUpper() + $detail.Substring(1) } else { "" })
+    $sentence = $(if ($detail) { $detail.Substring(0, 1).ToUpperInvariant() + $detail.Substring(1) } else { "" })
 
     switch ([string]$Verdict.Kind) {
         "Ok" { Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Otimização concluída: {0}.' "$detail") }
@@ -1301,10 +1302,10 @@ function Request-WinForgeRestart {
     )
 
     Write-WinForgeSection -Title (Get-WinForgeText 'Reiniciar o PC')
-    Write-WinForgeStatus -Type Info -Message $Reason
+    Write-WinForgeStatus -Type Info -Passing -Message $Reason
 
     if ($ChkdskScheduled) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O reparo do disco roda antes de o Windows abrir e pode demorar.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O reparo do disco roda antes de o Windows abrir e pode demorar.')
     }
 
     Write-Host ""
@@ -1320,7 +1321,7 @@ function Request-WinForgeRestart {
         $run = Invoke-WinForgeCapture -FilePath "shutdown.exe" -Arguments @("/r", "/t", "0", "/c", $Comment)
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível reiniciar: {0}. Reinicie pelo menu Iniciar.' "$(([string]$_.Exception.Message).Trim().TrimEnd('.'))")
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível reiniciar: {0}. Reinicie pelo menu Iniciar.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         return $false
     }
 
@@ -1353,7 +1354,7 @@ function Invoke-WinForgeMaintenanceClosing {
         Write-WinForgeSection -Title "CHKDSK"
         # Na janela, as mensagens ficam no resumo, à vista durante a pergunta. Erro no disco pode ser o disco falhando.
         # O código 3 do CHKDSK também é "não deu para verificar tudo com o Windows aberto": a frase não afirma que há erro.
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O CHKDSK pede um reparo que só roda ao reiniciar.')
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O disco precisa de um reparo que só roda ao reiniciar.')
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Ele roda antes de o Windows abrir e pode levar horas; não desligue o PC até o Windows abrir.')
         Write-Host ""
 
@@ -1443,7 +1444,7 @@ function Format-WinForgeMaintenanceGain {
 
 function Get-WinForgeMaintenanceStepTarget {
     # A tela que roda sozinha uma etapa do Otimizar (o Id dela na navegação), para o botão da faixa. "" para as que só
-    # existem dentro do Otimizar (as pastas pessoais e os navegadores). Um teste confere que cada uma existe e que leva ao
+    # existem dentro do Otimizar (as pastas pessoais e os navegadores). Cada uma precisa existir e levar ao
     # mesmo lugar que o "rode de novo em" do histórico (Get-WinForgeMaintenanceStepReference).
     param ([AllowEmptyString()][string]$Id)
 
@@ -1495,7 +1496,7 @@ function Set-WinForgeMaintenanceView {
     )
 
     $steps = @($Results | Where-Object { $null -ne $_ -and $null -ne $_.PSObject.Properties["Kind"] })
-    $nameOf = { param ($Step) Get-WinForgeText ([string](Get-WinForgeJsonValue -Object $Step -Name "Etapa" -Default "")) }
+    $nameOf = { param ($Step) Get-WinForgeStepName -Name ([string](Get-WinForgeJsonValue -Object $Step -Name "Etapa" -Default "")) }
 
     # As que falharam primeiro, depois as que terminaram com ressalvas, cada grupo na ordem em que rodou.
     $problems = @(@($steps | Where-Object { [string]$_.Kind -eq "Failed" }) + @($steps | Where-Object { [string]$_.Kind -eq "Warning" }))
@@ -1602,7 +1603,7 @@ function Get-WinForgeMaintenanceResult {
     # Os nomes das etapas de um desfecho; sem nome em alguma delas, a frase usa a contagem.
     $namesOf = {
         param ([string]$Kind)
-        @($steps | Where-Object { $_.Kind -eq $Kind } | ForEach-Object { Get-WinForgeText ([string](Get-WinForgeJsonValue -Object $_ -Name "Etapa" -Default "")) })
+        @($steps | Where-Object { $_.Kind -eq $Kind } | ForEach-Object { Get-WinForgeStepName -Name ([string](Get-WinForgeJsonValue -Object $_ -Name "Etapa" -Default "")) })
     }
     # Até três nomes ("A, B e C"); passando disso, "A, B, C e mais 2".
     $listOf = {
@@ -1879,8 +1880,8 @@ function Format-WinForgeHistoryLine {
     <#
     Uma manutenção do histórico em uma linha: como rodou (o nível do Otimizar, ou o perfil das manutenções da 3.50 e
     anteriores), duração, o desfecho das etapas e a variação de espaço ("Otimização completa · 1h 12min · 18 ok, 1 com
-    ressalvas · espaço: +1,2 GB"). A data vai no rótulo da linha (Show-WinForgeMaintenanceHistory). O que não foi registrado (o jeito de uma versão
-    antiga, espaço sem medição) fica de fora.
+    ressalvas · espaço: +1,2 GB"). A data vai no rótulo da linha (Show-WinForgeMaintenanceHistory). O que não foi
+    registrado (o jeito de uma versão antiga, espaço sem medição) fica de fora.
     #>
     param (
         [Parameter(Mandatory)]
@@ -2010,8 +2011,8 @@ function Get-WinForgeMaintenanceTrends {
         $seen = @{}
 
         foreach ($step in @($entry.Steps)) {
-            # O nome no idioma de agora: uma etapa gravada em português e a mesma em inglês contam juntas.
-            $stepName = Get-WinForgeText ([string]$step.Etapa)
+            # O nome de hoje, no idioma de agora: uma etapa gravada em português e a mesma em inglês contam juntas.
+            $stepName = Get-WinForgeStepName -Name ([string]$step.Etapa)
             if ($step.Kind -in @("Warning", "Failed") -and -not [string]::IsNullOrWhiteSpace($stepName) -and -not $seen.ContainsKey($stepName)) {
                 $seen[$stepName] = $true
                 $problems[$stepName] = 1 + $(if ($problems.ContainsKey($stepName)) { [int]$problems[$stepName] } else { 0 })
@@ -2038,11 +2039,47 @@ function Get-WinForgeMaintenanceTrends {
 }
 
 
+# Os nomes que estas etapas tinham até a 5.0.2, nos três idiomas: o histórico guarda o nome como apareceu na tela, e uma
+# manutenção antiga continua contando com as de agora e levando à mesma ação (Get-WinForgeStepName).
+$script:WinForgeOldStepNames = @{
+    "Reparar o Windows (DISM + SFC)"            = "Reparar o Windows"
+    "Repair Windows (DISM + SFC)"               = "Reparar o Windows"
+    "Reparar Windows (DISM + SFC)"              = "Reparar o Windows"
+    "Verificar o sistema de arquivos (CHKDSK)"  = "Procurar erros no disco"
+    "Check the file system (CHKDSK)"            = "Procurar erros no disco"
+    "Comprobar el sistema de archivos (CHKDSK)" = "Procurar erros no disco"
+    "Otimizar a unidade do sistema"             = "Otimizar o disco do sistema"
+    "Optimize the system drive"                 = "Otimizar o disco do sistema"
+    "Optimizar la unidad del sistema"           = "Otimizar o disco do sistema"
+    "Limpar componentes do Windows (WinSxS)"    = "Limpar componentes do Windows"
+    "Clean up Windows components (WinSxS)"      = "Limpar componentes do Windows"
+    "Limpiar componentes de Windows (WinSxS)"   = "Limpar componentes do Windows"
+    "Reparar rede e DNS"                        = "Reparar a rede"
+    "Repair network and DNS"                    = "Reparar a rede"
+    "Reparar red y DNS"                         = "Reparar a rede"
+    "Atualizar programas (winget)"              = "Atualizar programas"
+    "Update programs (winget)"                  = "Atualizar programas"
+    "Actualizar programas (winget)"             = "Atualizar programas"
+    "Atualizar assinaturas do antivírus"        = "Atualizar o antivírus"
+    "Update antivirus signatures"               = "Atualizar o antivírus"
+    "Actualizar firmas del antivirus"           = "Atualizar o antivírus"
+}
+
+
+function Get-WinForgeStepName {
+    # O nome de uma etapa gravada, como ele é hoje e no idioma de agora.
+    param ([AllowEmptyString()][string]$Name)
+
+    if ($script:WinForgeOldStepNames.ContainsKey($Name)) { $Name = [string]$script:WinForgeOldStepNames[$Name] }
+    return (Get-WinForgeText $Name)
+}
+
+
 function Get-WinForgeMaintenanceStepReference {
     <#
     Onde rodar sozinha uma etapa automática da manutenção, como "Página > Item" (a janela faz disso um link), pelo nome
     da etapa (o que o histórico guarda). Uma tabela fixa, e não uma busca na navegação: a tela do histórico não pede
-    Administrador e não pode depender da tabela inteira de ações (um teste confere que cada referência existe). Sem
+    Administrador e não pode depender da tabela inteira de ações (cada referência precisa existir nela). Sem
     correspondência, "".
     #>
     param ([AllowEmptyString()][string]$Name)
@@ -2054,22 +2091,21 @@ function Get-WinForgeMaintenanceStepReference {
         "Desinstalar programas"                    = (Get-WinForgeText 'Programas > Desinstalar programas')
         "Remover aplicativos do Windows"           = (Get-WinForgeText 'Programas > Remover aplicativos do Windows')
         "Revisar o que abre com o Windows"         = (Get-WinForgeText 'Desempenho > Gerenciar inicialização')
-        "Atualizar assinaturas do antivírus"       = (Get-WinForgeText 'Segurança > Atualizar assinaturas do antivírus')
+        "Atualizar o antivírus"                    = (Get-WinForgeText 'Segurança > Atualizar o antivírus')
         "Verificar vírus"                          = (Get-WinForgeText 'Segurança > Verificar vírus')
         "Verificação de segurança"                 = (Get-WinForgeText 'Segurança > Verificar vírus')
         "Atualizar o Windows"                      = (Get-WinForgeText 'Atualizações > Instalar atualizações do Windows')
         "Detectar dispositivos e drivers"          = (Get-WinForgeText 'Reparo > Detectar dispositivos e drivers')
-        "Atualizar programas (winget)"             = (Get-WinForgeText 'Atualizações > Atualizar programas (winget)')
+        "Atualizar programas"                      = (Get-WinForgeText 'Atualizações > Atualizar programas')
         "Atualizar aplicativos da Microsoft Store" = (Get-WinForgeText 'Atualizações > Atualizar aplicativos da Microsoft Store')
         "Remover atalhos quebrados"                = (Get-WinForgeText 'Limpeza > Remover atalhos quebrados')
         "Restos de programas desinstalados"        = (Get-WinForgeText 'Limpeza > Restos de programas desinstalados')
-        "Limpar o registro"                        = (Get-WinForgeText 'Limpeza > Limpar o registro')
-        "Limpar componentes do Windows (WinSxS)"   = (Get-WinForgeText 'Limpeza > Limpar componentes do Windows (WinSxS)')
+        "Limpar componentes do Windows"            = (Get-WinForgeText 'Limpeza > Limpar componentes do Windows')
         "Limpeza rápida"                           = (Get-WinForgeText 'Limpeza > Limpeza rápida')
-        "Reparar rede e DNS"                       = (Get-WinForgeText 'Rede > Reparar rede e DNS')
-        "Reparar o Windows (DISM + SFC)"           = (Get-WinForgeText 'Reparo > Reparar o Windows (DISM + SFC)')
-        "Verificar o sistema de arquivos (CHKDSK)" = (Get-WinForgeText 'Reparo > Verificar o sistema de arquivos (CHKDSK)')
-        "Otimizar a unidade do sistema"            = (Get-WinForgeText 'Reparo > Otimizar a unidade do sistema')
+        "Reparar a rede"                           = (Get-WinForgeText 'Rede > Reparar a rede')
+        "Reparar o Windows"                        = (Get-WinForgeText 'Reparo > Reparar o Windows')
+        "Procurar erros no disco"                  = (Get-WinForgeText 'Reparo > Procurar erros no disco')
+        "Otimizar o disco do sistema"              = (Get-WinForgeText 'Reparo > Otimizar o disco do sistema')
         "Aplicar ajustes recomendados"             = (Get-WinForgeText 'Ajustes do Windows > Aplicar ajustes recomendados')
         "Revisar os ajustes do Windows"            = (Get-WinForgeText 'Ajustes do Windows > Aplicar ajustes recomendados')
     }
@@ -2127,7 +2163,7 @@ function Write-WinForgeLastMaintenanceSteps {
         $status = Get-WinForgeText ([string](Get-WinForgeJsonValue -Object $step -Name "Status" -Default ""))
         if ([string]::IsNullOrWhiteSpace($status)) { $status = $(if ([string]$step.Kind -eq "Failed") { (Get-WinForgeText 'Falhou') } else { (Get-WinForgeText 'Atenção') }) }
 
-        $name = Get-WinForgeText ([string](Get-WinForgeJsonValue -Object $step -Name "Etapa" -Default ""))
+        $name = Get-WinForgeStepName -Name ([string](Get-WinForgeJsonValue -Object $step -Name "Etapa" -Default ""))
         if ([string]::IsNullOrWhiteSpace($name)) { $name = (Get-WinForgeText 'Etapa sem nome') }
 
         $text = "$($name): $status"
@@ -2169,7 +2205,7 @@ function Show-WinForgeMaintenanceHistory {
         }
 
         Write-WinForgeSection -Title (Get-WinForgeText 'Verificar o PC')
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Última verificação') -Value $checkupText -LabelWidth 34
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Última verificação') -Value (ConvertTo-WinForgeHeadline -Text $checkupText) -LabelWidth 34
 
         $read = Get-WinForgeMaintenanceHistory -Status
         $history = @($read.Entries)
@@ -2195,7 +2231,7 @@ function Show-WinForgeMaintenanceHistory {
                 Write-WinForgeStatus -Type Warning -Notice -Message "$($row.Label): $($row.Text)"
             }
             else {
-                Write-WinForgeKeyValue -Label $row.Label -Value $row.Text -LabelWidth 34
+                Write-WinForgeKeyValue -Label $row.Label -Value (ConvertTo-WinForgeHeadline -Text $row.Text) -LabelWidth 34
             }
         }
 
@@ -2237,7 +2273,7 @@ function Get-WinForgeMaintenancePageStatus {
     }
 
     if ($null -eq $fact) {
-        return @([PSCustomObject]@{ Label = $label; Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted"; Opens = $opens })
+        return @([PSCustomObject]@{ Label = $label; Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted"; Opens = $opens })
     }
 
     # A frase do Início (o valor, a data e o que pede atenção) e, quando ela não o traz, o complemento do cartão ("o ideal
@@ -2248,7 +2284,7 @@ function Get-WinForgeMaintenancePageStatus {
 
     $level = $(switch ([string]$fact.Level) { "Warn" { "Warn" } "Muted" { "Muted" } default { "Normal" } })
 
-    return @([PSCustomObject]@{ Label = $label; Text = $text; Level = $level; Opens = $opens })
+    return @([PSCustomObject]@{ Label = $label; Text = (ConvertTo-WinForgeHeadline -Text $text); Level = $level; Opens = $opens })
 }
 
 

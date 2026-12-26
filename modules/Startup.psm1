@@ -75,7 +75,7 @@ function Set-WinForgeStartupItemEnabled {
         $taskPath = [string](Get-WinForgeJsonValue -Object $Item -Name "TaskPath" -Default "\")
         $taskName = [string](Get-WinForgeJsonValue -Object $Item -Name "TaskName" -Default $Item.Name)
 
-        # Com prazo (Invoke-WinForgeCimCommand): o Agendador de Tarefas sem resposta deixava a tela parada sem fim.
+        # Com prazo (Invoke-WinForgeCimCommand): o Agendador de Tarefas sem resposta deixaria a tela parada sem fim.
         [void](Invoke-WinForgeCimCommand -Name $(if ($Enabled) { "Enable-ScheduledTask" } else { "Disable-ScheduledTask" }) -Parameters @{ TaskPath = $taskPath; TaskName = $taskName })
 
         return
@@ -106,7 +106,24 @@ function Set-WinForgeStartupItemEnabled {
         throw (Get-WinForgeText 'não foi possível localizar onde o Windows guarda o estado deste item')
     }
 
+    # Um item que nunca teve a marca (Unmarked, do Histórico) volta a ficar sem ela: sem o valor, o Windows o considera ligado.
+    if ($Enabled -and [bool](Get-WinForgeJsonValue -Object $Item -Name "Unmarked" -Default $false)) {
+        Remove-WinForgeRegistryValue -Path $Item.ApprovedPath -Name $Item.Name
+        return
+    }
+
     Set-WinForgeRegistryBinary -Path $Item.ApprovedPath -Name $Item.Name -Value (New-WinForgeStartupApprovedValue -Enabled $Enabled)
+}
+
+
+function Test-WinForgeStartupUnmarked {
+    # Se um item das chaves Run ou das pastas Inicializar está ligado sem a marca de liga/desliga em StartupApproved (ninguém
+    # mexeu nele ainda). Tarefas e aplicativos da Store não usam essa marca.
+    param ([Parameter(Mandatory)]$Item)
+
+    if ([string]$Item.Source -in @($script:WinForgeStartupTaskSource, $script:WinForgeStartupAppSource) -or [string]::IsNullOrWhiteSpace([string]$Item.ApprovedPath)) { return $false }
+
+    return (-not (Get-WinForgeRegistryValues -Path $Item.ApprovedPath).Contains([string]$Item.Name))
 }
 
 
@@ -134,7 +151,7 @@ function Remove-WinForgeStartupLeftover {
         $path = [string]$Item.Command
 
         # Só um atalho direto na pasta Inicializar do Windows de onde ele veio (a da conta, ou a de todos os usuários).
-        $cut = $path.LastIndexOf('\')
+        $cut = $path.LastIndexOf([char]'\')
         $folder = $(if ($cut -gt 0) { $path.Substring(0, $cut) } else { "" })
         $known = @(Get-WinForgeStartupFolders | Where-Object { $_.Scope -eq [string]$Item.Scope -and -not [string]::IsNullOrWhiteSpace([string]$_.Path) })
 
@@ -238,8 +255,12 @@ function Remove-WinForgeStartupLeftovers {
     $removed = @()
     $problems = @()
 
+    Suspend-WinForgeStop
+
     try {
         foreach ($item in @($Items)) {
+            if (Test-WinForgeStopAsked) { break }
+
             $label = Get-WinForgeStartupDisplayName -Item $item
 
             try {
@@ -255,8 +276,8 @@ function Remove-WinForgeStartupLeftovers {
                 }
             }
             catch {
-                $problems += [PSCustomObject]@{ Name = $label; Detail = $_.Exception.Message.TrimEnd('.') }
-                Write-WinForgeStatus -Type Error -Message "${label}: $($_.Exception.Message.TrimEnd('.'))."
+                $problems += [PSCustomObject]@{ Name = $label; Detail = (Get-WinForgeErrorReason -ErrorRecord $_) }
+                Write-WinForgeStatus -Type Error -Message "${label}: $(Get-WinForgeErrorReason -ErrorRecord $_)."
             }
         }
     }
@@ -266,6 +287,8 @@ function Remove-WinForgeStartupLeftovers {
             $text = $(if ($removed.Count -eq 1) { (Get-WinForgeText '{0} removido (o programa não estava mais no PC)' "$($removed[0])") } else { (Get-WinForgeText '{0} itens removidos (os programas não estavam mais no PC): {1}' "$($removed.Count)" "$(Join-WinForgeList -Items $removed)") })
             [void](Add-WinForgeChange -Action (Get-WinForgeText 'Inicialização') -Text $text)
         }
+
+        Resume-WinForgeStop
     }
 
     Write-Host ""
@@ -361,17 +384,11 @@ function Get-WinForgeStartupItemEnabled {
         return $null
     }
 
-    # Sem valor em StartupApproved, o Windows considera o item ligado; primeiro byte ímpar = desligado.
+    # Sem valor em StartupApproved, o Windows considera o item ligado.
     $approved = Get-WinForgeRegistryValues -Path $Item.ApprovedPath
     $name = [string]$Item.Name
 
-    if (-not $approved.Contains($name)) {
-        return $true
-    }
-
-    $bytes = @($approved[$name])
-
-    return -not ($bytes.Count -gt 0 -and ([int]$bytes[0] -band 1) -eq 1)
+    return -not ($approved.Contains($name) -and (Test-WinForgeStartupApprovedOff -Value $approved[$name]))
 }
 
 
@@ -433,11 +450,11 @@ function Get-WinForgeStartupTasks {
     if ($null -eq (Get-Command -Name "Get-ScheduledTask" -ErrorAction SilentlyContinue)) { return @() }
 
     try {
-        # Com prazo (Invoke-WinForgeCimCommand): o Agendador de Tarefas sem resposta deixava a tela parada sem fim.
+        # Com prazo (Invoke-WinForgeCimCommand): o Agendador de Tarefas sem resposta deixaria a tela parada sem fim.
         $tasks = @(Invoke-WinForgeCimCommand -Name "Get-ScheduledTask")
     }
     catch {
-        $script:WinForgeStartupTasksProblem = ([string]$_.Exception.Message).Trim().TrimEnd('.')
+        $script:WinForgeStartupTasksProblem = Get-WinForgeErrorReason -ErrorRecord $_
         return @()
     }
 
@@ -656,10 +673,12 @@ function Set-WinForgeStartupLabels {
 
 
 function ConvertTo-WinForgeStartupUndoItem {
-    # O que o Histórico de mudanças guarda de um item para devolvê-lo ao estado de antes (Enabled = como estava).
+    # O que o Histórico de mudanças guarda de um item para devolvê-lo ao estado de antes (Enabled = como estava; Unmarked =
+    # ligado sem a marca em StartupApproved).
     param (
         [Parameter(Mandatory)]$Item,
-        [Parameter(Mandatory)][bool]$Enabled
+        [Parameter(Mandatory)][bool]$Enabled,
+        [switch]$Unmarked
     )
 
     return [ordered]@{
@@ -670,6 +689,7 @@ function ConvertTo-WinForgeStartupUndoItem {
         TaskPath     = [string](Get-WinForgeJsonValue -Object $Item -Name "TaskPath" -Default "")
         TaskName     = [string](Get-WinForgeJsonValue -Object $Item -Name "TaskName" -Default "")
         Enabled      = $Enabled
+        Unmarked     = [bool]$Unmarked
     }
 }
 
@@ -721,7 +741,7 @@ function Get-WinForgeStartupFileName {
     $target = Get-WinForgeCommandTargetPath -Command $command
 
     if (-not $target) {
-        $target = $(if ($command.StartsWith('"')) { ($command.Substring(1) -split '"', 2)[0] } else { ($command -split '\s+', 2)[0] })
+        $target = $(if ($command.StartsWith('"', [StringComparison]::Ordinal)) { ($command.Substring(1) -split '"', 2)[0] } else { ($command -split '\s+', 2)[0] })
     }
 
     return ([string]($target -split '[\\/]')[-1]).Trim()
@@ -897,7 +917,7 @@ function Read-WinForgeStartupSide {
     # Na hora de desativar, o que é do Windows, de hardware ou antivírus vem dito no próprio item: é o que faz falta.
     $choices = @(New-WinForgeStartupChoices -Items $pool -IsAdmin $IsAdmin -Advice:(-not $targetEnabled))
 
-    # Sem pergunta depois da lista: o botão dela diz o que vai acontecer ("Desativar (2)"), e não "Confirmar".
+    # Sem pergunta depois da lista: o botão dela diz o que vai acontecer ("Desativar (2)"), e não "Continuar".
     $message = $(if ($targetEnabled) { (Get-WinForgeText 'Marque os itens que devem voltar a abrir com o Windows') } else { (Get-WinForgeText 'Marque os itens que NÃO devem mais abrir com o Windows') })
     $picked = Read-WinForgeMultiSelect -Message $message -Options $choices -ConfirmLabel $(if ($targetEnabled) { (Get-WinForgeText 'Reativar') } else { (Get-WinForgeText 'Desativar') })
 
@@ -999,8 +1019,8 @@ function Set-WinForgeStartupItems {
             $items = @(Get-WinForgeStartupEntries | Sort-Object -Property $byLabel)
 
             # O que sobrou de programas desinstalados: só na tela sozinha, que pode tirar (a revisão do Otimizar só liga e
-            # desliga).
-            $leftovers = $(if ($Review) { @() } else { @(Get-WinForgeStartupItems -Leftovers | Sort-Object -Property $byLabel) })
+            # desliga). O @() vem por fora do if: por dentro, uma sobra só sairia dele sem a lista em volta.
+            $leftovers = @($(if (-not $Review) { Get-WinForgeStartupItems -Leftovers | Sort-Object -Property $byLabel }))
         }
         finally {
             Write-Progress -Activity $title -Completed
@@ -1074,10 +1094,10 @@ function Set-WinForgeStartupItems {
         # chaves Run, as pastas Inicializar e os aplicativos da Store); as tarefas agendadas, que só esta tela mostra,
         # vêm numa linha à parte.
         $enabledTasks = @($enabled | Where-Object { [string]$_.Source -eq $script:WinForgeStartupTaskSource }).Count
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Abrem com o Windows') -Value ($enabled.Count - $enabledTasks)
-        if ($enabledTasks -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tarefas agendadas') -Value $enabledTasks }
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Desativados') -Value $disabled.Count
-        if ($leftovers.Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Restos de programas desinstalados') -Value $leftovers.Count -Level Warn }
+        Write-WinForgeKeyValue -Passing -LabelWidth 34 -Label (Get-WinForgeText 'Abrem com o Windows') -Value ($enabled.Count - $enabledTasks)
+        if ($enabledTasks -gt 0) { Write-WinForgeKeyValue -Passing -LabelWidth 34 -Label (Get-WinForgeText 'Tarefas agendadas') -Value $enabledTasks }
+        Write-WinForgeKeyValue -Passing -LabelWidth 34 -Label (Get-WinForgeText 'Desativados') -Value $disabled.Count
+        if ($leftovers.Count -gt 0) { Write-WinForgeKeyValue -Passing -LabelWidth 34 -Label (Get-WinForgeText 'Restos de programas desinstalados') -Value $leftovers.Count -Level Warn }
         Write-Host ""
 
         if ($Review) {
@@ -1121,8 +1141,13 @@ function Set-WinForgeStartupItems {
         $changedOn = @()
         $undoable = @()
 
+        # Cada item muda, é conferido e anotado sem o Parar no meio; ele vale entre um e outro.
+        Suspend-WinForgeStop
+
         try {
             foreach ($change in @($changes)) {
+                if (Test-WinForgeStopAsked) { break }
+
                 $item = $change.Item
                 $targetEnabled = [bool]$change.Enabled
 
@@ -1130,6 +1155,7 @@ function Set-WinForgeStartupItems {
                 $label = Get-WinForgeStartupDisplayName -Item $item
 
                 try {
+                    $unmarked = Test-WinForgeStartupUnmarked -Item $item
                     Set-WinForgeStartupItemEnabled -Item $item -Enabled $targetEnabled
 
                     # Confere no Windows se o estado deste item (e não de outro com o mesmo nome) mudou de fato.
@@ -1137,7 +1163,7 @@ function Set-WinForgeStartupItems {
 
                     if ($null -ne $after -and [bool]$after -eq $targetEnabled) {
                         $changed++
-                        $undo = ConvertTo-WinForgeStartupUndoItem -Item $item -Enabled (-not $targetEnabled)
+                        $undo = ConvertTo-WinForgeStartupUndoItem -Item $item -Enabled (-not $targetEnabled) -Unmarked:$unmarked
                         $doneItems += [PSCustomObject]@{ Name = $label; Enabled = $targetEnabled; Undo = $undo; Undoable = (Test-WinForgeStartupUndoable -Undo $undo) }
                         if ($targetEnabled) { $changedOn += $label } else { $changedOff += $label }
                         Write-WinForgeStatus -Type Success -Message $(if ($targetEnabled) { (Get-WinForgeText '{0}: reativado.' "$label") } else { (Get-WinForgeText '{0}: desativado.' "$label") })
@@ -1148,8 +1174,8 @@ function Set-WinForgeStartupItems {
                     }
                 }
                 catch {
-                    $problems += [PSCustomObject]@{ Name = $label; Detail = $_.Exception.Message.TrimEnd('.') }
-                    Write-WinForgeStatus -Type Error -Message "${label}: $($_.Exception.Message.TrimEnd('.'))."
+                    $problems += [PSCustomObject]@{ Name = $label; Detail = (Get-WinForgeErrorReason -ErrorRecord $_) }
+                    Write-WinForgeStatus -Type Error -Message "${label}: $(Get-WinForgeErrorReason -ErrorRecord $_)."
                 }
             }
         }
@@ -1170,6 +1196,8 @@ function Set-WinForgeStartupItems {
                     [void](Add-WinForgeChange -Action (Get-WinForgeText 'Inicialização') -Text (Get-WinForgeStartupJournalText -Items $plain))
                 }
             }
+
+            Resume-WinForgeStop
         }
 
         Write-Host ""

@@ -52,7 +52,7 @@ function Get-WinForgeLastUpdateDate {
     # A data da atualização mais recente instalada (Win32_QuickFixEngineering); $null sem leitura.
     try {
         $dates = @(
-            foreach ($fix in @(Get-CimInstance -ClassName Win32_QuickFixEngineering -OperationTimeoutSec 30 -ErrorAction Stop)) {
+            foreach ($fix in @(Read-WinForgeCim -ClassName Win32_QuickFixEngineering -TimeoutSeconds 30)) {
                 $installed = Get-WinForgeJsonValue -Object $fix -Name "InstalledOn" -Default $null
 
                 if ($installed -is [datetime]) {
@@ -435,7 +435,7 @@ function Get-WinForgeWindows11CpuSupport {
     if ($text -match 'Core(\(TM\))? i[3579]-([0-9]{4,5})') {
         # i7-8550U (8ª), i7-1255U (12ª, quatro dígitos começando por 1), i7-12700K (12ª, cinco dígitos).
         $digits = $Matches[2]
-        $generation = $(if ($digits.Length -eq 5 -or $digits.StartsWith("1")) { [int]$digits.Substring(0, 2) } else { [int]$digits.Substring(0, 1) })
+        $generation = $(if ($digits.Length -eq 5 -or $digits.StartsWith("1", [StringComparison]::Ordinal)) { [int]$digits.Substring(0, 2) } else { [int]$digits.Substring(0, 1) })
 
         if ($generation -ge 8) { return "Ok" }
         if ($generation -eq 7) { return "Unknown" }
@@ -468,7 +468,7 @@ function Get-WinForgeTpmVersion {
     if (-not (Test-WinForgeAdministrator)) { return $null }
 
     try {
-        $tpm = @(Get-CimInstance -Namespace "root/cimv2/Security/MicrosoftTpm" -ClassName Win32_Tpm -OperationTimeoutSec 15 -ErrorAction Stop) | Select-Object -First 1
+        $tpm = @(Read-WinForgeCim -Namespace "root/cimv2/Security/MicrosoftTpm" -ClassName Win32_Tpm) | Select-Object -First 1
     }
     catch {
         return $null
@@ -499,7 +499,7 @@ function Get-WinForgeWindows11Readiness {
     )
 
     # A memória instalada (a soma dos módulos), como no script de requisitos da Microsoft: TotalPhysicalMemory desconta
-    # o que o vídeo integrado e o firmware reservam, e um PC de 4 GB aparecia com 3,8. Sem os módulos (máquina virtual),
+    # o que o vídeo integrado e o firmware reservam, e um PC de 4 GB apareceria com 3,8. Sem os módulos (máquina virtual),
     # vale o total que o Windows vê, com essa folga.
     $memoryMinimum = 4GB
 
@@ -606,13 +606,13 @@ function Show-WinForgeWindowsSupport {
         $windowsText = $(if ($name) { (Get-WinForgeText '{0}{1} (build {2})' "$name" "$(if ($version) { " $version" })" "$build") } elseif ([string]$status.Product -match 'build') { [string]$status.Product } else { (Get-WinForgeText '{0} (build {1})' "$($status.Product)" "$build") })
 
         Write-WinForgeSection -Title (Get-WinForgeText 'Atualizações de segurança')
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Windows') -Value $windowsText
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Prazo da edição') -Value $(if ($editionId -match '^Server' -and $editionId -notmatch '^ServerRdsh') { (Get-WinForgeText 'Windows Server') } else { switch ($status.Class) { "Ltsc" { $(if ($editionId -match '^IoT') { (Get-WinForgeText 'IoT Enterprise LTSC (prazo longo)') } else { (Get-WinForgeText 'LTSC (prazo longo)') }) } "Enterprise" { (Get-WinForgeText 'Enterprise e Education') } default { (Get-WinForgeText 'Home e Pro') } } })
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Atualizações até') -Value $(if ($null -ne $status.EndDate) { Format-WinForgeDateTime -When $status.EndDate -Pattern "dd/MM/yyyy" } else { (Get-WinForgeText 'não está na lista') }) -Level $(if ($status.Level -in "Ok", "Warn", "Bad") { $status.Level } else { "Normal" })
-        if ($null -ne $status.EsuEnd) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Atualizações estendidas (ESU)') -Value (Get-WinForgeContextText 'data' 'até {0}' "$(Format-WinForgeDateTime -When $status.EsuEnd -Pattern 'dd/MM/yyyy')") }
-        if ($lastUpdate -is [datetime]) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Última atualização instalada') -Value (Format-WinForgeDateTime -When $lastUpdate -Pattern "dd/MM/yyyy") }
+        Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Windows') -Value $windowsText
+        Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Prazo da edição') -Value $(if ($editionId -match '^Server' -and $editionId -notmatch '^ServerRdsh') { (Get-WinForgeText 'Windows Server') } else { switch ($status.Class) { "Ltsc" { $(if ($editionId -match '^IoT') { (Get-WinForgeText 'IoT Enterprise LTSC (prazo longo)') } else { (Get-WinForgeText 'LTSC (prazo longo)') }) } "Enterprise" { (Get-WinForgeText 'Enterprise e Education') } default { (Get-WinForgeText 'Home e Pro') } } })
+        Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Atualizações até') -Value $(if ($null -ne $status.EndDate) { Format-WinForgeDateTime -When $status.EndDate -Pattern "dd/MM/yyyy" } else { (Get-WinForgeText 'Não está na lista') }) -Level $(if ($status.Level -in "Ok", "Warn", "Bad") { $status.Level } else { "Normal" })
+        if ($null -ne $status.EsuEnd) { Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Atualizações estendidas (ESU)') -Value (Get-WinForgeContextText 'data' 'até {0}' "$(Format-WinForgeDateTime -When $status.EsuEnd -Pattern 'dd/MM/yyyy')") }
+        if ($lastUpdate -is [datetime]) { Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Última atualização instalada') -Value (Format-WinForgeDateTime -When $lastUpdate -Pattern "dd/MM/yyyy") }
         # É a build (e não a data acima) que mostra se o PC recebe o ESU: a 19045.6575 em diante só sai para quem se inscreveu.
-        if ($null -ne $status.Revision) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Build instalada') -Value "$build.$($status.Revision)" }
+        if ($null -ne $status.Revision) { Write-WinForgeKeyValue -LabelWidth 32 -Label (Get-WinForgeText 'Build instalada') -Value "$build.$($status.Revision)" }
         Write-Host ""
 
         $statusType = switch ($status.Level) { "Ok" { "Success" } "Warn" { "Warning" } "Bad" { "Error" } default { "Info" } }

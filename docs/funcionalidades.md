@@ -1,14 +1,14 @@
 # WinForge — mapa de funcionalidades
 
-O mapa do que o WinForge faz na versão 5.0.2, conferido contra a tabela de navegação do código: cada função, o que ela faz, onde aparece e com quem conversa. No fim, o que fica de fora de propósito, e por quê.
+O mapa do que o WinForge faz na versão 6.0.1, conferido contra a tabela de navegação do código: cada função, o que ela faz, onde aparece e com quem conversa. No fim, o que fica de fora de propósito, e por quê.
 
 ## Visão geral
 
-- **12 páginas e 107 itens.** São 11 páginas no menu e Sobre o WinForge no rodapé. Dos itens, 87 são funções do próprio WinForge e 20 abrem uma ferramenta do Windows ou o site do WinForge (↗). Quatro ficam fora da lista e são achados pela busca.
+- **12 páginas e 105 itens.** São 11 páginas no menu e Sobre o WinForge no rodapé. Dos itens, 85 são funções do próprio WinForge e 20 abrem uma ferramenta do Windows ou o site do WinForge (↗). Quatro ficam fora da lista e são achados pela busca.
 - **53 ajustes do Windows** em 10 grupos, nas páginas Ajustes do Windows e Personalização. Cada ajuste guarda o valor original, para desfazer.
 - **Duas formas de usar, com as mesmas páginas:** a janela e o menu de texto.
 - **Linha de comando:** `-Action Menu`, `Report`, `Shortcut`, `ScheduledMaintenance` e `Check` (com `-Json`), mais `-Language pt|en|es`.
-- **Três idiomas:** português, inglês e espanhol, seguindo o Windows (5.925 textos traduzidos).
+- **Três idiomas:** português, inglês e espanhol, seguindo o Windows (mais de 5.800 textos traduzidos).
 - **A janela:** a barra lateral em quatro grupos (Cuidar, Consertar, Proteger e Configurar), as páginas em listas com o caminho recomendado em destaque, a fonte e os tamanhos do Windows 11, títulos em negrito e o laranja da bigorna do ícone nos botões e destaques. Ela segue o contraste alto e o tamanho do texto do Windows. Cada linha mostra uma frase curta; a inteira fica na dica, no leitor de tela e na busca.
 - **Programa do Windows:** instala pelo WinForge-Setup.cmd, numa janela que mostra cada passo, atualiza com um clique e desinstala por Configurações > Aplicativos, também numa janela. Também abre direto da pasta extraída, sem instalar.
 
@@ -17,16 +17,16 @@ O mapa do que o WinForge faz na versão 5.0.2, conferido contra a tabela de nave
 | Sistema | O que faz | Leva a |
 |---|---|---|
 | **Início** | A nota de saúde (a frase, a nota de 0 a 100 com dez traços e os pontos de atenção); "Seu PC", com os cartões Disco do sistema (com a barra de uso), Proteção e Sistema e a linha da última manutenção (a recomendada ou a completa; a rápida, que não conta como a do mês, entra na frase), do reinício pendente e da bateria; "Histórico neste PC" (o espaço liberado nas manutenções, as manutenções feitas e as mudanças anotadas, só o que já aconteceu); e a faixa "Configuração inicial" (atalho, monitor e manutenção agendada) | A tela de cada assunto. Otimizar e Verificar o PC pelos botões da nota; os números de "Histórico neste PC", ao Histórico de manutenções e ao Histórico de mudanças |
-| **Busca (Ctrl+K)** | Acha os 107 itens, as páginas, os ajustes, a Aparência e a Saúde do PC do Início nos três idiomas, por nome, sinônimo, singular ou plural, ou o nome em inglês das ferramentas do Windows, e corrige o erro de digitação. Quem busca pelo nome de uma página vê a página e, logo depois, o caminho recomendado dela; cada resultado diz de onde vem ("Ajustes do Windows > Explorador") | O item |
-| **Verificar o PC** | 11 etapas: espaço e saúde dos discos, temporários, registro, atalhos, memória, o que abre com o Windows, programas desatualizados (o winget corre junto com as outras etapas, com prazo), suporte e atualizações do Windows (com a pausa do Windows Update), proteção, reinício pendente e telas azuis. Corrige num clique o que é seguro | A tela de cada ponto de atenção; sem o winget, o reparo do Instalador de Aplicativo; com as atualizações pausadas e atrasadas, o Windows Update |
+| **Busca (Ctrl+K)** | Acha os 105 itens, as páginas, os ajustes, a Aparência e a Saúde do PC do Início nos três idiomas, por nome, sinônimo, singular ou plural, ou o nome em inglês das ferramentas do Windows, e corrige o erro de digitação. Quem busca pelo nome de uma página vê a página e, logo depois, o caminho recomendado dela; cada resultado diz de onde vem ("Ajustes do Windows > Explorador") | O item |
+| **Verificar o PC** | 10 etapas: espaço e saúde dos discos, temporários, atalhos, memória, o que abre com o Windows, programas desatualizados (o winget corre junto com as outras etapas, com prazo), suporte e atualizações do Windows (com a pausa do Windows Update), proteção, reinício pendente e telas azuis. Corrige num clique o que é seguro | A tela de cada ponto de atenção; sem o winget, o reparo do Instalador de Aplicativo; com as atualizações pausadas e atrasadas, o Windows Update |
 | **Otimizar** | A manutenção do PC em três níveis, escolhidos no começo: a Rápida (4 etapas, alguns minutos, sem perguntas), a Recomendada (9 etapas, a rotina do mês: proteção, atualizações e limpeza) e a Completa (20 etapas, com o reparo do Windows e do disco e as revisões com você). No fim, a faixa diz o que aconteceu e qual etapa pede atenção | A tela que roda sozinha a etapa com problema, pelo botão da faixa |
-| **Monitor na bandeja** | 11 conferências em segundo plano: espaço, reinício, manutenção, proteção, suporte do Windows, programas, dados online, saúde do disco, teste de memória, telas azuis e versão nova do WinForge. Cada aviso tem uma ação | A tela do aviso |
+| **Monitor na bandeja** | 11 conferências em segundo plano: espaço, reinício, manutenção, proteção, suporte do Windows, programas, dados online, saúde do disco, teste de memória, telas azuis e versão nova do WinForge. Ao abrir, lê de novo o que pedia atenção; um aviso que chega na pausa espera ela terminar. Cada aviso tem uma ação | A tela do aviso |
 | **Manutenção agendada** | Uma limpeza leve e um relatório todo mês, sem abrir o WinForge | — |
 | **Histórico de mudanças** | O que o WinForge mudou no PC, com o desfazer onde há volta | O desfazer |
-| **Relatório (HTML e texto)** | Pontos de atenção, sistema, hardware, discos, ajustes, eventos críticos, telas azuis e memória, segurança, bateria e a última manutenção | — |
+| **Relatório (HTML e texto)** | Pontos de atenção em cores, sistema, hardware, bateria, discos, segurança, eventos críticos, telas azuis e memória, a última manutenção e, no fim, os ajustes | — |
 | **Verificação rápida** (`-Action Check -Json`) | A nota de saúde, a auditoria de segurança e as telas azuis, com um código de saída para scripts | — |
 | **Pacote de suporte** | Um zip com versões, logs, tempo de abertura, o log da janela, a verificação rápida, o último relatório, os históricos e as preferências | — |
-| **Próximo passo** | O botão da faixa de resultado que leva à tela seguinte (do DISM ao SFC, de uma tela azul de memória ao teste de memória...) | A tela seguinte |
+| **Próximo passo** | O botão da faixa de resultado que leva à tela seguinte (dos componentes aos arquivos do Windows, de uma tela azul de memória ao teste de memória...) | A tela seguinte |
 | **Referências "Página > Item"** | Os textos que mandam para outro lugar viram link na janela | O item |
 | **Idioma** | Português, inglês ou espanhol, em Sobre o WinForge > Idioma | — |
 
@@ -34,7 +34,7 @@ O mapa do que o WinForge faz na versão 5.0.2, conferido contra a tabela de nave
 
 ↗ abre uma ferramenta do Windows. "Só pela busca": fora da lista, mas achado pela busca. As descrições abaixo são as frases inteiras; na janela, cada linha mostra uma versão curta, de até 60 letras.
 
-Na barra lateral, as páginas ficam em grupos: **Cuidar** (Manutenção, Limpeza, Desempenho), **Consertar** (Reparo, Diagnóstico, Rede), **Proteger** (Segurança, Atualizações) e **Configurar** (Programas, Ajustes do Windows, Personalização). O menu de texto e a busca seguem a ordem desta lista.
+Na barra lateral, as páginas ficam em grupos: **Cuidar** (Manutenção, Limpeza, Desempenho), **Consertar** (Reparo, Diagnóstico, Rede), **Proteger** (Segurança, Atualizações) e **Configurar** (Programas, Ajustes do Windows, Personalização). O menu de texto mostra os mesmos grupos, na mesma ordem; a busca segue a ordem desta lista.
 
 ### Manutenção
 
@@ -81,7 +81,7 @@ _Veja se o PC está protegido e rode a verificação do Windows._
 | Estado da proteção | Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas | Proteção | — |
 | Auditoria de segurança | Além do antivírus e do firewall, confere senhas, acesso remoto e criptografia, e dá uma nota | Proteção | — |
 | Chave de recuperação do BitLocker | Mostra se o disco está criptografado e guarda uma cópia da chave fora do PC | Proteção | Sim |
-| Atualizar assinaturas do antivírus | Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas) | Proteção | Sim |
+| Atualizar o antivírus | Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas) | Proteção | Sim |
 | Verificar vírus | Atualiza o antivírus e faz a verificação rápida do Windows Defender, em alguns minutos | Procurar ameaças | Sim |
 | Verificação completa de vírus | Atualiza o antivírus e o Windows Defender examina todos os arquivos; pode levar horas | Procurar ameaças | Sim |
 | Verificar uma pasta | Atualiza o antivírus e o Windows Defender examina só a pasta, o arquivo ou o pendrive que você indicar | Procurar ameaças | Sim |
@@ -102,8 +102,7 @@ _Libere espaço, do mais seguro ao mais profundo._
 | Remover atalhos quebrados | Atalhos que apontam para o que não existe mais; eles vão para a Lixeira | Arrumar o que sobrou | — |
 | Encontrar arquivos duplicados | Arquivos iguais (mesmo conteúdo) numa pasta; você escolhe o que vai para a Lixeira | Arrumar o que sobrou | — |
 | Restos de programas desinstalados | Pastas que sobraram de programas desinstalados pelo WinForge; você escolhe o que vai para a Lixeira | Arrumar o que sobrou | — |
-| Limpar o registro | Só referências quebradas a programas e arquivos que não existem mais; com backup e desfazer | Avançado | — |
-| Limpar componentes do Windows (WinSxS) | Remove versões antigas de componentes substituídos por atualizações (DISM) | Avançado | Sim |
+| Limpar componentes do Windows | Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram | Avançado | Sim |
 | Apagar o espaço livre | Sobrescreve o espaço livre do disco: o que já foi apagado não pode mais ser trazido de volta | Avançado | Sim |
 
 ### Desempenho
@@ -112,9 +111,8 @@ _Deixe o PC mais leve agora e veja o que está pesando._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
-| Acelerar agora | Libera memória e apaga os seus temporários, num clique; o efeito na memória é passageiro | Deixar o PC mais leve | — |
+| Acelerar agora | Apaga os seus temporários e mostra os programas que mais pesam agora, num clique | Deixar o PC mais leve | — |
 | Programas pesando agora | O que mais usa o processador e a memória neste momento; você pode fechar o que quiser | Deixar o PC mais leve | — |
-| Liberar memória | Tira da memória o que os programas abertos ocupam; ajuda antes de abrir algo pesado | Deixar o PC mais leve | — |
 | Gerenciar inicialização | O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início. O número do que abre é o do Gerenciador de Tarefas e do Verificar o PC; as tarefas agendadas vêm à parte | Para o PC continuar leve | — |
 | Gerenciador de Tarefas ↗ | Abre o Gerenciador de Tarefas do Windows; os gráficos de uso ficam na aba Desempenho | Para o PC continuar leve | — |
 
@@ -124,13 +122,13 @@ _Conserte o Windows, o disco, os dispositivos e a impressão._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
-| Reparar o Windows (DISM + SFC) | Conserta arquivos danificados do Windows; costuma levar de 20 a 60 minutos e não apaga nada seu | Arquivos do Windows | Sim |
-| Reparar imagem e componentes (DISM) | Restaura os arquivos-base do Windows pela internet (Windows Update); leva de 10 a 30 minutos | Arquivos do Windows | Sim |
-| Verificar arquivos do sistema (SFC) | Confere os arquivos protegidos do Windows e conserta os danificados; leva de 5 a 20 minutos | Arquivos do Windows | Sim |
-| Verificar o sistema de arquivos (CHKDSK) | Procura erros no disco sem reiniciar; se precisar de reparo na reinicialização, pergunta antes | Disco e dispositivos | Sim |
-| Otimizar a unidade do sistema | O que o Windows já faz sozinho toda semana (o TRIM num SSD, desfragmentar num HD), feito agora | Disco e dispositivos | Sim |
+| Reparar o Windows | Conserta arquivos danificados do Windows (com o DISM e o SFC); costuma levar de 20 a 60 minutos e não apaga nada seu | Arquivos do Windows | Sim |
+| Reparar os componentes do Windows | Restaura os arquivos-base do Windows pela internet (o DISM, com o Windows Update); leva de 10 a 30 minutos | Arquivos do Windows | Sim |
+| Verificar os arquivos do Windows | Confere os arquivos protegidos do Windows e conserta os danificados (o SFC); leva de 5 a 20 minutos | Arquivos do Windows | Sim |
+| Procurar erros no disco | Confere a organização dos arquivos, sem reiniciar o PC; se precisar de reparo na reinicialização, pergunta antes | Disco e dispositivos | Sim |
+| Otimizar o disco do sistema | O que o Windows já faz sozinho toda semana (o TRIM num SSD, desfragmentar num HD), feito agora | Disco e dispositivos | Sim |
 | Detectar dispositivos e drivers | Procura hardware novo e instala os drivers que já estejam disponíveis | Disco e dispositivos | Sim |
-| Destravar a impressão | Para a impressora que não imprime: reinicia (ou liga) o Spooler de Impressão e, se você escolher, esvazia a fila | Disco e dispositivos | Sim |
+| Destravar a impressão | Para a impressora que não imprime: reinicia (ou liga) o serviço de impressão do Windows e, se você escolher, esvazia a fila | Disco e dispositivos | Sim |
 | Restauração do Sistema ↗ | Abre a janela do Windows que volta o PC a um ponto de restauração | Ferramentas do Windows | — |
 | Recuperação ↗ | Abre a Recuperação do Windows: restaurar o PC e a inicialização avançada | Ferramentas do Windows | — |
 
@@ -144,7 +142,7 @@ _Windows, drivers, Microsoft Store e programas._
 | Atualizar drivers | Procura drivers no Windows Update e instala os que você marcar; os opcionais vêm desmarcados | Windows e drivers | Sim |
 | Ferramentas do fabricante | Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS | Windows e drivers | — |
 | Corrigir o Windows Update | Quando as atualizações falham ou travam: refaz o cache do Windows Update e religa os serviços | Windows e drivers | Sim |
-| Atualizar programas (winget) | Mostra os programas com versão nova no winget e atualiza os que você escolher | Programas e aplicativos | — |
+| Atualizar programas | Mostra os programas com versão nova no winget e atualiza os que você escolher | Programas e aplicativos | — |
 | Manter programas na versão atual | Marque os programas que devem ficar na versão de agora: eles saem das atualizações do WinForge | Programas e aplicativos | — |
 | Atualizar aplicativos da Microsoft Store | Pede à Microsoft Store as atualizações dos aplicativos e abre a lista para acompanhar | Programas e aplicativos | — |
 | Windows Update ↗ | Abre o Windows Update nas Configurações do Windows | Ferramentas do Windows | — |
@@ -177,18 +175,18 @@ _Veja, teste, meça e conserte a conexão, do mais simples ao que mexe mais. Na 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
 | Informações de rede | Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público | Ver e testar | — |
-| Testar conectividade (ping) | Diz se a internet responde e se a conexão está estável ou perdendo dados | Ver e testar | — |
+| Testar a conexão | Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados | Ver e testar | — |
 | Testar velocidade da internet | Latência, download e upload (usa cerca de 35 MB) | Ver e testar | — |
 | Relatório de Wi-Fi | Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias | Ver e testar | Sim |
 | Senha do Wi-Fi | Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela | Ver e testar | Sim |
 | Acertar a data e a hora | Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft | Consertar e configurar | Sim |
-| Reparar rede e DNS | Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos | Consertar e configurar | Sim |
+| Reparar a rede | Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos | Consertar e configurar | Sim |
 | Trocar o servidor DNS | Mede o tempo de resposta e troca para Cloudflare, Google, Quad9 ou o filtro para famílias | Consertar e configurar | Sim |
 | Desfazer a troca de DNS | Devolve o DNS que o PC usava antes da troca feita pelo WinForge | Consertar e configurar | Sim |
 
 ### Ajustes do Windows
 
-_Mudanças reversíveis, com backup do valor original. Na janela, o alto da página tem Aplicar ajustes recomendados, Mais opções (as outras ações) e Atualizar estado; abaixo, o resumo diz quantos recomendados estão em uso (e leva a aplicá-los) e quantos ajustes da página o WinForge mudou (e leva ao Histórico de mudanças). Cada chave muda o ajuste na própria linha. As teclas do idioma e as notificações ficam como linhas no grupo Notificações e teclado. Com o WinForge aberto com a conta de outro Administrador, os ajustes do perfil do usuário ficam de fora, e o resumo e o relatório dizem isso._
+_Mudanças reversíveis, com backup do valor original. Na janela, o alto da página tem Aplicar ajustes recomendados, Mais opções (as outras ações) e Atualizar estado; abaixo, o resumo diz quantos recomendados estão em uso (e leva a aplicá-los) e quantos ajustes da página o WinForge mudou (e leva ao Histórico de mudanças). Cada chave muda o ajuste na própria linha; quando uma política do PC (da empresa ou de outro programa) define a opção, ela pergunta antes; e, quando a política decide no lugar da chave, ela fica desligada e a linha diz por quê. As teclas do idioma e as notificações ficam como linhas no grupo Notificações e teclado. Com o WinForge aberto com a conta de outro Administrador, os ajustes do perfil do usuário ficam de fora, e o resumo e o relatório dizem isso._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
@@ -239,7 +237,7 @@ Onde cada sinal aparece além da própria tela (✓ = aparece).
 | Suporte e atualizações do Windows | Suporte do Windows | ✓ cartão | ✓ | ✓ | ✓ | ✓ |
 | Reinício pendente | Reinício pendente | ✓ cartão | ✓ | ✓ | ✓ | ✓ |
 | Última manutenção | Histórico de manutenções | ✓ cartão | — | ✓ | ✓ | ✓ |
-| Programas desatualizados (sem os marcados para ficar na versão atual) | Atualizar programas (winget) | — | ✓ | ✓ | — | — |
+| Programas desatualizados (sem os marcados para ficar na versão atual) | Atualizar programas | — | ✓ | ✓ | — | — |
 | Telas azuis | Telas azuis | — | ✓ | ✓ | ✓ | ✓ |
 | Teste de memória | Teste de memória | — | — | ✓ | ✓ | — |
 | Eventos críticos | Eventos críticos | — | — | — | ✓ | — |
@@ -251,21 +249,23 @@ Onde cada sinal aparece além da própria tela (✓ = aparece).
 | Exclusões do antivírus arriscadas | Auditoria de segurança | — | — | — | — | ✓ |
 
 **O que entra no Histórico de mudanças:**
-- os ajustes do Windows (com desfazer; também o que já tinha mudado quando um ajuste é parado no meio);
+- os ajustes do Windows (com desfazer), também os que uma chave retira sem terem sido feitos pelo WinForge ("Ajuste retirado"; o desfazer devolve o que havia);
 - os programas marcados para ficar na versão atual e os que voltam a atualizar (com desfazer);
 - o DNS (com desfazer);
 - os itens que abrem com o Windows (com desfazer);
 - os recursos opcionais (com desfazer);
-- a limpeza do registro (com desfazer);
+- as limpezas do registro que as versões até a 5.0.2 fizeram (com desfazer);
 - as teclas que trocam o idioma do teclado (com desfazer);
 - o que sobrou de programas desinstalados, tirado da inicialização (sem desfazer);
 - os atalhos quebrados, os arquivos duplicados, os restos de programas e o que sai da pasta Downloads (para a Lixeira ou em definitivo);
-- os aplicativos do Windows removidos e os programas instalados (também a ferramenta do fabricante, em Atualizações), atualizados e desinstalados; os removidos, instalados e atualizados também quando a lista para no meio (os desinstalados, só depois da conferência da lista do winget);
+- os aplicativos do Windows removidos e os programas instalados (também a ferramenta do fabricante, em Atualizações), atualizados e desinstalados;
 - as atualizações do Windows e a correção do Windows Update, e os drivers;
 - o monitor na bandeja, a chave do BitLocker criada e a Proteção do Sistema ligada para criar um ponto de restauração;
-- o Instalador de Aplicativo registrado de novo, a fila de impressão esvaziada ou o Spooler reiniciado (ou ligado) e o relógio acertado;
-- o reparo de rede, a manutenção agendada, o CHKDSK que corrigiu ou agendou o reparo (pelo Reparo ou no fim do Otimizar) e o que voltou de um backup (também quando a restauração para no meio);
+- o Instalador de Aplicativo registrado de novo, a fila de impressão esvaziada ou o serviço de impressão reiniciado (ou ligado) e o relógio acertado;
+- o reparo de rede, a manutenção agendada, o CHKDSK que corrigiu ou agendou o reparo (pelo Reparo ou no fim do Otimizar) e o que voltou de um backup;
 - o próprio desfazer ("Desfeito").
+
+Parar no meio, ou fechar a janela, não tira nada da lista: o que já tinha mudado entra nela.
 
 A lista fica na ordem em que as mudanças foram feitas, a mais recente primeiro, mesmo com o relógio do PC errado, e guarda as 200 últimas. Quando uma mudança não consegue entrar (o arquivo do histórico em uso por outro programa), a tela avisa que ela foi feita, mas ficou fora do Histórico.
 
@@ -275,5 +275,6 @@ A lista fica na ordem em que as mudanças foram feitas, a mais recente primeiro,
 |---|---|
 | A saúde do disco e as telas azuis no Início | A leitura do disco leva segundos, e o Início precisa abrir rápido. Vale medir a abertura num PC (`logs\abertura.log`) antes; o monitor e o Verificar o PC já cobrem |
 | A saúde do disco na verificação rápida | A leitura do disco é lenta para uma verificação feita para ser rápida |
-| A limpeza de componentes (WinSxS), Acelerar agora e Liberar memória no histórico | Não mudam configuração do Windows: limpam ou fecham algo temporário |
+| A limpeza de componentes (WinSxS) e Acelerar agora no histórico | Não mudam configuração do Windows: só limpam |
+| Liberar memória e Limpar o registro | Saíram na 6.0. O Windows já esvazia a memória quando falta, e forçar só faz cada programa buscar de novo no disco o que perdeu; e a Microsoft não dá suporte a limpadores de registro (KB 2563254). Nenhum dos dois deixava o PC mais rápido |
 | O backup dos arquivos pessoais | Seria uma função nova, e não uma integração |

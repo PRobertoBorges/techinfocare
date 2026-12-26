@@ -3,14 +3,14 @@
 
 # Verificar o PC: olha tudo de uma vez e corrige com um clique o que é seguro corrigir.
 #
-# A verificação só lê (espaço e saúde dos discos, lixo acumulado, registro, atalhos, memória, inicialização, programas
+# A verificação só lê (espaço e saúde dos discos, lixo acumulado, atalhos, memória, inicialização, programas
 # desatualizados, suporte e atualizações do Windows, proteção, reinício pendente e telas azuis). A consulta do winget, a
 # mais demorada (depende da rede), começa antes de todas e corre junto com as outras etapas, com prazo. Depois, uma lista
-# de marcar traz o que dá para corrigir aqui mesmo, com o que é seguro já marcado: temporários e relatórios de erro (o Windows recria), atalhos
-# quebrados (para a Lixeira) e assinaturas do antivírus. As referências quebradas do registro ficam na lista, desmarcadas
-# (a Microsoft não recomenda limpar o registro; o WinForge guarda backup e desfaz, mas o ganho é pequeno). O resto vira
-# um atalho para a tela certa: liberar espaço, fechar o que pesa na memória, decidir o que abre com o Windows ou
-# atualizar programas pede o olhar da pessoa.
+# de marcar traz o que dá para corrigir aqui mesmo, com o que é seguro já marcado: temporários e relatórios de erro (o
+# Windows recria), atalhos quebrados (para a Lixeira) e assinaturas do antivírus. O registro fica de fora: a Microsoft não
+# dá suporte a limpadores de registro, e a limpeza não deixa o PC mais rápido (KB 2563254). O resto vira um atalho para a
+# tela certa: liberar espaço, fechar o que pesa na memória, decidir o que abre com o Windows ou atualizar programas pede o
+# olhar da pessoa.
 
 
 function New-WinForgeCheckupFinding {
@@ -57,7 +57,6 @@ function Get-WinForgeCheckupSteps {
     return @(
         @{ Id = "disk"; Label = (Get-WinForgeText 'Espaço no disco'); Text = (Get-WinForgeText 'medindo o espaço livre e conferindo a saúde dos discos') },
         @{ Id = "junk"; Label = (Get-WinForgeText 'Temporários'); Text = (Get-WinForgeText 'medindo temporários e caches') },
-        @{ Id = "registry"; Label = (Get-WinForgeText 'Registro'); Text = (Get-WinForgeText 'procurando referências quebradas no registro') },
         @{ Id = "shortcuts"; Label = (Get-WinForgeText 'Atalhos'); Text = (Get-WinForgeText 'conferindo os atalhos') },
         @{ Id = "memory"; Label = (Get-WinForgeText 'Memória'); Text = (Get-WinForgeText 'lendo o uso de memória') },
         @{ Id = "startup"; Label = (Get-WinForgeText 'Abrem com o Windows'); Text = (Get-WinForgeText 'contando o que abre com o Windows') },
@@ -74,7 +73,7 @@ function Get-WinForgeCheckupDisk {
     # O espaço livre no disco do Windows (Get-WinForgeCheckupDiskSpace) e, quando algum disco dá sinais de que pode falhar
     # (Test-WinForgeDiskFailing, o mesmo aviso do monitor na bandeja), um achado a mais, que leva a Diagnóstico > Saúde
     # dos discos. Com mais de um disco falhando, é um ponto só, com os nomes: dois pontos iguais ("Saúde do disco e Saúde
-    # do disco") não diziam qual era qual. Uma leitura da saúde que falha não tira o espaço livre da conta.
+    # do disco") não diriam qual é qual. Uma leitura da saúde que falha não tira o espaço livre da conta.
     $findings = @(Get-WinForgeCheckupDiskSpace)
 
     try {
@@ -137,7 +136,7 @@ function Get-WinForgeCheckupJunk {
     # O nome da correção diz o que ela apaga. Com Administrador, o que vem marcado na Limpeza personalizada inclui os
     # relatórios de erro e o cache da Otimização de Entrega (pedaços de atualizações já instaladas); sem ele, os dois pedem
     # Administrador e ficam de fora: só os temporários desta conta. A linha e as listas dizem só "Temporários" (um nome com
-    # vírgulas se perdia no meio de "ainda pedem você: Espaço no disco, Temporários, ...").
+    # vírgulas se perderia no meio de "ainda pedem você: Espaço no disco, Temporários, ...").
     $ids = @($measured | ForEach-Object { [string]$_.Id })
     $label = (Get-WinForgeText 'Temporários')
     $fixLabel = $(
@@ -181,37 +180,10 @@ function Get-WinForgeCheckupJunk {
 }
 
 
-function Get-WinForgeCheckupRegistry {
-    # As bibliotecas compartilhadas (SharedDLLs) ficam fora da correção com um clique: é uma contagem de uso que
-    # instaladores consultam, e quem decide removê-la é a pessoa, olhando a lista em Limpeza > Limpar o registro. As
-    # outras referências quebradas vêm na lista desmarcadas: a Microsoft não dá suporte a programas de limpeza do registro
-    # (KB2563254), e o ganho de remover chaves órfãs é pequeno; o backup e o desfazer continuam valendo para quem marcar.
-    # Por isso elas são informação, e não um ponto de atenção: quase todo PC tem alguma, e um ponto que o próprio WinForge
-    # não recomenda corrigir deixaria toda verificação "com ressalvas" ("ainda pede atenção: Registro").
-    $all = @(Find-WinForgeRegistryIssues)
-    $issues = @($all | Where-Object { $_.Category -ne "shared-dlls" })
-    $shared = $all.Count - $issues.Count
-    $advice = $(if ($shared -gt 0) { (Get-WinForgeText '{0} para você revisar em Limpeza > Limpar o registro' "$(Format-WinForgeCount -Count $shared -One (Get-WinForgeText 'biblioteca compartilhada fica') -Many (Get-WinForgeText 'bibliotecas compartilhadas ficam'))") } else { "" })
-
-    if ($issues.Count -eq 0) {
-        if ($shared -gt 0) {
-            # Sobras comuns e inofensivas: informação, sem orientação, e não um ponto que pede decisão a cada verificação.
-            return (New-WinForgeCheckupFinding -Id "registry" -Label (Get-WinForgeText 'Registro') -Value (Format-WinForgeCount -Count $shared -One (Get-WinForgeText 'biblioteca compartilhada que não existe mais') -Many (Get-WinForgeText 'bibliotecas compartilhadas que não existem mais')) -Level Info `
-                    -Target "cleanup.registry")
-        }
-
-        return (New-WinForgeCheckupFinding -Id "registry" -Label (Get-WinForgeText 'Registro') -Value (Get-WinForgeText 'nenhuma referência quebrada') -Level Ok)
-    }
-
-    return (New-WinForgeCheckupFinding -Id "registry" -Label (Get-WinForgeText 'Registro') -Value (Format-WinForgeCount -Count $issues.Count -One (Get-WinForgeText 'referência quebrada') -Many (Get-WinForgeText 'referências quebradas')) -Level Info `
-            -Fix "registry" -FixLabel (Get-WinForgeText 'Remover as referências quebradas do registro (com backup)') -Selected $false -Target "cleanup.registry" -Advice $advice -Data $issues)
-}
-
-
 function Get-WinForgeCheckupShortcuts {
     # Os atalhos do OneDrive ficam fora da correção de um clique: o programa pode estar instalado em outro PC da pessoa, e
     # o atalho apagado aqui some de lá também. Eles aparecem, desmarcados, em Limpeza > Remover atalhos quebrados, e a
-    # linha diz isso, como o registro faz com as bibliotecas compartilhadas: "nenhum quebrado" com eles lá não era verdade.
+    # linha diz isso: "nenhum quebrado" com eles lá não era verdade.
     $isAdmin = Test-WinForgeAdministrator
     $usable = @(Find-WinForgeBrokenShortcuts | Where-Object { $isAdmin -or -not $_.Admin })
     $broken = @($usable | Where-Object { -not [bool](Get-WinForgeJsonValue -Object $_ -Name "Synced" -Default $false) })
@@ -321,7 +293,7 @@ function ConvertTo-WinForgeCheckupProgramsFinding {
     }
 
     return (New-WinForgeCheckupFinding -Id "programs" -Label $label -Value (Format-WinForgeCount -Count $available.Count -One (Get-WinForgeText 'programa') -Many (Get-WinForgeText 'programas')) -Level Warn `
-            -Target "updates.winget" -Advice (Get-WinForgeText 'atualize em Atualizações > Atualizar programas (winget)'))
+            -Target "updates.winget" -Advice (Get-WinForgeText 'atualize em Atualizações > Atualizar programas'))
 }
 
 
@@ -415,7 +387,7 @@ function Get-WinForgeCheckupProtection {
     }
     elseif ($unread.Count -gt 0) {
         # Sem nada pedindo atenção no que foi lido, o que faltou vai para a faixa ("Não foi possível ler: Firewall"): sem
-        # isso, ela dizia "Tudo certo" em verde.
+        # isso, ela diria "Tudo certo" em verde.
         $findings += New-WinForgeCheckupFinding -Id "protection" -Label (Get-WinForgeText 'Proteção') -Short (Join-WinForgeList -Items $unreadNames) -Value (Get-WinForgeText 'leitura incompleta: não foi possível ler {0}' "$(Join-WinForgeList -Items $unread)") -Level Info -Target "security.status" -Unread $true
     }
 
@@ -432,7 +404,7 @@ function Get-WinForgeCheckupProtection {
 
         $findings += New-WinForgeCheckupFinding -Id "signatures" -Label (Get-WinForgeText 'Assinaturas do antivírus') -Value $age -Level $(if ($old) { "Warn" } else { "Info" }) `
             -Fix $(if ($isAdmin) { "signatures" } else { "" }) -FixLabel (Get-WinForgeText 'Atualizar as assinaturas do antivírus') -Selected ($isAdmin -and $old) -Target "security.signatures" `
-            -Advice $(if ($isAdmin) { "" } elseif ($old) { (Get-WinForgeText 'atualize em Segurança > Atualizar assinaturas do antivírus') } else { "" })
+            -Advice $(if ($isAdmin) { "" } elseif ($old) { (Get-WinForgeText 'atualize em Segurança > Atualizar o antivírus') } else { "" })
     }
 
     if ($findings.Count -eq 0) {
@@ -473,17 +445,18 @@ function Invoke-WinForgeCheckupScan {
     <#
     Roda as etapas da verificação, uma por vez, com a barra de progresso. Uma etapa que falha vira um achado "não foi
     possível ler" e não interrompe as outras. A consulta do winget começa antes de todas e corre junto com elas
-    (Start-WinForgeWingetUpgradeRead): na vez dela, a etapa dos programas só recebe a resposta. Devolve os achados.
+    (Start-WinForgeWingetUpgradeRead): na vez dela, a etapa dos programas só recebe a resposta. Com o Windows sem responder,
+    as etapas que faltam esperam pouco (Enter-WinForgeReadRun). Devolve os achados.
     #>
     $steps = @(Get-WinForgeCheckupSteps)
     $findings = @()
     $position = 0
     $programs = $null
+    $own = Enter-WinForgeReadRun
 
     $readers = @{
         disk        = { Get-WinForgeCheckupDisk }
         junk        = { Get-WinForgeCheckupJunk }
-        registry    = { Get-WinForgeCheckupRegistry }
         shortcuts   = { Get-WinForgeCheckupShortcuts }
         memory      = { Get-WinForgeCheckupMemory }
         startup     = { Get-WinForgeCheckupStartup }
@@ -517,6 +490,8 @@ function Invoke-WinForgeCheckupScan {
         }
     }
     finally {
+        if ($own) { Exit-WinForgeReadRun }
+
         # Parada no meio (o Parar), a consulta do winget que ninguém vai receber não fica rodando.
         Stop-WinForgeInBackground -Task $programs
         Write-Progress -Activity (Get-WinForgeText 'Verificando o PC') -Completed
@@ -535,22 +510,23 @@ function Invoke-WinForgeCheckupFix {
             $result = Invoke-WinForgeCleanupTargets -Targets @($Finding.Data) -NoSummary
 
             # Nada liberado e alguma parte com problema (tudo em uso, uma pasta recusada): a limpeza não aconteceu, e
-            # contá-la como "correção feita" escondia isso na faixa.
+            # contá-la como "correção feita" esconderia isso na faixa.
             $cleaned = Get-WinForgeResultData -Result $result -Name "FreedBytes"
 
             if ($result.Kind -eq "Warning" -and ($null -eq $cleaned -or [int64]$cleaned -le 0)) {
                 $result = New-WinForgeResult -Kind Failed -Detail $result.Detail -Data $result.Data
             }
         }
-        "registry" {
-            $result = Clear-WinForgeRegistryIssues -Issues @($Finding.Data)
-        }
         "shortcuts" {
             $moved = @()
             $failed = 0
 
+            Suspend-WinForgeStop
+
             try {
                 foreach ($shortcut in @($Finding.Data)) {
+                    if (Test-WinForgeStopAsked) { break }
+
                     # Aberto em outro programa, o Windows mostraria a janela "Arquivo em uso" e a correção ficaria parada.
                     if (Test-WinForgeItemInUse -Path $shortcut.Path) { $failed++; continue }
 
@@ -562,6 +538,8 @@ function Invoke-WinForgeCheckupFix {
                 if ($moved.Count -gt 0) {
                     [void](Add-WinForgeChange -Action (Get-WinForgeText 'Atalhos quebrados') -Text $(if ($moved.Count -eq 1) { (Get-WinForgeText '{0} foi para a Lixeira' "$(Join-WinForgeList -Items $moved)") } else { (Get-WinForgeText '{0} foram para a Lixeira' "$(Join-WinForgeList -Items $moved)") }))
                 }
+
+                Resume-WinForgeStop
             }
 
             $text = Format-WinForgeCount -Count $moved.Count -One (Get-WinForgeText 'atalho foi para a Lixeira') -Many (Get-WinForgeText 'atalhos foram para a Lixeira')
@@ -760,7 +738,7 @@ function Invoke-WinForgeCheckup {
         Write-WinForgeSection -Title (Get-WinForgeText 'O que a verificação encontrou')
 
         foreach ($finding in $findings) {
-            Write-WinForgeKeyValue -Label $finding.Label -Value $finding.Value -LabelWidth 32 -Level $(if ($finding.Level -eq "Info") { "Normal" } else { $finding.Level })
+            Write-WinForgeKeyValue -Label $finding.Label -Value (ConvertTo-WinForgeHeadline -Text $finding.Value) -LabelWidth 32 -Level $(if ($finding.Level -eq "Info") { "Normal" } else { $finding.Level })
         }
 
         Write-Host ""
@@ -775,7 +753,7 @@ function Invoke-WinForgeCheckup {
         }
 
         # A informação com orientação própria e sem correção daqui (atalhos quebrados só no OneDrive) diz onde ver, sem
-        # pedir nada: sem a linha, a orientação não aparecia em lugar nenhum.
+        # pedir nada: sem a linha, a orientação não apareceria em lugar nenhum.
         $hints = @($findings | Where-Object { $_.Level -eq "Info" -and -not $_.Fix -and $_.Advice -and -not [bool](Get-WinForgeJsonValue -Object $_ -Name "Unread" -Default $false) })
 
         foreach ($finding in $hints) {
@@ -807,27 +785,26 @@ function Invoke-WinForgeCheckup {
             if ($manual.Count + $hints.Count -gt 0) { Write-Host "" }
 
             if ($safe.Count -gt 0) {
-                # Só o que está de fato marcado na lista: falar do registro ou dos atalhos quando eles nem aparecem confunde.
+                # Só o que está de fato marcado na lista: falar dos atalhos quando eles nem aparecem confunde.
                 $why = @{
                     junk       = (Get-WinForgeText 'os temporários o Windows recria')
-                    registry   = (Get-WinForgeText 'o registro tem backup e volta em Manutenção > Histórico de mudanças')
                     shortcuts  = (Get-WinForgeText 'os atalhos vão para a Lixeira')
                     signatures = (Get-WinForgeText 'as assinaturas só são atualizadas')
                 }
                 $reasons = @($safe | Where-Object { $why.ContainsKey([string]$_.Fix) } | ForEach-Object { $why[[string]$_.Fix] } | Select-Object -Unique)
                 $message = $(if ($reasons.Count -gt 0) { (Get-WinForgeText 'O que vem marcado é seguro: {0}.' "$(Join-WinForgeList -Items $reasons)") } else { (Get-WinForgeText 'O que vem marcado é seguro de corrigir.') })
 
-                Write-WinForgeStatus -Type Info -Message $message
+                Write-WinForgeStatus -Type Info -Passing -Message $message
             }
             else {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada desta lista é necessário: marque só o que quiser fazer agora.')
+                Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Nada desta lista é necessário: marque só o que quiser fazer agora.')
             }
 
             Write-Host ""
 
             $options = @(
                 foreach ($finding in $fixable) {
-                    $description = $finding.Value
+                    $description = ConvertTo-WinForgeHeadline -Text $finding.Value
                     if ($finding.Advice) { $description += " · $($finding.Advice)" }
                     @{ Key = $finding.Id; Label = $finding.FixLabel; Description = $description; Selected = [bool]$finding.Selected }
                 }
@@ -862,7 +839,7 @@ function Invoke-WinForgeCheckup {
                     $result = Invoke-WinForgeCheckupFix -Finding $finding
                 }
                 catch {
-                    $result = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.')
+                    $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_)
                     $result.Etapa = $finding.FixLabel
                 }
 
@@ -895,7 +872,7 @@ function Invoke-WinForgeCheckup {
                             if ($null -ne $now -and -not [bool]$now.Unread) {
                                 $diskFinding.Value = $now.Value
                                 $diskFinding.Data = $now.Data
-                                Write-WinForgeKeyValue -Label $now.Label -Value $now.Value -Level $now.Level
+                                Write-WinForgeKeyValue -Label $now.Label -Value (ConvertTo-WinForgeHeadline -Text $now.Value) -Level $now.Level
                                 if ($now.Level -eq "Ok") { $fixedIds += "disk" }
                             }
                         }
@@ -985,8 +962,8 @@ function Invoke-WinForgeCheckup {
     }
     catch {
         Write-Progress -Activity (Get-WinForgeText 'Verificando o PC') -Completed
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível verificar o PC: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível verificar o PC: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
         $final = Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'Não foi possível verificar o PC') -Note (Format-WinForgeReasonNote -Text $_.Exception.Message)
     }
 

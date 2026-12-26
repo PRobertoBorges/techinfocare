@@ -529,36 +529,43 @@ function Register-WinForgeScheduledMaintenance {
         return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador'))
     }
 
+    Suspend-WinForgeStop
+
     try {
-        $user = Get-WinForgeScheduleUser
+        try {
+            $user = Get-WinForgeScheduleUser
 
-        if ([string]::IsNullOrWhiteSpace($user)) {
-            throw (Get-WinForgeText 'Não foi possível descobrir qual usuário está usando o PC.')
+            if ([string]::IsNullOrWhiteSpace($user)) {
+                throw (Get-WinForgeText 'Não foi possível descobrir qual usuário está usando o PC.')
+            }
+
+            $command = Get-WinForgeScheduleCommand -Root $Root
+            $writers = @(Get-WinForgeScheduleUntrustedWriters -Root $command.WorkingDirectory -User $user)
+
+            if ($writers.Count -gt 0) {
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A pasta do WinForge ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}.' "$($command.WorkingDirectory)" "$(Join-WinForgeList -Items $writers)" "$user")
+                # Mover a pasta de agora não basta: ela leva junto as permissões de onde está.
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Extraia o WinForge de novo em Arquivos de Programas (C:\Program Files) e agende de lá.')
+                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a pasta do WinForge pode ser alterada por outras contas'))
+            }
+
+            $xml = New-WinForgeScheduleTaskXml -Executable $command.Executable -Arguments $command.Arguments -WorkingDirectory $command.WorkingDirectory -UserId $user -DayOfMonth $Day
+
+            [void](Invoke-WinForgeCimCommand -Name "Register-ScheduledTask" -Parameters @{ Xml = $xml; TaskPath = $script:WinForgeSchedulePath; TaskName = $script:WinForgeScheduleName; Force = $true })
+        }
+        catch {
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível criar a tarefa agendada: {0}' "$($_.Exception.Message)")
+            return (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
         }
 
-        $command = Get-WinForgeScheduleCommand -Root $Root
-        $writers = @(Get-WinForgeScheduleUntrustedWriters -Root $command.WorkingDirectory -User $user)
+        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Manutenção agendada para todo dia {0}, às {1}h, com a conta {2}.' "$Day" "$($script:WinForgeScheduleHour)" "$user")
 
-        if ($writers.Count -gt 0) {
-            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A pasta do WinForge ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}.' "$($command.WorkingDirectory)" "$(Join-WinForgeList -Items $writers)" "$user")
-            # Mover a pasta de agora não basta: ela leva junto as permissões de onde está.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Extraia o WinForge de novo em Arquivos de Programas (C:\Program Files) e agende de lá.')
-            return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a pasta do WinForge pode ser alterada por outras contas'))
-        }
-
-        $xml = New-WinForgeScheduleTaskXml -Executable $command.Executable -Arguments $command.Arguments -WorkingDirectory $command.WorkingDirectory -UserId $user -DayOfMonth $Day
-
-        [void](Invoke-WinForgeCimCommand -Name "Register-ScheduledTask" -Parameters @{ Xml = $xml; TaskPath = $script:WinForgeSchedulePath; TaskName = $script:WinForgeScheduleName; Force = $true })
+        $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'agendada para todo dia {0}, às {1}h' "$Day" "$($script:WinForgeScheduleHour)") -Data @{ Day = $Day }
+        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Manutenção agendada') -Text (Get-WinForgeText 'todo dia {0}, às {1}h' "$Day" "$($script:WinForgeScheduleHour)"))
     }
-    catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível criar a tarefa agendada: {0}' "$($_.Exception.Message)")
-        return (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
+    finally {
+        Resume-WinForgeStop
     }
-
-    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Manutenção agendada para todo dia {0}, às {1}h, com a conta {2}.' "$Day" "$($script:WinForgeScheduleHour)" "$user")
-
-    $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'agendada para todo dia {0}, às {1}h' "$Day" "$($script:WinForgeScheduleHour)") -Data @{ Day = $Day }
-    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Manutenção agendada') -Text (Get-WinForgeText 'todo dia {0}, às {1}h' "$Day" "$($script:WinForgeScheduleHour)"))
 
     return $result
 }
@@ -615,19 +622,26 @@ function Unregister-WinForgeScheduledMaintenance {
         return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o agendamento já não existia; nada roda sozinho'))
     }
 
+    Suspend-WinForgeStop
+
     try {
-        [void](Invoke-WinForgeCimCommand -Name "Unregister-ScheduledTask" -Parameters ($names + @{ Confirm = $false }))
-    }
-    catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível remover a tarefa agendada: {0}' "$($_.Exception.Message)")
-        return (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
-    }
+        try {
+            [void](Invoke-WinForgeCimCommand -Name "Unregister-ScheduledTask" -Parameters ($names + @{ Confirm = $false }))
+        }
+        catch {
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível remover a tarefa agendada: {0}' "$($_.Exception.Message)")
+            return (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
+        }
 
-    Remove-WinForgeScheduleFolder
-    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Manutenção agendada removida. Nada mais vai rodar sozinho.')
+        Remove-WinForgeScheduleFolder
+        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Manutenção agendada removida. Nada mais vai rodar sozinho.')
 
-    $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'agendamento removido; nada mais roda sozinho')
-    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Manutenção agendada') -Text (Get-WinForgeText 'removida; nada mais roda sozinho'))
+        $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'agendamento removido; nada mais roda sozinho')
+        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Manutenção agendada') -Text (Get-WinForgeText 'removida; nada mais roda sozinho'))
+    }
+    finally {
+        Resume-WinForgeStop
+    }
 
     return $result
 }
@@ -873,23 +887,23 @@ function Show-WinForgeScheduledMaintenance {
         $unknown = [bool]$status.QueryFailed
 
         if ($unknown) {
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tarefa mensal') -Value (Get-WinForgeText 'não foi possível consultar o Agendador de Tarefas') -Level Warn
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tarefa mensal') -Value (Get-WinForgeText 'Não foi possível consultar o Agendador de Tarefas') -Level Warn
         }
         elseif (-not $status.Installed) {
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tarefa mensal') -Value (Get-WinForgeText 'Não agendada')
+            Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Tarefa mensal') -Value (Get-WinForgeText 'Não agendada')
         }
         else {
             $when = $(if ($null -ne $status.Day) { (Get-WinForgeText 'todo dia {0}, às {1}h' "$($status.Day)" "$($script:WinForgeScheduleHour)") } else { (Get-WinForgeText 'mensal') })
             $state = $(if (-not $status.Enabled) { (Get-WinForgeText 'Desligada no Agendador de Tarefas ({0})' "$when") } elseif ($status.ScriptMissing) { (Get-WinForgeText 'Ativa, mas a tarefa não vai funcionar ({0})' "$when") } else { (Get-WinForgeText 'Ativa ({0})' "$when") })
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tarefa mensal') -Value $state -Level $(if (-not $status.Enabled -or $status.ScriptMissing) { "Warn" } else { "Normal" })
+            Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Tarefa mensal') -Value $state -Level $(if (-not $status.Enabled -or $status.ScriptMissing) { "Warn" } else { "Normal" })
 
             # Desligada, ela não roda: uma data de próxima execução prometeria o que não vai acontecer.
             if ($null -ne $status.NextRun -and $status.Enabled) {
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Próxima execução') -Value (Format-WinForgeDateTime -When $status.NextRun)
+                Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Próxima execução') -Value (Format-WinForgeDateTime -When $status.NextRun)
             }
 
             if ($status.OtherUser) {
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Conta') -Value $status.Owner
+                Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Conta') -Value $status.Owner
                 # O Windows guarda um agendamento só por PC: criar um aqui substitui o da outra conta, e remover tira o dela.
                 Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Este agendamento é da conta {0} e limpa os temporários dela: criar ou remover aqui mexe no dela.' "$($status.Owner)")
             }
@@ -1297,7 +1311,7 @@ function Read-WinForgeLimitedRunOutput {
     }
 
     $text = $State.Pending.ToString()
-    $cut = $(if ($Final) { $text.Length } else { $text.LastIndexOf("`n") })
+    $cut = $(if ($Final) { $text.Length } else { $text.LastIndexOf([char]"`n") })
 
     if ($cut -lt 0 -or $text.Length -eq 0) { return }
 
@@ -1306,7 +1320,7 @@ function Read-WinForgeLimitedRunOutput {
 
     # No fim, um texto que termina com a quebra de linha não tem uma linha vazia depois dela.
     $body = $text.Substring(0, $cut)
-    if ($Final -and $body.EndsWith("`n")) { $body = $body.Substring(0, $body.Length - 1) }
+    if ($Final -and $body.EndsWith("`n", [StringComparison]::Ordinal)) { $body = $body.Substring(0, $body.Length - 1) }
 
     foreach ($line in ($body -split "`n")) {
         $line = $line.TrimEnd("`r") -replace "`0", ""
@@ -1495,7 +1509,7 @@ function Invoke-WinForgeLimited {
             [void](Invoke-WinForgeCimCommand -Name "Start-ScheduledTask" -Parameters @{ TaskPath = $script:WinForgeSchedulePath; TaskName = $taskName })
         }
         catch {
-            $outcome.Reason = (Get-WinForgeText 'o Agendador de Tarefas não aceitou a tarefa: {0}' "$(([string]$_.Exception.Message).Trim().TrimEnd('.'))")
+            $outcome.Reason = (Get-WinForgeText 'o Agendador de Tarefas não aceitou a tarefa: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
             return $outcome
         }
 
@@ -1513,7 +1527,7 @@ function Invoke-WinForgeLimited {
                 if ($null -eq $text) {
                     $outcome.Reason = (Get-WinForgeText 'o resultado da execução não pôde ser conferido')
                 }
-                elseif ($text.StartsWith("!")) {
+                elseif ($text.StartsWith("!", [StringComparison]::Ordinal)) {
                     $outcome.Reason = (Get-WinForgeText 'o programa não abriu: {0}' "$($text.Substring(1).Trim().TrimEnd('.'))")
                 }
                 elseif ([int]::TryParse($text, [ref]$code)) {

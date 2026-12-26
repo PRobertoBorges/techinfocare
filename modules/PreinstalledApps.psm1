@@ -94,14 +94,14 @@ function Get-WinForgeInstalledAppCatalog {
     Description e FullNames (um por arquitetura instalada). Pacotes protegidos nunca entram. Sem conseguir listar os
     pacotes, lança o erro: "nenhum instalado" seria um palpite.
     #>
-    # Uma consulta só, filtrada aqui: perguntar ao Windows item por item levava uma consulta por aplicativo do catálogo.
-    $installed = @(Get-AppxPackage -ErrorAction Stop | Where-Object { $null -ne $_ -and -not (Test-WinForgeAppProtected -Package $_) })
+    # Uma consulta só, filtrada aqui: perguntar ao Windows item por item levaria uma consulta por aplicativo do catálogo.
+    $installed = @(Get-WinForgeAppxPackage | Where-Object { -not (Test-WinForgeAppProtected -Package $_) })
     $taken = @{}
     $found = @()
 
     foreach ($entry in @(Get-WinForgeAppCatalog)) {
         # Um pacote pertence a um item só (o primeiro que o alcança): remover um item nunca remove o pacote de outro.
-        $packages = @($installed | Where-Object { [string]$_.Name -like $entry.Pattern -and -not $taken.ContainsKey([string]$_.PackageFullName) })
+        $packages = @(foreach ($package in $installed) { if ([string]$package.Name -like $entry.Pattern -and -not $taken.ContainsKey([string]$package.PackageFullName)) { $package } })
 
         if ($packages.Count -eq 0) { continue }
 
@@ -170,7 +170,7 @@ function Get-WinForgeCheckedAppResults {
     $left = $null
 
     try {
-        $left = @(Get-AppxPackage -ErrorAction Stop | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_.Name })
+        $left = @(Get-WinForgeAppxPackage | ForEach-Object { [string]$_.Name })
     }
     catch {
         $left = $null
@@ -248,7 +248,8 @@ function Remove-WinForgePreinstalledApps {
         # Elevado com outra conta, os aplicativos removidos seriam os dessa conta, não os da pessoa logada.
         if (Test-WinForgeUserContextMismatch) {
             $interactiveUser = Get-WinForgeInteractiveUser
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta, não a de {0}. Abra-o sem trocar de conta.' "$interactiveUser")
+            $protection = Get-WinForgeAdministratorProtectionText -Advice
+            Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge está elevado com outra conta, não a de {0}. Abra-o sem trocar de conta.' "$interactiveUser") })
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta') -Title $title)
             return
         }
@@ -297,10 +298,12 @@ function Remove-WinForgePreinstalledApps {
 
         $results = @()
         $position = 0
-        $checked = $false
+        $changed = $null
 
         try {
             foreach ($app in $chosen) {
+                # O Windows termina a remoção que começou: o Parar vale entre um aplicativo e outro.
+                Suspend-WinForgeStop
                 $position++
                 Write-Progress -Activity (Get-WinForgeText 'Removendo aplicativos') -Status (Get-WinForgeText '{0} de {1}: {2}' "$position" "$($chosen.Count)" "$($app.Label)") -PercentComplete ([int](($position - 1) * 100 / $chosen.Count))
 
@@ -324,20 +327,22 @@ function Remove-WinForgePreinstalledApps {
                 $result = $(if ($null -ne $failure) { $failure } elseif ($absent -eq @($app.FullNames).Count) { New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'já não estava instalado') } else { New-WinForgeResult -Kind Ok })
                 $result.Etapa = $app.Label
                 $results += $result
+                Resume-WinForgeStop
             }
 
             # A conferência: um aplicativo só conta como removido quando sai da lista de pacotes do Windows
             # (Get-WinForgeCheckedAppResults).
             Write-Progress -Activity (Get-WinForgeText 'Removendo aplicativos') -Status (Get-WinForgeText 'conferindo o que saiu')
             $results = @(Get-WinForgeCheckedAppResults -Apps $chosen -Results $results)
-            $checked = $true
+            Suspend-WinForgeStop
         }
         finally {
             Write-Progress -Activity (Get-WinForgeText 'Removendo aplicativos') -Completed
 
-            # O Parar (ou um erro) no meio: os que o Windows já tinha removido entram no Histórico de mudanças, também os
-            # aposentados, que não voltam. Sem ele, a linha sai depois da conferência.
-            if (-not $checked) { [void](Add-WinForgeRemovedAppsChange -Apps $chosen -Results $results) }
+            # Depois da conferência ou com o Parar (ou um erro) no meio: os que o Windows removeu entram no Histórico de
+            # mudanças, que não promete a volta pela Store de um que a Microsoft aposentou.
+            $changed = Add-WinForgeRemovedAppsChange -Apps $chosen -Results $results
+            Resume-WinForgeStop
         }
 
         foreach ($result in $results) {
@@ -358,8 +363,6 @@ function Remove-WinForgePreinstalledApps {
         $failed = @($results | Where-Object { $_.Kind -eq "Failed" })
         $names = Join-WinForgeList -Items @($failed | ForEach-Object { [string]$_.Etapa })
 
-        # O Histórico não promete a volta pela Store de um aplicativo que a Microsoft aposentou (Add-WinForgeRemovedAppsChange).
-        $changed = Add-WinForgeRemovedAppsChange -Apps $chosen -Results $results
         $removed = @($changed.Removed)
         $back = @($changed.Back)
         $gone = @($changed.Gone)
@@ -394,8 +397,8 @@ function Remove-WinForgePreinstalledApps {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível remover os aplicativos: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível remover os aplicativos: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

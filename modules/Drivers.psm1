@@ -102,7 +102,7 @@ function Install-WinForgeDriverUpdates {
         Write-Host ""
 
         if ($optional.Count -gt 0) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Os opcionais vêm desmarcados: instale um deles só se o dispositivo estiver com problema.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Os opcionais vêm desmarcados: instale um deles só se o dispositivo estiver com problema.')
         }
 
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Se um driver novo der problema, volte ao anterior em Diagnóstico > Gerenciador de Dispositivos (no aparelho: Propriedades, Driver, Reverter driver).')
@@ -167,7 +167,7 @@ function Install-WinForgeDriverUpdates {
         $keepAwake = Set-WinForgeKeepAwake -Enabled $true
 
         try {
-            $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Criteria (Get-WinForgeDriverSearchCriteria)
+            $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Chosen $chosen -Drivers -Criteria (Get-WinForgeDriverSearchCriteria)
         }
         finally {
             if ($keepAwake) { [void](Set-WinForgeKeepAwake -Enabled $false) }
@@ -175,7 +175,7 @@ function Install-WinForgeDriverUpdates {
 
         Write-Host ""
 
-        # O mesmo desfecho das atualizações (Get-WinForgeUpdateRunResult): a tabela, o Histórico de mudanças e a faixa.
+        # O mesmo desfecho das atualizações (Get-WinForgeUpdateRunResult): a tabela e a faixa.
         $final = Get-WinForgeUpdateRunResult -Run $run -Chosen $chosen -Title $title -Drivers
         [void](Set-WinForgeInstallView -Result $final -One (Get-WinForgeText 'driver instalado') -Many (Get-WinForgeText 'drivers instalados') -Each (Get-WinForgeText 'cada um') -Partial (Get-WinForgeText '{0} de {1} drivers instalados') `
                 -None $(if ($chosen.Count -eq 1) { (Get-WinForgeText 'O driver não foi instalado') } else { (Get-WinForgeText 'Nenhum driver instalado') }) `
@@ -353,9 +353,9 @@ function Show-WinForgeVendorTools {
 
         $modelText = Get-WinForgeHardwareModelText -Hardware $hardware
 
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Fabricante do PC') -Value $(if (Test-WinForgeVendorText -Text $hardware.Manufacturer) { $hardware.Manufacturer } elseif (-not $systemRead) { (Get-WinForgeText 'não foi possível ler') } else { (Get-WinForgeText 'não informado') })
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Fabricante do PC') -Value $(if (Test-WinForgeVendorText -Text $hardware.Manufacturer) { $hardware.Manufacturer } elseif (-not $systemRead) { (Get-WinForgeText 'Não foi possível ler') } else { (Get-WinForgeText 'Não informado') })
         if ($modelText) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Modelo') -Value $modelText }
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Placa de vídeo') -Value $(if (@($hardware.Gpus).Count -gt 0) { Join-WinForgeList -Items @($hardware.Gpus) } elseif (-not $gpuRead) { (Get-WinForgeText 'não foi possível ler') } else { (Get-WinForgeText 'não informada') })
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Placa de vídeo') -Value $(if (@($hardware.Gpus).Count -gt 0) { Join-WinForgeList -Items @($hardware.Gpus) } elseif (-not $gpuRead) { (Get-WinForgeText 'Não foi possível ler') } else { (Get-WinForgeText 'Não informada') })
         Write-Host ""
 
         if ($unreadText) {
@@ -385,7 +385,7 @@ function Show-WinForgeVendorTools {
         Write-WinForgeSection -Title (Get-WinForgeText 'Recomendadas para este PC')
 
         foreach ($tool in $tools) {
-            Write-WinForgeKeyValue -Label $tool.Name -Value (Get-WinForgeText 'para {0}{1}' "$($tool.For)" "$(if ($tool.WingetId) { (Get-WinForgeText ' · instala pelo winget') } elseif ($tool.Store) { (Get-WinForgeText ' · na Microsoft Store') } else { (Get-WinForgeText ' · página oficial') })") -LabelWidth 34
+            Write-WinForgeKeyValue -Label $tool.Name -Value (Get-WinForgeText 'Para {0}{1}' "$($tool.For)" "$(if ($tool.WingetId) { (Get-WinForgeText ' · instala pelo winget') } elseif ($tool.Store) { (Get-WinForgeText ' · na Microsoft Store') } else { (Get-WinForgeText ' · página oficial') })") -LabelWidth 34
         }
 
         Write-Host ""
@@ -439,10 +439,10 @@ function Show-WinForgeVendorTools {
 
             # Pelo explorer.exe, que entrega a abertura ao Explorador da sessão: o navegador (ou a Store) abre sem o
             # Administrador da janela; aberto direto daqui, ele herdaria a elevação.
-            try { Start-Process -FilePath "explorer.exe" -ArgumentList "`"$($tool.Url)`"" -ErrorAction Stop } catch { $opened = $false }
+            try { Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$($tool.Url)`"" -ErrorAction Stop } catch { $opened = $false }
 
             # "Abrindo a página do NVIDIA App", e não "aberta", porque o Windows só recebeu o pedido. Target vem traduzido do
-            # catálogo: tirar o "Abrir " do rótulo do botão só funcionava em português.
+            # catálogo: tirar o "Abrir " do rótulo do botão só funcionaria em português.
             $target = [string]$tool.Target
 
             if ($opened -and $tool.Store) {
@@ -466,8 +466,8 @@ function Show-WinForgeVendorTools {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível concluir: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível concluir: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

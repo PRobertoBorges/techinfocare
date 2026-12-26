@@ -8,7 +8,7 @@
 
 function Get-WinForgeUptimeText {
     # Nullable: o CIM devolve $null quando não sabe a data do boot, e um parâmetro [datetime] comum transformaria isso
-    # em "0001-01-01" (ou recusaria o valor), o que gerava um tempo ligado absurdo ou derrubava o relatório.
+    # em "0001-01-01" (ou recusaria o valor), o que daria um tempo ligado absurdo ou derrubaria o relatório.
     param (
         [Nullable[datetime]]$LastBootTime
     )
@@ -138,7 +138,7 @@ function Get-WinForgeDiskSummary {
     # Só a consulta fica no try: uma falha na conta de uma unidade não pode virar "não foi possível detectar" para todas.
     try {
         $logicalDisks = @(
-            Get-CimInstance Win32_LogicalDisk -Filter "DriveType = 3" -OperationTimeoutSec 15 -ErrorAction Stop |
+            Read-WinForgeCim -ClassName Win32_LogicalDisk -Filter "DriveType = 3" |
             Sort-Object DeviceID
         )
     }
@@ -164,7 +164,7 @@ function Get-WinForgeDiskSummary {
     if ($diskNumberByLetter.Count -gt 0) {
         try {
             # MSFT_PhysicalDisk, o que o Get-PhysicalDisk devolve, mas com prazo (veja Get-WinForgeDiskHealth).
-            foreach ($physicalDisk in @(Get-CimInstance -Namespace "root/Microsoft/Windows/Storage" -ClassName "MSFT_PhysicalDisk" -OperationTimeoutSec 60 -ErrorAction Stop)) {
+            foreach ($physicalDisk in @(Read-WinForgeCim -Namespace "root/Microsoft/Windows/Storage" -ClassName "MSFT_PhysicalDisk" -TimeoutSeconds 60)) {
                 $physicalByNumber[[string]$physicalDisk.DeviceId] = $physicalDisk
             }
         }
@@ -346,7 +346,7 @@ function Get-WinForgeCimOrNull {
     )
 
     try {
-        return @(Get-CimInstance -ClassName $ClassName -OperationTimeoutSec 15 -ErrorAction Stop)
+        return @(Read-WinForgeCim -ClassName $ClassName)
     }
     catch {
         return @()
@@ -359,7 +359,7 @@ function Get-WinForgeSecureBootState {
     O estado do Secure Boot: "On", "Off", "Legacy" (o Windows iniciou no modo BIOS legado), "NoAdmin" (a consulta pediu
     Administrador) ou "Unknown". A tela (Get-WinForgeSecureBootText) e a auditoria de segurança partem daqui.
     O Registro (SecureBoot\State) é legível sem Administrador; Confirm-SecureBootUEFI fica de reserva e, sem
-    Administrador, recusa a consulta (acesso negado), o que antes aparecia como "não suportado" num PC com o Secure Boot
+    Administrador, recusa a consulta (acesso negado), o que não quer dizer "não suportado": o Secure Boot pode estar
     ligado. Num PC com BIOS legado (sem UEFI) o cmdlet responde que a plataforma não tem suporte.
     #>
     # O tipo de firmware vem antes: com o Windows iniciado no modo BIOS legado, o valor do Secure Boot pode existir (em 0)
@@ -389,6 +389,23 @@ function Get-WinForgeSecureBootState {
 }
 
 
+function Get-WinForgeSecureBootKeysState {
+    # Os certificados do Secure Boot: os de 2011 vencem em 2026, e o Windows Update os troca pelos de 2023. "Updated" (já
+    # trocados), "InProgress", "NotStarted", "Error" (a troca parou num erro, o UEFICA2023Error diferente de zero, e quase
+    # sempre espera uma atualização da BIOS) ou "" quando o Windows não diz (uma versão sem essa leitura): são os valores
+    # que a Microsoft manda consultar (KB 5068202).
+    $servicing = "HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing"
+    $state = [string](Get-WinForgeRegistryValueOrNull -Path $servicing -Name "UEFICA2023Status")
+
+    if ($state -in @("InProgress", "NotStarted")) {
+        $problem = [string](Get-WinForgeRegistryValueOrNull -Path $servicing -Name "UEFICA2023Error")
+        if ($problem -and $problem -ne "0") { return "Error" }
+    }
+
+    return $(if ($state -in @("Updated", "InProgress", "NotStarted")) { $state } else { "" })
+}
+
+
 function Get-WinForgeSecureBootText {
     # O estado do Secure Boot como a tela Sobre este PC o mostra (Get-WinForgeSecureBootState).
     switch (Get-WinForgeSecureBootState) {
@@ -410,7 +427,7 @@ function Get-WinForgeWindowsActivation {
     com chave, vale o ativado. A consulta leva alguns segundos: fica em Sobre este PC e no relatório, fora do Início.
     #>
     try {
-        $products = @(Get-CimInstance -ClassName "SoftwareLicensingProduct" -Filter "ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -OperationTimeoutSec 30 -ErrorAction Stop)
+        $products = @(Read-WinForgeCim -ClassName "SoftwareLicensingProduct" -Filter "ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -TimeoutSeconds 30)
     }
     catch {
         return "Unknown"
@@ -1099,7 +1116,7 @@ function Show-WinForgeStartupInfo {
                 }
             }
             catch {
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível pedir o reinício: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível pedir o reinício: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
             }
         }
     }
@@ -1114,12 +1131,11 @@ function Show-WinForgeStartupInfo {
 function Test-WinForgeStartupTargetMissing {
     <#
     Se um item de inicialização abre um arquivo que com certeza não existe mais (num disco fixo): aí nada abre com o
-    Windows, e o item não entra na lista (a Limpeza do registro remove as entradas Run quebradas). -Shortcut: Command é
-    um atalho (.lnk), e o que conta é o destino dele. Na dúvida (sem caminho completo, rede, pendrive, atalho sem destino
-    como os da Store e os anunciados do Windows Installer), o arquivo conta como existente. Também com as variáveis de
-    pastas do Windows levadas para outro lugar (Get-WinForgeRedirectedFolderVariables): o Windows já entrega o comando
-    com elas expandidas, e um item do próprio Windows (%windir%\System32\SecurityHealthSystray.exe) pareceria uma sobra
-    para tirar da chave Run de todos os usuários.
+    Windows, e o item não entra na lista. -Shortcut: Command é um atalho (.lnk), e o que conta é o destino dele. Na
+    dúvida (sem caminho completo, rede, pendrive, atalho sem destino como os da Store e os anunciados do Windows
+    Installer), o arquivo conta como existente. Também com as variáveis de pastas do Windows levadas para outro lugar
+    (Get-WinForgeRedirectedFolderVariables): o Windows já entrega o comando com elas expandidas, e um item do próprio
+    Windows (%windir%\System32\SecurityHealthSystray.exe) pareceria uma sobra para tirar da chave Run de todos os usuários.
     #>
     param (
         [AllowEmptyString()][string]$Command,
@@ -1138,8 +1154,7 @@ function Test-WinForgeStartupTargetMissing {
 
         if ([string]::IsNullOrWhiteSpace($target)) { return $false }
 
-        # -Wow64: um programa de 32 bits pode ter gravado o caminho de System32 que, para ele, é o SysWOW64.
-        if (-not (Test-WinForgeLocalPathMissing -Path $target -Wow64)) { return $false }
+        if (-not (Test-WinForgeLocalPathMissing -Path $target)) { return $false }
 
         # Só quando o arquivo parece faltar (os poucos casos), a conferência das variáveis: ela lê o registro.
         $redirected = @(Get-WinForgeRedirectedFolderVariables)
@@ -1192,7 +1207,7 @@ function Test-WinForgeStartupLauncherOrphan {
         if ((Get-WinForgeDriveType -Root $updater.Substring(0, 3)) -ne "Fixed") { return $false }
         if (-not (Test-Path -LiteralPath $updater -PathType Leaf)) { return $false }
 
-        $folder = $updater.Substring(0, $updater.LastIndexOf('\'))
+        $folder = $updater.Substring(0, $updater.LastIndexOf([char]'\'))
 
         if ($folder.Length -le 2) { return $false }
 
@@ -1345,20 +1360,34 @@ function Get-WinForgeStartupPackagedApps {
     #>
     $items = @()
     $startNames = $null
+    $installed = $null
 
     foreach ($state in @(Get-WinForgeStartupAppStates)) {
         if (@(0, 1, 2) -notcontains [int]$state.State) { continue }
 
         $family = [string]$state.Family
-        $cut = $family.LastIndexOf("_")
+        $cut = $family.LastIndexOf([char]"_")
 
         if ($cut -lt 1) { continue }
 
+        # Os aplicativos são lidos uma vez, na primeira tarefa que precisa deles, e procurados pela família.
+        if ($null -eq $installed) {
+            $installed = @{}
+
+            try {
+                foreach ($entry in @(Get-WinForgeAppxPackage)) {
+                    if (-not $installed.ContainsKey([string]$entry.PackageFamilyName)) { $installed[[string]$entry.PackageFamilyName] = $entry }
+                }
+            }
+            catch {
+                Write-Verbose "Aplicativos que abrem com o Windows: $($_.Exception.Message)"
+            }
+        }
+
+        if (-not $installed.ContainsKey($family)) { continue }
+
         try {
-            $package = @(Get-AppxPackage -Name $family.Substring(0, $cut) -ErrorAction Stop | Where-Object { $null -ne $_ -and [string]$_.PackageFamilyName -eq $family }) | Select-Object -First 1
-
-            if ($null -eq $package) { continue }
-
+            $package = $installed[$family]
             $manifest = Get-AppxPackageManifest -Package ([string]$package.PackageFullName) -ErrorAction Stop
         }
         catch {
@@ -1418,6 +1447,15 @@ function Get-WinForgeStartupPackagedApps {
 }
 
 
+function Test-WinForgeStartupApprovedOff {
+    # Se um valor de StartupApproved diz que o item está desativado: binário, com o primeiro byte ímpar. Um valor de outro
+    # tipo, deixado por outro programa, não diz nada: o item conta como ligado, como sem valor nenhum.
+    param ([AllowNull()]$Value)
+
+    return ($Value -is [byte[]] -and $Value.Length -gt 0 -and ($Value[0] -band 1) -eq 1)
+}
+
+
 function Get-WinForgeStartupItems {
     <#
     Os programas que abrem junto com o Windows, os mesmos do Gerenciador de Tarefas (Aplicativos de inicialização) e de
@@ -1457,11 +1495,7 @@ function Get-WinForgeStartupItems {
     $isDisabled = {
         param ($Approved, $Name)
 
-        if (-not $Approved.Contains($Name)) { return $false }
-
-        $bytes = @($Approved[$Name])
-
-        return ($bytes.Count -gt 0 -and ([int]$bytes[0] -band 1) -eq 1)
+        return ($Approved.Contains($Name) -and (Test-WinForgeStartupApprovedOff -Value $Approved[$Name]))
     }
 
     $registrySources = @(
@@ -1540,8 +1574,8 @@ function Get-WinForgePendingReboot {
     $reasons = @()
 
     # A manutenção dos componentes (CBS) esperando o reinício: as chaves dela e o pending.xml, a mesma leitura que segura o
-    # DISM e o SFC (Test-WinForgeServicingRebootPending). Com o pending.xml lido só lá, esta tela dizia "nenhum reinício
-    # pendente" enquanto o Reparo pedia para reiniciar antes de reparar.
+    # DISM e o SFC (Test-WinForgeServicingRebootPending). Com o pending.xml lido só lá, esta tela diria "nenhum reinício
+    # pendente" enquanto o Reparo pede para reiniciar antes de reparar.
     if (Test-WinForgeServicingRebootPending) {
         $reasons += [PSCustomObject]@{ Reason = (Get-WinForgeText 'Uma atualização do Windows termina de instalar no reinício'); Strong = $true }
     }
@@ -1694,7 +1728,7 @@ function Show-WinForgePendingReboot {
     $result = $null
 
     if ($reasons.Count -eq 0) {
-        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Nenhum reinício pendente foi detectado.')
+        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Nenhum reinício pendente foi detectado.')
         $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'nenhum reinício pendente')
     }
     else {
@@ -1715,7 +1749,7 @@ function Show-WinForgePendingReboot {
 
         # Os mesmos motivos já lidos acima: Test-WinForgePendingReboot leria o Registro de novo.
         if (@($reasons | Where-Object { $_.Strong }).Count -gt 0) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Reinicie o Windows antes de reparos, CHKDSK e instalações grandes.')
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Reinicie o Windows antes de reparos e instalações grandes.')
 
             # O ponto de atenção do Início e o aviso do monitor trazem a pessoa aqui: o que resolve é reiniciar, então a
             # tela oferece (com Não como padrão, e sem fechar nada à força), em vez de só explicar.
@@ -1728,7 +1762,7 @@ function Show-WinForgePendingReboot {
                 }
             }
             catch {
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível pedir o reinício: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível pedir o reinício: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
                 $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'reinício pendente; reinicie pelo menu Iniciar')
             }
         }
@@ -1875,19 +1909,19 @@ function Get-WinForgeDiskHealth {
     try {
         # Os discos físicos: as instâncias de MSFT_PhysicalDisk, as mesmas que o Get-PhysicalDisk devolve, lidas com prazo,
         # como as outras leituras do WMI. O Get-PhysicalDisk é um script do módulo de armazenamento sem prazo nem -AsJob, e
-        # um disco morrendo o deixava parado sem fim. Sem o módulo de armazenamento carregado, MediaType, BusType e
+        # um disco morrendo o deixa parado sem fim. Sem o módulo de armazenamento carregado, MediaType, BusType e
         # HealthStatus vêm como número: Get-WinForgeDiskTypeText e Get-WinForgeDiskHealthStatusText leem os dois jeitos.
-        $physicalDisks = @(Get-CimInstance -Namespace "root/Microsoft/Windows/Storage" -ClassName "MSFT_PhysicalDisk" -OperationTimeoutSec 60 -ErrorAction Stop)
+        $physicalDisks = @(Read-WinForgeCim -Namespace "root/Microsoft/Windows/Storage" -ClassName "MSFT_PhysicalDisk" -TimeoutSeconds 60)
     }
     catch {
         return @()
     }
 
     # Na ordem do Gerenciamento de Disco (disco 0, 1, 2...): o Windows devolve os discos em qualquer ordem, e a tela
-    # mudava de uma vez para outra. Sem número, no fim.
+    # mudaria de uma vez para outra. Sem número, no fim.
     $physicalDisks = @($physicalDisks | Sort-Object -Property @{ Expression = { $number = 0; if ([int]::TryParse([string](Get-WinForgeJsonValue -Object $_ -Name "DeviceId" -Default ""), [ref]$number)) { $number } else { [int]::MaxValue } } })
 
-    # As letras de cada disco, numa consulta só (uma por disco custava uma ida ao serviço de armazenamento cada).
+    # As letras de cada disco, numa consulta só (uma por disco custaria uma ida ao serviço de armazenamento cada).
     $lettersByDisk = @{}
 
     # Com o serviço de armazenamento sem resposta (o prazo de uma leitura acabou), as outras leituras dele travariam igual,
@@ -2220,8 +2254,8 @@ function Get-WinForgeBatteryWmiReadings {
     $cycles = @()
 
     try {
-        $static = @(Get-CimInstance -Namespace "root\wmi" -ClassName "BatteryStaticData" -OperationTimeoutSec 15 -ErrorAction Stop)
-        $full = @(Get-CimInstance -Namespace "root\wmi" -ClassName "BatteryFullChargedCapacity" -OperationTimeoutSec 15 -ErrorAction Stop)
+        $static = @(Read-WinForgeCim -Namespace "root\wmi" -ClassName "BatteryStaticData")
+        $full = @(Read-WinForgeCim -Namespace "root\wmi" -ClassName "BatteryFullChargedCapacity")
         $cycles = @(Get-CimInstance -Namespace "root\wmi" -ClassName "BatteryCycleCount" -OperationTimeoutSec 15 -ErrorAction SilentlyContinue)
     }
     catch {
@@ -2329,7 +2363,7 @@ function Get-WinForgeBatteryState {
     # duas e a situação é a de quem trabalha: carregando ou usando a bateria vence "na tomada". State é o texto e Code a
     # situação para comparar (Charging, Battery, AC ou ""), que não depende do idioma. Falha na consulta = $null.
     try {
-        $batteries = @(Get-CimInstance -ClassName "Win32_Battery" -OperationTimeoutSec 15 -ErrorAction Stop | Where-Object { $null -ne $_ })
+        $batteries = @(Read-WinForgeCim -ClassName "Win32_Battery" | Where-Object { $null -ne $_ })
     }
     catch {
         return $null
@@ -2356,8 +2390,8 @@ function Get-WinForgeBatteryState {
         try {
             $remaining = [double]0
             $full = [double]0
-            foreach ($item in @(Get-CimInstance -Namespace "root\wmi" -ClassName "BatteryStatus" -OperationTimeoutSec 15 -ErrorAction Stop)) { $remaining += [double](Get-WinForgeJsonValue -Object $item -Name "RemainingCapacity" -Default 0) }
-            foreach ($item in @(Get-CimInstance -Namespace "root\wmi" -ClassName "BatteryFullChargedCapacity" -OperationTimeoutSec 15 -ErrorAction Stop)) { $full += [double](Get-WinForgeJsonValue -Object $item -Name "FullChargedCapacity" -Default 0) }
+            foreach ($item in @(Read-WinForgeCim -Namespace "root\wmi" -ClassName "BatteryStatus")) { $remaining += [double](Get-WinForgeJsonValue -Object $item -Name "RemainingCapacity" -Default 0) }
+            foreach ($item in @(Read-WinForgeCim -Namespace "root\wmi" -ClassName "BatteryFullChargedCapacity")) { $full += [double](Get-WinForgeJsonValue -Object $item -Name "FullChargedCapacity" -Default 0) }
 
             if ($remaining -ge 0 -and $full -gt 0 -and $remaining -le $full * 1.05) {
                 $charge = [int][math]::Min(100, [math]::Round(($remaining / $full) * 100))
@@ -2496,15 +2530,15 @@ function Get-WinForgeEventHint {
         "disk|11"                                     { return (Get-WinForgeText 'Falha na ligação com o disco (cabo ou controladora). Veja Diagnóstico > Saúde dos discos.') }
         "disk|51"                                     { return (Get-WinForgeText 'O disco demorou a responder. Veja Diagnóstico > Saúde dos discos.') }
         "disk|153"                                    { return (Get-WinForgeText 'O disco precisou repetir uma leitura. Veja Diagnóstico > Saúde dos discos.') }
-        "Ntfs|55"                                     { return (Get-WinForgeText 'Corrupção no sistema de arquivos: o Windows achou dados danificados no disco. Use Reparo > Verificar o sistema de arquivos (CHKDSK).') }
-        "Ntfs|98"                                     { return (Get-WinForgeText 'O Windows achou erro na organização do disco. Use Reparo > Verificar o sistema de arquivos (CHKDSK).') }
+        "Ntfs|55"                                     { return (Get-WinForgeText 'Corrupção no sistema de arquivos: o Windows achou dados danificados no disco. Use Reparo > Procurar erros no disco.') }
+        "Ntfs|98"                                     { return (Get-WinForgeText 'O Windows achou erro na organização do disco. Use Reparo > Procurar erros no disco.') }
         "Microsoft-Windows-WER-SystemErrorReporting|1001" { return (Get-WinForgeText 'Tela azul registrada (o Windows parou com um erro grave e reiniciou). A causa provável está em Diagnóstico > Telas azuis.') }
         "Display|4101"                                { return (Get-WinForgeText 'O driver de vídeo parou de responder e foi recuperado.') }
         "Service Control Manager|700?"                { return (Get-WinForgeText 'Falha ao iniciar um serviço do Windows.') }
         "Service Control Manager|7023"                { return (Get-WinForgeText 'Um serviço terminou com erro.') }
         "Service Control Manager|7031"                { return (Get-WinForgeText 'Um serviço terminou inesperadamente.') }
         "Service Control Manager|7034"                { return (Get-WinForgeText 'Um serviço terminou inesperadamente.') }
-        # Erros que quase todo PC registra e que, sem explicação, pareciam defeito: um componente do Windows que demorou
+        # Erros que quase todo PC registra e que, sem explicação, parecem defeito: um componente do Windows que demorou
         # a responder (DCOM), uma conexão segura recusada por um site ou serviço (Schannel) e uma atualização que falhou
         # (o Windows Update tenta de novo sozinho).
         "Microsoft-Windows-DistributedCOM|*"          { return (Get-WinForgeText 'Um componente do Windows (DCOM) não respondeu a tempo ou não pôde iniciar.') }
@@ -2683,7 +2717,7 @@ function Read-WinForgeEventRecords {
     falha de leitura é lançada.
 
     Com prazo (TimeoutSeconds, para a leitura inteira; 30 segundos): o ReadEvent sem prazo espera o serviço de log sem
-    fim (o EvtNext com INFINITE), e um log com defeito deixava a tela, o relatório e o monitor parados. No prazo,
+    fim (o EvtNext com INFINITE), e um log com defeito deixaria a tela, o relatório e o monitor parados. No prazo,
     TimeoutException.
     #>
     param (
@@ -2694,8 +2728,8 @@ function Read-WinForgeEventRecords {
         [int]$TimeoutSeconds = $script:WinForgeEventLogTimeoutSec
     )
 
-    $limit = [TimeSpan]::FromSeconds([Math]::Max(1, $TimeoutSeconds))
-    $late = { New-Object System.TimeoutException (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$([int]$limit.TotalSeconds)") }
+    $limit = [TimeSpan]::FromSeconds([Math]::Max(1, (Get-WinForgeReadTimeout -Seconds $TimeoutSeconds)))
+    $late = { Add-WinForgeSilentRead -Waited $limit.TotalSeconds; New-Object System.TimeoutException (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$([int]$limit.TotalSeconds)") }
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     $reader = New-WinForgeEventLogReader -LogName $LogName -XPath $XPath
     $events = New-Object System.Collections.Generic.List[object]
@@ -2731,8 +2765,8 @@ function Read-WinForgeEventRecords {
         $reader.Dispose()
     }
 
-    # Sem a vírgula: com ela, a lista chegava a quem chama como um item só (uma lista dentro da lista), e a tela
-    # contava um evento sem nome com o log vazio.
+    # Sem a vírgula: com ela, a lista chegaria a quem chama como um item só (uma lista dentro da lista), e a tela
+    # contaria um evento sem nome com o log vazio.
     return $events.ToArray()
 }
 
@@ -2765,7 +2799,7 @@ function Get-WinForgeRecentCriticalEvents {
 
     # Nível 1 = Crítico, 2 = Erro; timediff conta, em milissegundos, quanto tempo faz que o evento aconteceu. Do nível
     # Aviso (3), só os que dizem algo do hardware: o disco que repetiu ou não conseguiu paginar (51, 153) e o driver de
-    # vídeo que parou e voltou (4101). Sem eles, um disco começando a falhar passava por "nenhum evento".
+    # vídeo que parou e voltou (4101). Sem eles, um disco começando a falhar passaria por "nenhum evento".
     $window = [int64]([TimeSpan]::FromDays($Days).TotalMilliseconds)
     $warnings = "(Level=3 and ((Provider[@Name='disk'] and (EventID=51 or EventID=153)) or (Provider[@Name='Display'] and EventID=4101)))"
     $xpath = "*[System[((Level=1 or Level=2) or $warnings) and TimeCreated[timediff(@SystemTime) <= $window]]]"
@@ -3015,8 +3049,9 @@ function Get-WinForgeBlueScreens {
     As telas azuis dos últimos Days dias, da mais nova para a mais antiga: When, Code (número) e Info
     (Get-WinForgeBugCheckInfo). Vêm do registro que o Windows grava ao voltar de uma tela azul (WER, 1001) e, sem ele,
     do reinício inesperado com o código da tela azul (Kernel-Power 41). As duas leituras do mesmo travamento contam uma
-    vez: o 1001 sai depois do 41 daquele reinício e antes do próximo 41, com o mesmo código, mesmo que demore (dump
-    grande, PC lento, a pessoa demorando a entrar).
+    vez, com a data da primeira (o monitor pode ler entre as duas, e não avisa de novo quando a segunda chega): o 1001 sai
+    depois do 41 daquele reinício e antes do próximo 41, com o mesmo código, mesmo que demore (dump grande, PC lento, a
+    pessoa demorando a entrar).
     #>
     param ([int]$Days = 90)
 
@@ -3066,7 +3101,11 @@ function Get-WinForgeBlueScreens {
             }
         }
 
-        if ($match -ge 0) { [void]$used.Add($match) } else { $found += $boot }
+        if ($match -ge 0) {
+            [void]$used.Add($match)
+            if ($boot.When -lt $reports[$match].When) { $reports[$match].When = $boot.When }
+        }
+        else { $found += $boot }
     }
 
     return @($found | Sort-Object When -Descending | ForEach-Object { [PSCustomObject]@{ When = $_.When; Code = $_.Code; Info = (Get-WinForgeBugCheckInfo -Code $_.Code) } })
@@ -3100,7 +3139,7 @@ function Show-WinForgeBlueScreens {
         Write-Host ""
 
         if ($screens.Count -eq 0) {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Nenhuma tela azul nos últimos 90 dias.')
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Nenhuma tela azul nos últimos 90 dias.')
             $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'nenhuma tela azul em 90 dias') -Title $title) `
                 -Headline (Get-WinForgeText 'Nenhuma tela azul em 90 dias') -Note (Get-WinForgeText 'O Windows não registrou nenhuma parada com erro grave nesse período.')
         }
@@ -3200,12 +3239,12 @@ function Start-WinForgeMemoryTest {
         $last = $null
         try { $last = Get-WinForgeMemoryTestResult } catch { $last = $null }
 
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O Diagnóstico de Memória do Windows testa a memória (RAM) no reinício: leva uns 15 minutos, e o PC volta sozinho para o Windows no fim. O WinForge lê o resultado depois.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O Diagnóstico de Memória do Windows testa a memória (RAM) no reinício: leva uns 15 minutos, e o PC volta sozinho para o Windows no fim. O WinForge lê o resultado depois.')
         Write-Host ""
 
         if ($null -ne $last) {
             Write-WinForgeKeyValue -Label (Get-WinForgeText 'Último teste') -Value (Format-WinForgeDateTime -When $last.When)
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Resultado') -Value $(if ($last.Errors) { (Get-WinForgeText 'encontrou erros na memória') } else { (Get-WinForgeText 'nenhum erro') }) -Level $(if ($last.Errors) { "Bad" } else { "Ok" })
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Resultado') -Value $(if ($last.Errors) { (Get-WinForgeText 'Encontrou erros na memória') } else { (Get-WinForgeText 'Nenhum erro') }) -Level $(if ($last.Errors) { "Bad" } else { "Ok" })
             Write-Host ""
 
             if ($last.Errors) {
@@ -3252,8 +3291,8 @@ function Start-WinForgeMemoryTest {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível abrir o teste de memória: {0}' "$(([string]$_.Exception.Message).TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail ([string]$_.Exception.Message).TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível abrir o teste de memória: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

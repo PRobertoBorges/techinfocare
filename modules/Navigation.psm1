@@ -4,13 +4,16 @@
 # Navegação: a única tabela com as páginas e ações do WinForge. A barra lateral da janela e os menus do console
 # leem daqui, então a ordem e os nomes nunca ficam diferentes entre as duas interfaces.
 #
-# Ordem das páginas: primeiro o caminho guiado (Manutenção); depois as ferramentas manuais na sequência natural de
-# quem cuida de um PC: olhar o estado, limpar, consertar, atualizar, instalar programas, conferir a rede e, por fim,
-# personalizar. A página do próprio WinForge fica no rodapé da barra lateral (Placement = Footer).
+# Ordem das páginas: as interfaces mostram as páginas em grupos (Get-WinForgeNavGroups, no fim da tabela). A ordem desta
+# tabela vale para os empates da busca: primeiro o caminho guiado (Manutenção), depois olhar o estado, limpar, consertar,
+# atualizar, instalar programas, conferir a rede e, por fim, personalizar. A página do próprio WinForge fica no rodapé da
+# barra lateral (Placement = Footer).
 #
-# Nomes: o rótulo de uma ação é o mesmo texto do título que ela mostra ao abrir (um teste confere), para que o botão
+# Nomes: o rótulo de uma ação é o mesmo texto do título que ela mostra ao abrir (os dois mudam juntos), para que o botão
 # clicado e a tela aberta nunca tenham nomes diferentes. Ações usam verbo no infinitivo; telas de consulta usam o
 # nome do que mostram; atalhos para o Windows usam o nome do painel e a descrição começa com "Abre".
+# As siglas das ferramentas (DISM, SFC, CHKDSK, winget...) ficam no Detail e nas Keywords, e não no nome: a dica as mostra e a
+# busca as acha. Ao trocar um nome, o de antes entra nas Keywords.
 # Dentro de cada página a ordem vai do mais seguro (só olhar) ao que mexe mais fundo no sistema.
 
 $script:WinForgeNavigation = $null
@@ -128,8 +131,8 @@ function Get-WinForgeNavigation {
 
     $pages += New-WinForgeNavPage -Id "diagnostics" -Title (Get-WinForgeText 'Diagnóstico') -Summary (Get-WinForgeText 'Veja como o PC está antes de mexer em qualquer coisa.') -Items @(
         (New-WinForgeNavItem -Id "diagnostics.about" -Label (Get-WinForgeText 'Sobre este PC') -ButtonText (Get-WinForgeText 'Ver detalhes') -Group (Get-WinForgeText 'Visão geral') -Accent `
-            -Keywords (Get-WinForgeText 'cpu ram processador memória gpu placa de vídeo hardware especificações configuração xmp winver') `
-            -Description (Get-WinForgeText 'Windows, processador, memória, vídeo, discos e Secure Boot') -Detail (Get-WinForgeText 'Windows, processador, memória, placa de vídeo, discos e Secure Boot') -Command "Show-WinForgeSystemInfo"),
+            -Keywords (Get-WinForgeText 'qual é o meu windows ver a memória do pc cpu ram processador memória gpu placa de vídeo hardware especificações configuração xmp winver') `
+            -Description (Get-WinForgeText 'Windows, processador, memória, vídeo e discos') -Detail (Get-WinForgeText 'Windows, processador, memória, placa de vídeo, discos e Secure Boot') -Command "Show-WinForgeSystemInfo"),
         (New-WinForgeNavItem -Id "diagnostics.windows-support" -Label (Get-WinForgeText 'Suporte do Windows') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'fim do suporte windows 10 windows 11 atualizações de segurança esu requisitos tpm compatível upgrade versão 24h2 25h2') `
             -Description (Get-WinForgeText 'Até quando há atualizações e se dá para ir ao Windows 11') -Detail (Get-WinForgeText 'Até quando este Windows recebe atualizações de segurança e se o PC pode ir para o Windows 11') -Command "Show-WinForgeWindowsSupport"),
@@ -152,7 +155,7 @@ function Get-WinForgeNavigation {
             -Keywords (Get-WinForgeText 'ram memória mdsched pente defeito tela azul memtest teste') `
             -Description (Get-WinForgeText 'Testa a memória (RAM) no próximo reinício') -Detail (Get-WinForgeText 'Testa a memória (RAM) no próximo reinício; o resultado aparece depois') -Command "Start-WinForgeMemoryTest"),
         (New-WinForgeNavItem -Id "diagnostics.events" -Label (Get-WinForgeText 'Eventos críticos (7 dias)') -Group (Get-WinForgeText 'Funcionamento do Windows') `
-            -Keywords (Get-WinForgeText 'erro tela azul preta travou travando travamento queda de energia falha log reiniciando reiniciou reinício inesperado desligando desligou visualizador de eventos eventvwr') `
+            -Keywords (Get-WinForgeText 'erro tela azul preta travou travando travamento queda de energia falha log reiniciando reiniciou reinício inesperado desliga sozinho desligando desligou visualizador de eventos eventvwr') `
             -Description (Get-WinForgeText 'Quedas de energia, tela azul, erros de disco e de hardware') -Command "Show-WinForgeCriticalEvents"),
         (New-WinForgeNavItem -Id "diagnostics.blue-screens" -Label (Get-WinForgeText 'Telas azuis') -Group (Get-WinForgeText 'Funcionamento do Windows') `
             -Keywords (Get-WinForgeText 'tela azul tela preta bsod bugcheck stop code erro travou reiniciou reiniciando reinicia sozinho reinício inesperado minidump') `
@@ -174,15 +177,15 @@ function Get-WinForgeNavigation {
     $pages += New-WinForgeNavPage -Id "security" -Title (Get-WinForgeText 'Segurança') -Summary (Get-WinForgeText 'Veja se o PC está protegido e rode a verificação do Windows.') -Items @(
         (New-WinForgeNavItem -Id "security.status" -Label (Get-WinForgeText 'Estado da proteção') -ButtonText (Get-WinForgeText 'Ver a proteção') -Group (Get-WinForgeText 'Proteção') -Accent `
             -Keywords (Get-WinForgeText 'vírus malware defender firewall antivírus proteção ameaça') `
-            -Description (Get-WinForgeText 'Antivírus, assinaturas, firewall e ameaças ativas') -Detail (Get-WinForgeText 'Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas') -Command "Show-WinForgeSecurityStatus"),
+            -Description (Get-WinForgeText 'Antivírus, firewall e ameaças ativas') -Detail (Get-WinForgeText 'Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas') -Command "Show-WinForgeSecurityStatus"),
         (New-WinForgeNavItem -Id "security.audit" -Label (Get-WinForgeText 'Auditoria de segurança') -Group (Get-WinForgeText 'Proteção') `
             -Description (Get-WinForgeText 'Senhas, acesso remoto, criptografia e mais, com uma nota') -Detail (Get-WinForgeText 'Além do antivírus e do firewall, confere senhas, acesso remoto e criptografia, e dá uma nota') -Command "Show-WinForgeSecurityAudit" `
             -Keywords (Get-WinForgeText 'nota uac smartscreen bitlocker criptografia secure boot remota rdp convidado senha entrada automática exclusões exceções')),
         (New-WinForgeNavItem -Id "security.bitlocker-key" -Label (Get-WinForgeText 'Chave de recuperação do BitLocker') -Group (Get-WinForgeText 'Proteção') -Admin `
             -Keywords (Get-WinForgeText 'bitlocker chave recuperação criptografia bloqueado recovery key 48 números') `
             -Description (Get-WinForgeText 'Se o disco está criptografado; guarda a chave fora do PC') -Detail (Get-WinForgeText 'Mostra se o disco está criptografado e guarda uma cópia da chave fora do PC') -Command "Show-WinForgeBitLockerKey"),
-        (New-WinForgeNavItem -Id "security.signatures" -Label (Get-WinForgeText 'Atualizar assinaturas do antivírus') -Group (Get-WinForgeText 'Proteção') -Admin `
-            -Keywords (Get-WinForgeText 'vírus malware definições atualizar defender') `
+        (New-WinForgeNavItem -Id "security.signatures" -Label (Get-WinForgeText 'Atualizar o antivírus') -Group (Get-WinForgeText 'Proteção') -Admin `
+            -Keywords (Get-WinForgeText 'atualizar assinaturas do antivírus vírus malware definições atualizar defender') `
             -Description (Get-WinForgeText 'Baixa a lista mais nova de vírus do Windows Defender') -Detail (Get-WinForgeText 'Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas)') -Command "Update-WinForgeDefenderSignatures"),
         (New-WinForgeNavItem -Id "security.scan" -Label (Get-WinForgeText 'Verificar vírus') -Group (Get-WinForgeText 'Procurar ameaças') -Admin `
             -Keywords (Get-WinForgeText 'vírus antivírus malware ransomware trojan scan escanear examinar varredura assinaturas um clique verificação rápida') `
@@ -200,16 +203,16 @@ function Get-WinForgeNavigation {
 
     $pages += New-WinForgeNavPage -Id "cleanup" -Title (Get-WinForgeText 'Limpeza') -Summary (Get-WinForgeText 'Libere espaço, do mais seguro ao mais profundo.') -Items @(
         (New-WinForgeNavItem -Id "cleanup.quick" -Label (Get-WinForgeText 'Limpeza rápida') -ButtonText (Get-WinForgeText 'Limpar agora') -Group (Get-WinForgeText 'Liberar espaço') -Admin -Accent `
-            -Keywords (Get-WinForgeText 'limpar liberar espaço sem espaço lixo lento temp tmp temporários arquivos apagar limpeza de disco clean cleanup cleaner disk cleanmgr') `
+            -Keywords (Get-WinForgeText 'limpar o computador limpar o pc liberar espaço sem espaço pouco espaço lixo lento temp tmp temporários arquivos apagar limpeza de disco clean cleanup cleaner disk cleanmgr') `
             -Description (Get-WinForgeText 'Temporários do usuário e do Windows, e a Lixeira se quiser') -Detail (Get-WinForgeText 'Temporários do usuário e do Windows e, se você quiser, a Lixeira') -Command "Invoke-WinForgeQuickCleanup"),
         (New-WinForgeNavItem -Id "cleanup.space" -Label (Get-WinForgeText 'Analisar uso de espaço') -Group (Get-WinForgeText 'Liberar espaço') `
-            -Keywords (Get-WinForgeText 'disco cheio o que ocupa espaço maiores pastas tamanho armazenamento ocupa windows.old hiberfil hibernação pagefile memória virtual swapfile') `
+            -Keywords (Get-WinForgeText 'disco cheio hd cheio o que ocupa espaço maiores pastas tamanho armazenamento ocupa windows.old hiberfil hibernação pagefile memória virtual swapfile') `
             -Description (Get-WinForgeText 'O que ocupa o disco e quanto a limpeza libera') -Detail (Get-WinForgeText 'Mostra o que a limpeza libera, as maiores pastas do perfil e os arquivos grandes do sistema') -Command "Show-WinForgeSpaceAnalysis"),
         (New-WinForgeNavItem -Id "cleanup.custom" -Label (Get-WinForgeText 'Limpeza personalizada') -Group (Get-WinForgeText 'Liberar espaço') -Admin `
             -Keywords (Get-WinForgeText 'escolher lista tamanhos temporários do usuário temporários do windows cache navegador relatórios de erro otimização de entrega delivery optimization despejo memória dump') `
             -Description (Get-WinForgeText 'Escolha item por item, vendo o tamanho de cada um') -Detail (Get-WinForgeText 'Você marca numa lista, com o tamanho de cada item: temporários, caches, despejos de falhas, Lixeira') -Command "Invoke-WinForgeCustomCleanup"),
         (New-WinForgeNavItem -Id "cleanup.recycle-bin" -Label (Get-WinForgeText 'Esvaziar a Lixeira') -Group (Get-WinForgeText 'Liberar espaço') `
-            -Keywords (Get-WinForgeText 'lixo excluídos apagados') `
+            -Keywords (Get-WinForgeText 'limpar a lixeira lixo excluídos apagados') `
             -Description (Get-WinForgeText 'Apaga de vez o que está na Lixeira, em todas as unidades') -Detail (Get-WinForgeText 'Remove em definitivo o que está na Lixeira, de todas as unidades') -Command "Clear-WinForgeRecycleBin"),
         (New-WinForgeNavItem -Id "cleanup.downloads" -Label (Get-WinForgeText 'Limpar a pasta Downloads') -Group (Get-WinForgeText 'Liberar espaço') `
             -Keywords (Get-WinForgeText 'baixados arquivos antigos apagar excluir remover') `
@@ -226,12 +229,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "cleanup.leftovers" -Label (Get-WinForgeText 'Restos de programas desinstalados') -Group (Get-WinForgeText 'Arrumar o que sobrou') `
             -Keywords (Get-WinForgeText 'sobras resíduos desinstalado pastas vazias appdata program files revo') `
             -Description (Get-WinForgeText 'Pastas de programas que o WinForge desinstalou') -Detail (Get-WinForgeText 'Pastas que sobraram de programas desinstalados pelo WinForge; você escolhe o que vai para a Lixeira') -Command "Find-WinForgeProgramLeftovers"),
-        (New-WinForgeNavItem -Id "cleanup.registry" -Label (Get-WinForgeText 'Limpar o registro') -Group (Get-WinForgeText 'Avançado') `
-            -Keywords (Get-WinForgeText 'registro regedit chaves inválidas quebradas órfãs erros do registro limpador') `
-            -Description (Get-WinForgeText 'Só referências quebradas, com backup e desfazer') -Detail (Get-WinForgeText 'Só referências quebradas a programas e arquivos que não existem mais; com backup e desfazer') -Command "Invoke-WinForgeRegistryCleanup"),
-        (New-WinForgeNavItem -Id "cleanup.components" -Label (Get-WinForgeText 'Limpar componentes do Windows (WinSxS)') -Group (Get-WinForgeText 'Avançado') -Admin `
+        (New-WinForgeNavItem -Id "cleanup.components" -Label (Get-WinForgeText 'Limpar componentes do Windows') -Group (Get-WinForgeText 'Avançado') -Admin `
             -Keywords (Get-WinForgeText 'winsxs dism component store atualizações antigas espaço') `
-            -Description (Get-WinForgeText 'Versões antigas deixadas pelas atualizações (DISM)') -Detail (Get-WinForgeText 'Remove versões antigas de componentes substituídos por atualizações (DISM)') -Command "Invoke-WinForgeComponentCleanup"),
+            -Description (Get-WinForgeText 'Versões antigas que as atualizações deixaram') -Detail (Get-WinForgeText 'Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram') -Command "Invoke-WinForgeComponentCleanup"),
         (New-WinForgeNavItem -Id "cleanup.wipe-free" -Label (Get-WinForgeText 'Apagar o espaço livre') -Group (Get-WinForgeText 'Avançado') -Admin `
             -Keywords (Get-WinForgeText 'cipher apagar com segurança vender doar sobrescrever definitivo') `
             -Description (Get-WinForgeText 'Impede recuperar o que já foi apagado do disco') -Detail (Get-WinForgeText 'Sobrescreve o espaço livre do disco: o que já foi apagado não pode mais ser trazido de volta') -Command "Clear-WinForgeFreeSpace")
@@ -239,16 +239,13 @@ function Get-WinForgeNavigation {
 
     $pages += New-WinForgeNavPage -Id "performance" -Title (Get-WinForgeText 'Desempenho') -Summary (Get-WinForgeText 'Deixe o PC mais leve agora e veja o que está pesando.') -Items @(
         (New-WinForgeNavItem -Id "performance.boost" -Label (Get-WinForgeText 'Acelerar agora') -ButtonText (Get-WinForgeText 'Acelerar') -Group (Get-WinForgeText 'Deixar o PC mais leve') -Accent `
-            -Keywords (Get-WinForgeText 'lento lentidão travando turbo boost otimizar memória ram rápido pc') `
-            -Description (Get-WinForgeText 'Libera memória e apaga temporários; o efeito é passageiro') -Detail (Get-WinForgeText 'Libera memória e apaga os seus temporários, num clique; o efeito na memória é passageiro') -Command "Invoke-WinForgeBoost"),
+            -Keywords (Get-WinForgeText 'lento lentidão trava travando congela turbo boost otimizar rápido pc') `
+            -Description (Get-WinForgeText 'Apaga os temporários e mostra o que está pesando') -Detail (Get-WinForgeText 'Apaga os seus temporários e mostra os programas que mais pesam agora, num clique') -Command "Invoke-WinForgeBoost"),
         (New-WinForgeNavItem -Id "performance.processes" -Label (Get-WinForgeText 'Programas pesando agora') -Group (Get-WinForgeText 'Deixar o PC mais leve') `
-            -Keywords (Get-WinForgeText 'processos processo pesados pesado cpu processador memória ram travando lento fechar encerrar uso alto disco 100% esquentando quente temperatura superaquecendo superaquecimento ventoinha cooler barulho') `
+            -Keywords (Get-WinForgeText 'processos processo pesados pesado cpu processador memória ram cheia liberar limpar otimizar memória travando lento fechar encerrar uso alto disco 100% esquentando quente temperatura superaquecendo superaquecimento ventoinha cooler barulho') `
             -Description (Get-WinForgeText 'O que mais usa processador e memória agora') -Detail (Get-WinForgeText 'O que mais usa o processador e a memória neste momento; você pode fechar o que quiser') -Command "Show-WinForgeHeavyProcesses"),
-        (New-WinForgeNavItem -Id "performance.memory" -Label (Get-WinForgeText 'Liberar memória') -Group (Get-WinForgeText 'Deixar o PC mais leve') `
-            -Keywords (Get-WinForgeText 'ram memória cheia otimizar limpar memória') `
-            -Description (Get-WinForgeText 'Tira da memória o que os programas abertos ocupam') -Detail (Get-WinForgeText 'Tira da memória o que os programas abertos ocupam; ajuda antes de abrir algo pesado') -Command "Invoke-WinForgeMemoryOptimization"),
         (New-WinForgeNavItem -Id "performance.startup" -Label (Get-WinForgeText 'Gerenciar inicialização') -Group (Get-WinForgeText 'Para o PC continuar leve') `
-            -Keywords (Get-WinForgeText 'programas iniciam abrem junto boot demora msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows') `
+            -Keywords (Get-WinForgeText 'programas que abrem sozinhos iniciam abrem junto boot demora para ligar msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows') `
             -Description (Get-WinForgeText 'O que abre junto com o Windows; desligue o que não precisa') -Detail (Get-WinForgeText 'O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início') -Command "Set-WinForgeStartupItems"),
         (New-WinForgeNavItem -Id "performance.task-manager" -Label (Get-WinForgeText 'Gerenciador de Tarefas') -Group (Get-WinForgeText 'Para o PC continuar leve') `
             -Keywords (Get-WinForgeText 'taskmgr task manager ctrl shift esc processos desempenho') `
@@ -256,27 +253,27 @@ function Get-WinForgeNavigation {
     )
 
     $pages += New-WinForgeNavPage -Id "repair" -Title (Get-WinForgeText 'Reparo') -Summary (Get-WinForgeText 'Conserte o Windows, o disco, os dispositivos e a impressão.') -Items @(
-        (New-WinForgeNavItem -Id "repair.dism-sfc" -Label (Get-WinForgeText 'Reparar o Windows (DISM + SFC)') -ButtonText (Get-WinForgeText 'Reparar') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin -Accent `
-            -Keywords (Get-WinForgeText 'corrigir consertar arquivos corrompidos corrupção erro windows travando instável tela azul') `
-            -Description (Get-WinForgeText 'Conserta arquivos do Windows; leva de 20 a 60 minutos') -Detail (Get-WinForgeText 'Conserta arquivos danificados do Windows; costuma levar de 20 a 60 minutos e não apaga nada seu') -Command "Invoke-WinForgeDismAndSfc"),
-        (New-WinForgeNavItem -Id "repair.dism" -Label (Get-WinForgeText 'Reparar imagem e componentes (DISM)') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin `
-            -Keywords (Get-WinForgeText 'imagem corrompida componente store restorehealth cleanup-image update com erro atualização falhando travado travada falhou') `
-            -Description (Get-WinForgeText 'Restaura a base do Windows pela internet; 10 a 30 minutos') -Detail (Get-WinForgeText 'Restaura os arquivos-base do Windows pela internet (Windows Update); leva de 10 a 30 minutos') -Command "Invoke-WinForgeDism"),
-        (New-WinForgeNavItem -Id "repair.sfc" -Label (Get-WinForgeText 'Verificar arquivos do sistema (SFC)') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin `
-            -Keywords (Get-WinForgeText 'scannow corrompidos arquivos protegidos integridade verificar integridade cbs') `
-            -Description (Get-WinForgeText 'Confere e conserta os arquivos protegidos; 5 a 20 minutos') -Detail (Get-WinForgeText 'Confere os arquivos protegidos do Windows e conserta os danificados; leva de 5 a 20 minutos') -Command "Invoke-WinForgeSfc"),
-        (New-WinForgeNavItem -Id "repair.chkdsk" -Label (Get-WinForgeText 'Verificar o sistema de arquivos (CHKDSK)') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
-            -Keywords (Get-WinForgeText 'disco erros setores defeituosos bad sector verificar hd com problema ntfs fsutil disco corrompido') `
-            -Description (Get-WinForgeText 'Procura erros no disco sem reiniciar') -Detail (Get-WinForgeText 'Procura erros no disco sem reiniciar; se precisar de reparo na reinicialização, pergunta antes') -Command "Start-WinForgeChkdsk"),
-        (New-WinForgeNavItem -Id "repair.optimize" -Label (Get-WinForgeText 'Otimizar a unidade do sistema') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
-            -Keywords (Get-WinForgeText 'trim ssd desfragmentar desfragmentação hdd defrag disco lento') `
+        (New-WinForgeNavItem -Id "repair.dism-sfc" -Label (Get-WinForgeText 'Reparar o Windows') -ButtonText (Get-WinForgeText 'Reparar') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin -Accent `
+            -Keywords (Get-WinForgeText 'dism sfc corrigir consertar arquivos corrompidos corrupção erro windows travando instável tela azul') `
+            -Description (Get-WinForgeText 'Conserta arquivos do Windows; leva de 20 a 60 minutos') -Detail (Get-WinForgeText 'Conserta arquivos danificados do Windows (com o DISM e o SFC); costuma levar de 20 a 60 minutos e não apaga nada seu') -Command "Invoke-WinForgeDismAndSfc"),
+        (New-WinForgeNavItem -Id "repair.dism" -Label (Get-WinForgeText 'Reparar os componentes do Windows') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin `
+            -Keywords (Get-WinForgeText 'dism reparar imagem e componentes corrompida componente store restorehealth cleanup-image update com erro atualização falhando travado travada falhou') `
+            -Description (Get-WinForgeText 'Restaura a base do Windows pela internet; 10 a 30 minutos') -Detail (Get-WinForgeText 'Restaura os arquivos-base do Windows pela internet (o DISM, com o Windows Update); leva de 10 a 30 minutos') -Command "Invoke-WinForgeDism"),
+        (New-WinForgeNavItem -Id "repair.sfc" -Label (Get-WinForgeText 'Verificar os arquivos do Windows') -Group (Get-WinForgeText 'Arquivos do Windows') -Admin `
+            -Keywords (Get-WinForgeText 'sfc scannow arquivos do sistema corrompidos arquivos protegidos integridade verificar integridade cbs') `
+            -Description (Get-WinForgeText 'Confere e conserta os arquivos protegidos; 5 a 20 minutos') -Detail (Get-WinForgeText 'Confere os arquivos protegidos do Windows e conserta os danificados (o SFC); leva de 5 a 20 minutos') -Command "Invoke-WinForgeSfc"),
+        (New-WinForgeNavItem -Id "repair.chkdsk" -Label (Get-WinForgeText 'Procurar erros no disco') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
+            -Keywords (Get-WinForgeText 'chkdsk verificar o sistema de arquivos erros setores defeituosos bad sector verificar hd com problema ntfs fsutil disco corrompido') `
+            -Description (Get-WinForgeText 'Confere a organização dos arquivos, sem reiniciar o PC') -Detail (Get-WinForgeText 'Confere o sistema de arquivos sem reiniciar (o CHKDSK); se o reparo precisar de um reinício, pergunta antes') -Command "Start-WinForgeChkdsk"),
+        (New-WinForgeNavItem -Id "repair.optimize" -Label (Get-WinForgeText 'Otimizar o disco do sistema') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
+            -Keywords (Get-WinForgeText 'trim ssd desfragmentar desfragmentação hdd defrag otimizar a unidade do sistema disco lento') `
             -Description (Get-WinForgeText 'O que o Windows já faz toda semana, feito agora') -Detail (Get-WinForgeText 'O que o Windows já faz sozinho toda semana (o TRIM num SSD, desfragmentar num HD), feito agora') -Command "Start-WinForgeDriveOptimization"),
         (New-WinForgeNavItem -Id "repair.device-scan" -Label (Get-WinForgeText 'Detectar dispositivos e drivers') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
             -Keywords (Get-WinForgeText 'driver drivers hardware novo pnp pnputil usb não reconhecido dispositivo não reconhecido') `
             -Description (Get-WinForgeText 'Procura hardware novo e instala os drivers disponíveis') -Detail (Get-WinForgeText 'Procura hardware novo e instala os drivers que já estejam disponíveis') -Command "Invoke-WinForgeDeviceScan"),
         (New-WinForgeNavItem -Id "repair.print-queue" -Label (Get-WinForgeText 'Destravar a impressão') -Group (Get-WinForgeText 'Disco e dispositivos') -Admin `
-            -Keywords (Get-WinForgeText 'impressora não imprime fila de impressão travada presa documento preso cancelar impressão spooler spool') `
-            -Description (Get-WinForgeText 'Reinicia o Spooler de Impressão; apagar a fila é escolha sua') -Detail (Get-WinForgeText 'Para a impressora que não imprime: reinicia o Spooler de Impressão e, se você escolher, esvazia a fila') -Command "Reset-WinForgePrintQueue"),
+            -Keywords (Get-WinForgeText 'impressora não imprime impressora não funciona impressora parada fila de impressão travada presa documento preso cancelar impressão spooler spool') `
+            -Description (Get-WinForgeText 'Reinicia o serviço de impressão; apagar a fila é escolha sua') -Detail (Get-WinForgeText 'Para a impressora que não imprime: reinicia o serviço de impressão (o Spooler) e, se você escolher, esvazia a fila') -Command "Reset-WinForgePrintQueue"),
         (New-WinForgeNavItem -Id "repair.system-restore" -Label (Get-WinForgeText 'Restauração do Sistema') -Group (Get-WinForgeText 'Ferramentas do Windows') `
             -Keywords (Get-WinForgeText 'voltar rstrui desfazer') `
             -Description (Get-WinForgeText 'Abre a janela que volta o PC a um ponto de restauração') -Detail (Get-WinForgeText 'Abre a janela do Windows que volta o PC a um ponto de restauração') -Shortcut "SystemRestore"),
@@ -296,11 +293,11 @@ function Get-WinForgeNavigation {
             -Keywords (Get-WinForgeText 'dell lenovo hp intel nvidia amd geforce radeon fabricante bios firmware support assistant command update') `
             -Description (Get-WinForgeText 'O programa oficial do fabricante para drivers e BIOS') -Detail (Get-WinForgeText 'Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS') -Command "Show-WinForgeVendorTools"),
         (New-WinForgeNavItem -Id "updates.repair" -Label (Get-WinForgeText 'Corrigir o Windows Update') -Group (Get-WinForgeText 'Windows e drivers') -Admin `
-            -Keywords (Get-WinForgeText 'erro falha falhou falhando travado atualização travada preso parado cache softwaredistribution catroot2 resetar redefinir consertar') `
+            -Keywords (Get-WinForgeText 'o windows não atualiza windows update não funciona não consigo atualizar erro falha falhou falhando travado atualização travada preso parado cache softwaredistribution catroot2 resetar redefinir consertar') `
             -Description (Get-WinForgeText 'Quando as atualizações falham: refaz o cache e os serviços') -Detail (Get-WinForgeText 'Quando as atualizações falham ou travam: refaz o cache do Windows Update e religa os serviços') -Command "Repair-WinForgeWindowsUpdate"),
-        (New-WinForgeNavItem -Id "updates.winget" -Label (Get-WinForgeText 'Atualizar programas (winget)') -Group (Get-WinForgeText 'Programas e aplicativos') `
-            -Keywords (Get-WinForgeText 'atualizar programas apps upgrade todos tudo desatualizado desatualizados navegador chrome firefox') `
-            -Description (Get-WinForgeText 'Programas com versão nova no winget; você escolhe quais') -Detail (Get-WinForgeText 'Mostra os programas com versão nova no winget e atualiza os que você escolher') -Command "Update-WinForgeSoftware"),
+        (New-WinForgeNavItem -Id "updates.winget" -Label (Get-WinForgeText 'Atualizar programas') -Group (Get-WinForgeText 'Programas e aplicativos') `
+            -Keywords (Get-WinForgeText 'winget atualizar programas apps upgrade todos tudo desatualizado desatualizados navegador chrome firefox') `
+            -Description (Get-WinForgeText 'Os que têm versão nova; você escolhe quais') -Detail (Get-WinForgeText 'Mostra os programas com versão nova no winget e atualiza os que você escolher') -Command "Update-WinForgeSoftware"),
         (New-WinForgeNavItem -Id "updates.winget-hold" -Label (Get-WinForgeText 'Manter programas na versão atual') -Group (Get-WinForgeText 'Programas e aplicativos') `
             -Keywords (Get-WinForgeText 'não atualizar segurar bloquear travar fixar congelar versão antiga pin winget pausar atualização de programa') `
             -Description (Get-WinForgeText 'Marque os programas que o WinForge não deve atualizar') -Detail (Get-WinForgeText 'Marque os programas que devem ficar na versão de agora: eles saem das atualizações do WinForge') -Command "Set-WinForgeWingetPins"),
@@ -326,7 +323,7 @@ function Get-WinForgeNavigation {
             -Keywords (Get-WinForgeText 'winget lista programas apps instalados') `
             -Description (Get-WinForgeText 'Os programas instalados e quantos têm versão nova') -Detail (Get-WinForgeText 'Conta os programas instalados e quantos têm versão nova, com a lista completa do winget') -Command "Show-WinForgeInstalledSoftware"),
         (New-WinForgeNavItem -Id "software.uninstall" -Label (Get-WinForgeText 'Desinstalar programas') -Group (Get-WinForgeText 'Instalar e remover') `
-            -Keywords (Get-WinForgeText 'remover apagar excluir app programa uninstall') `
+            -Keywords (Get-WinForgeText 'remover apagar excluir tirar programa tirar programas tirar um programa app uninstall') `
             -Description (Get-WinForgeText 'Lista os programas e remove os que você marcar') -Command "Uninstall-WinForgeSoftware"),
         (New-WinForgeNavItem -Id "software.remove-apps" -Label (Get-WinForgeText 'Remover aplicativos do Windows') -Group (Get-WinForgeText 'Instalar e remover') `
             -Keywords (Get-WinForgeText 'bloatware pré-instalados candy crush xbox spotify tiktok teams clima notícias cortana bing linkedin office copilot outlook') `
@@ -337,13 +334,13 @@ function Get-WinForgeNavigation {
         # A mesma ação de Desempenho > Gerenciar inicialização, com as mesmas frases e palavras de busca: a busca, que mostra
         # uma ação uma vez só, traz sempre a de Desempenho, a casa dela.
         (New-WinForgeNavItem -Id "software.startup-manager" -Label (Get-WinForgeText 'Gerenciar inicialização') -Group (Get-WinForgeText 'Inicialização e recursos') `
-            -Keywords (Get-WinForgeText 'programas iniciam abrem junto boot demora msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows') `
+            -Keywords (Get-WinForgeText 'programas que abrem sozinhos iniciam abrem junto boot demora para ligar msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows') `
             -Description (Get-WinForgeText 'O que abre junto com o Windows; desligue o que não precisa') -Detail (Get-WinForgeText 'O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início') -Command "Set-WinForgeStartupItems"),
         (New-WinForgeNavItem -Id "software.features" -Label (Get-WinForgeText 'Recursos opcionais do Windows') -Group (Get-WinForgeText 'Inicialização e recursos') -Admin `
             -Keywords (Get-WinForgeText 'wsl hyper-v sandbox virtualização net framework telnet smb smb1 powershell ativar desativar') `
             -Description (Get-WinForgeText 'Liga ou desliga WSL, Hyper-V, Windows Sandbox, .NET 3.5...') -Detail (Get-WinForgeText 'Liga ou desliga recursos como WSL, Hyper-V, Windows Sandbox e .NET 3.5') -Command "Set-WinForgeWindowsFeatures"),
         (New-WinForgeNavItem -Id "software.backup" -Label (Get-WinForgeText 'Backup antes de formatar') -Group (Get-WinForgeText 'Backup e formatação') -Admin `
-            -Keywords (Get-WinForgeText 'formatar reinstalar windows drivers wifi pendrive exportar lista') `
+            -Keywords (Get-WinForgeText 'fazer backup dos meus arquivos fotos documentos formatar reinstalar windows drivers wifi pendrive exportar lista') `
             -Description (Get-WinForgeText 'Programas, drivers e ajustes; fotos e documentos à parte') -Detail (Get-WinForgeText 'Guarda a lista de programas, os drivers e os ajustes; fotos e documentos você copia à parte') -Command "Invoke-WinForgeBackupBeforeFormat"),
         (New-WinForgeNavItem -Id "software.restore" -Label (Get-WinForgeText 'Restaurar a partir de um backup') -Group (Get-WinForgeText 'Backup e formatação') -Admin `
             -Keywords (Get-WinForgeText 'formatar reinstalar windows drivers wifi importar') `
@@ -363,9 +360,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "network.info" -Label (Get-WinForgeText 'Informações de rede') -Group (Get-WinForgeText 'Ver e testar') `
             -Keywords (Get-WinForgeText 'ip gateway adaptador mac endereço internet dns meu público ipconfig placa proxy ssid banda canal') `
             -Description (Get-WinForgeText 'Adaptadores, Wi-Fi, IP, DNS, gateway, proxy e IP público') -Detail (Get-WinForgeText 'Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público') -Command "Show-WinForgeNetworkInfo"),
-        (New-WinForgeNavItem -Id "network.ping" -Label (Get-WinForgeText 'Testar conectividade (ping)') -ButtonText (Get-WinForgeText 'Testar agora') -Group (Get-WinForgeText 'Ver e testar') -Accent `
-            -Keywords (Get-WinForgeText 'latência perda de pacotes sem internet conexão teste lag alto jogo roteador') `
-            -Description (Get-WinForgeText 'Se a internet responde e se a conexão está estável') -Detail (Get-WinForgeText 'Diz se a internet responde e se a conexão está estável ou perdendo dados') -Command "Test-WinForgePing"),
+        (New-WinForgeNavItem -Id "network.ping" -Label (Get-WinForgeText 'Testar a conexão') -ButtonText (Get-WinForgeText 'Testar agora') -Group (Get-WinForgeText 'Ver e testar') -Accent `
+            -Keywords (Get-WinForgeText 'ping testar conectividade latência perda de pacotes sem internet não tem internet não tenho internet não entra na internet internet parou site não abre página não carrega conexão teste lag alto jogo roteador') `
+            -Description (Get-WinForgeText 'Se a internet responde e se a conexão está estável') -Detail (Get-WinForgeText 'Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados') -Command "Test-WinForgePing"),
         (New-WinForgeNavItem -Id "network.speed" -Label (Get-WinForgeText 'Testar velocidade da internet') -Group (Get-WinForgeText 'Ver e testar') `
             -Keywords (Get-WinForgeText 'speedtest internet lenta wifi download upload mbps banda teste') `
             -Description (Get-WinForgeText 'Latência, download e upload (usa cerca de 35 MB)') -Command "Test-WinForgeInternetSpeed"),
@@ -378,8 +375,8 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "network.time" -Label (Get-WinForgeText 'Acertar a data e a hora') -Group (Get-WinForgeText 'Consertar e configurar') -Admin `
             -Keywords (Get-WinForgeText 'relógio hora errada data errada horário sincronizar ntp w32time fuso relógio atrasado adiantado erro de certificado') `
             -Description (Get-WinForgeText 'Sincroniza o relógio do PC com o servidor de hora agora') -Detail (Get-WinForgeText 'Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft') -Command "Sync-WinForgeTime"),
-        (New-WinForgeNavItem -Id "network.repair" -Label (Get-WinForgeText 'Reparar rede e DNS') -Group (Get-WinForgeText 'Consertar e configurar') -Admin `
-            -Keywords (Get-WinForgeText 'internet não funciona conecta conectar sem conexão caiu queda wifi wi-fi fio winsock flushdns ipconfig reset renovar reiniciar redefinir dhcp netsh roteador') `
+        (New-WinForgeNavItem -Id "network.repair" -Label (Get-WinForgeText 'Reparar a rede') -Group (Get-WinForgeText 'Consertar e configurar') -Admin `
+            -Keywords (Get-WinForgeText 'reparar rede e dns internet não funciona o wifi não funciona site não abre página não carrega conecta conectar sem conexão caiu queda wifi wi-fi fio winsock flushdns ipconfig reset renovar reiniciar redefinir dhcp netsh roteador') `
             -Description (Get-WinForgeText 'Refaz as configurações de rede; IP e DNS fixos ficam') -Detail (Get-WinForgeText 'Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos') -Command "Invoke-WinForgeNetworkRepair"),
         (New-WinForgeNavItem -Id "network.dns" -Label (Get-WinForgeText 'Trocar o servidor DNS') -Group (Get-WinForgeText 'Consertar e configurar') -Admin `
             -Keywords (Get-WinForgeText 'cloudflare google quad9 1.1.1.1 8.8.8.8 1.1.1.3 lento sites família filtro adulto controle parental bloquear') `
@@ -462,12 +459,60 @@ function Get-WinForgeNavigation {
         # Na janela, o cartão Idioma da página faz o mesmo (por isso fica fora dos cartões): o menu de texto chega aqui, e a
         # busca da janela leva ao cartão (Get-WinForgeSearchCardItem).
         (New-WinForgeNavItem -Id "app.language" -Label (Get-WinForgeText 'Idioma') -Group (Get-WinForgeText 'Integração com o Windows') -Unlisted `
-            -Keywords 'idioma idiomas lingua lengua language english ingles espanol espanhol portugues traducao traduccion' `
+            -Keywords 'mudar idioma trocar idioma change language cambiar idioma idiomas lingua lengua language english ingles espanol espanhol portugues traducao traduccion' `
             -Description (Get-WinForgeText 'Português, inglês ou espanhol; ou o idioma do Windows') -Detail (Get-WinForgeText 'Português, inglês ou espanhol; no automático, o mesmo idioma do Windows') -Command "Set-WinForgeInterfaceLanguage")
     )
 
     $script:WinForgeNavigation = @($pages)
     return $script:WinForgeNavigation
+}
+
+
+function Get-WinForgeNavGroups {
+    <#
+    Os grupos das páginas, na ordem da tela: a barra lateral da janela e o menu principal do console mostram os mesmos, com
+    os mesmos nomes. A busca segue a ordem da tabela de navegação.
+    #>
+    return @(
+        [PSCustomObject]@{ Label = (Get-WinForgeText 'Cuidar'); Pages = @("maintenance", "cleanup", "performance") },
+        [PSCustomObject]@{ Label = (Get-WinForgeText 'Consertar'); Pages = @("repair", "diagnostics", "network") },
+        [PSCustomObject]@{ Label = (Get-WinForgeText 'Proteger'); Pages = @("security", "updates") },
+        [PSCustomObject]@{ Label = (Get-WinForgeText 'Configurar'); Pages = @("software", "tweaks", "personalize") }
+    )
+}
+
+
+function Get-WinForgeNavOrder {
+    <#
+    A ordem das páginas da lista principal: as de cada grupo (Get-WinForgeNavGroups), e no fim as que não
+    estão em nenhum, sem título. Pages: os Id da lista principal, na ordem da tabela de navegação; um Id de grupo que não
+    está nela fica de fora. Devolve Id e Heading (o título do grupo, só na primeira página de cada um).
+    #>
+    param ([string[]]$Pages = @())
+
+    $order = @()
+    $placed = @{}
+
+    foreach ($group in @(Get-WinForgeNavGroups)) {
+        $first = $true
+
+        foreach ($id in @($group.Pages)) {
+            if ($Pages -notcontains $id -or $placed.ContainsKey($id)) { continue }
+
+            $order += [PSCustomObject]@{ Id = $id; Heading = $(if ($first) { [string]$group.Label } else { "" }) }
+            $placed[$id] = $true
+            $first = $false
+        }
+    }
+
+    foreach ($id in $Pages) {
+        if ($placed.ContainsKey($id)) { continue }
+
+        $order += [PSCustomObject]@{ Id = $id; Heading = "" }
+        $placed[$id] = $true
+    }
+
+    return @($order)
 }
 
 
@@ -501,7 +546,7 @@ function Get-WinForgeNavItem {
 
 function Find-WinForgeNavReference {
     <#
-    A primeira referência "Página > Item" de um texto (como em "Use Limpeza > Limpar o registro para..."), resolvida para
+    A primeira referência "Página > Item" de um texto (como em "Use Limpeza > Limpeza rápida para..."), resolvida para
     o item da navegação, para o resumo da janela fazer dela um link. Devolve ItemId, Start e Length (o trecho
     "Página > Item" no texto), ou $null. Com dois itens que começam igual, vale o de nome mais longo.
     #>
@@ -524,7 +569,7 @@ function Find-WinForgeNavReference {
 
             if (-not $rest.StartsWith($label, [System.StringComparison]::Ordinal)) { continue }
 
-            # O nome termina ali: "Limpar o registro" não casa com "Limpar o registro do Windows" se este não existir;
+            # O nome termina ali: "Limpeza rápida" não casa com "Limpeza rápida do disco" se este não existir;
             # depois do nome vem fim de texto, espaço ou pontuação.
             $after = $rest.Substring($label.Length)
             if ($after.Length -gt 0 -and [char]::IsLetterOrDigit($after[0])) { continue }
@@ -586,6 +631,9 @@ function ConvertTo-WinForgeSearchText {
 
     $lower = $Text.ToLowerInvariant()
 
+    # A negação do inglês vale como uma palavra só, com ou sem o apóstrofo: "won't" é "wont".
+    $lower = [regex]::Replace($lower, "(?<=n)['\u2019](?=t(?![a-z]))", '')
+
     # Texto só ASCII (a maioria) não precisa de tradução.
     if ($lower -notmatch '[^\x00-\x7F]') { return $lower }
 
@@ -641,7 +689,7 @@ $script:WinForgeSearchStopWords = @(
     "para", "pra", "por", "com", "sem", "e", "ou", "que", "se", "eu", "me", "meu", "minha", "meus", "minhas", "como", "esta", "estao",
     "estou", "ta", "muito", "muita", "mais", "nao", "funciona", "funcionando", "funcionou", "sozinho", "sozinha", "pouco", "pouca",
     "deixar", "deixa", "ficar", "fica", "ficou", "quando", "quero", "preciso", "fazer", "isso", "esse", "essa", "tem", "ele", "ela",
-    "consigo", "conseguir", "consegue", "posso", "pode", "qual", "quais", "melhorar", "aumentar", "este", "estes", "estas"
+    "consigo", "conseguir", "consegue", "posso", "pode", "qual", "quais", "melhorar", "aumentar", "tirar", "este", "estes", "estas"
 )
 $script:WinForgeSearchSoftWords = @("pc", "computador")
 
@@ -664,7 +712,7 @@ $script:WinForgeSearchLanguageTables = @{
     en = @{
         StopWords = @(
             "a", "an", "the", "of", "to", "for", "in", "on", "at", "by", "with", "without", "and", "or", "my", "mine", "i", "me", "is",
-            "are", "it", "its", "this", "that", "these", "those", "how", "do", "does", "doesnt", "dont", "not", "no", "too", "very",
+            "are", "it", "its", "this", "that", "these", "those", "how", "do", "does", "doesnt", "dont", "wont", "isnt", "not", "no", "too", "very",
             "more", "make", "get", "want", "need", "when", "what", "which", "why", "can", "cant", "cannot", "working", "works", "work",
             "keeps", "keep", "really", "much", "so", "be", "being", "improve", "increase", "itself"
         )
@@ -678,7 +726,7 @@ $script:WinForgeSearchLanguageTables = @{
             "enable activate",
             "delete remove erase",
             "fix repair",
-            "freezing frozen freezes freeze hanging hangs stuck crashing",
+            "freezing frozen freezes freeze hanging hangs crashing",
             "slow sluggish laggy",
             "app apps application applications"
         )
@@ -722,8 +770,8 @@ $script:WinForgeSearchSynonyms = @(
     "app apps aplicativo aplicativos"
 )
 
-# Palavras extras de cada ajuste do Windows (o catálogo de ajustes não tem campo de palavras-chave). Um teste confere
-# que todos os Ids existem.
+# Palavras extras de cada ajuste do Windows (o catálogo de ajustes não tem campo de palavras-chave). Cada chave é o
+# Id de um ajuste que existe.
 $script:WinForgeSearchTweakKeywords = @{
     "file-extensions"      = (Get-WinForgeText 'extensao tipo exe pdf nome do arquivo')
     "hidden-files"         = (Get-WinForgeText 'ocultos ocultas escondidos escondidas invisiveis pastas')
@@ -787,7 +835,7 @@ function Get-WinForgeSearchStem {
     param ([string]$Token)
 
     foreach ($suffix in @(Get-WinForgeSearchTable -Name "Suffixes")) {
-        if ($Token.Length -ge ($suffix.Length + 4) -and $Token.EndsWith($suffix)) {
+        if ($Token.Length -ge ($suffix.Length + 4) -and $Token.EndsWith($suffix, [StringComparison]::Ordinal)) {
             return $Token.Substring(0, $Token.Length - $suffix.Length)
         }
     }
@@ -831,8 +879,8 @@ function Get-WinForgeSearchNumberForms {
         $plural = $parts[1]
         $candidates = @()
 
-        if ($Token.EndsWith($plural) -and $Token.Length -ge $plural.Length + 2) { $candidates += $Token.Substring(0, $Token.Length - $plural.Length) + $singular }
-        if ($Token.EndsWith($singular) -and $Token.Length -ge $singular.Length + 2) { $candidates += $Token.Substring(0, $Token.Length - $singular.Length) + $plural }
+        if ($Token.EndsWith($plural, [StringComparison]::Ordinal) -and $Token.Length -ge $plural.Length + 2) { $candidates += $Token.Substring(0, $Token.Length - $plural.Length) + $singular }
+        if ($Token.EndsWith($singular, [StringComparison]::Ordinal) -and $Token.Length -ge $singular.Length + 2) { $candidates += $Token.Substring(0, $Token.Length - $singular.Length) + $plural }
 
         foreach ($candidate in $candidates) {
             if ($candidate -ne $Token -and -not $forms.Contains($candidate)) { [void]$forms.Add($candidate) }
@@ -848,7 +896,7 @@ function Get-WinForgeSearchBase {
     # com ele, a busca acha as duas formas. As demais palavras ficam como estão.
     param ([string]$Token)
 
-    if ($Token.Length -ge 5 -and $Token.EndsWith("s") -and -not $Token.EndsWith("ss")) { return $Token.Substring(0, $Token.Length - 1) }
+    if ($Token.Length -ge 5 -and $Token.EndsWith("s", [StringComparison]::Ordinal) -and -not $Token.EndsWith("ss", [StringComparison]::Ordinal)) { return $Token.Substring(0, $Token.Length - 1) }
 
     return $Token
 }
@@ -1033,7 +1081,7 @@ function Get-WinForgeSearchTweakEntries {
 
 function Get-WinForgeSearchIndex {
     # As entradas pesquisáveis, na ordem em que empatam: ações e atalhos de todas as páginas (na ordem da tabela de
-    # navegação, a do menu de texto; só a barra lateral agrupa as páginas por assunto), as partes de página que a busca
+    # navegação, e não na dos grupos da tela), as partes de página que a busca
     # acha (a Aparência) e, por último, os ajustes do Windows.
     if ($null -eq $script:WinForgeSearchIndex) {
         $entries = New-Object System.Collections.ArrayList
@@ -1399,10 +1447,10 @@ function Test-WinForgeSearchInside {
 
 function Get-WinForgeSearchQuery {
     # O texto digitado pronto para a busca: Words (as palavras, sem repetir, para o bônus do nome exato), Tokens (as que
-    # contam: sem as de ligação, quando sobra outra) e Hard (quantas são obrigatórias; "pc" e "computador" não são).
-    # Uma palavra com hífen vale como uma só ("wi-fi" é "wifi"), e Joined diz que houve uma; -SplitHyphens separa as
-    # partes ("limpeza-rápida", quando o hífen não era de uma palavra composta). $null quando não há o que buscar:
-    # vazio, só símbolos ou uma letra só.
+    # contam: sem as de ligação, quando sobra outra), Phrases (as frases que ganham o bônus das palavras-chave) e Hard
+    # (quantas são obrigatórias; "pc" e "computador" não são). Uma palavra com hífen vale como uma só ("wi-fi" é "wifi"),
+    # e Joined diz que houve uma; -SplitHyphens separa as partes ("limpeza-rápida", quando o hífen não era de uma palavra
+    # composta). $null quando não há o que buscar: vazio, só símbolos ou uma letra só.
     param (
         [AllowEmptyString()][AllowNull()][string]$Query,
         [switch]$SplitHyphens
@@ -1440,8 +1488,15 @@ function Get-WinForgeSearchQuery {
     # Só "pc" ou "computador": elas mesmas são o que se procura.
     if ($hard.Count -eq 0) { $hard = @($tokens) }
 
+    # As frases que ganham o bônus das palavras-chave: a digitada e a mesma sem as palavras de ligação do começo, enquanto
+    # sobrarem duas ("a internet não funciona" vale "internet não funciona"; "estou sem internet", "sem internet").
+    $phrases = @(for ($i = 0; $i -le $unique.Count - 2; $i++) {
+            " $(@($unique[$i..($unique.Count - 1)]) -join ' ') "
+            if ($unique[$i] -notin $stopWords -and $unique[$i] -notin $softWords) { break }
+        })
+
     return [PSCustomObject]@{
-        Words = ($unique -join ' '); Phrase = ($tokens -join ' '); All = $unique; Tokens = @($tokens); Hard = $hard.Count; Meaningful = $meaningful.Count
+        Words = ($unique -join ' '); Phrases = $phrases; Phrase = ($tokens -join ' '); All = $unique; Tokens = @($tokens); Hard = $hard.Count; Meaningful = $meaningful.Count
         Joined = $joined
     }
 }
@@ -1498,12 +1553,13 @@ function Find-WinForgeSearchHits {
       13/12  começo de outra palavra do rótulo               9/8  palavras-chave (9 com a palavra inteira)
        7     no meio de uma palavra do rótulo (5+ letras)      6  radical nas palavras-chave
        5     descrição; 4 radical; 3 no meio dela              3  título da página; 2 no meio ou radical
-    O singular simples vale 1 a menos, e um sinônimo, 4 a menos. O nome exato do item ganha 20; uma frase inteira das palavras-chave,
-    10 (5 quando a frase só bate sem as palavras de ligação). "pc" soma 1 quando
-    o texto tem a palavra. Uma página cujo título começa com a busca vale 40 (60 com o título inteiro): acima de qualquer
-    item de até três palavras. O caminho recomendado de uma página achada assim ganha 10 (WinForgeSearchHighlightBonus):
-    vem logo depois dela, sem passar um nome exato. Sem -Partial, todas as palavras obrigatórias precisam aparecer; com
-    ele, basta uma. Uma palavra de uma ou duas letras que não é a última (e qualquer uma delas com -Partial) só vale inteira.
+    O singular simples vale 1 a menos, e um sinônimo, 4 a menos. O nome exato do item ganha 20; uma frase inteira das
+    palavras-chave, 10, também sem as palavras de ligação do começo (5 quando a frase só bate sem nenhuma delas). "pc"
+    soma 1 quando o texto tem a palavra. Uma página cujo título começa com a busca vale 40 (60 com o título inteiro):
+    acima de qualquer item de até três palavras. O caminho recomendado de uma página achada assim ganha 10
+    (WinForgeSearchHighlightBonus): vem logo depois dela, sem passar um nome exato. Sem -Partial, todas as palavras
+    obrigatórias precisam aparecer; com ele, basta uma. Uma palavra de uma ou duas letras que não é a última (e qualquer
+    uma delas com -Partial) só vale inteira.
     #>
     param (
         [Parameter(Mandatory)]$Query,
@@ -1513,7 +1569,7 @@ function Find-WinForgeSearchHits {
 
     $words = [string]$Query.Words
     $phrase = " $($Query.Phrase) "
-    $multiWord = $words.Contains(" ")
+    $phrases = @($Query.Phrases)
     $multiPhrase = ([string]$Query.Phrase).Contains(" ")
     $found = New-Object System.Collections.ArrayList
 
@@ -1544,13 +1600,13 @@ function Find-WinForgeSearchHits {
                 if ($wholeOnly) {
                     $whole = $variant.Whole
 
-                    if ($label.Contains($whole)) { $value = $(if ($label.StartsWith($whole)) { 17 } else { 13 }) }
+                    if ($label.Contains($whole)) { $value = $(if ($label.StartsWith($whole, [StringComparison]::Ordinal)) { 17 } else { 13 }) }
                     elseif ($entry.KeyWords.Contains($whole)) { $value = 9 }
                     elseif ($entry.DescWords.Contains($whole)) { $value = 5 }
                     elseif ($entry.PageWords.Contains($whole)) { $value = 3 }
                 }
                 elseif ($label.Contains($start)) {
-                    $value = $(if ($label.StartsWith($start)) { 16 } else { 12 })
+                    $value = $(if ($label.StartsWith($start, [StringComparison]::Ordinal)) { 16 } else { 12 })
                     if ($label.Contains($variant.Whole)) { $value += 1 }
                 }
                 elseif ($variant.Stem -and $label.Contains($variant.Stem)) { $value = 9 }
@@ -1584,8 +1640,11 @@ function Find-WinForgeSearchHits {
 
         if ($missing -or $matched -eq 0) { continue }
 
+        $known = $false
+        foreach ($text in $phrases) { if ($entry.KeyWords.Contains($text)) { $known = $true; break } }
+
         if ($entry.LabelPlain -eq " $words " -or $entry.LabelGlued -eq " $words ") { $total += 20 }
-        elseif ($multiWord -and $entry.KeyWords.Contains(" $words ")) { $total += 10 }
+        elseif ($known) { $total += 10 }
         elseif ($multiPhrase -and $entry.KeyWords.Contains($phrase)) { $total += 5 }
 
         [void]$found.Add([PSCustomObject]@{
@@ -1615,11 +1674,11 @@ function Find-WinForgeSearchHits {
         foreach ($page in (Get-WinForgeSearchPageIndex)) {
             $score = 0
 
-            if ($page.Words.StartsWith($words)) { $score = $(if ($page.Words -eq $words) { 60 } else { 40 }) }
+            if ($page.Words.StartsWith($words, [StringComparison]::Ordinal)) { $score = $(if ($page.Words -eq $words) { 60 } else { 40 }) }
             elseif ($page.Id -ne "home") {
                 foreach ($alternative in $alternatives) {
                     foreach ($titleWord in $page.TitleWords) {
-                        if ($titleWord.StartsWith($alternative)) { $score = 40; break }
+                        if ($titleWord.StartsWith($alternative, [StringComparison]::Ordinal)) { $score = 40; break }
                     }
 
                     if ($score -gt 0) { break }
@@ -1655,7 +1714,8 @@ function Search-WinForgeNavigation {
     Quando nada tem todas as palavras, a busca tenta, nesta ordem: separar as partes de uma palavra com hífen
     ("limpeza-rápida"), trocar uma palavra que o índice só tem no outro número quando um não começa pelo outro ("nível"
     acha "níveis"), trocar uma palavra que não existe no índice pela mais parecida (erro de digitação) e aceitar o que
-    tem parte das palavras (Partial, com os que têm mais palavras primeiro). As duas trocas ficam em Corrected (a busca
+    tem parte das palavras (Partial, com os que têm mais palavras primeiro). Uma palavra que só bate pelo radical também é
+    trocada quando lhe falta uma letra ("reprar" é "reparar", e não "reprodução"). As trocas ficam em Corrected (a busca
     corrigida, com a grafia da janela). A mesma ação em duas páginas aparece uma vez só. Devolve Kind (Item | Tweak |
     Page), PageId, PageTitle, Label, Description, Item (ou Tweak), Section, Score, Rank, Accent, Order, Partial e Corrected,
     do melhor para o pior; empates: as páginas, depois as ações, os atalhos do Windows e os ajustes, e então a ordem das
@@ -1676,7 +1736,7 @@ function Search-WinForgeNavigation {
 
     # Um hífen que não era de palavra composta ("limpeza-rápida"): as partes, separadas, acham o que a pessoa quis dizer.
     # Sem nada assim, elas seguem para a correção e para a busca por parte das palavras quando a palavra colada não existe
-    # no índice: o hífen separava palavras soltas ("nota-de-saúde", "limpesa-rápida"). Com ela no índice ("wi-fi"), segue
+    # no índice: o hífen separa palavras soltas ("nota-de-saúde", "limpesa-rápida"). Com ela no índice ("wi-fi"), segue
     # a palavra colada.
     if ($hits.Count -eq 0 -and $prepared.Joined) {
         $split = Get-WinForgeSearchQuery -Query $Query -SplitHyphens
@@ -1724,6 +1784,43 @@ function Search-WinForgeNavigation {
             $prepared = Get-WinForgeSearchQuery -Query (@($prepared.All | ForEach-Object { if ($number.ContainsKey($_)) { $number[$_] } else { $_ } }) -join ' ')
             $hits = Find-WinForgeSearchHits -Query $prepared -Specs (New-WinForgeSearchSpecs -Tokens $prepared.Tokens)
             $corrected = Get-WinForgeSearchCorrectedText -Query $Query -Fixed $number -Words @($prepared.All)
+        }
+    }
+
+    if ($hits.Count -gt 0 -and $number.Count -eq 0) {
+        # Uma letra a menos dentro do radical: "reprar" tem o radical de "reprodução", e a busca pararia nela. A palavra
+        # parecida só entra no lugar com outro radical ("otimizar" e "otimização" são a mesma), se é a digitada com uma letra
+        # a mais ("passar" existe, e não é "pausar") e se achar melhor.
+        $softWords = @(Get-WinForgeSearchTable -Name "SoftWords")
+        $all = $script:WinForgeSearchAllText
+        $fixed = @{}
+
+        foreach ($token in $prepared.Tokens) {
+            if ($token -in $softWords -or $all.Contains(" $token")) { continue }
+
+            $base = Get-WinForgeSearchBase -Token $token
+            $stem = Get-WinForgeSearchStem -Token $token
+
+            if (-not $stem -or -not $all.Contains(" $stem") -or ($base -ne $token -and $all.Contains(" $base"))) { continue }
+            if (@(Get-WinForgeSearchSynonyms -Token $token).Count -gt 0) { continue }
+
+            $correction = Get-WinForgeSearchCorrection -Token $token
+            if (-not $correction -or $correction.StartsWith($stem, [StringComparison]::Ordinal)) { continue }
+
+            for ($i = 0; $i -lt [Math]::Min($token.Length, $correction.Length); $i++) {
+                if ($correction.Remove($i, 1).StartsWith($token, [StringComparison]::Ordinal)) { $fixed[$token] = $correction; break }
+            }
+        }
+
+        if ($fixed.Count -gt 0) {
+            $other = Get-WinForgeSearchQuery -Query (@($prepared.All | ForEach-Object { if ($fixed.ContainsKey($_)) { $fixed[$_] } else { $_ } }) -join ' ')
+            $otherHits = Find-WinForgeSearchHits -Query $other -Specs (New-WinForgeSearchSpecs -Tokens $other.Tokens)
+
+            if ($otherHits.Count -gt 0 -and ($otherHits | Measure-Object -Property Score -Maximum).Maximum -gt ($hits | Measure-Object -Property Score -Maximum).Maximum) {
+                $prepared = $other
+                $hits = $otherHits
+                $corrected = Get-WinForgeSearchCorrectedText -Query $Query -Fixed $fixed -Words @($prepared.All)
+            }
         }
     }
 
@@ -1961,8 +2058,8 @@ function Get-WinForgeSearchSummary {
 
 
 function Get-WinForgeSearchSuggestions {
-    # As buscas sugeridas quando nada foi encontrado, do jeito que a pessoa diria: todas devolvem resultados (um teste
-    # confere).
+    # As buscas sugeridas quando nada foi encontrado, do jeito que a pessoa diria: todas precisam devolver
+    # resultados, nos três idiomas.
     return @((Get-WinForgeText 'pc lento'), (Get-WinForgeText 'sem espaço'), (Get-WinForgeText 'internet lenta'), (Get-WinForgeText 'vírus'))
 }
 

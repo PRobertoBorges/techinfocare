@@ -2,6 +2,193 @@
 
 O detalhe de cada build do WinForge, da mais nova para a mais antiga. O resumo de cada versão publicada está no [CHANGELOG](../CHANGELOG.md).
 
+## Build 6.0.1
+
+A 6.0.1 é a terceira revisão do sistema inteiro, feita sobre a 6.0, em sete etapas.
+
+### Mudou para quem usa
+
+- **A janela aparece antes:** as poucas chamadas do Windows que a janela faz além do WPF são compiladas junto com a identidade na barra de tarefas, num compilador só; antes, eram dois, um depois do outro. E as traduções (25 mil linhas) são lidas por uma expressão, e não linha a linha.
+- **Sem paradas depois de abrir:** quem usa o PC, a versão do Windows e se ele é um notebook são lidos uma vez, em segundo plano, pelo Início. Ajustes do Windows, Personalização, a busca, Sobre o WinForge e os atalhos usam essa leitura; antes, a primeira tela que precisasse dela a refazia, com até seis consultas e a janela parada.
+- **A Proteção do Sistema com prazo:** ligá-la, em Criar ponto de restauração, desiste em 60 segundos quando o Windows não responde, e a tela diz o motivo.
+- **O resultado diz cada coisa uma vez:** quando a ação termina, saem do resumo o que só servia até ali ("leva de 10 a 30 minutos", "não desligue o PC durante a instalação"), as frases que a faixa já diz, a linha que manda fazer o que o botão faz e o espaço liberado que está no título. Uma ação cancelada mostra só "Cancelado". O que vale depois (confira o relatório antes de enviar, como voltar um driver) fica, e os detalhes técnicos têm tudo.
+- **Links na faixa:** "Para voltar a ele, use Manutenção > Restauração do Sistema" abre a tela com um clique, como já fazia o resumo.
+- **O relógio da ação:** some enquanto ela espera uma resposta, e esse tempo não conta na duração. Na faixa, "1min 05s" no lugar de "01:05".
+- **As perguntas com caixa de texto:** o botão principal fica na linha dos outros, embaixo da caixa, como nas demais perguntas.
+- **O texto grande do Windows chega aos ícones:** eles, as chaves, as caixas de marcar e os pontos de estado crescem com o texto, na janela e no instalador (1,75 vez a 225%), no meio da primeira linha do texto ao lado. A 100%, nada muda.
+- **As listas de marcar com descrições curtas:** o nome e a versão numa linha só, com quase o dobro de itens à vista em Desinstalar programas e em Atualizar programas. Com descrições longas, ou com o texto grande, continuam em duas.
+- **Janelas baixas:** a linha da versão, no pé da barra lateral, sai quando falta lugar para as páginas (a dica do botão a mostra); os detalhes técnicos ficam inteiros enquanto a ação anda; e a pergunta de Exportar relatório cabe inteira a 225%, com os botões Abrir, Mostrar na pasta e Agora não.
+- **A nota de saúde:** a faixa inclinada passa entre a frase e a nota; antes, cortava a frase ao meio.
+- **Os valores depois de um rótulo** começam sempre com maiúscula ("Aberto agora: Não", "Última manutenção: Há 12 dias"), na janela, no menu de texto e no relatório.
+- **O relatório:** os pontos graves e de atenção e a nota em cores; a ordem vai do que pede atenção ao que só interessa a quem vai a fundo (pontos de atenção, sistema, hardware, bateria, discos, segurança, eventos, telas azuis, manutenção e ajustes); e os ajustes em duas colunas, também na impressão.
+- **O menu de texto:** as descrições numa coluna só também em 80 colunas; as ações dos ajustes na mesma coluna; os grupos dos ajustes sem a linha de traços, como nas outras páginas; e um valor longo continua embaixo dele, com recuo (um caminho sai inteiro, para copiar).
+- **O monitor na bandeja:** os avisos da pasta que mudou de lugar e do WinForge que não abriu têm título próprio e cabem inteiros no balão do Windows.
+- **Os módulos do Windows só das pastas dele:** o Windows PowerShell procura um módulo primeiro na pasta Documentos da conta, e um programa comum podia pôr ali um módulo falso com o nome do Defender ou do BitLocker, que o WinForge carregaria como Administrador. Agora só valem a pasta de Arquivos de Programas e a do Windows, e os programas do Windows saem da System32 mesmo que outra pasta venha antes no PATH. O WinForge aberto de um PowerShell 7 também passa a achar os módulos do Windows.
+- **A atualização que uma queda de energia interrompe:** cada arquivo fica inteiro, o de antes ou o novo, e o WinForge, ao abrir, termina a troca (com o aviso do Windows, no WinForge instalado) e diz de qual versão veio. Depois de duas tentativas, ou se a versão nova não está mais lá, ele avisa uma vez e abre como está. Quem abre o WinForge no meio de uma atualização recebe um aviso, e não uma janela com arquivos das duas versões.
+- **A política que decide no lugar da chave:** o ID de publicidade, os destaques da pesquisa, a fala online, as experiências personalizadas, os pedidos de opinião, as notificações, as da tela de bloqueio, o Sensor de Armazenamento, os aplicativos em segundo plano e o histórico da área de transferência. Com uma política da empresa (ou de outro programa) gravada, a chave mudava um valor que o Windows ignora; agora ela mostra o que a política manda, fica desligada e diz por quê, e os recomendados, os perfis, a importação e a revisão do Otimizar a deixam de fora.
+- **O agendamento de GPU** só aparece com um driver de vídeo WDDM 2.7 ou mais novo: com um mais antigo, ou numa máquina virtual, o Windows ignora o valor.
+- **Os destaques da pesquisa:** a descrição diz que a pesquisa nova do Windows 11 já não os mostra.
+- **A Proteção de Administrador do Windows 11:** com ela ligada, o Windows abre o WinForge numa conta escondida dele. Os avisos pediam para "abrir sem trocar de conta", o que não resolve; agora dizem o que acontece e como usar a própria conta. Na auditoria, o UAC com a proteção não aparece mais como "sem perguntar".
+- **A Inicialização segura:** quando a troca dos certificados parou num erro, a auditoria dizia "o Windows está trocando"; agora diz que parou e o que fazer.
+- **O ponto de restauração criado** diz que o Windows 11 24H2 e os mais novos o guardam por até 60 dias.
+- **A atualização com um arquivo em uso:** o antivírus, o backup e o OneDrive seguram um arquivo por instantes. A troca tenta de novo por até 10 segundos e, se desistir, a pasta volta inteira à versão de antes. O arquivo que não chegou a mudar conta como de volta: antes, a mensagem dizia que alguns arquivos não tinham voltado e mandava extrair o zip de novo, sem motivo. Quando o Windows diz que o arquivo está em uso, a mensagem diz qual é.
+- **O monitor na bandeja:**
+  - a primeira tela azul de um PC vira aviso; antes, o monitor a tomava por antiga, e só a segunda avisava. O mesmo com o primeiro teste de memória com erros, quando ele foi pedido pela conta de outro Administrador;
+  - ao abrir de novo (o PC reiniciado, a atualização), ele lê outra vez o que pedia atenção quando fechou; antes, dizia "nada pedindo atenção" até a próxima leitura, que podia ser no dia seguinte;
+  - a tela azul, o teste de memória e a versão nova do WinForge que chegam durante a pausa aparecem quando ela termina; antes, perdiam-se;
+  - uma data gravada com o relógio adiantado não o cala mais;
+  - uma tela azul que o Windows registra em dois eventos, com um tempo entre eles, vira um aviso só;
+  - na hora de repetir um aviso, ou no fim da pausa, ele lê de novo antes: o antivírus já religado não aparece como desligado.
+- **O Windows que não responde:** a verificação rápida, o relatório, a manutenção agendada, o Início, o Verificar o PC e a Auditoria de segurança fazem dezenas de consultas, cada uma com o prazo dela. Depois de duas sem resposta, somando um minuto, as que faltam esperam 5 segundos. Com o Windows inteiro travado, a verificação rápida leva uns 2 minutos (eram 8), e o relatório, uns 3 (eram 10). O que não foi lido aparece como "Não foi possível ler". Num PC só lento, nada muda.
+- **Gerenciar inicialização:** um valor do tipo errado na marca de liga e desliga conta como item ligado; antes, a tela inteira falhava com um erro em inglês. E uma única sobra de programa desinstalado aparece no resumo.
+- **A Auditoria de segurança** não para mais com um erro em inglês quando outro programa deixou um texto no lugar de um número no registro (o UAC, o SmartScreen ou a Área de Trabalho Remota): só aquele ponto sai como "Não foi possível ler".
+- **A pasta Downloads** com o endereço estragado no registro: vale a pasta padrão do perfil. Antes, o pacote de suporte e a versão nova baixada iam para uma pasta com o nome estragado, dentro da pasta em que o WinForge foi aberto.
+- **Uma pasta digitada com `<`, `>` ou `|`** só mostra "não encontrada", sem uma linha em inglês ao lado, em Encontrar arquivos duplicados, Verificar uma pasta, Chave de recuperação do BitLocker, Backup antes de formatar, Restaurar a partir de um backup e Importar ajustes.
+- **`-ReportDirectory "D:\Meus Relatorios\"`,** com a barra antes da aspa, salva na pasta pedida; antes, saíam quatro erros em inglês, e o relatório não ia para lá. Se a aspa engoliu os parâmetros seguintes, uma mensagem diz o que fazer.
+- **A busca com uma letra a menos no começo da palavra:** "reprar o windows" achava a Reprodução automática, e "desacer ajustes", em espanhol, as notificações.
+- **A pergunta numa tela muito baixa** (1280×720 a 150%, com o texto em 200%): antes de rolar, ela usa a letra do texto comum e metade das margens, e aparece inteira ou com três linhas à vista.
+- **A busca do jeito de falar:** "site não abre" leva a Testar a conexão e Reparar a rede (antes, só ao site do WinForge); "limpar o computador", à Limpeza rápida; "windows update não funciona", a Corrigir o Windows Update; "pc desliga sozinho", aos Eventos críticos; "fazer backup dos meus arquivos", ao Backup antes de formatar (em inglês, "back up my files" trazia a Limpeza rápida); e, em inglês, "pc freezes" não começa mais pela impressora. A frase vale também com as palavras do começo ("a internet não funciona", "estou sem internet"): antes, um "a" na frente trazia o teste de velocidade primeiro.
+- **O nome da ação no resultado** não parte mais uma palavra no meio ("Maintenanc/e history", em inglês, com o texto em 175%).
+- **A região do Windows não muda mais o resultado:** num Windows em turco ou em azerbaijano, o "I" maiúsculo é de outra letra, e o WinForge deixava de reconhecer nomes como "INTEL" (Ferramentas do fabricante não oferecia o Intel Driver & Support Assistant). Em húngaro, tcheco e dinamarquês, duas letras contam como uma, e a busca perdia a página enquanto se digitava o nome ("securit" não achava Security). A data no nome de um arquivo também não segue mais o calendário da região.
+- **Os dados do Windows:** a revisão que diz se um PC está sem as atualizações de segurança passa da de outubro para a de novembro de 2026. No Windows 11, vale a do hotpatch, que é menor: um PC que o recebe não conta como atrasado.
+- **O estado de antes sai do resultado:** depois de ligar o monitor, a tela não diz mais "Aberto agora: Não" embaixo de "Monitor ligado". O mesmo no agendamento, na Lixeira, na fila de impressão, no DNS, nas teclas do idioma, nos recursos do Windows e em Gerenciar inicialização. Numa ação cancelada, ele fica: continua valendo.
+- **Um título sem nada embaixo** não aparece mais no resultado ("Para terminar", no fim do Otimizar).
+- **Destravar a impressão** fala em "serviço de impressão" também quando falha; "Spooler de Impressão" só aparece onde a pessoa vai procurar esse nome no Windows.
+- **As pastas pessoais** em Analisar uso de espaço e em Backup antes de formatar têm o nome que o Explorador mostra (Imagens, Documentos), e não o do disco (Pictures, Documents).
+
+### Por dentro
+
+- **`WinForge.Resume.ps1`,** um arquivo novo no pacote, termina a troca interrompida; o `WinForge.troca.json` só existe na pasta do WinForge durante ela.
+- **`Get-WinForgeTweakEffectiveStatus`** diz como a opção está no Windows de verdade (a política e, sem ela, o valor da pessoa); aplicar, desfazer e exportar continuam pelo valor da pessoa.
+- **`Enter-WinForgeReadRun`** (Core.psm1) marca uma leitura do PC inteiro, e `Read-WinForgeCim` é a consulta direta ao WMI que entra na conta dela.
+- **`Test-WinForgeFullPath`** (Core.psm1) diz se um texto do registro é um caminho completo.
+- **`Get-WinForgeRegistryNumber`** (Core.psm1) lê um número do registro; um valor de outro tipo vale como sem valor.
+- **`Test-WinForgeTypedPath`** (Core.psm1) diz se existe um caminho que a pessoa digitou.
+- **`Write-WinForgeStatus -Passing`** marca a linha que só serve até a ação terminar; `Select-WinForgeResultLine` decide o que fica no resumo do fim, sem depender da janela.
+- **`Write-WinForgeKeyValue -Passing`** marca o estado de antes, que a própria ação vai mudar.
+- **`Get-WinForgeProfileFolderLabel`** (Cleanup.psm1) dá o nome de uma pasta do perfil como o Explorador mostra; o manifesto do backup continua com o do disco.
+- **A janela em partes:** as 217 funções dela saíram do `WinForge.Gui.ps1` para onze arquivos por assunto (`gui\MainWindow.*.ps1`), sem mudar uma linha. O script ficou com a abertura, os eventos e os temporizadores.
+- **O tempo de abertura por parte:** o `logs\abertura.log` diz também quando os módulos, a janela e a primeira página ficaram prontos.
+- **O desfazer das limpezas do registro** ficou sozinho no `RegistryCleaner.psm1`; as funções de caminhos que moravam ali passaram ao `Core.psm1`.
+
+## Build 6.0
+
+A 6.0 é a segunda revisão do sistema inteiro, feita sobre a 5.0.2, em sete etapas e uma rodada final com o que tinha ficado pendente.
+
+### Mudou para quem usa
+
+**Em todas as telas**
+- **O motivo de um erro no idioma da tela:** quando o Windows recusa uma mudança, a linha e a faixa do fim dizem o motivo em português, inglês ou espanhol, sem o texto técnico do PowerShell e com um ponto só. Antes, algumas faixas terminavam em inglês ("Requested registry access is not allowed").
+- **A busca entende o jeito de falar:** "o windows não atualiza", "não consigo atualizar", "o wifi não funciona", "impressora não funciona", "programas que abrem sozinhos", "demora para ligar", "tirar um programa" e "mudar o idioma" acham a ação certa, nos três idiomas. Em inglês, "won't" e "doesn't" valem com ou sem o apóstrofo.
+- **O Tab em Aparência e Idioma:** entra na opção marcada; antes, entrava sempre na primeira.
+- **A barra lateral inteira à vista:** na janela no tamanho padrão, as 11 páginas e o Início cabem sem rolar; antes, Ajustes do Windows e Personalização ficavam escondidas. O Administrador passou para a linha da versão, em Sobre o WinForge.
+- **O texto grande do Windows cabe:** a barra lateral cresce com ele, e os nomes das páginas aparecem inteiros nos três idiomas; os nomes e as frases das listas quebram em linhas, em vez de terminar em reticências; os títulos crescem menos que o texto de ler, como no próprio Windows; e os botões descem para baixo da frase quando ela ficaria espremida.
+- **Nomes sem siglas:** o que cada ação faz fica no nome; a ferramenta (DISM, SFC, CHKDSK, WinSxS, winget) fica na dica e na busca. O nome antigo continua achando a mesma ação:
+
+  | Página | Antes | Agora |
+  |---|---|---|
+  | Reparo | Reparar o Windows (DISM + SFC) | Reparar o Windows |
+  | Reparo | Reparar imagem e componentes (DISM) | Reparar os componentes do Windows |
+  | Reparo | Verificar arquivos do sistema (SFC) | Verificar os arquivos do Windows |
+  | Reparo | Verificar o sistema de arquivos (CHKDSK) | Procurar erros no disco |
+  | Reparo | Otimizar a unidade do sistema | Otimizar o disco do sistema |
+  | Limpeza | Limpar componentes do Windows (WinSxS) | Limpar componentes do Windows |
+  | Rede | Testar conectividade (ping) | Testar a conexão |
+  | Rede | Reparar rede e DNS | Reparar a rede |
+  | Atualizações | Atualizar programas (winget) | Atualizar programas |
+  | Segurança | Atualizar assinaturas do antivírus | Atualizar o antivírus |
+
+  O histórico de manutenções mostra o nome de agora também nas manutenções antigas, e uma etapa que falhou antes e depois da troca conta como a mesma.
+- **As mensagens também sem siglas:** as perguntas, as faixas de resultado e os botões do reparo, da rede e dos programas diziam "rode o SFC de novo" ou "não responde ao ping"; agora dizem o que aconteceu e o que fazer ("Os componentes e os arquivos do Windows estão em ordem").
+- **Um sentido para cada ícone:** o cadeado fica só na tela de bloqueio, e a chave, só nas senhas e no BitLocker. A impressora, a memória, os componentes do Windows, a borracha (Apagar o espaço livre), o alfinete (Manter programas na versão atual), a sacola da Microsoft Store e outros cinco são desenhos novos.
+- **A informação na cor discreta:** o "i" das mensagens, dos resumos e do instalador era laranja e, ao lado do vermelho de erro, parecia um alerta.
+
+**Na execução de uma ação**
+- **O resultado sem repetição:** a faixa do fim diz o desfecho e a duração; a linha embaixo do nome, que repetia os dois, some com ela, e uma ação de menos de um segundo não diz "00:00".
+- **Os avisos de uma pergunta que apaga** ("os itens são removidos em definitivo", "para salvar algo antes...") não voltam no resumo depois da resposta. Eles continuam nos detalhes técnicos.
+- **O verbo no botão:** Buscar e instalar programas tem o botão "Buscar"; as outras caixas de texto, "Continuar" (era "Enviar", e nada é enviado); as listas que ainda levam a uma pergunta, "Continuar" (era "Confirmar", e a pergunta de verdade vinha depois); Remover atalhos quebrados, "Enviar para a Lixeira".
+- **Numa pergunta de texto sem nada escrito antes,** os detalhes técnicos vazios não se abrem mais embaixo dela.
+- **Os detalhes técnicos inteiros** embaixo de uma lista longa e do resultado: o cartão aparecia cortado na borda da janela. Numa janela baixa com o texto grande, em que nem o desfecho cabe, quem rola é o cartão inteiro.
+- **O botão do próximo passo** desce para baixo da frase com o texto grande: ao lado dela, o título do resultado ficava com duas letras por linha.
+- **Em inglês e em espanhol,** as perguntas de texto não mostram mais a dica do console ("ENTER cancels", "vacío = volver").
+
+- **As perguntas em janelas pequenas:** a lista mostra pelo menos duas linhas, e as respostas nunca passam da borda. Para isso, saem do caminho, nesta ordem, os detalhes técnicos, o tamanho do nome da ação e as linhas repetidas do resumo; os avisos ficam. Quando nem assim cabe (uma janela baixa com o texto em 200% ou 225%), a pergunta inteira rola, com a caixa de texto e as respostas paradas embaixo. Antes, a lista podia mostrar menos de uma linha, e os botões, ficar fora da janela.
+- **A janela não trava mais ao perguntar:** em alguns tamanhos, a conta da altura da pergunta recomeçava sem parar.
+- **Nenhuma palavra partida** no nome da ação e no resumo com o texto grande: os botões descem, e o rótulo vai para cima do valor, também quando é o valor (uma senha, um endereço) que não cabe ao lado dele.
+- **O aviso novo troca o anterior:** Procurar de novo (no backup e na restauração) e um caminho que não existe não empilham mais a mesma frase.
+- **Parar e fechar a janela esperam o fim do que não pode ser cortado:** anotar o que mudou, religar o que foi desligado. Antes, um clique em Parar nesse instante deixava a mudança sem o Histórico, e o Corrigir o Windows Update podia deixar o Windows Update desligado. Um passo travado não segura o Parar por mais de 2 minutos. Ao fechar no meio de uma ação, a janela não fica mais presa: ela diz que está interrompendo e fecha sozinha quando a ação termina de parar.
+- **O que entra no Histórico quando a pessoa para no meio** agora inclui os programas desinstalados, as atualizações do Windows e os drivers já instalados, a fila de impressão esvaziada e os recursos opcionais.
+
+**Início**
+- Enquanto o PC é lido, nenhum botão fica em destaque; o destaque aparece no fim, no que resolve o ponto mais pesado, e não pula de um botão para outro.
+
+**Ajustes do Windows e Personalização**
+- A linha "Mudanças" só aparece quando o WinForge mudou algum ajuste da página.
+- **As chaves batem com as Configurações do Windows:**
+  - Personalizar a digitação e a escrita à mão: a coleta parava, mas as Configurações continuavam mostrando a opção ligada; agora as duas mostram o mesmo.
+  - Resultados da web na busca do Iniciar: no Windows 11 24H2 em diante, a opção das sugestões da Web que as Configurações ganharam em agosto de 2026 acompanha a chave.
+  - Pedidos de opinião sobre o Windows: a Frequência de comentários fica em "Nunca" também para quem tinha escolhido uma vez por dia ou por semana.
+- **Toda chave entra no Histórico de mudanças:** também quando o que ela muda não foi o WinForge que fez (a pessoa escolheu nas Configurações, outro programa, ou o Windows já vem assim). A linha é "Ajuste retirado". Usar a chave de novo, aplicar os recomendados ou um perfil, ou desfazer pelo Histórico, devolve exatamente o que havia, e não o padrão do Windows. Se outro programa mudou a opção nesse meio-tempo, o valor dele é guardado antes.
+- **Uma política deste PC** (da empresa ou de outro programa) não sai mais só com o clique: a chave pergunta antes, com o Não como padrão, e a revisão do Otimizar não a oferece. Os recomendados, os perfis e a importação também a deixam como está, e a tela diz quais ajustes ficaram de fora.
+- **O que mudou no registro:** os detalhes técnicos (e o log) mostram cada valor que o ajuste mudou, com o de antes e o de agora, ao aplicar e ao desfazer; e o comando de energia (`powercfg`) que rodou.
+- **Exportar ajustes aplicados:** quando o Windows não deixa gravar em Documentos (o Acesso a pastas controladas, da Segurança do Windows), o arquivo vai para Downloads\WinForge, e a tela diz. Importar ajustes procura nas duas pastas.
+- **As opções do teclado e do mouse** (as teclas de atalho, a aceleração, o idioma) valem na hora também com um programa travado aberto; antes, a chave esperava por ele.
+- **O Explorador reiniciado por um ajuste** sempre volta: o Parar espera ele abrir de novo (uns 20 segundos, no pior caso).
+- **O desfazer tira também as chaves de registro** que o ajuste criou e ficariam vazias.
+- **Recentes no Explorador:** no Windows 11 24H2 em diante, desativar tira também a seção Recomendado da Página Inicial, que continuava listando os arquivos usados e baixados há pouco. Quem já tinha desativado: ative e desative de novo.
+- **Dicas na tela de bloqueio:** com o Destaque do Windows de fundo, a chave avisa que as dicas dele podem continuar, e como tirá-las.
+- **Agendamento de GPU acelerado por hardware:** só aparece do Windows 10 2004 em diante, onde o recurso existe, e a descrição diz que depende da placa e do driver.
+
+**Desempenho**
+- **Liberar memória saiu.** O Windows já tira dos programas a memória que eles não usam, quando ela falta; forçar só fazia cada um buscar de novo no disco o que perdeu, e o efeito sumia em minutos. Buscar "liberar memória" leva a **Programas pesando agora**, que mostra o que fechar.
+- **Acelerar agora** apaga os temporários e mostra os três programas que mais pesam, com o botão **Ver o que está pesando**. Com a memória alta (a partir de 85%), a faixa diz isso primeiro. Também pelo monitor na bandeja.
+- **A faixa do alto da página** lê a memória e o tempo ligado direto do Windows, na hora: com o WMI travado, a janela ficava parada até 15 segundos.
+
+**Limpeza**
+- **Limpar o registro saiu,** e a etapa do registro saiu do Verificar o PC (agora são 10). A Microsoft não dá suporte a limpadores de registro, e remover chaves órfãs não deixa o PC mais rápido. O Histórico de mudanças continua desfazendo as limpezas já feitas.
+- **Encontrar arquivos duplicados** compara o começo e o fim de cada arquivo com a memória do tamanho do que lê. Os grupos são os mesmos.
+- **O cache da Otimização de Entrega** tem prazo para sair: com o serviço dele travado, a limpeza segue e diz o que houve.
+
+**Segurança**
+- **Inicialização segura na auditoria:** a linha diz se o Windows já trocou os certificados (os de 2011 venceram em 2026, e o Windows Update os troca). Só informa: com os antigos, o PC continua ligando. Num Windows que não dá essa leitura, a linha fica como era.
+- **O Windows Defender desativado,** sem outro antivírus, aparece como desligado; antes, como "não foi possível ler".
+- **Com prazo:** a chave do BitLocker (60 segundos), a atualização das assinaturas (15 minutos) e a verificação rápida (2 horas, e aí ela é cancelada). Um Windows Defender travado não segura mais o Otimizar.
+
+**Manutenção**
+- **Criar ponto de restauração** desiste depois de 15 minutos sem resposta do Windows e diz isso.
+- **O desfazer da limpeza do registro,** como Administrador, confere e importa uma cópia do backup que os outros programas da conta não alteram. O arquivo da pasta de dados podia ser trocado entre a conferência e a importação.
+
+**Menu de texto**
+- O menu principal mostra as páginas nos grupos da janela (Cuidar, Consertar, Proteger e Configurar), na mesma ordem; os números das páginas mudaram com ela.
+- Num console largo, as descrições começam todas no mesmo ponto.
+
+**Linha de comando**
+- **A verificação rápida** (`-Action Check`) termina mesmo com uma leitura do Windows travada: dá o resultado e devolve o código de saída, em vez de segurar o script que a chamou.
+
+**Monitor na bandeja**
+- O ícone ganha um ponto âmbar enquanto algo pede atenção, e o perde quando o problema passa ou com os avisos pausados.
+
+**Instalador e relatório**
+- Na janela do instalador, o botão sozinho (Concluir, Fechar) e o ícone do resultado ficam alinhados com o resto; o passo "Configurações > Aplicativos" se chama "Lista de aplicativos do Windows".
+- O relatório impresso (ou salvo em PDF) não parte uma seção entre duas páginas.
+
+**Programas**
+- **Desinstalar programas** monta a lista em menos tempo: cada programa é procurado uma vez nas listas do Windows, e não numa passagem inteira por elas. A lista é a mesma, na mesma ordem.
+- **Remover aplicativos do Windows** acha os aplicativos do mesmo jeito, também mais rápido, e não fica parado com a Microsoft Store atualizando: em 60 segundos sem resposta, diz o motivo.
+- **Instalar programas essenciais** diz o mesmo número no título e no resumo: os que já estavam no PC são contados à parte ("14 programas instalados; 5 já estavam instalados").
+- **Gerenciar inicialização:** desfazer devolve o item sem a marca de "ativado" do Gerenciador de Tarefas, quando ele não a tinha.
+
+**Atualizações**
+- **Atualizar aplicativos da Microsoft Store:** com o pedido aceito e a Store bloqueada, a tela mostra um aviso, e não um erro no meio de um resultado que deu certo.
+
+**Rede**
+- **Reparar a rede** avisa que o reparo pode afetar a VPN e alguns antivírus, sem falar em Winsock.
+- **Testar velocidade da internet:** quando a medição falha, o motivo sai no idioma da tela ("o servidor do teste está com problemas agora"), e não em inglês técnico.
+- **Trocar o servidor DNS:** quando o DNS novo não funciona e o WinForge volta sozinho ao de antes, ou quando nenhum adaptador aceita a troca, não fica backup dela no registro.
+
+**Reparo**
+- **Destravar a impressão** fala em "serviço de impressão", e não em "Spooler", e as duas respostas dizem o que cada uma faz ("Reiniciar o serviço de impressão" e "Apagar a fila e reiniciar o serviço"); antes, "Apagar a fila e reiniciar" podia parecer reiniciar o PC.
+
 ## Build 5.0.2
 
 A 5.0.2 é a revisão do sistema inteiro feita sobre a 5.0.1, em sete etapas: o código, o instalador, o desenho, cada função no Windows, os testes, as correções e a validação final.

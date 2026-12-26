@@ -6,8 +6,8 @@ rem A pagina de codigo do terminal volta a de antes no fim: o chcp e o PowerShel
 rem ficaria no terminal de quem digitou o comando. O numero e o ultimo item da linha do chcp; o ~n tira o ponto que
 rem alguns idiomas poem depois dele ("850.").
 set "WINFORGE_CP="
-for /f "tokens=*" %%a in ('chcp') do for %%b in (%%a) do set "WINFORGE_CP=%%~nb"
-chcp 65001 >nul
+for /f "tokens=*" %%a in ('%SystemRoot%\System32\chcp.com') do for %%b in (%%a) do set "WINFORGE_CP=%%~nb"
+"%SystemRoot%\System32\chcp.com" 65001 >nul
 rem Numa pasta de rede (\\servidor\pasta) o cmd nao entra e reclamaria; os caminhos daqui em diante sao completos.
 cd /d "%~dp0" 2>nul
 
@@ -21,6 +21,9 @@ rem leva ao System32 de verdade.
 set "WINFORGE_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if exist "%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe" set "WINFORGE_PS=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%WINFORGE_PS%" goto sempowershell
+rem Os modulos do PowerShell, so os do Windows: nem os da pasta Documentos da conta (qualquer programa dela grava ali),
+rem nem os do PowerShell 7, que passa adiante o caminho dele a quem abre e deixa o 5.1 sem os seus.
+set "PSModulePath=%SystemRoot%\System32\WindowsPowerShell\v1.0\Modules"
 
 rem Antes de abrir, tira a marca de "baixado da internet" dos arquivos extraidos (evita avisos de seguranca) e confere
 rem se uma politica do Windows (Diretiva de Grupo, que vale mais que o -ExecutionPolicy Bypass) barra os scripts:
@@ -88,6 +91,6 @@ set "WINFORGE_CODE=1"
 pause
 
 :sair
-if defined WINFORGE_CP chcp %WINFORGE_CP% >nul 2>&1
+if defined WINFORGE_CP "%SystemRoot%\System32\chcp.com" %WINFORGE_CP% >nul 2>&1
 rem "endlocal & exit" na mesma linha: o valor e lido antes de a variavel ser descartada.
 endlocal & exit /b %WINFORGE_CODE%

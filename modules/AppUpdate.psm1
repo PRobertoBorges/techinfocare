@@ -149,6 +149,7 @@ function ConvertTo-WinForgeWebErrorText {
     $retryAfter = ""
 
     for ($current = $Exception; $null -ne $current; $current = $current.InnerException) {
+        # 39 e 112: os códigos do Windows para disco cheio (ERROR_HANDLE_DISK_FULL e ERROR_DISK_FULL).
         if ($current -is [System.IO.IOException] -and (($current.HResult -band 0xFFFF) -in 39, 112)) {
             return (Get-WinForgeText 'falta espaço em disco')
         }
@@ -445,7 +446,7 @@ function Save-WinForgeRelease {
         $result.Expected = Get-WinForgeExpectedHash -Release $Release
     }
     catch {
-        $result.Error = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+        $result.Error = Get-WinForgeErrorReason -ErrorRecord $_
         return $result
     }
 
@@ -469,7 +470,7 @@ function Save-WinForgeRelease {
             }
         }
         catch {
-            # Não deu para ler o arquivo antigo: baixa de novo.
+            Write-Verbose "Arquivo já baixado, não lido (baixa de novo): $($_.Exception.Message)"
         }
     }
 
@@ -536,7 +537,7 @@ function Save-WinForgeRelease {
     catch {
         $friendly = ConvertTo-WinForgeWebErrorText -Exception $_.Exception
         $result.Integrity = "Failed"
-        $result.Error = $(if ($friendly) { $friendly } else { ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.') })
+        $result.Error = $(if ($friendly) { $friendly } else { Get-WinForgeErrorReason -ErrorRecord $_ })
     }
     finally {
         # Também quando a ação é interrompida (Parar), em que o catch não roda.
@@ -666,7 +667,7 @@ function Show-WinForgeDownloadedRelease {
 
     if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Mostrar o arquivo na pasta Downloads?') -DefaultKey S -YesLabel (Get-WinForgeText 'Mostrar') -NoLabel (Get-WinForgeText 'Agora não')) {
         try {
-            Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$($Saved.Path)`"" -ErrorAction Stop
+            Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "/select,`"$($Saved.Path)`"" -ErrorAction Stop
         }
         catch {
             Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Não foi possível abrir a pasta: {0}' "$($_.Exception.Message)")
@@ -714,7 +715,7 @@ function Invoke-WinForgeSelfUpdate {
     }
     catch {
         # Legível antes de entrar no meio da frase: o embrulho do .NET só é tirado no fim de um texto.
-        $answer.Reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+        $answer.Reason = Get-WinForgeErrorReason -ErrorRecord $_
         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível instalar sozinho: {0}. A instalação à mão continua valendo.' "$($answer.Reason)")
         return $answer
     }
@@ -772,13 +773,13 @@ function Invoke-WinForgeUpdateFlow {
     Write-Host ""
 
     if ($check.Status -eq "UpToDate") {
-        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Você já está na versão mais recente.')
+        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Você já está na versão mais recente.')
         return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'versão {0} em dia' "$published") -Title $Title) `
                 -Headline (Get-WinForgeText 'Você está na versão mais recente') -Note (Get-WinForgeText 'A versão {0} é a última publicada no GitHub.' "$published"))
     }
 
     if ($check.Status -eq "Ahead") {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'A versão instalada é mais nova que a última publicada; não há o que atualizar.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'A versão instalada é mais nova que a última publicada; não há o que atualizar.')
         return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'esta cópia é mais nova que a última publicada ({0})' "$published") -Title $Title) `
                 -Headline (Get-WinForgeText 'Esta cópia é mais nova que a publicada') -Note (Get-WinForgeText 'A última publicada é a versão {0}; não há o que atualizar.' "$published"))
     }
@@ -899,7 +900,7 @@ function Invoke-WinForgeUpdateCheck {
         $final = Invoke-WinForgeUpdateFlow -Title $title
     }
     catch {
-        $reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível verificar a versão: {0}.' "$reason")
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail $reason -Title $title) `
             -Headline (Get-WinForgeText 'Não foi possível verificar a versão') -Note (Format-WinForgeReasonNote -Text $reason) -Next "app.update" -NextLabel (Get-WinForgeText 'Tentar de novo')

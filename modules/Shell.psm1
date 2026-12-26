@@ -2,12 +2,14 @@
 # Copyright (C) 2026 Guilherme Henn
 
 # Integração com o shell do Windows: atalhos (.lnk), pastas especiais e a identidade do WinForge na barra de tarefas
-# (AppUserModelID). É a única parte do projeto que usa COM e a API do shell; Launcher.psm1 decide o que criar e onde.
+# (AppUserModelID), com as poucas chamadas do Windows que a janela faz além do WPF (WinForge.NativeWindow). É a única parte
+# do projeto que usa COM e a API do shell; Launcher.psm1 decide o que criar e onde.
 # Tudo aqui é opcional: se o Windows recusar, o WinForge continua funcionando (só perde o acabamento).
 
 # C# compatível com o compilador do Windows PowerShell 5.1 (C# 5): sem interpolação de strings, sem "?." e afins.
 $script:ShellInteropSource = @'
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Threading;
@@ -251,12 +253,83 @@ namespace WinForge
             return found;
         }
     }
+
+    // O que a janela pede ao Windows além do WPF: a cor da barra de título, o piscar na barra de tarefas e a área útil de
+    // cada monitor. Compilado junto com a identidade, que ela também usa ao abrir: cada Add-Type é o compilador do C# rodando.
+    public static class NativeWindow
+    {
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct FlashInfo
+        {
+            public uint cbSize;
+            public IntPtr hwnd;
+            public uint dwFlags;
+            public uint uCount;
+            public uint dwTimeout;
+        }
+
+        [DllImport("user32.dll")]
+        public static extern bool FlashWindowEx(ref FlashInfo info);
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MonitorRect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MonitorInfo
+        {
+            public int Size;
+            public MonitorRect Monitor;
+            public MonitorRect Work;
+            public uint Flags;
+        }
+
+        public delegate bool MonitorEnumProc(IntPtr monitor, IntPtr hdc, IntPtr rect, IntPtr data);
+
+        [DllImport("user32.dll")]
+        public static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
+
+        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+        public static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        // Cada monitor: o retângulo inteiro, a área útil (sem a barra de tarefas) e 1 no principal, em pixels.
+        public static int[][] GetMonitors()
+        {
+            List<int[]> found = new List<int[]>();
+            MonitorEnumProc callback = delegate(IntPtr monitor, IntPtr hdc, IntPtr rect, IntPtr data)
+            {
+                MonitorInfo info = new MonitorInfo();
+                info.Size = Marshal.SizeOf(typeof(MonitorInfo));
+
+                if (GetMonitorInfo(monitor, ref info))
+                {
+                    MonitorRect all = info.Monitor;
+                    MonitorRect work = info.Work;
+                    found.Add(new int[] { all.Left, all.Top, all.Right, all.Bottom, work.Left, work.Top, work.Right, work.Bottom, (int)(info.Flags & 1) });
+                }
+
+                return true;
+            };
+
+            EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, callback, IntPtr.Zero);
+            GC.KeepAlive(callback);
+            return found.ToArray();
+        }
+    }
 }
 '@
 
 
 function Initialize-WinForgeShellInterop {
-    # Compila a ponte com o shell uma vez por processo. Devolve $false se não foi possível.
+    # Compila a ponte com o shell e a WinForge.NativeWindow uma vez por processo. Devolve $false se não foi possível.
     if ("WinForge.ShellIdentity" -as [type]) {
         return $true
     }

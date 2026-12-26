@@ -29,6 +29,13 @@ function Write-WinForgeOtherAccountNotice {
 
     if (-not (Test-WinForgeUserContextMismatch)) { return $false }
 
+    $protection = Get-WinForgeAdministratorProtectionText -Advice
+
+    if ($protection) {
+        Write-WinForgeStatus -Type Warning -Notice -Message $protection
+        return $true
+    }
+
     $account = $(if (-not [string]::IsNullOrWhiteSpace($env:USERNAME)) { $env:USERNAME } else { [Environment]::UserName })
 
     $predicate = switch (($What.Trim() -split ' ', 2)[0].ToLowerInvariant()) {
@@ -178,7 +185,7 @@ function Get-WinForgeRecycleBinProblem {
         return (Get-WinForgeText 'não fica numa unidade que o WinForge consiga identificar')
     }
 
-    if ($text.StartsWith("\\") -or $text.StartsWith("//")) {
+    if ($text.StartsWith("\\", [StringComparison]::Ordinal) -or $text.StartsWith("//", [StringComparison]::Ordinal)) {
         return (Get-WinForgeText 'fica numa pasta de rede, que não tem Lixeira')
     }
 
@@ -189,7 +196,7 @@ function Get-WinForgeRecycleBinProblem {
         $root = ""
     }
 
-    if ([string]::IsNullOrWhiteSpace($root) -or $root.StartsWith("\\")) {
+    if ([string]::IsNullOrWhiteSpace($root) -or $root.StartsWith("\\", [StringComparison]::Ordinal)) {
         return (Get-WinForgeText 'não fica numa unidade que o WinForge consiga identificar')
     }
 
@@ -589,7 +596,8 @@ function Clear-WinForgeFolderContents {
         }
         catch {
             if ($null -eq (Get-Item -LiteralPath $entry.Path -Force -ErrorAction SilentlyContinue)) {
-                # Sumiu sozinho enquanto a limpeza andava (temporários vivem pouco): não estava em uso, só não há mais o que tirar.
+                # Sumiu sozinho enquanto a limpeza andava (temporários vivem pouco): não estava em uso, só não há mais o
+                # que tirar.
                 continue
             }
 
@@ -824,7 +832,7 @@ function Test-WinForgeTempFolderSafe {
     <#
     A trava das pastas de temporários: a de Test-WinForgeCleanupTargetSafe e, além dela, nada que seja ou fique dentro de
     uma pasta pessoal. Uma variável TEMP apontando para Documentos (ou para uma pasta dentro dela) faria a limpeza dos
-    temporários apagar os documentos; a trava geral só recusava a raiz do disco e as pastas que contêm o perfil.
+    temporários apagar os documentos; a trava geral só recusa a raiz do disco e as pastas que contêm o perfil.
     Também recusa o que é (ou contém) a pasta de dados dos programas (AppData Local e Roaming), o perfil público, a pasta
     dos usuários e a pasta de dados do WinForge (esta, nem por dentro: é onde fica o que desfaz as mudanças). Uma TEMP
     apontando para %LOCALAPPDATA% apagaria em definitivo as configurações de todos os programas.
@@ -1093,7 +1101,7 @@ function Invoke-WinForgeFolderCleanup {
                         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nenhum item pôde ser removido.')
                     }
                     else {
-                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Limpeza concluída.')
+                        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Limpeza concluída.')
                     }
 
                     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Itens removidos') -Value (Format-WinForgeNumber -Value $outcome.Removed)
@@ -1331,7 +1339,7 @@ function Test-WinForgeRecycleBinEmptyError {
         [int]$HResult = 0
     )
 
-    if ($HResult -in @(-2147024894, -2147024893)) {
+    if ($HResult -in @(0x80070002, 0x80070003)) {
         return $true
     }
 
@@ -1374,7 +1382,7 @@ function Clear-WinForgeRecycleBin {
         }
         else {
             if ($null -ne $Contents) {
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Na Lixeira') -Value (Format-WinForgeRecycleBinText -Contents $Contents)
+                Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Na Lixeira') -Value (Format-WinForgeRecycleBinText -Contents $Contents)
             }
             else {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Não foi possível medir a Lixeira; ela será esvaziada mesmo assim.')
@@ -1523,7 +1531,7 @@ function Invoke-WinForgeQuickCleanup {
         if (-not $Embedded) {
             # O que vai acontecer, antes da pergunta: na janela, isto é o que aparece acima dos botões. Os temporários de
             # menos de um dia e os arquivos em uso ficam.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Limpa os temporários do usuário e do Windows; seus arquivos pessoais não são tocados.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Limpa os temporários do usuário e do Windows; seus arquivos pessoais não são tocados.')
             [void](Write-WinForgeOtherAccountNotice -What $(if ($SkipRecycleBin) { 'os temporários do usuário' } else { 'os temporários do usuário e a Lixeira' }))
 
             # O que sai, medido antes da pergunta: a pessoa confirma sabendo quanto, e sem nada para tirar nem há pergunta.
@@ -1546,7 +1554,7 @@ function Invoke-WinForgeQuickCleanup {
 
             $binEmpty = ($null -ne $binContents -and [int]$binContents.Count -eq 0)
             if (-not $SkipRecycleBin) {
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Na Lixeira') -Value $(if ($null -eq $binContents) { (Get-WinForgeText 'não foi possível medir') } elseif ($binEmpty) { (Get-WinForgeText 'vazia') } else { Format-WinForgeRecycleBinText -Contents $binContents })
+                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Na Lixeira') -Value $(if ($null -eq $binContents) { (Get-WinForgeText 'Não foi possível medir') } elseif ($binEmpty) { (Get-WinForgeText 'Vazia') } else { Format-WinForgeRecycleBinText -Contents $binContents })
             }
 
             $nothing = ($tempEstimate.Count -eq 0 -and -not $tempEstimate.Unknown -and ($SkipRecycleBin -or $binEmpty))
@@ -1696,13 +1704,13 @@ function Get-WinForgeDownloadsPath {
     $registryPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"
     $downloadsValueName = "{374DE290-123F-4565-9164-39C4925E467B}"
 
-    $configuredPath = Get-WinForgeRegistryValueOrNull -Path $registryPath -Name $downloadsValueName
+    $configuredPath = [Environment]::ExpandEnvironmentVariables([string](Get-WinForgeRegistryValueOrNull -Path $registryPath -Name $downloadsValueName))
 
-    if (-not [string]::IsNullOrWhiteSpace([string]$configuredPath)) {
-        return [Environment]::ExpandEnvironmentVariables([string]$configuredPath)
+    if (Test-WinForgeFullPath -Path $configuredPath) {
+        return $configuredPath
     }
 
-    # Usa o caminho padrão quando o perfil não possui um redirecionamento registrado.
+    # Usa o caminho padrão quando o perfil não possui um redirecionamento registrado, ou quando outro programa o estragou.
     $profilePath = $env:USERPROFILE
 
     if ([string]::IsNullOrWhiteSpace($profilePath)) {
@@ -2094,12 +2102,17 @@ function Invoke-WinForgeDownloadsRemoval {
     $position = 0
     $activity = (Get-WinForgeText 'Limpar a pasta Downloads')
 
+    Suspend-WinForgeStop
+
     try {
         foreach ($entry in $Selected) {
+            if (Test-WinForgeStopAsked) { break }
+
             $position++
             Write-WinForgeCleanupProgress -Activity $activity -Current $position -Total $Selected.Count
 
-            # Maior que o limite da Lixeira, o Windows apagaria em definitivo, sem perguntar: o item fica, e o balanço diz por quê.
+            # Maior que o limite da Lixeira, o Windows apagaria em definitivo, sem perguntar: o item fica, e o balanço
+            # diz por quê.
             if (-not $Permanent) {
                 try { $limit = [int64](Get-WinForgeRecycleBinCapacity -Root ([IO.Path]::GetPathRoot([IO.Path]::GetFullPath([string]$entry.Path)))).MaxBytes } catch { $limit = [int64]0 }
 
@@ -2149,6 +2162,8 @@ function Invoke-WinForgeDownloadsRemoval {
         if ($done -gt 0) {
             [void](Add-WinForgeChange -Action (Get-WinForgeText 'Pasta Downloads') -Text (Get-WinForgeDownloadsRemovalDetail -Count $done -Bytes $bytes -Permanent:$Permanent))
         }
+
+        Resume-WinForgeStop
     }
 
     Write-WinForgeCleanupProgress -Activity $activity -Current 0 -Total 0 -Completed
@@ -2162,7 +2177,7 @@ function Invoke-WinForgeDownloadsRemoval {
         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nenhum item foi removido: estavam em uso ou não puderam ser removidos.')
     }
     else {
-        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Limpeza concluída.')
+        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Limpeza concluída.')
     }
 
     if ($Permanent) {
@@ -2308,7 +2323,7 @@ function Invoke-WinForgeFolderReview {
             Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta') -Value $path
 
             if ([int64]$stats.Files -eq 0) {
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Conteúdo') -Value (Get-WinForgeText 'vazia')
+                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Conteúdo') -Value (Get-WinForgeText 'Vazia')
                 continue
             }
 
@@ -2374,8 +2389,8 @@ function Invoke-WinForgeFolderReview {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível revisar as pastas: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível revisar as pastas: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     if ($PassThru) { $final }
@@ -2467,12 +2482,12 @@ function Invoke-WinForgeComponentCleanup {
         Detail          = (Get-WinForgeText 'o Windows espera um reinício para terminar uma atualização; a limpeza só roda depois de reiniciar')
         Headline        = (Get-WinForgeText 'Reinicie antes de limpar')
         Reason          = (Get-WinForgeText 'Reiniciar agora deixa o Windows pronto para a limpeza.')
-        Comment         = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes da limpeza dos componentes do Windows (DISM).')
+        Comment         = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes da limpeza dos componentes do Windows.')
         DeclinedMessage = (Get-WinForgeText 'Reinicialização não iniciada. Depois de reiniciar, rode a limpeza de novo.')
     }
 
     Invoke-WinForgeTool `
-        -Title (Get-WinForgeText 'Limpar componentes do Windows (WinSxS)') `
+        -Title (Get-WinForgeText 'Limpar componentes do Windows') `
         -FilePath "dism.exe" `
         -Arguments @("/Online", "/Cleanup-Image", "/StartComponentCleanup") `
         -Description @((Get-WinForgeText 'Remove versões antigas de componentes do Windows, em 5 a 30 minutos.')) `
@@ -2738,11 +2753,29 @@ function Measure-WinForgeCleanupTarget {
 }
 
 
+function Get-WinForgeProfileFolderLabel {
+    # O nome de uma pasta do perfil como o Explorador mostra ("Imagens"); no disco, o Windows guarda todas em inglês.
+    param ([Parameter(Mandatory)][string]$Name)
+
+    $labels = @{
+        Desktop   = (Get-WinForgeText 'Área de Trabalho')
+        Documents = (Get-WinForgeText 'Documentos')
+        Downloads = (Get-WinForgeText 'Downloads')
+        Music     = (Get-WinForgeText 'Músicas')
+        Pictures  = (Get-WinForgeText 'Imagens')
+        Videos    = (Get-WinForgeText 'Vídeos')
+    }
+
+    return $(if ($labels.ContainsKey($Name)) { $labels[$Name] } else { $Name })
+}
+
+
 function Get-WinForgeUserFolderSizes {
     <#
-    As pastas de primeiro nível do perfil do usuário, da que mais ocupa o disco para a que menos: Size é o que está neste
-    disco, e Cloud, o que está só na nuvem (o OneDrive com arquivos sob demanda mostra o tamanho da nuvem inteira, mas no
-    disco quase nada; contado pelo tamanho, ele aparecia como a maior pasta do perfil).
+    As pastas de primeiro nível do perfil do usuário, da que mais ocupa o disco para a que menos: Label é o nome que o
+    Explorador mostra; Size, o que está neste disco; e Cloud, o que está só na nuvem (o OneDrive com arquivos sob demanda
+    mostra o tamanho da nuvem inteira, mas no disco quase nada; contado pelo tamanho, ele apareceria como a maior pasta do
+    perfil).
     #>
     param (
         [string]$ProfilePath = $env:USERPROFILE,
@@ -2766,7 +2799,7 @@ function Get-WinForgeUserFolderSizes {
             $position++
             Write-Progress -Activity $activity -Status (Get-WinForgeText '{0} ({1} de {2})' "$($folder.Name)" "$position" "$($folders.Count)") -PercentComplete ([int](($position - 1) * 100 / $folders.Count))
             $stats = Get-WinForgePathStats -Path $folder.FullName
-            [PSCustomObject]@{ Name = $folder.Name; Path = $folder.FullName; Size = [int64]$stats.Local; Cloud = [int64]$stats.Size - [int64]$stats.Local }
+            [PSCustomObject]@{ Name = $folder.Name; Label = (Get-WinForgeProfileFolderLabel -Name $folder.Name); Path = $folder.FullName; Size = [int64]$stats.Local; Cloud = [int64]$stats.Size - [int64]$stats.Local }
         }
     )
 
@@ -2947,7 +2980,7 @@ function Show-WinForgeSpaceAnalysis {
                     $inCloud = $true
                 }
 
-                Write-WinForgeKeyValue -Label $folder.Name -Value $value -LabelWidth 36
+                Write-WinForgeKeyValue -Label $folder.Label -Value $value -LabelWidth 36
             }
 
             if ($inCloud) {
@@ -2961,7 +2994,7 @@ function Show-WinForgeSpaceAnalysis {
 
         foreach ($entry in @(Get-WinForgeSystemSpaceFiles)) {
             if ($entry.Unreadable) {
-                Write-WinForgeKeyValue -Label $entry.Label -Value (Get-WinForgeText 'não foi possível medir') -LabelWidth 36
+                Write-WinForgeKeyValue -Label $entry.Label -Value (Get-WinForgeText 'Não foi possível medir') -LabelWidth 36
                 $unmeasured.Add($entry.Label)
                 $shown++
                 continue
@@ -3050,8 +3083,9 @@ function Invoke-WinForgeCustomCleanup {
         $chosen = @()
 
         if ($null -eq $result) {
-            # Antes da lista: na janela, a pergunta de marcar deixa os detalhes técnicos recolhidos, e esta linha fica no resumo.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Suas pastas pessoais não são tocadas.')
+            # Antes da lista: na janela, a pergunta de marcar deixa os detalhes técnicos recolhidos, e esta linha fica no
+            # resumo.
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Suas pastas pessoais não são tocadas.')
             [void](Write-WinForgeOtherAccountNotice -What 'os temporários do usuário, os caches dos navegadores e a Lixeira')
             Write-Host ""
 
@@ -3194,7 +3228,8 @@ function Invoke-WinForgeCleanupTargets {
             }
 
             try {
-                [void](Delete-DeliveryOptimizationCache -Force -ErrorAction Stop)
+                # Com prazo: com o serviço travado, o comando esperaria sem fim.
+                [void](Invoke-WinForgeCommandWithDeadline -Name "Delete-DeliveryOptimizationCache" -Parameters @{ Force = $true })
 
                 $after = [int64]0
                 foreach ($path in @($target.Paths)) { $size = Get-WinForgeFolderSize -Path $path; if ($null -ne $size) { $after += $size } }
@@ -3213,7 +3248,7 @@ function Invoke-WinForgeCleanupTargets {
             }
             catch {
                 # Sem o comando do Windows, a pasta é limpa diretamente, logo abaixo: para a pessoa, o resultado é o mesmo.
-                Write-Verbose "O comando do Windows não esvaziou o cache ($($_.Exception.Message.TrimEnd('.'))); a pasta é limpa diretamente."
+                Write-Verbose "O comando do Windows não esvaziou o cache ($(Get-WinForgeErrorReason -ErrorRecord $_)); a pasta é limpa diretamente."
             }
         }
 
@@ -3320,7 +3355,7 @@ function Get-WinForgeCleanupPageStatus {
     }
 
     if ($null -eq $space -or $space.TotalBytes -le 0) {
-        return @([PSCustomObject]@{ Label = (Get-WinForgeText 'Disco do sistema'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted"; Opens = "" })
+        return @([PSCustomObject]@{ Label = (Get-WinForgeText 'Disco do sistema'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted"; Opens = "" })
     }
 
     $text = (Get-WinForgeText '{0} livres de {1}' "$(Format-WinForgeBytes -Bytes $space.FreeBytes -ZeroText '0 B')" "$(Format-WinForgeBytes -Bytes $space.TotalBytes)")

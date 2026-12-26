@@ -14,8 +14,6 @@ $script:WinForgeAppRoot = Split-Path -Parent $PSScriptRoot
 $script:WinForgeShortcutFileName = "WinForge.lnk"
 # Quem, além das contas de confiança, pode alterar os arquivos do WinForge (lido uma vez: Get-WinForgeAppFolderWriters).
 $script:WinForgeAppFolderWriters = $null
-# Se a janela está com a conta de outro Administrador (uma consulta ao WMI; o resumo é refeito a cada troca de tema).
-$script:WinForgeAccountMismatch = $null
 
 
 function Get-WinForgeAppRoot {
@@ -139,7 +137,7 @@ function Get-WinForgeAppId {
 
     Um por pasta, e não um só para todas as cópias: o Windows junta as janelas de mesmo identificador e guarda, para ele,
     o ícone e o comando de um atalho ou de um item fixado na barra de tarefas. Com um identificador só, a janela de uma
-    pasta pegava o ícone de outra, e o de uma pasta já apagada aparecia em branco. Atualizar no lugar mantém a pasta, e com
+    pasta pegaria o ícone de outra, e o de uma pasta já apagada apareceria em branco. Atualizar no lugar mantém a pasta, e com
     ela o identificador.
 
     O caminho é o mesmo de qualquer jeito que a pasta seja aberta: completo, sem a barra do fim, em maiúsculas (o Windows
@@ -462,7 +460,7 @@ function New-WinForgeShortcutFiles {
         catch {
             $failed++
             # A mesma frase na tela e na faixa, com o motivo legível (sem o embrulho do PowerShell).
-            $why = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+            $why = Get-WinForgeErrorReason -ErrorRecord $_
             $failures += "$(Get-WinForgeText 'Não foi possível criar o atalho {0}: {1}' "$(Get-WinForgeShortcutPlaceText -Place $place)" "$why")."
             Write-WinForgeStatus -Type Error -Message $failures[-1]
         }
@@ -484,7 +482,8 @@ function New-WinForgeShortcutFiles {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O Windows não aceitou o identificador da barra de tarefas: fixado na barra, o atalho pode aparecer como PowerShell.')
         }
 
-        # No Windows 11, a opção fica em 'Mostrar mais opções' (Área de Trabalho) ou em 'Mais' (Menu Iniciar). Mover a pasta do WinForge quebra o atalho: é criar de novo.
+        # No Windows 11, a opção fica em 'Mostrar mais opções' (Área de Trabalho) ou em 'Mais' (Menu Iniciar). Mover a
+        # pasta do WinForge quebra o atalho: é criar de novo.
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para fixar na barra de tarefas: botão direito no atalho, ''Fixar na barra de tarefas'' (no Windows 11, dentro de ''Mostrar mais opções'' ou de ''Mais'').')
     }
 
@@ -668,13 +667,11 @@ function Read-WinForgeShortcutCached {
 
 function Test-WinForgeAccountMismatch {
     <#
-    Se o WinForge está aberto com a conta de outro Administrador (Test-WinForgeUserContextMismatch), perguntado uma vez
-    por processo: a conta da janela não muda enquanto ela está aberta. O resumo de Sobre o WinForge, o destaque de Criar
-    atalho e Versão e pastas fazem a mesma pergunta.
+    Se o WinForge está aberto com a conta de outro Administrador, pelos dados da sessão (Get-WinForgeSessionInfo), lidos uma
+    vez: a conta da janela não muda enquanto ela está aberta. O resumo de Sobre o WinForge, o destaque de Criar atalho e
+    Versão e pastas fazem a mesma pergunta.
     #>
-    if ($null -eq $script:WinForgeAccountMismatch) { $script:WinForgeAccountMismatch = [bool](Test-WinForgeUserContextMismatch) }
-
-    return [bool]$script:WinForgeAccountMismatch
+    return [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)
 }
 
 
@@ -718,7 +715,7 @@ function Set-WinForgeInterfaceLanguage {
     $inUse = Get-WinForgeLanguage
 
     # Os nomes vêm das escolhas do cartão Idioma (cada idioma escrito nele mesmo), e não de uma segunda lista.
-    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Escolhido') -Value ([string](@($choices | Where-Object { $_.Id -eq $current })[0].Label))
+    Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Escolhido') -Value ([string](@($choices | Where-Object { $_.Id -eq $current })[0].Label))
     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Em uso agora') -Value ([string](@($choices | Where-Object { $_.Id -eq $inUse })[0].Label))
     Write-Host ""
 
@@ -829,28 +826,28 @@ function Get-WinForgeAboutShortcutRow {
         $outdated = @($places | Where-Object { $_.Exists -and $_.Current -and $_.Outdated } | ForEach-Object { [string]$_.Label })
 
         if ($places.Count -eq 0) {
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'o Windows não informou as pastas do atalho'); Level = "Muted" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O Windows não informou as pastas do atalho'); Level = "Muted" }
         }
 
         if ($stale.Count -gt 0) {
             # O atalho de uma cópia antiga (outra pasta) abriria a versão velha.
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'o de {0} abre outra pasta do WinForge; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $stale)"); Level = "Warn" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} abre outra pasta do WinForge; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $stale)"); Level = "Warn" }
         }
 
         if ($outdated.Count -gt 0) {
             # Abre esta pasta, com o identificador da barra de tarefas de antes: fixado, ficaria ao lado da janela.
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'o de {0} precisa ser atualizado; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $outdated)"); Level = "Warn" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} precisa ser atualizado; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $outdated)"); Level = "Warn" }
         }
 
         if ($with.Count -eq 0) {
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'ainda não criado; use Criar atalho do WinForge'); Level = "Muted" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'Ainda não criado; use Criar atalho do WinForge'); Level = "Muted" }
         }
 
         return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Join-WinForgeList -Items $with); Level = "Normal" }
     }
     catch {
         Write-Verbose "Linha do atalho: $($_.Exception.Message)"
-        return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted" }
+        return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted" }
     }
 }
 
@@ -882,7 +879,7 @@ function Get-WinForgeAboutPageStatus {
     }
     catch {
         Write-Verbose "Linha da versão: $($_.Exception.Message)"
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted" }
     }
 
     $mismatch = $false
@@ -904,13 +901,13 @@ function Get-WinForgeAboutPageStatus {
     }
     catch {
         Write-Verbose "Linha da instalação: $($_.Exception.Message)"
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Instalação'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Instalação'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted" }
     }
 
     # O ícone na sua própria linha: uma falha ao conferi-lo não vira uma segunda linha "Atalho".
     try {
         if ($null -eq (Get-WinForgeIconPath)) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Ícone'); Text = (Get-WinForgeText 'o arquivo do ícone (assets\WinForge.ico) não foi encontrado; extraia a pasta inteira do WinForge de novo'); Level = "Warn" }
+            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Ícone'); Text = (Get-WinForgeText 'O arquivo do ícone (assets\WinForge.ico) não foi encontrado; extraia a pasta inteira do WinForge de novo'); Level = "Warn" }
         }
     }
     catch {
@@ -921,22 +918,22 @@ function Get-WinForgeAboutPageStatus {
         # O WinForge abre sempre como Administrador, e a barra lateral já diz isso: a linha só aparece sem ele (a pessoa
         # recusou o aviso do Windows ao abrir), com o que muda.
         if (-not (Test-WinForgeAdministrator)) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Administrador'); Text = (Get-WinForgeText 'esta janela está sem Administrador; as ações que alteram o sistema pedem a permissão de novo'); Level = "Warn" }
+            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Administrador'); Text = (Get-WinForgeText 'Não nesta janela; as ações que alteram o sistema pedem a permissão de novo'); Level = "Warn" }
         }
     }
     catch {
         Write-Verbose "Linha do Administrador: $($_.Exception.Message)"
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Administrador'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Administrador'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted" }
     }
 
     if ($mismatch) {
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Conta'); Text = (Get-WinForgeText 'o WinForge está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta'); Level = "Warn" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Conta'); Text = (Get-WinForgeText 'O WinForge está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta'); Level = "Warn" }
     }
 
     $writers = @(Get-WinForgeAppFolderWriters)
 
     if ($writers.Count -gt 0) {
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Pasta'); Text = (Get-WinForgeText 'outras contas deste PC podem alterar os arquivos do WinForge; se mais alguém usa o PC, extraia o WinForge de novo em Arquivos de Programas'); Level = "Warn" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Pasta'); Text = (Get-WinForgeText 'Outras contas deste PC podem alterar os arquivos do WinForge; se mais alguém usa o PC, extraia o WinForge de novo em Arquivos de Programas'); Level = "Warn" }
     }
 
     return $rows

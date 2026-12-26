@@ -125,7 +125,7 @@ function Start-WinForgeAgent {
         if (Test-WinForgeAdministrator) {
             $link = Join-Path (Get-WinForgeDataPath) "monitor.lnk"
             [void](Save-WinForgeShortcutFile -Path $link -Target (Get-WinForgePowerShellPath) -Arguments $arguments -WorkingDirectory $Root -Description (Get-WinForgeText 'Monitor do WinForge'))
-            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$link`"" -ErrorAction Stop
+            Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$link`"" -ErrorAction Stop
         }
         else {
             Start-Process -FilePath (Get-WinForgePowerShellPath) -ArgumentList $arguments -WindowStyle Hidden -ErrorAction Stop
@@ -194,8 +194,8 @@ function Enable-WinForgeAgent {
         throw (Get-WinForgeText 'o caminho da pasta do WinForge é longo demais para o Windows abrir o monitor sozinho; mova a pasta do WinForge para um caminho mais curto')
     }
 
-    # -ErrorAction Stop nos dois: sem ele, uma chave que não pode ser criada só escrevia um erro do Windows (em inglês) na
-    # tela, e a gravação seguinte falhava com outro.
+    # -ErrorAction Stop nos dois: sem ele, uma chave que não pode ser criada só escreveria um erro do Windows (em inglês) na
+    # tela, e a gravação seguinte falharia com outro.
     try {
         if (-not (Test-Path -LiteralPath $script:WinForgeAgentRunKey)) {
             [void](New-Item -Path $script:WinForgeAgentRunKey -Force -ErrorAction Stop)
@@ -322,8 +322,11 @@ function Get-WinForgeAgentStatePath {
 
 
 function Read-WinForgeAgentState {
-    # Quando cada conferência rodou e cada aviso apareceu pela última vez ({ Checked = @{id=data}; Shown = @{id=data} }).
-    $state = @{ Checked = @{}; Shown = @{} }
+    # O estado com que o monitor abre: quando cada conferência rodou e cada aviso apareceu pela última vez ({ Checked =
+    # @{id=data}; Shown = @{id=data}; Open = @(ids) }). O que estava aberto quando ele fechou é lido de novo já na primeira
+    # volta (a conferência sai de Checked): sem isto, o ícone diria "nada pedindo atenção" até a hora dela, que pode ser no
+    # dia seguinte. O estado de uma versão anterior, sem Open, vale como tudo aberto.
+    $state = @{ Checked = @{}; Shown = @{}; Open = @() }
 
     try {
         $document = (Read-WinForgeStateFile -Path (Get-WinForgeAgentStatePath)).Document
@@ -340,6 +343,11 @@ function Read-WinForgeAgentState {
                 }
             }
         }
+
+        $open = Get-WinForgeJsonValue -Object $document -Name "Open" -Default $null
+
+        if ($null -eq $open) { $state.Checked = @{} }
+        else { foreach ($id in @(([string]$open) -split "," | Where-Object { $_ })) { $state.Checked.Remove($id) } }
     }
     catch {
         Write-Verbose "Estado do monitor ilegível: $($_.Exception.Message)"
@@ -360,6 +368,8 @@ function Save-WinForgeAgentState {
             foreach ($key in @($State[$section].Keys | Sort-Object)) { $values[$key] = ([datetime]$State[$section][$key]).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture) }
             $document[$section] = $values
         }
+
+        $document["Open"] = (@($State["Open"] | Where-Object { $_ } | Sort-Object) -join ",")
 
         Write-WinForgeStateJson -Path (Get-WinForgeAgentStatePath) -InputObject $document -Depth 4
     }
@@ -418,7 +428,7 @@ function Set-WinForgeAgentPause {
 
 function Format-WinForgeAgentPauseEnd {
     # Até quando a pausa vai, como a pessoa diz: "hoje, às 18:40", "amanhã, às 14:30" (uma pausa de 24 horas sempre
-    # termina amanhã; "até 14:30" sozinho parecia hoje). Mais longe que isso, com a data: "09/11, às 08:00".
+    # termina amanhã; "até 14:30" sozinho pareceria hoje). Mais longe que isso, com a data: "09/11, às 08:00".
     param (
         [Parameter(Mandatory)][datetime]$Until,
         [datetime]$Now = (Get-Date)
@@ -441,10 +451,26 @@ function Get-WinForgeAgentSortedAlerts {
 }
 
 
+function Get-WinForgeAgentIconState {
+    # O ícone do monitor na bandeja: "Alert" (com o ponto) enquanto algo pede atenção; "Normal" sem nada, só com novidades
+    # (Level Info: uma versão nova, um teste que terminou) ou com os avisos pausados.
+    param (
+        [object[]]$Alerts = @(),
+        [bool]$Paused = $false
+    )
+
+    if ($Paused) { return "Normal" }
+
+    $open = @($Alerts | Where-Object { $null -ne $_ -and [string]$_.Level -eq "Warning" })
+    return $(if ($open.Count -gt 0) { "Alert" } else { "Normal" })
+}
+
+
 function Get-WinForgeAgentTooltip {
     <#
     O texto do ícone ao passar o mouse. O Windows corta em 63 caracteres: um texto maior termina em "...".
-    Antes da primeira leitura, "conferindo o PC"; com avisos, o mais grave pelo nome e quantos mais há; pausado, até quando.
+    Pausado, até quando; com avisos, o mais grave pelo nome e quantos mais há; sem nenhum, "nada pedindo atenção", ou
+    "conferindo o PC" enquanto a primeira leitura não termina (FirstReading).
     #>
     param (
         [AllowEmptyCollection()][object[]]$Alerts = @(),
@@ -457,7 +483,7 @@ function Get-WinForgeAgentTooltip {
 
     $text = $(
         if ($null -ne $PausedUntil) { (Get-WinForgeText 'WinForge: avisos pausados até {0}' "$(Format-WinForgeAgentPauseEnd -Until ([datetime]$PausedUntil) -Now $Now)") }
-        elseif (-not $FirstReading) { (Get-WinForgeText 'WinForge: conferindo o PC...') }
+        elseif ($sorted.Count -eq 0 -and -not $FirstReading) { (Get-WinForgeText 'WinForge: conferindo o PC...') }
         elseif ($sorted.Count -eq 0) { (Get-WinForgeText 'WinForge: nada pedindo atenção') }
         elseif ($sorted.Count -eq 1) { "WinForge: $($sorted[0].Title)" }
         else { (Get-WinForgeText 'WinForge: {0} e mais {1}' "$($sorted[0].Title)" "$(Format-WinForgeCount -Count ($sorted.Count - 1) -One (Get-WinForgeText 'aviso') -Many (Get-WinForgeText 'avisos'))") }
@@ -482,16 +508,52 @@ function Get-WinForgeAgentPauseNotice {
 
 function New-WinForgeAgentAlert {
     # Quiet: o aviso fica no menu do ícone e no texto dele, sem balão (a versão nova do WinForge que o balão já mostrou).
+    # Seen: o que gravar nas preferências quando o balão aparecer (Save-WinForgeAgentAlertSeen), num aviso que só vem uma vez.
     param (
         [Parameter(Mandatory)][string]$Id,
         [Parameter(Mandatory)][string]$Title,
         [Parameter(Mandatory)][string]$Text,
         [string]$Action = "",
         [ValidateSet("Info", "Warning")][string]$Level = "Warning",
-        [switch]$Quiet
+        [switch]$Quiet,
+        [hashtable]$Seen = @{}
     )
 
-    return [PSCustomObject]@{ Id = $Id; Title = $Title; Text = $Text; Action = $Action; Level = $Level; Quiet = [bool]$Quiet }
+    return [PSCustomObject]@{ Id = $Id; Title = $Title; Text = $Text; Action = $Action; Level = $Level; Quiet = [bool]$Quiet; Seen = $Seen }
+}
+
+
+function Save-WinForgeAgentAlertSeen {
+    # O balão deste aviso acabou de aparecer: grava a marca dele, e a próxima leitura não o traz de novo. Antes disso, nada é
+    # marcado: um aviso lido durante a pausa espera ela terminar.
+    param ([Parameter(Mandatory)]$Alert)
+
+    $seen = $Alert.Seen
+    if ($null -eq $seen) { return }
+
+    foreach ($name in @($seen.Keys)) { [void](Set-WinForgeSetting -Name $name -Value $seen[$name]) }
+}
+
+
+function Get-WinForgeAgentSeenMark {
+    <#
+    Desde quando um acontecimento é novo para o monitor (uma tela azul, um resultado do teste de memória): a marca gravada
+    em Name. Sem marca, a conta começa em Start, que fica gravado: o que já tinha acontecido não vira aviso, e o próximo
+    vira. Uma marca no futuro (gravada com o relógio adiantado) calaria o monitor até lá: vale a véspera.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][datetime]$Start,
+        [datetime]$Now = (Get-Date)
+    )
+
+    $seen = Get-WinForgeSettingDate -Name $Name
+    if ($null -ne $seen -and $seen -le $Now.AddDays(1)) { return $seen }
+
+    $mark = $(if ($null -eq $seen) { $Start } else { $Now.AddDays(-1) })
+    [void](Set-WinForgeSetting -Name $Name -Value ($mark.ToString("o", [System.Globalization.CultureInfo]::InvariantCulture)))
+
+    return $mark
 }
 
 
@@ -532,7 +594,8 @@ function Get-WinForgeAgentReading {
 
                 if ($null -ne $latest -and ((Get-Date) - $latest).TotalDays -lt 30) { return $null }
 
-                # Sem nenhuma verificação ainda, "faz mais de um mês" não seria verdade (como no Início: "ainda não verificado").
+                # Sem nenhuma verificação ainda, "faz mais de um mês" não seria verdade (como no Início: "ainda não
+                # verificado").
                 $text = $(if ($null -eq $latest) { (Get-WinForgeText 'O WinForge ainda não verificou este PC. Clique para verificar.') } else { (Get-WinForgeText 'Faz mais de um mês sem verificação. Clique para verificar o PC.') })
 
                 return (New-WinForgeAgentAlert -Id "maintenance" -Title (Get-WinForgeText 'Hora de cuidar do PC') -Text $text -Action "maintenance.checkup" -Level Info)
@@ -566,7 +629,8 @@ function Get-WinForgeAgentReading {
                 # Uma leitura que não confirmou o ESU não vira aviso: o monitor só avisa do que sabe.
                 if ($support.State -eq "EsuAvailable" -and -not [bool](Get-WinForgeJsonValue -Object $support -Name "EsuChecked" -Default $true)) { return $null }
 
-                # Sem atualizações de segurança (o ponto grave da nota) o título diz isso; perto do fim, só "Suporte do Windows".
+                # Sem atualizações de segurança (o ponto grave da nota) o título diz isso; perto do fim, só "Suporte do
+                # Windows".
                 $title = $(if ([int]$issue.Weight -ge 20) { (Get-WinForgeText 'Windows sem atualizações de segurança') } else { (Get-WinForgeText 'Suporte do Windows') })
 
                 return (New-WinForgeAgentAlert -Id "windows" -Title $title -Text (Get-WinForgeText '{0}. Clique para ver o que fazer.' "$($issue.Text)") -Action "diagnostics.windows-support")
@@ -619,57 +683,57 @@ function Get-WinForgeAgentReading {
                 if ($null -eq $known -or -not $known.Newer) { return $null }
 
                 $announced = ([string](Get-WinForgeSetting -Name "UpdateAnnounced" -Default "") -eq [string]$known.Latest)
-                if (-not $announced) { [void](Set-WinForgeSetting -Name "UpdateAnnounced" -Value ([string]$known.Latest)) }
 
-                return (New-WinForgeAgentAlert -Id "winforge" -Title (Get-WinForgeText 'WinForge {0} disponível' "$($known.Latest)") -Text (Get-WinForgeText 'A versão {0} do WinForge foi publicada. Clique para ver o que mudou e atualizar.' "$($known.Latest)") -Action "app.update" -Level Info -Quiet:$announced)
+                return (New-WinForgeAgentAlert -Id "winforge" -Title (Get-WinForgeText 'WinForge {0} disponível' "$($known.Latest)") -Text (Get-WinForgeText 'Clique para ver o que mudou e atualizar.') -Action "app.update" -Level Info -Quiet:$announced -Seen @{ UpdateAnnounced = [string]$known.Latest })
             }
             "bluescreen" {
-                # Uma tela azul nova (registrada depois da última que o monitor viu) vira aviso uma vez, com a causa
-                # provável e o caminho para Diagnóstico > Telas azuis. A primeira leitura só marca onde a conta está:
-                # telas azuis antigas não viram aviso.
-                $latest = @(Get-WinForgeBlueScreens -Days 30) | Select-Object -First 1
-                if ($null -eq $latest) { return $null }
+                # Uma tela azul nova (registrada depois da última que o monitor mostrou) vira aviso uma vez, com a causa
+                # provável e o caminho para Diagnóstico > Telas azuis. A primeira leitura só marca onde a conta começa, com
+                # ou sem uma tela azul antes dela. Uma registrada com o relógio adiantado não conta.
+                $now = Get-Date
+                $latest = @(Get-WinForgeBlueScreens -Days 30 | Where-Object { $_.When -le $now.AddDays(1) }) | Select-Object -First 1
+                $seen = Get-WinForgeAgentSeenMark -Name "BlueScreenSeenAt" -Start $(if ($null -ne $latest) { $latest.When } else { $now }) -Now $now
 
-                $seen = Get-WinForgeSettingDate -Name "BlueScreenSeenAt"
-                $new = ($null -ne $seen -and $latest.When -gt $seen)
-
-                if ($null -eq $seen -or $new) { [void](Set-WinForgeSetting -Name "BlueScreenSeenAt" -Value ($latest.When.ToString("o", [System.Globalization.CultureInfo]::InvariantCulture))) }
-                if (-not $new) { return $null }
+                if ($null -eq $latest -or $latest.When -le $seen) { return $null }
 
                 $about = Get-WinForgeBugCheckCauseText -Cause ([string]$latest.Info.Cause)
 
-                return (New-WinForgeAgentAlert -Id "bluescreen" -Title (Get-WinForgeText 'O PC teve uma tela azul') -Text (Get-WinForgeText 'Causa provável: {0}. Clique para ver o que fazer.' "$($about.Cause)") -Action "diagnostics.blue-screens")
+                return (New-WinForgeAgentAlert -Id "bluescreen" -Title (Get-WinForgeText 'O PC teve uma tela azul') -Text (Get-WinForgeText 'Causa provável: {0}. Clique para ver o que fazer.' "$($about.Cause)") -Action "diagnostics.blue-screens" -Seen @{ BlueScreenSeenAt = $latest.When.ToString("o", [System.Globalization.CultureInfo]::InvariantCulture) })
             }
             "memtest" {
                 # O resultado do Diagnóstico de Memória do Windows (o teste roda no reinício) aparece uma vez, quando chega
                 # um novo. Com erros, o aviso vem mesmo que o teste tenha sido pedido por outra conta (o WinForge elevado
                 # pela conta de outro Administrador guarda o pedido nas preferências dela); sem erros, só quando esta
-                # conta pediu (Diagnóstico > Teste de memória). O primeiro resultado que o monitor vê sem pedido só marca
-                # onde ele está: um teste antigo não vira aviso. Sem resultado em 14 dias, o pedido sai calado.
+                # conta pediu (Diagnóstico > Teste de memória). Um teste de antes da primeira leitura, sem pedido, não vira
+                # aviso. Sem resultado em 14 dias, o pedido sai calado. Uma data no futuro (o relógio adiantado) não conta:
+                # nem a do resultado, nem a do pedido, que vale como a véspera.
+                $now = Get-Date
                 $pending = Get-WinForgeMemoryTestPendingSince
                 $result = Get-WinForgeMemoryTestResult -Days 60
-                $seen = Get-WinForgeSettingDate -Name "MemoryTestSeenAt"
 
-                if ($null -ne $pending -and ($null -eq $result -or $result.When -lt $pending) -and ((Get-Date) - $pending).TotalDays -gt 14) {
+                if ($null -ne $pending -and $pending -gt $now.AddDays(1)) { $pending = $now.AddDays(-1) }
+                if ($null -ne $result -and $result.When -gt $now.AddDays(1)) { $result = $null }
+
+                if ($null -ne $pending -and ($null -eq $result -or $result.When -lt $pending) -and ($now - $pending).TotalDays -gt 14) {
                     [void](Set-WinForgeSetting -Name "MemoryTestRequestedAt" -Value $null)
                 }
 
-                if ($null -eq $result) { return $null }
+                # Sem marca, a conta começa neste resultado, ou logo antes dele quando esta conta pediu o teste.
+                $requested = ($null -ne $result -and $null -ne $pending -and $result.When -ge $pending)
+                $seen = Get-WinForgeAgentSeenMark -Name "MemoryTestSeenAt" -Start $(if ($requested) { $result.When.AddSeconds(-1) } elseif ($null -ne $result) { $result.When } else { $now }) -Now $now
 
-                $requested = ($null -ne $pending -and $result.When -ge $pending)
-                $new = $(if ($null -ne $seen) { $result.When -gt $seen } else { $requested })
+                if ($null -eq $result -or $result.When -le $seen) { return $null }
 
-                if ($null -eq $seen -or $new) { [void](Set-WinForgeSetting -Name "MemoryTestSeenAt" -Value ($result.When.ToString("o", [System.Globalization.CultureInfo]::InvariantCulture))) }
-                if (-not $new) { return $null }
-                if ($requested) { [void](Set-WinForgeSetting -Name "MemoryTestRequestedAt" -Value $null) }
+                $mark = @{ MemoryTestSeenAt = $result.When.ToString("o", [System.Globalization.CultureInfo]::InvariantCulture) }
+                if ($requested) { $mark["MemoryTestRequestedAt"] = $null }
 
                 if ($result.Errors) {
-                    return (New-WinForgeAgentAlert -Id "memtest" -Title (Get-WinForgeText 'O teste de memória achou erros') -Text (Get-WinForgeText 'A memória (RAM) tem defeito: é a causa provável de telas azuis e travamentos. Clique para ver o que fazer.') -Action "diagnostics.memory-test")
+                    return (New-WinForgeAgentAlert -Id "memtest" -Title (Get-WinForgeText 'O teste de memória achou erros') -Text (Get-WinForgeText 'A memória (RAM) tem defeito: é a causa provável de telas azuis e travamentos. Clique para ver o que fazer.') -Action "diagnostics.memory-test" -Seen $mark)
                 }
 
                 if (-not $requested) { return $null }
 
-                return (New-WinForgeAgentAlert -Id "memtest" -Title (Get-WinForgeText 'Teste de memória sem erros') -Text (Get-WinForgeText 'O Diagnóstico de Memória do Windows não achou problemas na RAM.') -Action "diagnostics.memory-test" -Level Info)
+                return (New-WinForgeAgentAlert -Id "memtest" -Title (Get-WinForgeText 'Teste de memória sem erros') -Text (Get-WinForgeText 'O Diagnóstico de Memória do Windows não achou problemas na RAM.') -Action "diagnostics.memory-test" -Level Info -Seen $mark)
             }
         }
     }
@@ -678,6 +742,20 @@ function Get-WinForgeAgentReading {
     }
 
     return $null
+}
+
+
+function Test-WinForgeAgentAlertStale {
+    # Se a leitura de um aviso que vai aparecer agora tem mais de cinco minutos: ele precisa ser lido de novo antes.
+    param (
+        [Parameter(Mandatory)][string]$Id,
+        [Parameter(Mandatory)][hashtable]$State,
+        [datetime]$Now = (Get-Date)
+    )
+
+    $read = $State.Checked[$Id]
+
+    return ($null -eq $read -or ($Now - [datetime]$read).TotalMinutes -gt 5)
 }
 
 
@@ -714,7 +792,9 @@ function Select-WinForgeAgentAlerts {
             $last = $State.Shown[$alert.Id]
 
             if ($repeat -le 0) {
-                # Uma vez por leitura: o balão volta só se uma leitura mais nova que ele trouxe o aviso de novo.
+                # Uma vez por leitura: o balão volta só se uma leitura mais nova que ele trouxe o aviso de novo. Um balão com
+                # a data no futuro (o relógio estava adiantado) não segura os próximos.
+                if ($null -ne $last -and [datetime]$last -gt $Now.AddDays(1)) { $last = $null }
                 $read = $State.Checked[$alert.Id]
                 if ($null -eq $last -or ($null -ne $read -and [datetime]$last -lt [datetime]$read)) { $alert }
                 continue
@@ -750,15 +830,15 @@ function Set-WinForgeMonitor {
         $pausedUntil = Get-WinForgeAgentPausedUntil
 
         $startText = switch ($runState) {
-            "On" { (Get-WinForgeText 'sim') }
-            "Elsewhere" { (Get-WinForgeText 'não: foi ligado de outra pasta do WinForge; Ligar o monitor passa a usar esta') }
-            "Disabled" { (Get-WinForgeText 'não: desligado em Configurações, Aplicativos, Inicialização (ou no Gerenciador de Tarefas); Ligar o monitor religa') }
-            default { (Get-WinForgeText 'não') }
+            "On" { (Get-WinForgeText 'Sim') }
+            "Elsewhere" { (Get-WinForgeText 'Não: foi ligado de outra pasta do WinForge; Ligar o monitor passa a usar esta') }
+            "Disabled" { (Get-WinForgeText 'Não: desligado em Configurações, Aplicativos, Inicialização (ou no Gerenciador de Tarefas); Ligar o monitor religa') }
+            default { (Get-WinForgeText 'Não') }
         }
 
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Começa com o Windows') -Value $startText
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Aberto agora') -Value $(if ($running) { (Get-WinForgeText 'sim') } else { (Get-WinForgeText 'não') })
-        if ($null -ne $pausedUntil) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Avisos') -Value (Get-WinForgeText 'pausados até {0}' "$(Format-WinForgeAgentPauseEnd -Until $pausedUntil)") }
+        Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Começa com o Windows') -Value $startText
+        Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Aberto agora') -Value $(if ($running) { (Get-WinForgeText 'Sim') } else { (Get-WinForgeText 'Não') })
+        if ($null -ne $pausedUntil) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Avisos') -Value (Get-WinForgeText 'Pausados até {0}' "$(Format-WinForgeAgentPauseEnd -Until $pausedUntil)") }
         Write-Host ""
 
         # Os avisos: disco enchendo, proteção desligada, reinício ou manutenção faltando, Windows sem suporte e programas
@@ -797,16 +877,23 @@ function Set-WinForgeMonitor {
 
         switch ($answer) {
             "L" {
-                $open = Enable-WinForgeAgent
-                [void](Add-WinForgeChange -Action (Get-WinForgeText 'Monitor na bandeja') -Text (Get-WinForgeText 'ligado (abre com o Windows)'))
+                Suspend-WinForgeStop
+
+                try {
+                    $open = Enable-WinForgeAgent
+                    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Monitor na bandeja') -Text (Get-WinForgeText 'ligado (abre com o Windows)'))
+                }
+                finally {
+                    Resume-WinForgeStop
+                }
 
                 if ($open -eq "Open") {
-                    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Monitor ligado; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio.')
+                    Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Monitor ligado; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio.')
                     $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'monitor ligado') -Title $title) `
                         -Headline (Get-WinForgeText 'Monitor ligado') -Note (Get-WinForgeText 'Se o ícone não aparecer, ele está na setinha (^) ao lado do relógio.')
                 }
                 elseif ($open -eq "Later") {
-                    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows.')
+                    Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows.')
                     $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows') -Title $title) `
                         -Headline (Get-WinForgeText 'Monitor ligado') -Note (Get-WinForgeText 'O ícone aparece em instantes ou na próxima entrada no Windows.')
                 }
@@ -817,11 +904,18 @@ function Set-WinForgeMonitor {
                 }
             }
             "D" {
-                $closed = Disable-WinForgeAgent
-                [void](Add-WinForgeChange -Action (Get-WinForgeText 'Monitor na bandeja') -Text (Get-WinForgeText 'desligado'))
+                Suspend-WinForgeStop
+
+                try {
+                    $closed = Disable-WinForgeAgent
+                    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Monitor na bandeja') -Text (Get-WinForgeText 'desligado'))
+                }
+                finally {
+                    Resume-WinForgeStop
+                }
 
                 if ($closed) {
-                    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Monitor desligado.')
+                    Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Monitor desligado.')
                     $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'monitor desligado') -Title $title) `
                         -Headline (Get-WinForgeText 'Monitor desligado') -Note $(if ($running) { (Get-WinForgeText 'O ícone fechou e não abre mais com o Windows.') } else { (Get-WinForgeText 'Ele não abre mais com o Windows.') })
                 }
@@ -862,7 +956,7 @@ function Set-WinForgeMonitor {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível mudar o monitor: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível mudar o monitor: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         # O título diz o que não aconteceu (ligar, desligar, abrir); a frase, o porquê.
         $headline = switch ($answer) {
             "L" { (Get-WinForgeText 'O monitor não foi ligado') }
@@ -870,7 +964,7 @@ function Set-WinForgeMonitor {
             "A" { (Get-WinForgeText 'O monitor não abriu') }
             default { (Get-WinForgeText 'Não foi possível mudar o monitor') }
         }
-        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title) -Headline $headline -Note (Format-WinForgeReasonNote -Text $_.Exception.Message)
+        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title) -Headline $headline -Note (Format-WinForgeReasonNote -Text $_.Exception.Message)
     }
 
     Exit-WinForgeAction -Result $final

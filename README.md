@@ -11,7 +11,7 @@
 
 **English** · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-Take care of your Windows PC in one place: WinForge cleans, repairs, updates and warns you before trouble, in a simple window or, if you prefer, a terminal menu. It asks before anything that matters and keeps track of how things were, so you can go back.
+WinForge is a free, open-source maintenance tool for Windows 10 and 11. It cleans, repairs, updates and warns you before trouble, in a simple window or, if you prefer, a terminal menu. It asks before anything that matters and keeps track of how things were, so you can go back.
 
 [Website](https://usewinforge.com.br/en/) · [**Download WinForge**](https://github.com/guilhermehenn/winforge/releases/latest/download/WinForge.zip) · [All versions](https://github.com/guilhermehenn/winforge/releases) · [What changed (in Portuguese)](CHANGELOG.md)
 
@@ -32,7 +32,7 @@ Take care of your Windows PC in one place: WinForge cleans, repairs, updates and
 1. Download **WinForge.zip** and extract the whole folder (right-click > **Extract All**).
 2. Open **WinForge-Setup.cmd** and accept the Windows administrator prompt. WinForge shows up in the Start menu and in **Settings > Apps**.
 3. Open WinForge. On **Home**, the health score tells you how the PC is doing, and two buttons take care of the rest:
-   - **Check the PC** checks the PC in 11 steps and fixes what is safe with one click;
+   - **Check the PC** checks the PC in 10 steps and fixes what is safe with one click;
    - **Optimize** has three levels: the quick optimization, in minutes and with no questions; the recommended one, for every month; and the full one, which also repairs Windows and the disk (it can take more than an hour). The questions come first, then it carries on by itself.
 
 Rather not install? Open **WinForge.cmd** straight from the extracted folder.
@@ -42,7 +42,7 @@ Rather not install? Open **WinForge.cmd** straight from the extracted folder.
 | Group | Pages | For example |
 |---|---|---|
 | **Care** | Maintenance, Cleanup, Performance | Quick cleanup, disk space analysis, duplicate files, what opens with Windows, scheduled maintenance |
-| **Fix** | Repair, Diagnostics, Network | Repair Windows (DISM + SFC), CHKDSK, blue screens with the likely cause, memory test, disk health, network and DNS repair, stuck printing |
+| **Fix** | Repair, Diagnostics, Network | Repair Windows (DISM and SFC), check the disk for errors (CHKDSK), blue screens with the likely cause, memory test, disk health, network repair, stuck printing |
 | **Protect** | Security, Updates | Protection status, security audit, BitLocker recovery key, Windows updates, drivers and programs |
 | **Configure** | Programs, Windows tweaks, Personalization | Install and uninstall programs, backup before formatting, 53 Windows tweaks with ready-made profiles |
 
@@ -74,7 +74,7 @@ And also:
 
 ## Update and uninstall
 
-- **Update:** **About WinForge > Check for a new version** downloads the new version, checks its SHA-256 and installs it with one click; WinForge closes and opens again already updated. If something fails midway, the previous files come back. With the tray monitor on, WinForge tells you when a new version is out. This works from 4.0 on: from an earlier version, install the new version with **WinForge-Setup.cmd**.
+- **Update:** **About WinForge > Check for a new version** downloads the new version, checks its SHA-256 and installs it with one click; WinForge closes and opens again already updated. If something fails midway, the previous files come back; if the power goes out, WinForge finishes the update the next time you open it. With the tray monitor on, WinForge tells you when a new version is out. This works from 4.0 on: from an earlier version, install the new version with **WinForge-Setup.cmd**.
 - **Uninstall:** from **Settings > Apps**, or by opening **WinForge-Setup.cmd** in the installed folder. It asks whether to also delete the data in `%LOCALAPPDATA%\WinForge`. Windows tweaks stay as they are: to go back, first use **Windows tweaks > Undo WinForge tweaks**.
 
 ## Command line

@@ -35,7 +35,7 @@ function Get-WinForgeUpdateComFactoryCode {
 function Get-WinForgeUpdateSessionCode {
     <#
     Abre a sessão do Windows Update ($com e $session), como texto para os dois scripts que rodam no outro runspace. Com o
-    componente COM do Windows Update quebrado ou não registrado, New-Object falha e, sem esta parada, o script seguia com
+    componente COM do Windows Update quebrado ou não registrado, New-Object falha e, sem esta parada, o script seguiria com
     a sessão nula até "You cannot call a method on a null-valued expression". O erro sai com a marca WinForge.SemSessao e o
     código do Windows (0x...) quando houver; Get-WinForgeWindowsUpdateProblem o traduz para a pessoa.
     A sessão leva o nome do WinForge (ClientApplicationID), como no exemplo da Microsoft: o histórico do Windows Update diz
@@ -205,7 +205,7 @@ $isUpdateError = {
 
     while ($null -ne $current) {
         $code = "{0:X8}" -f [int]$current.HResult
-        if (($code.StartsWith("8024") -or $code.StartsWith("8007")) -and $code -ne "80070057") { return $true }
+        if (($code.StartsWith("8024", [StringComparison]::Ordinal) -or $code.StartsWith("8007", [StringComparison]::Ordinal)) -and $code -ne "80070057") { return $true }
         $current = $current.InnerException
     }
 
@@ -439,7 +439,7 @@ function Get-WinForgeWindowsUpdateHResultText {
     param ([int]$HResult)
 
     $cache = (Get-WinForgeText 'use Atualizações > Corrigir o Windows Update')
-    $store = (Get-WinForgeText 'use Reparo > Reparar o Windows (DISM + SFC)')
+    $store = (Get-WinForgeText 'use Reparo > Reparar o Windows')
 
     switch ("0x{0:X8}" -f $HResult) {
         "0x80240016" { return (Get-WinForgeText 'outra instalação estava em andamento ou falta reiniciar o PC') }
@@ -466,7 +466,7 @@ function Get-WinForgeWindowsUpdateHResultText {
         "0x80070070" { return (Get-WinForgeText 'falta espaço no disco') }
         "0x80070020" { return (Get-WinForgeText 'um arquivo estava em uso por outro programa, como um antivírus') }
         "0x80070BC9" { return (Get-WinForgeText 'o Windows precisa reiniciar para desfazer uma instalação anterior; reinicie o PC e tente de novo') }
-        "0x80073712" { return (Get-WinForgeText 'a imagem do Windows está danificada; {0}' "$store") }
+        "0x80073712" { return (Get-WinForgeText 'os componentes do Windows estão danificados; {0}' "$store") }
         "0x80073701" { return (Get-WinForgeText 'faltam arquivos do Windows de que a atualização precisa; {0}' "$store") }
         "0x800F081F" { return (Get-WinForgeText 'faltam arquivos do Windows de que a atualização precisa; {0}' "$store") }
         "0x800F0831" { return (Get-WinForgeText 'faltam arquivos do Windows de que a atualização precisa; {0}' "$store") }
@@ -1035,15 +1035,52 @@ function Wait-WinForgeUpdateJob {
 }
 
 
+function Add-WinForgeUpdatesChange {
+    # Anota no Histórico de mudanças o que o Windows Update instalou (Results): as atualizações pelo número KB, quando houver
+    # (os títulos são longos), e os drivers pelo nome. Chosen: as que a pessoa viu, para dar o nome de cada uma.
+    param (
+        [AllowEmptyCollection()][object[]]$Results = @(),
+        [AllowEmptyCollection()][object[]]$Chosen = @(),
+        [switch]$Drivers
+    )
+
+    $installed = @($Results | Where-Object { $null -ne $_ -and [int]$_.Code -in 2, 3 })
+    if ($installed.Count -eq 0) { return }
+
+    if ($Drivers) {
+        $names = @($installed | ForEach-Object { Get-WinForgeUpdateTitleById -Updates $Chosen -Id ([string](Get-WinForgeJsonValue -Object $_ -Name "Id" -Default "")) -Fallback ([string]$_.Title) -Drivers })
+        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Drivers instalados') -Text (Join-WinForgeList -Items $names))
+        return
+    }
+
+    $names = @(
+        foreach ($item in $installed) {
+            $id = [string](Get-WinForgeJsonValue -Object $item -Name "Id" -Default "")
+            $match = $(if ($id) { @($Chosen | Where-Object { [string]$_.Id -eq $id }) | Select-Object -First 1 } else { $null })
+            if ($null -eq $match) { $match = @($Chosen | Where-Object { [string]$_.Title -eq [string]$item.Title }) | Select-Object -First 1 }
+            if ($null -ne $match -and $match.Kb) { "KB$($match.Kb)" } else { [string]$item.Title }
+        }
+    )
+
+    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Atualizações do Windows') -Text "$(Format-WinForgeCount -Count $names.Count -One (Get-WinForgeText 'instalada') -Many (Get-WinForgeText 'instaladas')): $(Join-WinForgeList -Items $names)")
+}
+
+
 function Invoke-WinForgeUpdateInstall {
     <#
     Baixa e instala as atualizações com os Ids dados, no outro runspace, acompanhando o progresso na tela. Devolve o
     estado final: Done, Error, Results (Id, Title, Code, HResult), RebootRequired, TimedOut, Missing (Ids que o Windows
-    deixou de oferecer) e NotDownloaded (Ids que não foram baixados).
+    deixou de oferecer) e NotDownloaded (Ids que não foram baixados). O que foi instalado entra no Histórico de mudanças,
+    também quando a instalação para no meio (Chosen e Drivers: Add-WinForgeUpdatesChange).
     #>
     param (
         [Parameter(Mandatory)]
         [string[]]$Ids,
+
+        [AllowEmptyCollection()]
+        [object[]]$Chosen = @(),
+
+        [switch]$Drivers,
 
         [string]$FactoryCode = (Get-WinForgeUpdateComFactoryCode),
 
@@ -1083,6 +1120,8 @@ function Invoke-WinForgeUpdateInstall {
         else {
             $timedOut = $true
         }
+
+        Suspend-WinForgeStop
     }
     finally {
         Write-Progress -Activity (Get-WinForgeText 'Instalando as atualizações') -Completed
@@ -1093,6 +1132,8 @@ function Invoke-WinForgeUpdateInstall {
         if (-not $finished -and -not $timedOut) { $state.Abort = $true }
 
         Stop-WinForgeInBackground -Task $task
+        Add-WinForgeUpdatesChange -Results @($state.Results) -Chosen $Chosen -Drivers:$Drivers
+        Resume-WinForgeStop
     }
 
     # O texto do erro passa pela mesma tradução da consulta: sem o embrulho do PowerShell, com a frase de um código
@@ -1244,7 +1285,7 @@ function Get-WinForgeUpdatesPageStatus {
         try { $lag = Get-WinForgeWindowsUpdateLag -Build ([int]$support.Build) } catch { $lag = $null }
 
         if ($lag -eq $true) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Windows Update'); Text = (Get-WinForgeText 'faltam atualizações de segurança'); Level = "Warn"; Opens = "updates.install" }
+            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Windows Update'); Text = (Get-WinForgeText 'Faltam atualizações de segurança'); Level = "Warn"; Opens = "updates.install" }
         }
     }
 
@@ -1353,7 +1394,7 @@ function Confirm-WinForgeUpdateConditions {
 function Get-WinForgeUpdateRunResult {
     <#
     O desfecho de uma instalação pelo Windows Update (Invoke-WinForgeUpdateInstall), das atualizações ou, com -Drivers, dos
-    drivers: a tabela com cada uma, a anotação no Histórico de mudanças e o WinForge.Result, com as contas e os motivos
+    drivers: a tabela com cada uma e o WinForge.Result, com as contas e os motivos
     para a faixa (Set-WinForgeInstallView) e Data.RebootRequired quando alguma instalada pede o reinício. Chosen: o que a
     pessoa viu (para dar nome ao que não chegou a ser instalado). Um erro no meio, depois de alguns resultados, vai em
     Data.Interrupted.
@@ -1409,25 +1450,6 @@ function Get-WinForgeUpdateRunResult {
 
         $failed = @($results | Where-Object { $_.Kind -eq "Failed" })
         $warned = @($results | Where-Object { $_.Kind -eq "Warning" })
-        $installed = @($run.Results | Where-Object { [int]$_.Code -in 2, 3 })
-
-        # O Histórico de mudanças anota o que foi instalado: as atualizações pelo número KB quando houver (os títulos são
-        # longos), os drivers pelo nome.
-        if ($installed.Count -gt 0 -and $Drivers) {
-            [void](Add-WinForgeChange -Action (Get-WinForgeText 'Drivers instalados') -Text (Join-WinForgeList -Items @($installed | ForEach-Object { & $nameOf $_ })))
-        }
-        elseif ($installed.Count -gt 0) {
-            $installedNames = @(
-                foreach ($item in $installed) {
-                    $id = [string](Get-WinForgeJsonValue -Object $item -Name "Id" -Default "")
-                    $match = $(if ($id) { @($chosen | Where-Object { [string]$_.Id -eq $id }) | Select-Object -First 1 } else { $null })
-                    if ($null -eq $match) { $match = @($chosen | Where-Object { [string]$_.Title -eq [string]$item.Title }) | Select-Object -First 1 }
-                    if ($null -ne $match -and $match.Kb) { "KB$($match.Kb)" } else { [string]$item.Title }
-                }
-            )
-
-            [void](Add-WinForgeChange -Action (Get-WinForgeText 'Atualizações do Windows') -Text "$(Format-WinForgeCount -Count $installedNames.Count -One (Get-WinForgeText 'instalada') -Many (Get-WinForgeText 'instaladas')): $(Join-WinForgeList -Items $installedNames)")
-        }
 
         # "Reinicie para concluir" só faz sentido se alguma foi instalada; sem nenhuma, o motivo de cada uma diz o que fazer.
         $reboot = [bool]$run.RebootRequired -and $failed.Count -lt $results.Count
@@ -1481,9 +1503,10 @@ function Set-WinForgeUpdateTimeoutView {
 
 function Get-WinForgeUpdateFixStep {
     <#
-    O item do WinForge que resolve um erro do Windows Update, para o botão da faixa: os motivos (Get-WinForgeWindowsUpdateHResultText)
-    já dizem "use Atualizações > Corrigir o Windows Update" ou "use Reparo > Reparar o Windows (DISM + SFC)" quando é o
-    caso; "falta espaço no disco" leva a liberar espaço. Next e Label vazios quando nenhum motivo aponta um item.
+    O item do WinForge que resolve um erro do Windows Update, para o botão da faixa: os motivos
+    (Get-WinForgeWindowsUpdateHResultText) já dizem "use Atualizações > Corrigir o Windows Update" ou "use Reparo > Reparar
+    o Windows (DISM + SFC)" quando é o caso; "falta espaço no disco" leva a liberar espaço. Next e Label vazios quando
+    nenhum motivo aponta um item.
     #>
     param ([AllowEmptyCollection()][string[]]$Texts = @())
 
@@ -1491,7 +1514,7 @@ function Get-WinForgeUpdateFixStep {
 
     # Os motivos citam o item com o nome do idioma da tela (e, gravados antes, em português).
     if ($all -match 'Corrigir o Windows Update' -or $all -match [regex]::Escape((Get-WinForgeText 'Corrigir o Windows Update'))) { return [PSCustomObject]@{ Next = "updates.repair"; Label = (Get-WinForgeText 'Corrigir o Windows Update') } }
-    if ($all -match 'Reparar o Windows \(DISM \+ SFC\)' -or $all -match [regex]::Escape((Get-WinForgeText 'Reparar o Windows (DISM + SFC)'))) { return [PSCustomObject]@{ Next = "repair.dism-sfc"; Label = (Get-WinForgeText 'Reparar o Windows') } }
+    if ($all -match 'Reparar o Windows \(DISM \+ SFC\)' -or $all -match [regex]::Escape((Get-WinForgeText 'Reparar o Windows'))) { return [PSCustomObject]@{ Next = "repair.dism-sfc"; Label = (Get-WinForgeText 'Reparar o Windows') } }
     if ($all -match 'falta espaço no disco' -or $all -match [regex]::Escape((Get-WinForgeText 'falta espaço no disco'))) { return [PSCustomObject]@{ Next = "cleanup.custom"; Label = (Get-WinForgeText 'Liberar espaço') } }
 
     return [PSCustomObject]@{ Next = ""; Label = "" }
@@ -1503,9 +1526,9 @@ function Set-WinForgeInstallView {
     A faixa de uma instalação pelo Windows Update (atualizações ou drivers, Get-WinForgeUpdateRunResult e a dos drivers):
     o título diz quantas foram instaladas; a frase, se falta reiniciar (ou como voltar atrás, nos drivers) ou que o motivo
     de cada falha está no resumo; e, quando um motivo aponta um item do WinForge, o botão para ele. Um, Many e None são
-    os textos do que foi instalado ("atualização instalada", "atualizações instaladas", "Nenhuma atualização instalada"); Partial, o
-    de quando só parte foi instalada, com {0} e {1} ("{0} de {1} atualizações instaladas"). OkNote: a
-    frase de quando deu tudo certo sem reinício. Devolve o próprio resultado.
+    os textos do que foi instalado ("atualização instalada", "atualizações instaladas", "Nenhuma atualização instalada");
+    Partial, o de quando só parte foi instalada, com {0} e {1} ("{0} de {1} atualizações instaladas"). OkNote: a frase de
+    quando deu tudo certo sem reinício. Devolve o próprio resultado.
     #>
     param (
         [Parameter(Mandatory)]$Result,
@@ -1676,7 +1699,7 @@ function Install-WinForgeWindowsUpdates {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'A versão nova do Windows vem desmarcada: marque-a só se quiser mudar de versão agora.')
         }
 
-        # Na janela, Confirmar só fica disponível com algo marcado: voltar sem escolha é o Cancelar.
+        # Na janela, Continuar só fica disponível com algo marcado: voltar sem escolha é o Cancelar.
         $picked = Read-WinForgeMultiSelect -Message (Get-WinForgeText 'Quais atualizações instalar?') -Options $options
 
         if ($null -eq $picked -or @($picked).Count -eq 0) {
@@ -1690,11 +1713,11 @@ function Install-WinForgeWindowsUpdates {
         $countText = Format-WinForgeCount -Count $chosen.Count -One (Get-WinForgeText 'atualização') -Many (Get-WinForgeText 'atualizações')
 
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Atualizações escolhidas') -Value $chosen.Count
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'A baixar') -Value $(if (-not $download.Needed) { (Get-WinForgeText 'nada (já estão baixadas)') } elseif ($download.Bytes -gt 0) { (Get-WinForgeText 'até {0}' "$(Format-WinForgeBytes -Bytes $download.Bytes)") } else { (Get-WinForgeText 'tamanho não informado') })
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'A baixar') -Value $(if (-not $download.Needed) { (Get-WinForgeText 'Nada (já estão baixadas)') } elseif ($download.Bytes -gt 0) { (Get-WinForgeText 'Até {0}' "$(Format-WinForgeBytes -Bytes $download.Bytes)") } else { (Get-WinForgeText 'Tamanho não informado') })
         Write-WinForgeFirmwareWarning -Updates $chosen
         if ($download.Metered) { Write-WinForgeMeteredWarning -Bytes $download.Bytes }
         # Desligado no meio, o Windows fica com a atualização pela metade.
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Não desligue o PC durante a instalação.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Não desligue o PC durante a instalação.')
         Write-Host ""
 
         $question = $(if ($download.Needed) { (Get-WinForgeText 'Baixar e instalar {0}?' "${countText}") } else { (Get-WinForgeText 'Instalar {0}?' "${countText}") })
@@ -1710,7 +1733,7 @@ function Install-WinForgeWindowsUpdates {
         $keepAwake = Set-WinForgeKeepAwake -Enabled $true
 
         try {
-            $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id })
+            $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Chosen $chosen
         }
         finally {
             if ($keepAwake) {
@@ -1869,7 +1892,7 @@ function Install-WinForgePendingUpdates {
                 if ($download.Metered) { Write-WinForgeMeteredWarning -Bytes $download.Bytes }
                 Write-Host ""
 
-                $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Criteria (Get-WinForgeAllUpdatesCriteria)
+                $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Chosen $chosen -Criteria (Get-WinForgeAllUpdatesCriteria)
 
                 Write-Host ""
                 $final = Get-WinForgeUpdateRunResult -Run $run -Chosen $chosen -Title $title -SectionTitle (Get-WinForgeText 'Atualizações instaladas')
@@ -2021,9 +2044,9 @@ function Stop-WinForgeService {
 function Start-WinForgeService {
     <#
     Liga o serviço e espera até TimeoutSeconds que ele fique "Em execução"; um já ligado fica como está. Erro quando o
-    Windows recusa, quando o serviço cai logo depois de ligar ou quando o prazo acaba. O Start-Service esperava sem fim por
+    Windows recusa, quando o serviço cai logo depois de ligar ou quando o prazo acaba. O Start-Service espera sem fim por
     um serviço preso em "Iniciando" (o Spooler de Impressão fica assim com um driver de impressora com defeito), e a tela
-    parava em "ligando o Spooler de Impressão" até alguém clicar em Parar. Um serviço ainda "Parando" (o pedido de parar
+    pararia em "ligando o serviço de impressão" até alguém clicar em Parar. Um serviço ainda "Parando" (o pedido de parar
     passou do prazo de quem o parou) recusa o pedido de ligar: o pedido espera ele parar, dentro do mesmo prazo, em vez de
     deixá-lo desligado.
     #>
@@ -2098,7 +2121,7 @@ function Move-WinForgeUpdateCacheFolder {
             [void](Remove-WinForgeUpdateCacheBackup -Path $backup)
 
             if (Test-Path -LiteralPath $backup) {
-                $backupName = "$($Folder.Name).bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+                $backupName = "$($Folder.Name).bak-$((Get-Date).ToString('yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture))"
                 $backup = Join-Path (Split-Path -Parent $path) $backupName
             }
         }
@@ -2106,7 +2129,7 @@ function Move-WinForgeUpdateCacheFolder {
         Rename-Item -LiteralPath $path -NewName $backupName -ErrorAction Stop
     }
     catch {
-        $reason = $(if ($_.Exception -is [System.IO.IOException]) { (Get-WinForgeText 'está em uso') } elseif ($_.Exception -is [System.UnauthorizedAccessException]) { (Get-WinForgeText 'o Windows não deixou mexer') } else { $_.Exception.Message.TrimEnd(".") })
+        $reason = $(if ($_.Exception -is [System.IO.IOException]) { (Get-WinForgeText 'está em uso') } elseif ($_.Exception -is [System.UnauthorizedAccessException]) { (Get-WinForgeText 'o Windows não deixou mexer') } else { Get-WinForgeErrorReason -ErrorRecord $_ })
         return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText '{0}; ficou como estava' "$reason"))
     }
 
@@ -2159,7 +2182,8 @@ function Repair-WinForgeWindowsUpdate {
     lado o cache (Get-WinForgeWindowsUpdateCacheFolders) e liga os serviços de novo. Um serviço desativado (por um
     "otimizador" ou bloqueador) volta antes para o tipo de inicialização padrão do Windows; se não voltar, nada mais é
     feito, porque o cache refeito não adiantaria. Políticas não são mudadas: a tela só diz quando há uma. Os serviços
-    voltam a ligar mesmo se algo falhar no meio (finally), e os downloads postos de lado só são apagados depois disso.
+    voltam a ligar mesmo se algo falhar no meio ou a pessoa clicar em Parar (que espera o finally), e os downloads postos de
+    lado só são apagados depois disso.
     #>
     $title = (Get-WinForgeText 'Corrigir o Windows Update')
 
@@ -2224,7 +2248,7 @@ function Repair-WinForgeWindowsUpdate {
         if ($unread.Count -gt 0) {
             $names = Get-WinForgeServiceNamesText -Labels @($unread | ForEach-Object { $_.Label })
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Windows não respondeu sobre {0}.' "$names")
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Isso costuma ser dano nos arquivos do Windows: use Reparo > Reparar o Windows (DISM + SFC).')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Isso costuma ser dano nos arquivos do Windows: use Reparo > Reparar o Windows.')
             $silent = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows não respondeu sobre {0}' "$names") -Title $title
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $silent -Headline (Get-WinForgeText 'Os serviços do Windows Update não responderam') `
                     -Note (Get-WinForgeText 'Isso costuma ser dano nos arquivos do Windows.') -Next "repair.dism-sfc" -NextLabel (Get-WinForgeText 'Reparar o Windows'))
@@ -2233,7 +2257,7 @@ function Repair-WinForgeWindowsUpdate {
 
         # O reparo desliga os serviços, põe de lado o cache (os downloads, o banco de dados e o catálogo de assinaturas) e
         # liga os serviços de novo, como a Microsoft indica. O que a pessoa precisa saber antes: o histórico some.
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Refaz o cache do Windows Update: as atualizações instaladas ficam, mas o histórico delas recomeça vazio.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Refaz o cache do Windows Update: as atualizações instaladas ficam, mas o histórico delas recomeça vazio.')
 
         $disabled = @($services | Where-Object { $_.State.StartType -eq "Disabled" })
 
@@ -2290,24 +2314,31 @@ function Repair-WinForgeWindowsUpdate {
         $stillDisabled = @()
 
         # 1. Os serviços desativados voltam ao padrão. Se algum não voltar, o Windows Update continua sem funcionar, e
-        # refazer o cache (que esvazia o histórico das Configurações) não adiantaria: para aqui.
-        foreach ($service in $disabled) {
-            try {
-                Set-WinForgeServiceStartType -Name $service.Name -StartType $service.Default
-                $restored += $service.Label
-                $row = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'voltou para {0}' "$(if ($service.Default -eq 'Manual') { (Get-WinForgeText 'manual') } else { (Get-WinForgeText 'automático') })")
-            }
-            catch {
-                $stillDisabled += $service.Label
-                $row = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'continua desativado: {0}' "$($_.Exception.Message.TrimEnd('.'))")
+        # refazer o cache (que esvazia o histórico das Configurações) não adiantaria: para aqui. O Parar espera a anotação.
+        Suspend-WinForgeStop
+
+        try {
+            foreach ($service in $disabled) {
+                try {
+                    Set-WinForgeServiceStartType -Name $service.Name -StartType $service.Default
+                    $restored += $service.Label
+                    $row = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'voltou para {0}' "$(if ($service.Default -eq 'Manual') { (Get-WinForgeText 'manual') } else { (Get-WinForgeText 'automático') })")
+                }
+                catch {
+                    $stillDisabled += $service.Label
+                    $row = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'continua desativado: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+                }
+
+                $row.Etapa = (Get-WinForgeText 'Serviço {0}' "$($service.Label)")
+                $rows += $row
             }
 
-            $row.Etapa = (Get-WinForgeText 'Serviço {0}' "$($service.Label)")
-            $rows += $row
+            if ($restored.Count -gt 0) {
+                [void](Add-WinForgeChange -Action (Get-WinForgeText 'Corrigir o Windows Update') -Text (Get-WinForgeText '{0} ao padrão do Windows' "$(Get-WinForgeServiceNamesText -Labels $restored -One (Get-WinForgeText 'voltou') -Many (Get-WinForgeText 'voltaram'))"))
+            }
         }
-
-        if ($restored.Count -gt 0) {
-            [void](Add-WinForgeChange -Action (Get-WinForgeText 'Corrigir o Windows Update') -Text (Get-WinForgeText '{0} ao padrão do Windows' "$(Get-WinForgeServiceNamesText -Labels $restored -One (Get-WinForgeText 'voltou') -Many (Get-WinForgeText 'voltaram'))"))
+        finally {
+            Resume-WinForgeStop
         }
 
         if ($stillDisabled.Count -gt 0) {
@@ -2351,16 +2382,27 @@ function Repair-WinForgeWindowsUpdate {
                     # Outro serviço (o orquestrador de atualizações) pode religar o Windows Update a qualquer momento.
                     try { [void](Stop-WinForgeServices -Name $stoppingNames -TimeoutSeconds 10) } catch { Write-Verbose "Parar os serviços: $($_.Exception.Message)" }
 
-                    $row = Move-WinForgeUpdateCacheFolder -Folder $folder
-                    $row.Etapa = $folder.Label
-                    $rows += $row
+                    Suspend-WinForgeStop
 
-                    if ($row.Kind -eq "Ok") { $moved += [PSCustomObject]@{ Folder = $folder; Row = $row } }
+                    try {
+                        $row = Move-WinForgeUpdateCacheFolder -Folder $folder
+                        $row.Etapa = $folder.Label
+                        $rows += $row
+
+                        if ($row.Kind -eq "Ok") { $moved += [PSCustomObject]@{ Folder = $folder; Row = $row } }
+                    }
+                    finally {
+                        Resume-WinForgeStop
+                    }
                 }
             }
+
+            # Daqui em diante o Parar espera: religar os serviços não pode ficar pela metade.
+            Suspend-WinForgeStop
         }
         catch {
-            $stopProblem = (Get-WinForgeText 'não foi possível desligar os serviços: {0}' "$($_.Exception.Message.TrimEnd('.'))")
+            Suspend-WinForgeStop
+            $stopProblem = (Get-WinForgeText 'não foi possível desligar os serviços: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
         finally {
             Write-Progress -Activity $title -Status (Get-WinForgeText 'ligando os serviços de novo')
@@ -2381,14 +2423,17 @@ function Repair-WinForgeWindowsUpdate {
             if ($movedNames.Count -gt 0) {
                 [void](Add-WinForgeChange -Action (Get-WinForgeText 'Corrigir o Windows Update') -Text (Get-WinForgeText 'cache refeito ({0})' "$(Join-WinForgeList -Items $movedNames)"))
             }
-        }
 
-        # Os downloads são só cache: a cópia sai depois que os serviços já estão ligados de novo.
-        foreach ($entry in @($moved | Where-Object { -not $_.Folder.Keep })) {
-            $backup = [string](Get-WinForgeResultData -Result $entry.Row -Name "Backup")
-            $text = $(if (Remove-WinForgeUpdateCacheBackup -Path $backup) { (Get-WinForgeText 'apagados; o Windows baixa de novo o que precisar') } else { (Get-WinForgeText 'postos de lado em {0}' "$(Split-Path -Leaf $backup)") })
-            $entry.Row.Detail = $text
-            $entry.Row.Status = "OK ($text)"
+            # Os downloads são só cache: a cópia sai depois que os serviços já estão ligados de novo, também quando a
+            # correção para no meio.
+            foreach ($entry in @($moved | Where-Object { -not $_.Folder.Keep })) {
+                $backup = [string](Get-WinForgeResultData -Result $entry.Row -Name "Backup")
+                $text = $(if (Remove-WinForgeUpdateCacheBackup -Path $backup) { (Get-WinForgeText 'apagados; o Windows baixa de novo o que precisar') } else { (Get-WinForgeText 'postos de lado em {0}' "$(Split-Path -Leaf $backup)") })
+                $entry.Row.Detail = $text
+                $entry.Row.Status = "OK ($text)"
+            }
+
+            Resume-WinForgeStop
         }
 
         $labels = @{}
@@ -2407,7 +2452,7 @@ function Repair-WinForgeWindowsUpdate {
             $touched = $(if ($movedNames.Count -gt 0) { (Get-WinForgeText 'Só parte do cache foi refeita ({0}).' "$(Join-WinForgeList -Items $movedNames)") } else { (Get-WinForgeText 'Nada do cache foi mexido.') })
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível terminar a correção: {0}. {1}' "$stopProblem" "$touched")
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinicie o PC e tente de novo.')
-            $final = New-WinForgeResult -Kind Failed -Detail "$stopProblem; $($touched.TrimEnd('.').ToLower())" -Title $title
+            $final = New-WinForgeResult -Kind Failed -Detail "$stopProblem; $($touched.TrimEnd('.').ToLowerInvariant())" -Title $title
             [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'O Windows Update não foi corrigido') -Note "$touched $(Get-WinForgeText 'Reinicie o PC e tente de novo.')")
         }
         elseif ($notStarted.Count -gt 0) {
@@ -2440,8 +2485,8 @@ function Repair-WinForgeWindowsUpdate {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível corrigir o Windows Update: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd(".") -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível corrigir o Windows Update: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

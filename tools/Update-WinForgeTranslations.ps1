@@ -98,8 +98,10 @@ function Test-InsideTranslation {
 }
 
 
-# Os scripts: os módulos e os scripts de entrada, nessa ordem.
-$files = @(Get-ChildItem -LiteralPath (Join-Path $root "modules") -Filter "*.psm1" -File | Sort-Object Name) + @(Get-ChildItem -LiteralPath $root -Filter "WinForge.*.ps1" -File | Sort-Object Name)
+# Os scripts: os módulos, os scripts de entrada e as partes da janela, nessa ordem.
+$files = @(Get-ChildItem -LiteralPath (Join-Path $root "modules") -Filter "*.psm1" -File | Sort-Object Name) +
+    @(Get-ChildItem -LiteralPath $root -Filter "WinForge.*.ps1" -File | Sort-Object Name) +
+    @(Get-ChildItem -LiteralPath (Join-Path $root "gui") -Filter "*.ps1" -File | Sort-Object Name)
 
 foreach ($file in $files) {
     $tokens = $null
@@ -108,7 +110,7 @@ foreach ($file in $files) {
 
     if ($errors.Count -gt 0) { throw "$($file.Name): $($errors[0].Message)" }
 
-    $relative = if ($file.Directory.Name -eq "modules") { "modules/$($file.Name)" } else { $file.Name }
+    $relative = if (@("modules", "gui") -contains $file.Directory.Name) { "$($file.Directory.Name)/$($file.Name)" } else { $file.Name }
 
     foreach ($command in $ast.FindAll({ param ($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true)) {
         $name = $command.GetCommandName()
@@ -172,7 +174,7 @@ foreach ($xaml in $xamlFiles) {
     foreach ($match in [regex]::Matches($text, '(?<=\s)(Text|Content|ToolTip|Header|Title|AutomationProperties\.Name)="([^"]*)"')) {
         $value = [System.Net.WebUtility]::HtmlDecode($match.Groups[2].Value)
 
-        if (-not $value -or $value.StartsWith("{") -or $value -notmatch '\p{L}') { continue }
+        if (-not $value -or $value.StartsWith("{", [StringComparison]::Ordinal) -or $value -notmatch '\p{L}') { continue }
 
         $line = ($text.Substring(0, $match.Index) -split "`n").Count
         Add-Text -Key $value -Where "$($xaml.Name):$line" -Note "XAML $($match.Groups[1].Value)"
@@ -222,8 +224,8 @@ function ConvertFrom-PoText {
     # O texto entre aspas de uma linha do .po, com os escapes decodificados.
     param ([string]$Line)
 
-    $start = $Line.IndexOf('"')
-    $end = $Line.LastIndexOf('"')
+    $start = $Line.IndexOf([char]'"')
+    $end = $Line.LastIndexOf([char]'"')
 
     if ($start -lt 0 -or $end -le $start) { return "" }
 
@@ -289,14 +291,14 @@ function Read-PoFile {
         $line = $raw.Trim()
         $obsolete = $false
 
-        if ($line.StartsWith("#~")) {
+        if ($line.StartsWith("#~", [StringComparison]::Ordinal)) {
             $obsolete = $true
             $line = $line.Substring(2).Trim()
         }
 
-        $starts = $line.StartsWith("msgctxt ") -or ($line.StartsWith("msgid ") -and $field -ne "ctxt")
+        $starts = $line.StartsWith("msgctxt ", [StringComparison]::Ordinal) -or ($line.StartsWith("msgid ", [StringComparison]::Ordinal) -and $field -ne "ctxt")
 
-        if ($line.Length -eq 0 -or ($field -eq "str" -and ($starts -or ($line.StartsWith("#") -and -not $obsolete)))) {
+        if ($line.Length -eq 0 -or ($field -eq "str" -and ($starts -or ($line.StartsWith("#", [StringComparison]::Ordinal) -and -not $obsolete)))) {
             & $flush
             $current = $null
             $field = ""
@@ -310,9 +312,9 @@ function Read-PoFile {
 
         if ($obsolete) { $current.Obsolete = $true }
 
-        if ($line.StartsWith("#")) {
-            if ($line.StartsWith("#,")) { $current.Flags = $line.Substring(2).Trim() }
-            elseif ($line -eq "#" -or $line.StartsWith("# ")) {
+        if ($line.StartsWith("#", [StringComparison]::Ordinal)) {
+            if ($line.StartsWith("#,", [StringComparison]::Ordinal)) { $current.Flags = $line.Substring(2).Trim() }
+            elseif ($line -eq "#" -or $line.StartsWith("# ", [StringComparison]::Ordinal)) {
                 if (-not $seenEntry) { $result.Comments.Add($raw.TrimEnd()) }
                 else { $current.Translator.Add($raw.TrimEnd()) }
             }
@@ -322,11 +324,11 @@ function Read-PoFile {
 
         $seenEntry = $true
 
-        if ($line.StartsWith("msgctxt ")) { $current.Context = ConvertFrom-PoText -Line $line; $field = "ctxt"; continue }
-        if ($line.StartsWith("msgid ")) { $current.Id = ConvertFrom-PoText -Line $line; $field = "id"; continue }
-        if ($line.StartsWith("msgstr ")) { $current.Text = ConvertFrom-PoText -Line $line; $field = "str"; continue }
+        if ($line.StartsWith("msgctxt ", [StringComparison]::Ordinal)) { $current.Context = ConvertFrom-PoText -Line $line; $field = "ctxt"; continue }
+        if ($line.StartsWith("msgid ", [StringComparison]::Ordinal)) { $current.Id = ConvertFrom-PoText -Line $line; $field = "id"; continue }
+        if ($line.StartsWith("msgstr ", [StringComparison]::Ordinal)) { $current.Text = ConvertFrom-PoText -Line $line; $field = "str"; continue }
 
-        if ($line.StartsWith('"')) {
+        if ($line.StartsWith('"', [StringComparison]::Ordinal)) {
             $piece = ConvertFrom-PoText -Line $line
 
             if ($field -eq "ctxt") { $current.Context += $piece }

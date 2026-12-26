@@ -46,29 +46,29 @@ function Get-WinForgeBuiltInCatalog {
     # 19045.6575) da primeira atualização que só chega a quem está no ESU: com ela instalada, o PC está no programa
     # (0 = não se aplica). EsuOrgEnd é o último dia do ESU que empresas e escolas contratam (Enterprise e Education;
     # vazio = não há). UpdateRevision é a revisão da atualização de segurança mensal de um mês antes de Updated (a de
-    # outubro de 2026 nesta lista), e UpdateDate, o dia em que ela saiu: um PC sem ela, 35 dias depois, está atrasado
-    # (Get-WinForgeWindowsUpdateLag). 0 e vazio = a versão não recebe mais atualizações mensais. Quando o mês anterior é
-    # de hotpatch (atualização sem reinício do Windows 11 Enterprise), vale a revisão do hotpatch, que é menor: senão os
-    # PCs que o recebem contariam como atrasados.
+    # novembro de 2026 nesta lista; a última, numa versão que já parou de receber), e UpdateDate, o dia em que ela saiu: um
+    # PC sem ela, 35 dias depois, está atrasado (Get-WinForgeWindowsUpdateLag). 0 e vazio = não há o que conferir. Quando
+    # o mês é de hotpatch (atualização sem reinício do Windows 11 Enterprise, como novembro), vale a revisão do hotpatch,
+    # que é menor: senão os PCs que o recebem contariam como atrasados.
     $lifecycle = @(
         @(14393, "Windows 10 1607", "2018-04-10", "2019-04-09", "2026-10-13", "", "", 0, "", 9612, "2026-10-13"),
-        @(17763, "Windows 10 1809", "2020-11-10", "2021-05-11", "2029-01-09", "", "", 0, "", 9376, "2026-10-13"),
-        @(19044, "Windows 10 21H2", "2023-06-13", "2024-06-11", "2027-01-12", "", "2032-01-13", 0, "", 7807, "2026-10-13"),
-        @(19045, "Windows 10 22H2", "2025-10-14", "2025-10-14", "", "2027-10-12", "", 6575, "2028-10-10", 7807, "2026-10-13"),
+        @(17763, "Windows 10 1809", "2020-11-10", "2021-05-11", "2029-01-09", "", "", 0, "", 9487, "2026-11-10"),
+        @(19044, "Windows 10 21H2", "2023-06-13", "2024-06-11", "2027-01-12", "", "2032-01-13", 0, "", 7846, "2026-11-10"),
+        @(19045, "Windows 10 22H2", "2025-10-14", "2025-10-14", "", "2027-10-12", "", 6575, "2028-10-10", 7846, "2026-11-10"),
         @(22000, "Windows 11 21H2", "2023-10-10", "2024-10-08", "", "", "", 0, "", 0, ""),
         @(22621, "Windows 11 22H2", "2024-10-08", "2025-10-14", "", "", "", 0, "", 0, ""),
-        @(22631, "Windows 11 23H2", "2025-11-11", "2026-11-10", "", "", "", 0, "", 7652, "2026-10-13"),
-        @(26100, "Windows 11 24H2", "2026-10-13", "2027-10-12", "2029-10-09", "", "2034-10-10", 0, "", 9711, "2026-10-13"),
-        @(26200, "Windows 11 25H2", "2027-10-12", "2028-10-10", "", "", "", 0, "", 9711, "2026-10-13"),
-        @(26300, "Windows 11 26H2", "2028-10-10", "2029-10-09", "", "", "", 0, "", 9711, "2026-10-13"),
-        @(28000, "Windows 11 26H1", "2028-03-14", "2029-03-13", "", "", "", 0, "", 3231, "2026-10-13")
+        @(22631, "Windows 11 23H2", "2025-11-11", "2026-11-10", "", "", "", 0, "", 7711, "2026-11-10"),
+        @(26100, "Windows 11 24H2", "2026-10-13", "2027-10-12", "2029-10-09", "", "2034-10-10", 0, "", 9911, "2026-11-10"),
+        @(26200, "Windows 11 25H2", "2027-10-12", "2028-10-10", "", "", "", 0, "", 9911, "2026-11-10"),
+        @(26300, "Windows 11 26H2", "2028-10-10", "2029-10-09", "", "", "", 0, "", 9911, "2026-11-10"),
+        @(28000, "Windows 11 26H1", "2028-03-14", "2029-03-13", "", "", "", 0, "", 3501, "2026-11-10")
     )
 
     # Objetos (e não hashtables), no mesmo formato que o JSON baixado vira: a conferência é uma só para os dois.
     return [PSCustomObject]@{
         Format           = "WinForge.Catalog"
         Version          = 1
-        Updated          = "2026-11-15"
+        Updated          = "2026-12-26"
         Essentials       = @($essentials | ForEach-Object { [PSCustomObject]@{ Categoria = $_[0]; Nome = $_[1]; Id = $_[2]; Descricao = $_[3] } })
         WindowsLifecycle = @($lifecycle | ForEach-Object { [PSCustomObject]@{ Build = $_[0]; Name = $_[1]; HomeEnd = $_[2]; EnterpriseEnd = $_[3]; LtscEnd = $_[4]; EsuEnd = $_[5]; IotLtscEnd = $_[6]; EsuFirstRevision = $_[7]; EsuOrgEnd = $_[8]; UpdateRevision = $_[9]; UpdateDate = $_[10] } })
     }
@@ -166,12 +166,12 @@ function ConvertFrom-WinForgeCatalogDocument {
 
         if ($build -notmatch '^[0-9]{4,6}$' -or [string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 60 -or $name -match '[\x00-\x1f\x7f]') { return $null }
 
-        # IotLtscEnd, EsuFirstRevision e EsuOrgEnd vieram depois: um catálogo sem eles (o guardado por uma versão anterior) continua
-        # válido, como "mesmo prazo do LTSC" e "não se sabe qual atualização é só do ESU".
+        # IotLtscEnd, EsuFirstRevision e EsuOrgEnd vieram depois: um catálogo sem eles (o guardado por uma versão
+        # anterior) continua válido, como "mesmo prazo do LTSC" e "não se sabe qual atualização é só do ESU".
         $esuFirst = [string](Get-WinForgeJsonValue -Object $entry -Name "EsuFirstRevision" -Default "")
         if ($esuFirst -notmatch '^[0-9]{0,6}$') { return $null }
 
-        # UpdateRevision e UpdateDate vieram na 3.55; sem eles, não se confere o atraso das atualizações.
+        # UpdateRevision e UpdateDate podem faltar; sem eles, não se confere o atraso das atualizações.
         $updateRevision = [string](Get-WinForgeJsonValue -Object $entry -Name "UpdateRevision" -Default "")
         if ($updateRevision -notmatch '^[0-9]{0,6}$') { return $null }
 
@@ -294,7 +294,7 @@ function Update-WinForgeCatalog {
         return [PSCustomObject]@{
             Changed = $false
             Problem = $(if ($friendly) { $friendly } else { (Get-WinForgeText 'não foi possível baixar os dados agora; tente de novo mais tarde') })
-            Detail  = $(if ($friendly) { "" } else { $_.Exception.Message.TrimEnd('.') })
+            Detail  = $(if ($friendly) { "" } else { Get-WinForgeErrorReason -ErrorRecord $_ })
             Catalog = $before
         }
     }
@@ -326,7 +326,7 @@ function Update-WinForgeCatalog {
         Invoke-WinForgeStateLock -ScriptBlock { Write-WinForgeStateFile -Path (Get-WinForgeCatalogCachePath) -Text $text }
     }
     catch {
-        return [PSCustomObject]@{ Changed = $false; Problem = (Get-WinForgeText 'não foi possível guardar os dados na pasta do WinForge'); Detail = $_.Exception.Message.TrimEnd('.'); Catalog = $before }
+        return [PSCustomObject]@{ Changed = $false; Problem = (Get-WinForgeText 'não foi possível guardar os dados na pasta do WinForge'); Detail = (Get-WinForgeErrorReason -ErrorRecord $_); Catalog = $before }
     }
 
     [void](Set-WinForgeSetting -Name "CatalogCheckedAt" -Value ((Get-Date).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture)))
@@ -338,7 +338,8 @@ function Update-WinForgeCatalog {
 
 
 function Test-WinForgeCatalogStale {
-    # Verdadeiro quando o catálogo não é conferido online há mais de $Days dias (o monitor da bandeja confere sozinho).
+    # Verdadeiro quando o catálogo não é conferido online há mais de $Days dias (o monitor da bandeja confere sozinho), ou
+    # quando a data gravada está no futuro: com o relógio adiantado naquele dia, ele ficaria sem conferir até lá.
     param (
         [int]$Days = 7,
         [datetime]$Now = (Get-Date)
@@ -351,7 +352,7 @@ function Test-WinForgeCatalogStale {
         return $true
     }
 
-    return (($Now - $parsed).TotalDays -gt $Days)
+    return ($parsed -gt $Now.AddDays(1) -or ($Now - $parsed).TotalDays -gt $Days)
 }
 
 
@@ -378,7 +379,7 @@ function Update-WinForgeOnlineData {
         $versions = @($catalog.WindowsLifecycle).Count
 
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Dados de') -Value $dated
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Origem') -Value $(if ($catalog.Source -eq "online") { (Get-WinForgeText 'baixados do site do WinForge') } else { (Get-WinForgeText 'os que vêm com o WinForge') })
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Origem') -Value $(if ($catalog.Source -eq "online") { (Get-WinForgeText 'Baixados do site do WinForge') } else { (Get-WinForgeText 'Os que vêm com o WinForge') })
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Programas essenciais') -Value (Format-WinForgeCount -Count $essentials -One (Get-WinForgeText 'programa') -Many (Get-WinForgeText 'programas'))
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Versões do Windows') -Value (Format-WinForgeCount -Count $versions -One (Get-WinForgeText 'versão') -Many (Get-WinForgeText 'versões'))
         Write-Host ""
@@ -401,7 +402,7 @@ function Update-WinForgeOnlineData {
                 -Headline (Get-WinForgeText 'Dados atualizados') -Note (Get-WinForgeText 'Dados de {0}: {1}.' "${dated}" "$contents")
         }
         else {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Os dados já estavam em dia.')
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Os dados já estavam em dia.')
             $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'os dados já estavam em dia') -Title $title) `
                 -Headline (Get-WinForgeText 'Dados em dia') -Note (Get-WinForgeText 'Não há dados publicados mais novos que os de {0}.' "$dated")
         }
@@ -409,7 +410,7 @@ function Update-WinForgeOnlineData {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Só a lista é baixada: o WinForge não envia nenhum dado do PC.')
     }
     catch {
-        $reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível atualizar os dados: {0}.' "$reason")
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail $reason -Title $title) `
             -Headline (Get-WinForgeText 'Dados não atualizados') -Note (Format-WinForgeReasonNote -Text $reason) -Next "app.catalog" -NextLabel (Get-WinForgeText 'Tentar de novo')

@@ -105,7 +105,7 @@ function Get-WinForgeReportDiskItems {
     $items = @()
 
     # As mesmas frases das telas Discos e espaço livre e Saúde dos discos. Uma leitura vazia vira uma linha que diz isso:
-    # sem ela, o relatório parecia de um PC sem disco.
+    # sem ela, o relatório pareceria de um PC sem disco.
     $summary = @(Get-WinForgeDiskSummary)
     $healthList = @(Get-WinForgeDiskHealth)
 
@@ -168,7 +168,7 @@ function Get-WinForgeReportEventItems {
 
     foreach ($entry in $summary) {
         $value = Format-WinForgeEventOccurrences -Entry $entry
-        if ($entry.Hint) { $value += " - $($entry.Hint)" }
+        if ($entry.Hint) { $value += " · $($entry.Hint)" }
         $items += @{ Label = (Get-WinForgeText '{0} (ID {1})' "$(Get-WinForgeEventProviderText -Provider $entry.Provider)" "$($entry.Id)"); Value = $value }
     }
 
@@ -203,7 +203,7 @@ function Get-WinForgeReportStabilityItems {
 
     try {
         $memory = Get-WinForgeMemoryTestResult
-        $value = $(if ($null -eq $memory) { (Get-WinForgeText 'nenhum no último ano') }
+        $value = $(if ($null -eq $memory) { (Get-WinForgeText 'Nenhum no último ano') }
             elseif ($memory.Errors) { (Get-WinForgeText '{0}: {1}' "$(Format-WinForgeDateTime -When $memory.When)" "$(Get-WinForgeText 'encontrou erros na memória')") }
             else { (Get-WinForgeText '{0}: {1}' "$(Format-WinForgeDateTime -When $memory.When)" "$(Get-WinForgeText 'nenhum erro')") })
 
@@ -271,7 +271,7 @@ function Get-WinForgeReportSecurityItems {
     }
 
     foreach ($finding in @($status.Findings | Where-Object { $_.Level -eq "Warning" })) {
-        $items += @{ Label = (Get-WinForgeText 'Atenção'); Value = $finding.Text }
+        $items += @{ Label = (Get-WinForgeText 'Atenção'); Value = $finding.Text; Level = "Warn" }
     }
 
     return $items
@@ -319,7 +319,10 @@ function New-WinForgeReportSection {
         [string]$Title,
 
         [Parameter(Mandatory)]
-        [scriptblock]$Build
+        [scriptblock]$Build,
+
+        # Uma lista longa de valores curtos: em duas colunas no HTML.
+        [switch]$Columns
     )
 
     try {
@@ -329,7 +332,7 @@ function New-WinForgeReportSection {
         $items = @(@{ Label = (Get-WinForgeText 'Não foi possível ler esta seção'); Value = (ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)) })
     }
 
-    return @{ Title = $Title; Items = $items }
+    return @{ Title = $Title; Items = $items; Columns = [bool]$Columns }
 }
 
 
@@ -341,7 +344,7 @@ function Get-WinForgeReportAttentionItems {
     $items = @()
 
     if (Test-WinForgeHealthKnown -Health $health) {
-        $items += @{ Label = (Get-WinForgeText 'Saúde do PC'); Value = (Get-WinForgeText '{0} de 100 ({1})' "$($health.Score)" "$($health.Label)") }
+        $items += @{ Label = (Get-WinForgeText 'Saúde do PC'); Value = (Get-WinForgeText '{0} de 100 ({1})' "$($health.Score)" "$($health.Label)"); Level = [string]$health.Level }
     }
     else {
         $items += @{ Label = (Get-WinForgeText 'Saúde do PC'); Value = (Get-WinForgeText 'Não foi possível avaliar') }
@@ -350,7 +353,7 @@ function Get-WinForgeReportAttentionItems {
     $issues = @($health.Issues | Where-Object { $null -ne $_ })
 
     foreach ($issue in $issues) {
-        $items += @{ Label = $(if ($issue.Severe) { (Get-WinForgeText 'Grave') } else { (Get-WinForgeText 'Atenção') }); Value = [string]$issue.Text }
+        $items += @{ Label = $(if ($issue.Severe) { (Get-WinForgeText 'Grave') } else { (Get-WinForgeText 'Atenção') }); Value = [string]$issue.Text; Level = $(if ($issue.Severe) { "Bad" } else { "Warn" }) }
     }
 
     if ($issues.Count -eq 0) {
@@ -372,21 +375,21 @@ function Get-WinForgeReportAttentionItems {
 
 
 function Get-WinForgeReportSections {
+    # Do que pede atenção ao que só interessa a quem vai a fundo: a lista dos ajustes, com mais de 50 linhas, vai por último.
     $sections = @()
 
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Pontos de atenção') -Build { Get-WinForgeReportAttentionItems }
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Sistema') -Build { Get-WinForgeReportSystemItems }
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Hardware') -Build { Get-WinForgeReportHardwareItems }
-    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Discos') -Build { Get-WinForgeReportDiskItems }
-    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Ajustes do Windows e Personalização') -Build { Get-WinForgeReportTweakItems }
-    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Eventos críticos (7 dias)') -Build { Get-WinForgeReportEventItems }
-    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Telas azuis e memória') -Build { Get-WinForgeReportStabilityItems }
-
-    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Segurança') -Build { Get-WinForgeReportSecurityItems }
 
     if (Test-WinForgeLaptop) {
         $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Bateria') -Build { Get-WinForgeReportBatteryItems }
     }
+
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Discos') -Build { Get-WinForgeReportDiskItems }
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Segurança') -Build { Get-WinForgeReportSecurityItems }
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Eventos críticos (7 dias)') -Build { Get-WinForgeReportEventItems }
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Telas azuis e memória') -Build { Get-WinForgeReportStabilityItems }
 
     $maintenance = Get-WinForgeLastMaintenance
 
@@ -398,6 +401,8 @@ function Get-WinForgeReportSections {
 
         $sections += New-WinForgeReportSection -Title $title -Build { Get-WinForgeReportMaintenanceItems -Maintenance $maintenance }
     }
+
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Ajustes do Windows e Personalização') -Build { Get-WinForgeReportTweakItems } -Columns
 
     return @($sections)
 }
@@ -450,17 +455,22 @@ function ConvertTo-WinForgeHtmlReport {
     [void]$builder.AppendLine("<meta name=`"viewport`" content=`"width=device-width, initial-scale=1`">")
     [void]$builder.AppendLine("<title>$(& $encode (Get-WinForgeText 'WinForge - Relatório'))</title><style>")
     # As cores e os tamanhos da janela do WinForge (GuiDesign.psm1, que este módulo não carrega): no claro e no escuro, a
-    # janela, o cartão, o texto, o texto discreto, o contorno (Line já pintado sobre o cartão) e o laranja da bigorna; a
-    # escala do Windows 11 (texto 14/20, título de seção 20/28, título 28/36), com a Segoe UI Variable quando o Windows a
-    # tem. Os títulos das seções na cor do texto, como na janela: o laranja fica só na bigorna do logotipo.
-    [void]$builder.AppendLine(":root{--bg:#F5F6F6;--card:#FFFFFF;--text:#1B1E1F;--muted:#525859;--line:#E5E5E5;--accent:#B9501E}")
-    [void]$builder.AppendLine("@media (prefers-color-scheme:dark){:root{--bg:#171A1C;--card:#202527;--text:#F1EEE7;--muted:#B6BCBA;--line:#303436;--accent:#F49367}}")
+    # janela, o cartão, o texto, o texto discreto, o contorno (Line já pintado sobre o cartão), o laranja da bigorna e as
+    # cores do que está bem, do que pede atenção e do que é grave; a escala do Windows 11 (texto 14/20, título de seção
+    # 20/28, título 28/36), com a Segoe UI Variable quando o Windows a tem. Os títulos das seções na cor do texto, como na
+    # janela: o laranja fica só na bigorna do logotipo.
+    [void]$builder.AppendLine(":root{--bg:#F5F6F6;--card:#FFFFFF;--text:#1B1E1F;--muted:#525859;--line:#E5E5E5;--accent:#B9501E;--ok:#0F7B0F;--warn:#9D5D00;--bad:#C42B1C}")
+    [void]$builder.AppendLine("@media (prefers-color-scheme:dark){:root{--bg:#171A1C;--card:#202527;--text:#F1EEE7;--muted:#B6BCBA;--line:#303436;--accent:#F49367;--ok:#95D3AE;--warn:#F2C462;--bad:#FF99A4}}")
     [void]$builder.AppendLine("body{margin:0;background:var(--bg);color:var(--text);font:14px/20px `"Segoe UI Variable Text`",`"Segoe UI`",system-ui,sans-serif}")
     [void]$builder.AppendLine("main{max-width:860px;margin:0 auto;padding:28px 16px}h1,h2{font-family:`"Segoe UI Variable Display`",`"Segoe UI`",system-ui,sans-serif;font-weight:700}")
     [void]$builder.AppendLine("h1{margin:0 0 4px;font-size:28px;line-height:36px;display:flex;align-items:center;gap:10px}h1 svg{height:28px;width:auto;flex:none}")
     [void]$builder.AppendLine(".meta{color:var(--muted);margin-bottom:20px}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:12px}")
     [void]$builder.AppendLine("h2{margin:0 0 8px;font-size:20px;line-height:28px}dl{display:grid;grid-template-columns:minmax(140px,30%) 1fr;gap:4px 16px;margin:0}")
-    [void]$builder.AppendLine("dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}@media (max-width:560px){dl{grid-template-columns:1fr}}")
+    [void]$builder.AppendLine("dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}.ok,.warn,.bad{font-weight:600}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}")
+    [void]$builder.AppendLine("dl.cols{display:block;columns:2;column-gap:40px}dl.cols div{display:flex;justify-content:space-between;gap:16px;padding:2px 0;break-inside:avoid}dl.cols dd{flex:none;max-width:50%;text-align:right}")
+    [void]$builder.AppendLine("@media (max-width:560px){dl{grid-template-columns:1fr}dl.cols{columns:1}}")
+    # Impresso, ou salvo em PDF pelo navegador: uma seção não se parte entre duas páginas, e o contorno faz o papel do fundo.
+    [void]$builder.AppendLine("@media print{body{background:none}main{max-width:none;padding:0}section{break-inside:avoid}}")
     [void]$builder.AppendLine("</style></head><body><main>")
 
     # O logotipo: a bigorna de assets\WinForge.svg, sem o quadrado do ícone, com a face na cor de destaque e o corpo na do
@@ -469,10 +479,15 @@ function ConvertTo-WinForgeHtmlReport {
     [void]$builder.AppendLine("<h1>${anvil}WinForge</h1><div class=`"meta`">$(& $encode (Get-WinForgeText 'Relatório gerado em {0} · versão {1}' "$(Format-WinForgeDateTime -When (Get-Date))" "$Build"))</div>")
 
     foreach ($section in $Sections) {
-        [void]$builder.AppendLine("<section><h2>$(& $encode $section.Title)</h2><dl>")
+        $wide = [bool]$section.Columns
+        [void]$builder.AppendLine("<section><h2>$(& $encode $section.Title)</h2><dl$(if ($wide) { ' class="cols"' })>")
 
         foreach ($item in $section.Items) {
-            [void]$builder.AppendLine("<dt>$(& $encode $item.Label)</dt><dd>$(& $encode $item.Value)</dd>")
+            # A cor vai no nome do nível ("Grave", "Atenção") ou, na nota de saúde, no valor: o texto diz o mesmo sem ela.
+            $class = $(if ([string]$item.Level -in @("Ok", "Warn", "Bad")) { " class=`"$(([string]$item.Level).ToLowerInvariant())`"" } else { "" })
+            $onValue = ($item.Label -eq (Get-WinForgeText 'Saúde do PC'))
+            $pair = "<dt$(if (-not $onValue) { $class })>$(& $encode $item.Label)</dt><dd$(if ($onValue) { $class })>$(& $encode $item.Value)</dd>"
+            [void]$builder.AppendLine($(if ($wide) { "<div>$pair</div>" } else { $pair }))
         }
 
         [void]$builder.AppendLine("</dl></section>")
@@ -503,16 +518,20 @@ function Export-WinForgeReport {
             [void](New-Item -Path $Directory -ItemType Directory -Force -ErrorAction Stop)
         }
         catch {
-            throw (Get-WinForgeText 'não foi possível criar a pasta dos relatórios ({0}): {1}' "$Directory" "$($_.Exception.Message.TrimEnd('.'))")
+            throw (Get-WinForgeText 'não foi possível criar a pasta dos relatórios ({0}): {1}' "$Directory" "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
-    $sections = @(Get-WinForgeReportSections)
+    $own = Enter-WinForgeReadRun
+
+    try { $sections = @(Get-WinForgeReportSections) }
+    finally { if ($own) { Exit-WinForgeReadRun } }
+
     $build = Get-WinForgeBuild
 
     # O nome vem do horário de quando a coleta terminou; dois relatórios no mesmo segundo (o segundo clique enquanto o
     # primeiro salvava, ou o agendamento) ganham "-2", "-3": sem isso, um apagaria o outro.
-    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+    $stamp = (Get-Date).ToString("yyyyMMdd-HHmmss", [System.Globalization.CultureInfo]::InvariantCulture)
     $base = "winforge-relatorio-$stamp"
     $suffix = 1
 
@@ -528,7 +547,7 @@ function Export-WinForgeReport {
         Set-Content -LiteralPath $htmlPath -Value (ConvertTo-WinForgeHtmlReport -Sections $sections -Build $build) -Encoding UTF8 -ErrorAction Stop
     }
     catch {
-        throw (Get-WinForgeText 'não foi possível gravar o relatório em {0}: {1}' "${Directory}" "$($_.Exception.Message.TrimEnd('.'))")
+        throw (Get-WinForgeText 'não foi possível gravar o relatório em {0}: {1}' "${Directory}" "$(Get-WinForgeErrorReason -ErrorRecord $_)")
     }
 
     # O HTML é o relatório; o texto é a cópia para colar num e-mail. Se só ele falhar, o HTML salvo continua valendo.
@@ -538,7 +557,7 @@ function Export-WinForgeReport {
         Set-Content -LiteralPath $textPath -Value (ConvertTo-WinForgeTextReport -Sections $sections -Build $build) -Encoding UTF8 -ErrorAction Stop
     }
     catch {
-        $textProblem = $_.Exception.Message.TrimEnd(".")
+        $textProblem = Get-WinForgeErrorReason -ErrorRecord $_
         $textPath = $null
     }
 
@@ -554,7 +573,7 @@ function Open-WinForgeSavedReport {
     param ([Parameter(Mandatory)][string]$Path)
 
     $next = Read-WinForgeChoice -Message (Get-WinForgeText 'O que deseja fazer com o relatório?') -DefaultKey "A" -ShowMenu -TextPrompt (Get-WinForgeText 'Opção (ENTER = abrir)') -Options @(
-        @{ Key = "A"; Label = (Get-WinForgeText 'Abrir o relatório'); Accent = $true },
+        @{ Key = "A"; Label = (Get-WinForgeText 'Abrir'); Accent = $true },
         @{ Key = "P"; Label = (Get-WinForgeText 'Mostrar na pasta') },
         @{ Key = "X"; Label = (Get-WinForgeText 'Agora não'); Exit = $true }
     )
@@ -565,7 +584,7 @@ function Open-WinForgeSavedReport {
         # Pelo Explorer, e não direto: com o WinForge como Administrador, o navegador abriria elevado também. O
         # Explorer já está aberto na sessão da pessoa e abre o arquivo no navegador padrão, sem privilégios.
         $arguments = $(if ($next -eq "P") { "/select,`"$Path`"" } else { "`"$Path`"" })
-        Start-Process -FilePath "explorer.exe" -ArgumentList $arguments -ErrorAction Stop
+        Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList $arguments -ErrorAction Stop
     }
     catch {
         $what = $(if ($next -eq "P") { (Get-WinForgeText 'mostrar a pasta') } else { (Get-WinForgeText 'abrir o relatório') })
@@ -604,7 +623,7 @@ function Invoke-WinForgeReport {
             $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'relatório salvo em HTML; a cópia em texto não pôde ser gravada')
         }
         else {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Relatório salvo.')
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Relatório salvo.')
             Write-WinForgeKeyValue -Label "HTML" -Value $report.Html
             Write-WinForgeKeyValue -Label (Get-WinForgeText 'Texto') -Value $report.Text
             $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'relatório salvo em HTML e em texto')
@@ -621,7 +640,7 @@ function Invoke-WinForgeReport {
     }
     catch {
         Write-Host ""
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O relatório não foi salvo: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O relatório não foi salvo: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o relatório não foi salvo')
     }
 
@@ -693,6 +712,7 @@ function Get-WinForgeCheckReport {
     Status Unknown e ExitCode 3 com o motivo em Error.
     #>
     $notes = @()
+    $own = Enter-WinForgeReadRun
 
     try {
         $status = Get-WinForgeHomeStatus
@@ -818,6 +838,9 @@ function Get-WinForgeCheckReport {
             Notes         = @()
             Error         = $_.Exception.Message
         }
+    }
+    finally {
+        if ($own) { Exit-WinForgeReadRun }
     }
 }
 
@@ -965,7 +988,7 @@ function New-WinForgeSupportPackage {
     $staging = ""
 
     try {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Junta num zip os logs, a verificação rápida do PC, o último relatório e as versões. Não leva backups, senhas nem arquivos pessoais.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Junta num zip os logs, a verificação rápida do PC, o último relatório e as versões. Não leva backups, senhas nem arquivos pessoais.')
         Write-Host ""
 
         # Elevado com a conta de outro Administrador, a pasta Downloads seria a dessa conta.
@@ -995,7 +1018,7 @@ function New-WinForgeSupportPackage {
             $included += (Get-WinForgeText 'verificação rápida do PC')
         }
         catch {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação rápida do PC ficou de fora: {0}.' "$(([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.'))")
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação rápida do PC ficou de fora: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
 
         # Os 10 logs mais recentes (os de um relógio adiantado ficam por último), o tempo de abertura e as partes da janela
@@ -1060,8 +1083,8 @@ function New-WinForgeSupportPackage {
         [System.IO.Compression.ZipFile]::CreateFromDirectory($staging, $path)
 
         Write-Host ""
-        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Pacote de suporte salvo: {0}' "$path")
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Leva') -Value (Join-WinForgeList -Items $included)
+        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Pacote de suporte salvo: {0}' "$path")
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Leva') -Value (ConvertTo-WinForgeHeadline -Text (Join-WinForgeList -Items $included))
         Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Os logs mostram o nome do PC e caminhos de pastas; confira o zip antes de mandar.')
 
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'pacote salvo em {0}' "$path") -Title $title) `
@@ -1069,7 +1092,7 @@ function New-WinForgeSupportPackage {
 
         if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Mostrar o arquivo na pasta?') -DefaultKey S -YesLabel (Get-WinForgeText 'Mostrar') -NoLabel (Get-WinForgeText 'Agora não')) {
             try {
-                Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$path`"" -ErrorAction Stop
+                Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "/select,`"$path`"" -ErrorAction Stop
             }
             catch {
                 Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Não foi possível abrir a pasta: {0}' "$($_.Exception.Message)")
@@ -1077,7 +1100,7 @@ function New-WinForgeSupportPackage {
         }
     }
     catch {
-        $reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível criar o pacote de suporte: {0}.' "$reason")
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail $reason -Title $title) `
             -Headline (Get-WinForgeText 'O pacote de suporte não foi criado') -Note (Format-WinForgeReasonNote -Text $reason) -Next "app.support" -NextLabel (Get-WinForgeText 'Tentar de novo')

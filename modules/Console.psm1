@@ -322,7 +322,10 @@ function Write-WinForgeStatusBar {
     Write-Host ""
 
     if ($session.UserMismatch) {
-        Write-Host (Get-WinForgeText '  [!] Elevado com outra conta: ajustes de usuário e Downloads afetam este perfil, não o usuário logado.') -ForegroundColor Yellow
+        $protection = Get-WinForgeAdministratorProtectionText
+
+        if ($protection) { Write-WinForgeWrappedLine -Text "[!] $protection" -Color Yellow }
+        else { Write-Host (Get-WinForgeText '  [!] Elevado com outra conta: ajustes de usuário e Downloads afetam este perfil, não o usuário logado.') -ForegroundColor Yellow }
     }
 }
 
@@ -331,17 +334,73 @@ function Write-WinForgeStatusBar {
 # Mensagens
 # ---------------------------------------------------------------------------
 
+function Get-WinForgeMenuItemTag {
+    # A marca do item recomendado de um menu, menos num nome que já diz isso.
+    param ([string]$Label, [bool]$Recommended = $false)
+
+    if ($Recommended -and $Label -notmatch '(?i)recomendad') { return (Get-WinForgeText ' (recomendado)') }
+    return ""
+}
+
+
+function Get-WinForgeMenuLabelWidth {
+    <#
+    A largura da coluna dos nomes de um menu, para as descrições começarem todas no mesmo ponto (Write-WinForgeMenuItem
+    -LabelWidth). Num console largo, a do nome mais comprido que não passa de 34 letras (os maiores ficam sozinhos na linha).
+    Num mais estreito, a que deixa o menu com menos linhas: um ou dois nomes que alargariam a coluna, e fariam as descrições
+    dos outros quebrarem, também ficam sozinhos na linha. 0 quando a descrição teria menos de 30 colunas: ela fica ao lado do
+    nome ou embaixo dele. Items: Label, Recommended e Description.
+    #>
+    param ([object[]]$Items = @())
+
+    $rows = @(foreach ($item in $Items) {
+            [PSCustomObject]@{
+                Length = ([string]$item.Label).Length + (Get-WinForgeMenuItemTag -Label ([string]$item.Label) -Recommended ([bool]$item.Recommended)).Length
+                About  = [string]$item.Description
+            }
+        })
+    $sizes = @($rows | Where-Object { $_.Length -le 34 } | ForEach-Object { $_.Length } | Sort-Object -Unique -Descending)
+
+    if ($sizes.Count -eq 0) { return 0 }
+
+    $width = Get-WinForgeWrapWidth
+    if ($width -le 0) { return $sizes[0] }
+
+    $best = 0
+    $fewest = [int]::MaxValue
+
+    foreach ($size in $sizes) {
+        # 7: o recuo, a tecla e os colchetes; 2: o espaço entre o nome e a descrição.
+        $room = $width - 7 - $size - 2
+        if ($room -lt 30) { continue }
+        if (@($rows | Where-Object { $_.Length -gt $size -and $_.Length -le 34 }).Count -gt 2) { break }
+
+        $lines = 0
+        foreach ($row in $rows) { $lines += @(Split-WinForgeWrappedText -Text $row.About -Width $room).Count + $(if ($row.Length -gt $size) { 1 } else { 0 }) }
+
+        if ($lines -lt $fewest) {
+            $fewest = $lines
+            $best = $size
+        }
+    }
+
+    return $best
+}
+
+
 function Write-WinForgeMenuItem {
     # -Recommended: escreve "(recomendado)" depois do nome, como a marca "Recomendado" do cartão na janela (a cor sozinha
-    # não diz nada a quem não a distingue). Uma descrição que não cabe na linha vai para baixo do nome, com o mesmo recuo;
-    # num console estreito, o nome que não cabe também continua embaixo, com o recuo do nome.
+    # não diz nada a quem não a distingue). -LabelWidth (Get-WinForgeMenuLabelWidth): as descrições em coluna, todas no
+    # mesmo ponto; a que não cabe continua embaixo, na coluna. Sem ela, uma descrição que não cabe na linha vai para baixo
+    # do nome, com o mesmo recuo; num console estreito, o nome que não cabe também continua embaixo, com o recuo do nome.
     param (
         [string]$Key,
         [string]$Label,
         [string]$Description = "",
         [switch]$Accent,
         [switch]$Exit,
-        [switch]$Recommended
+        [switch]$Recommended,
+        [int]$LabelWidth = 0
     )
 
     $keyColor = "Cyan"
@@ -357,7 +416,7 @@ function Write-WinForgeMenuItem {
     }
 
     $keyText = $Key.PadLeft(2)
-    $tag = $(if ($Recommended -and $Label -notmatch '(?i)recomendad') { (Get-WinForgeText ' (recomendado)') } else { "" })
+    $tag = Get-WinForgeMenuItemTag -Label $Label -Recommended ([bool]$Recommended)
 
     $indent = 4 + $keyText.Length + 1
     $width = Get-WinForgeWrapWidth
@@ -406,7 +465,20 @@ function Write-WinForgeMenuItem {
 
         $below = $false
 
-        if (-not [string]::IsNullOrWhiteSpace($Description)) {
+        if (-not [string]::IsNullOrWhiteSpace($Description) -and $LabelWidth -gt 0) {
+            $below = $true
+            $column = $indent + $LabelWidth + 2
+            $used = $Label.Length + $tag.Length
+            $lines = @($(if ($width -gt 0) { Split-WinForgeWrappedText -Text $Description -Width ([Math]::Max(20, $width - $column)) } else { $Description }))
+
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+                # A primeira linha fica ao lado do nome, quando ele cabe na coluna; as outras, embaixo dela.
+                $beside = ($i -eq 0 -and $used -le $LabelWidth)
+                if ($i -eq 0 -and -not $beside) { $parts.Add(@{ Text = ""; Color = $null; End = $true }) }
+                $parts.Add(@{ Text = ((" " * $(if ($beside) { $LabelWidth - $used + 2 } else { $column })) + [string]$lines[$i]); Color = "DarkGray"; End = $true })
+            }
+        }
+        elseif (-not [string]::IsNullOrWhiteSpace($Description)) {
             if ($width -gt 0 -and ($indent + $Label.Length + $tag.Length + 2 + $Description.Length) -gt $width) {
                 $below = $true
                 $parts.Add(@{ Text = ""; Color = $null; End = $true })
@@ -448,11 +520,14 @@ function Write-WinForgeSection {
 function Write-WinForgeKeyValue {
     # Level pinta o valor: Ok verde, Warn amarelo, Bad vermelho. O resumo da janela lê a cor e pinta o valor também, para
     # o que pede atenção saltar aos olhos numa lista de dados.
+    # Passing: o estado de antes ("Aberto agora: Não"), que a própria ação vai mudar. Na janela, ele sai do resultado de uma
+    # ação que mudou alguma coisa ou falhou (Select-WinForgeResultLine).
     param (
         [string]$Label,
         [object]$Value,
         [int]$LabelWidth = 24,
-        [ValidateSet("Normal", "Ok", "Warn", "Bad")][string]$Level = "Normal"
+        [ValidateSet("Normal", "Ok", "Warn", "Bad")][string]$Level = "Normal",
+        [switch]$Passing
     )
 
     $valueText = if ($null -eq $Value) {
@@ -468,10 +543,22 @@ function Write-WinForgeKeyValue {
         $Value.ToString()
     }
 
+    $color = switch ($Level) { "Ok" { "Green" } "Warn" { "Yellow" } "Bad" { "Red" } default { "Gray" } }
+    $padded = $Label.PadRight($LabelWidth)
+    $column = 2 + $padded.Length + 3
+    $width = Get-WinForgeWrapWidth
+    $lines = @($valueText)
+
+    # No console, o valor que passa da largura continua embaixo dele mesmo. Um caminho ou um endereço sai inteiro, para copiar.
+    if ($width -gt 0 -and ($column + $valueText.Length) -gt $width -and $valueText -notmatch '^([A-Za-z]:|\\|https?:)') {
+        $lines = @(Split-WinForgeWrappedText -Text $valueText -Width ([Math]::Max(20, $width - $column)))
+    }
+
     Write-Host "  " -NoNewline
-    Write-Host ($Label.PadRight($LabelWidth)) -ForegroundColor DarkGray -NoNewline
-    Write-Host " : " -ForegroundColor DarkGray -NoNewline
-    Write-Host $valueText -ForegroundColor $(switch ($Level) { "Ok" { "Green" } "Warn" { "Yellow" } "Bad" { "Red" } default { "Gray" } })
+    Write-Host $padded -ForegroundColor DarkGray -NoNewline
+    # A janela reconhece a linha de passagem pela cor dos dois-pontos, como faz com a marca do Write-WinForgeStatus.
+    Write-Host " : " -ForegroundColor $(if ($Passing -and (Test-WinForgeGuiMode)) { "Gray" } else { "DarkGray" }) -NoNewline
+    for ($i = 0; $i -lt $lines.Count; $i++) { Write-Host ($(if ($i -gt 0) { " " * $column }) + $lines[$i]) -ForegroundColor $color }
 }
 
 
@@ -510,12 +597,24 @@ function ConvertTo-WinForgeReadableError {
         "No se permite el acceso al Registro solicitado."    = (Get-WinForgeText 'o Windows negou o acesso ao registro')
     }
 
+    # Com o ponto final e sem ele: quem põe o motivo no meio de uma frase tira o ponto antes.
     foreach ($english in $denied.Keys) {
-        $result = $result.Replace($english, $denied[$english])
+        $result = $result.Replace($english, $denied[$english]).Replace($english.TrimEnd('.'), $denied[$english])
     }
 
     # Uma mensagem do Windows com quebras de linha vira uma linha só (o resumo e a faixa de resultado são de uma linha).
     return ([regex]::Replace($result, '\s*\r?\n\s*', ' ')).TrimEnd()
+}
+
+
+function Get-WinForgeErrorReason {
+    # O motivo de uma falha para uma frase que o cita ("Não foi possível abrir: {0}."): a mensagem do Windows sem o embrulho
+    # do PowerShell (ConvertTo-WinForgeReadableError) e sem o ponto final. Num catch: Get-WinForgeErrorReason -ErrorRecord $_.
+    param ([AllowNull()]$ErrorRecord)
+
+    if ($null -eq $ErrorRecord) { return "" }
+
+    return ([string](ConvertTo-WinForgeReadableError -Text ([string]$ErrorRecord.Exception.Message))).Trim().TrimEnd('.')
 }
 
 
@@ -543,7 +642,13 @@ function Write-WinForgeStatus {
 
         # Um aviso ANTES de uma pergunta ("os itens serão removidos permanentemente"): aparece com o ícone do tipo, na
         # saída e no resumo da janela, mas não é um resultado e não conta no desfecho da ação.
-        [switch]$Notice
+        [switch]$Notice,
+
+        # Uma informação que só serve até a ação terminar ("leva de 10 a 30 minutos", "não desligue o PC durante a
+        # instalação"), ou o "deu certo" que o título do resultado repete: na janela, ela não fica no resultado. O que vale
+        # também depois (confira antes de enviar, como voltar atrás) não leva este parâmetro. Num aviso, só com o -Notice: o
+        # que vem antes da pergunta e já passou no fim ("a conexão pode cair por alguns instantes").
+        [switch]$Passing
     )
 
     $Message = ConvertTo-WinForgeReadableError -Text $Message
@@ -567,6 +672,9 @@ function Write-WinForgeStatus {
         "Running" { "Cyan" }
         default   { "Cyan" }
     }
+
+    # A janela reconhece a linha de passagem pela cor da marca, como faz com as linhas "rótulo : valor".
+    if ($Passing -and ($Type -in @("Info", "Success") -or ($Type -eq "Warning" -and $Notice)) -and (Test-WinForgeGuiMode)) { $color = "Dark$color" }
 
     # Uma mensagem longa continua embaixo do texto, depois do "[OK] ", e não embaixo do ícone.
     Write-WinForgeWrappedLine -Prefix "$badge " -PrefixColor $color -Text $Message -Color Gray
@@ -1237,7 +1345,7 @@ function Wait-WinForgeKey {
     }
     catch {
         # Hosts sem teclado direto (ISE, entrada redirecionada): usa ENTER.
-        try { [void](Read-Host) } catch { }
+        try { [void](Read-Host) } catch { Write-Verbose "Sem teclado para esperar uma tecla: $($_.Exception.Message)" }
     }
 }
 
@@ -1293,6 +1401,23 @@ function Format-WinForgeKeyHint {
     }
 
     return (Get-WinForgeText '{0} ou {1}' "$($parts[0..($parts.Count - 2)] -join ', ')" "$($parts[-1])")
+}
+
+
+function Get-WinForgeAdministratorProtectionText {
+    <#
+    O que dizer no lugar do aviso de "outra conta" quando quem trocou de conta foi o Windows (a Proteção de Administrador),
+    e não a pessoa: pedir para abrir sem trocar de conta não adiantaria. Com -Advice, também o que fazer. "" quando não é
+    o caso.
+    #>
+    param ([switch]$Advice)
+
+    if (-not [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "AdminProtection" -Default $false)) { return "" }
+
+    $text = (Get-WinForgeText 'A Proteção de Administrador do Windows está ligada: como Administrador, o WinForge roda numa conta escondida do Windows, e não na sua.')
+    if (-not $Advice) { return $text }
+
+    return "$text $(Get-WinForgeText 'Para o que é da sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")"
 }
 
 
@@ -1498,7 +1623,7 @@ function Read-WinForgeChoice {
         Write-Host ""
     }
 
-    # A pergunta vai numa linha própria e o pedido é só "Opção" (o Read-Host acrescenta ": "; depois de um "?" ficava
+    # A pergunta vai numa linha própria e o pedido é só "Opção" (o Read-Host acrescenta ": "; depois de um "?" ficaria
     # "atalho?: "). Um -TextPrompt já diz tudo e fica como está.
     if (-not [string]::IsNullOrWhiteSpace($TextPrompt)) {
         $prompt = $TextPrompt
@@ -1608,7 +1733,7 @@ function Read-WinForgeMultiSelect {
 
         Write-Host "  " -NoNewline
         Write-Host ("[{0,2}]{1}" -f ($i + 1), $mark) -ForegroundColor Cyan -NoNewline
-        # Um espaço depois do nome mesmo quando ele passa de 30 caracteres: sem ele, nome e descrição se colavam.
+        # Um espaço depois do nome mesmo quando ele passa de 30 caracteres: sem ele, nome e descrição se colariam.
         Write-Host (" {0} " -f $items[$i].Label.PadRight(30)) -ForegroundColor Gray -NoNewline
         Write-Host $items[$i].Description -ForegroundColor DarkGray
     }
@@ -1663,12 +1788,19 @@ function Read-WinForgeMultiSelect {
 
 
 function Read-WinForgeText {
-    # Texto livre (termo de busca, ID de pacote). Na interface gráfica usa a caixa de texto da barra de perguntas.
+    # Texto livre (termo de busca, ID de pacote). Na interface gráfica usa a caixa de texto da barra de perguntas, com um
+    # botão ao lado: -ConfirmLabel diz o que ele faz ("Buscar"); sem ele, Continuar.
     # Retorna o texto sem espaços nas pontas; vazio significa que o usuário desistiu.
     param (
         [Parameter(Mandatory)]
-        [string]$Message
+        [string]$Message,
+
+        [string]$ConfirmLabel = ""
     )
+
+    if ($ConfirmLabel -and (Test-WinForgeGuiPrompts)) {
+        return ([string](Get-Variable -Name WinForgeGuiHost -Scope Global -ValueOnly).GuiUI.AskText($Message, $ConfirmLabel)).Trim()
+    }
 
     return ([string](Read-Host $Message)).Trim()
 }

@@ -149,8 +149,8 @@ function ConvertTo-WinForgeHomeInline {
 function Get-WinForgeHomeReaderModules {
     <#
     Os módulos que a leitura do Início usa (Read-WinForgeHomeStep e o que ele chama). A janela lê o Início num runspace
-    à parte e só importa estes: importar todos os módulos lá atrasava o primeiro cartão em mais de um segundo. Um teste
-    confere que cada função chamada pela leitura está num destes módulos.
+    à parte e só importa estes: importar todos os módulos lá atrasaria o primeiro cartão em mais de um segundo. Cada
+    função chamada pela leitura precisa estar num destes módulos.
     #>
     return @("Core", "Catalog", "WindowsSupport", "Security", "Diagnostics", "Schedule", "Launcher", "Home")
 }
@@ -532,9 +532,11 @@ function Read-WinForgeHomeSession {
             $user = ConvertTo-WinForgeHomeLine -Text (Get-WinForgeUserDisplayName -Name ([string]$session.User) -Computer $computer)
             $who = $(if ($user) { (Get-WinForgeText 'a conta {0}' "$user") } else { (Get-WinForgeText 'outra conta') })
 
+            $protection = Get-WinForgeAdministratorProtectionText -Advice
+
             $notices += [PSCustomObject]@{
                 Level = "Warn"
-                Text  = (Get-WinForgeText 'O WinForge foi aberto com {0}, não com a que está em uso: a limpeza e os ajustes do Windows valem só para ela.' "$who")
+                Text  = $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge foi aberto com {0}, não com a que está em uso: a limpeza e os ajustes do Windows valem só para ela.' "$who") })
             }
         }
     }
@@ -571,8 +573,8 @@ function Read-WinForgeHomeDisk {
         $level = $(switch ($level) { "Critical" { "Critical" } "Low" { "Low" } default { "Normal" } })
 
         # No cartão, o complemento fica "de 237 GB": o amarelo do valor e da barra, o "99% em uso" ao lado e o ponto da nota
-        # já dizem que falta espaço, e " · quase cheio" a mais pedia uma coluna mais larga que a dos três cartões lado a
-        # lado (eles iam um embaixo do outro justo com o disco cheio). A frase inteira (Text) continua dizendo.
+        # já dizem que falta espaço, e " · quase cheio" a mais pediria uma coluna mais larga que a dos três cartões lado a
+        # lado (eles iriam um embaixo do outro justo com o disco cheio). A frase inteira (Text) continua dizendo.
         switch ($level) {
             "Critical" {
                 $text += (Get-WinForgeText ' (quase cheio)'); $level = "Warn"
@@ -1026,6 +1028,10 @@ function Read-WinForgeHomeStep {
         throw (Get-WinForgeText 'Etapa da tela inicial desconhecida: {0}' "$Name")
     }
 
+    # A janela lê as etapas uma a uma, no mesmo leitor: a conta das consultas sem resposta começa na primeira e vale até a
+    # última.
+    $own = Enter-WinForgeReadRun -Keep:($Name -ne @(Get-WinForgeHomeSteps)[0])
+
     try {
         switch ($Name) {
             "session" { return (Read-WinForgeHomeSession) }
@@ -1039,6 +1045,9 @@ function Read-WinForgeHomeStep {
     }
     catch {
         return (New-WinForgeHomeStepFailure -Name $Name)
+    }
+    finally {
+        if ($own) { Exit-WinForgeReadRun }
     }
 }
 
@@ -1164,8 +1173,9 @@ function Get-WinForgeHomeValueSummary {
     "Histórico neste PC", no Início: o que o WinForge já fez aqui, só com o que ele mesmo anotou.
     Freed: a soma do que as etapas das manutenções disseram ter liberado ($null quando nenhuma mediu, ou nada foi
     liberado; as gravadas antes da 4.0 não têm a medida). Runs: as manutenções no histórico, o mesmo número da tela
-    Histórico de manutenções (Full: o histórico chegou ao limite e guarda só as últimas). Changes: as mudanças anotadas; Undoable: quantas ainda
-    têm desfazer. Visible: há algo a mostrar. Só leituras de dois arquivos pequenos, para o Início não esperar.
+    Histórico de manutenções (Full: o histórico chegou ao limite e guarda só as últimas). Changes: as mudanças anotadas;
+    Undoable: quantas ainda têm desfazer. Visible: há algo a mostrar. Só leituras de dois arquivos pequenos, para o Início
+    não esperar.
     #>
     # A gravação já troca a entrada de uma execução gravada de novo (o RunId): cada entrada é uma manutenção.
     $runs = @(Get-WinForgeMaintenanceHistory | Where-Object { $null -ne $_ })

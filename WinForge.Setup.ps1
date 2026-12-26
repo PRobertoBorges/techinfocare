@@ -66,6 +66,16 @@ param (
 
 $ErrorActionPreference = "Continue"
 
+# Só os módulos e os programas de Arquivos de Programas e do Windows, como no WinForge.Gui.ps1 (lá está o porquê).
+$env:PSModulePath = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'WindowsPowerShell', 'Modules') + [IO.Path]::PathSeparator + [IO.Path]::Combine($PSHOME, 'Modules')
+if ([Environment]::SystemDirectory) { $env:PATH = [Environment]::SystemDirectory + [IO.Path]::PathSeparator + $env:PATH }
+
+# As regras neutras de texto num Windows em turco ou em azerbaijano, como no WinForge.Gui.ps1 (lá está o porquê).
+if ('I'.ToLower() -cne 'i') {
+    [System.Globalization.CultureInfo]::DefaultThreadCurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+    [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+}
+
 # --- Atualização sem os módulos -------------------------------------------------------------------------
 function Get-WinForgeSetupWaitProcessId {
     # Os números de processo do -WaitProcessId ("123,456"); o que não é um número maior que zero fica de fora. Aqui, e não
@@ -148,6 +158,19 @@ function Invoke-WinForgeSetupUpdateFallback {
     }
     catch {
         Write-Verbose "Abrir o WinForge: $($_.Exception.Message)"
+    }
+}
+
+
+# --- Terminar uma troca que parou no meio ---------------------------------------------------------------
+# Aberto pelo WinForge.Resume.ps1 (o PC desligou durante a troca dos arquivos): cada tentativa fica anotada numa linha do
+# WinForge.troca.json, e depois de duas o WinForge abre como está, com o aviso. Sem poder anotar, este instalador não abre
+# o WinForge no fim: ele o chamaria de novo, sem parar.
+if ($Update -and $Target) {
+    $swapMarker = [System.IO.Path]::Combine($Target, "WinForge.troca.json")
+
+    if ([System.IO.File]::Exists($swapMarker)) {
+        try { [System.IO.File]::AppendAllText($swapMarker, "$((Get-Date).ToString('o'))`r`n") } catch { $Reopen = "" }
     }
 }
 
@@ -292,7 +315,7 @@ if ($StageUpdate) {
     catch {
         # Nada foi trocado: espera o WinForge fechar, grava o motivo para ele mostrar ao abrir e abre de novo a versão de
         # agora. Se nem isso der, o caminho de sempre.
-        $reason = (ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.')
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
         Write-Verbose "Preparar a atualização: $reason"
 
         try {
@@ -421,7 +444,7 @@ if ($Update) {
     }
     catch {
         # A troca trata os próprios erros e sempre abre o WinForge de novo; um erro que chega aqui veio antes dela começar.
-        # Sem isto, o WinForge que fechou para a atualização não voltava a abrir.
+        # Sem isto, o WinForge que fechou para a atualização não voltaria a abrir.
         Write-Verbose "Atualização: $($_.Exception.Message)"
         if ($null -ne $progress) { Close-WinForgeSetupWindow -Session $progress }
         Stop-WinForgeLogging
@@ -545,7 +568,7 @@ function Open-WinForgeInstalled {
     # nome seria procurado também na pasta de trabalho deste processo elevado.
     param ([Parameter(Mandatory)][string]$Root)
 
-    try { Start-Process -FilePath (Join-Path (Get-WinForgeWindowsFolder) "explorer.exe") -ArgumentList "`"$(Join-Path $Root 'WinForge.cmd')`"" -ErrorAction Stop } catch { Open-WinForgeCopy -Root $Root -Kind Gui }
+    try { Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$(Join-Path $Root 'WinForge.cmd')`"" -ErrorAction Stop } catch { Open-WinForgeCopy -Root $Root -Kind Gui }
 }
 
 

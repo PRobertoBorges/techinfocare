@@ -76,6 +76,43 @@ function Invoke-WinForgeDefenderQuery {
 }
 
 
+# Quanto a atualização das assinaturas e a verificação rápida podem levar antes de o Defender contar como travado. O normal
+# são poucos minutos: 15 cobrem uma internet lenta, e 2 horas, um HD cheio e lento. A completa e a de uma pasta não têm
+# prazo: levam o que os arquivos pedem, só rodam quando a pessoa pede, e o Parar as interrompe.
+$script:WinForgeSignatureMinutes = 15
+$script:WinForgeQuickScanHours = 2
+
+
+function Update-WinForgeMpSignature {
+    # O Update-MpSignature com prazo: no Otimizar, que segue sozinho, um Defender travado não pode parar o resto. Source: de
+    # onde baixar ("MMPC", direto da Microsoft); sem ele, o caminho de sempre.
+    param ([string]$Source = "")
+
+    $with = @{}
+    if ($Source) { $with["UpdateSource"] = $Source }
+
+    [void](Invoke-WinForgeCommandWithDeadline -Name "Update-MpSignature" -Parameters $with -TimeoutSeconds (60 * $script:WinForgeSignatureMinutes) `
+            -TimedOutText (Get-WinForgeText 'o Windows Defender não respondeu em {0} minutos' "$script:WinForgeSignatureMinutes"))
+}
+
+
+function Start-WinForgeMpScan {
+    # O Start-MpScan: a verificação rápida com prazo, e as outras sem.
+    param (
+        [Parameter(Mandatory)][string]$Type,
+        [Parameter(Mandatory)][hashtable]$Parameters
+    )
+
+    if ($Type -ne "Quick") {
+        [void](Start-MpScan @Parameters -ErrorAction Stop)
+        return
+    }
+
+    [void](Invoke-WinForgeCommandWithDeadline -Name "Start-MpScan" -Parameters $Parameters -TimeoutSeconds (3600 * $script:WinForgeQuickScanHours) `
+            -TimedOutText (Get-WinForgeText 'o Windows Defender não respondeu em {0} horas' "$script:WinForgeQuickScanHours"))
+}
+
+
 function Get-WinForgeSecurityCenterProducts {
     <#
     Os nomes dos produtos de outros fabricantes registrados na Central de Segurança do Windows (root\SecurityCenter2) e
@@ -93,7 +130,7 @@ function Get-WinForgeSecurityCenterProducts {
     )
 
     try {
-        $products = @(Get-CimInstance -Namespace "root\SecurityCenter2" -ClassName $ClassName -OperationTimeoutSec 15 -ErrorAction Stop)
+        $products = @(Read-WinForgeCim -Namespace "root\SecurityCenter2" -ClassName $ClassName)
     }
     catch {
         return $null
@@ -129,18 +166,33 @@ function Get-WinForgeOtherAntivirus {
 # Estado
 # ---------------------------------------------------------------------------
 
+function Test-WinForgeDefenderServiceDisabled {
+    # Se o serviço do Defender (WinDefend) está desativado, por outro programa ou por uma ferramenta que o desliga: ele não
+    # responde às consultas, e sem outro antivírus o PC está sem proteção, e não "sem leitura". Só o tipo de início
+    # desativado conta: um serviço parado por um instante (uma atualização dele) não é isso.
+    try {
+        return ([string](Get-Service -Name "WinDefend" -ErrorAction Stop).StartType -eq "Disabled")
+    }
+    catch {
+        Write-Verbose "Serviço do Defender: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+
 function Get-WinForgeAntivirusStatus {
     <#
     Mode: Active (o Defender protege), Other (outro antivírus protege), Passive (Defender em modo passivo sem outro
-    antivírus identificado), Off (desligado e sem outro antivírus ligado) ou Unavailable (não foi possível ler: o
-    Defender não respondeu, ou ele não protege e a Central de Segurança não pôde ser consultada). DefenderRead diz se o
+    antivírus identificado), Off (desligado, ou com o serviço desativado, e sem outro antivírus ligado) ou Unavailable
+    (não foi possível ler: o Defender não respondeu, ou ele não protege e a Central de Segurança não pôde ser consultada).
+    DefenderRead diz se o
     Defender respondeu, para separar os dois casos de Unavailable. QuickScanMinutes é quanto a última verificação rápida
     levou ($null quando o Windows não diz).
     #>
     $computerStatus = $null
 
     try {
-        # Com prazo (Invoke-WinForgeDefenderQuery): o serviço do Defender travado deixava a tela, o Início e o monitor parados.
+        # Com prazo (Invoke-WinForgeDefenderQuery): o serviço do Defender travado deixaria a tela, o Início e o monitor parados.
         $computerStatus = @(Invoke-WinForgeDefenderQuery -Name "Get-MpComputerStatus")[0]
     }
     catch {
@@ -169,6 +221,7 @@ function Get-WinForgeAntivirusStatus {
         if ($null -ne $others) { $status.Others = @($others) }
 
         if ($status.Others.Count -gt 0) { $status.Mode = "Other" }
+        elseif ($null -ne $others -and (Test-WinForgeDefenderServiceDisabled)) { $status.Mode = "Off" }
 
         return $status
     }
@@ -450,13 +503,13 @@ function Get-WinForgeSecurityFindings {
 
     # Assinaturas que nunca foram atualizadas (as que vêm com o Windows, de meses atrás): o mesmo ponto do Início.
     if ($Antivirus.Mode -eq "Active" -and [bool](Get-WinForgeJsonValue -Object $Antivirus -Name "SignaturesNeverUpdated" -Default $false)) {
-        $findings += New-WinForgeSecurityFinding -Id "signatures-old" -Level Warning -Short (Get-WinForgeText 'assinaturas nunca atualizadas') -Text (Get-WinForgeText 'O antivírus nunca foi atualizado. Use Segurança > Atualizar assinaturas do antivírus.')
+        $findings += New-WinForgeSecurityFinding -Id "signatures-old" -Level Warning -Short (Get-WinForgeText 'assinaturas nunca atualizadas') -Text (Get-WinForgeText 'O antivírus nunca foi atualizado. Use Segurança > Atualizar o antivírus.')
     }
     elseif ($Antivirus.Mode -eq "Active" -and $null -ne $Antivirus.SignatureAgeDays) {
         $days = [int]$Antivirus.SignatureAgeDays
 
         if ($days -gt 7) {
-            $findings += New-WinForgeSecurityFinding -Id "signatures-old" -Level Warning -Short (Get-WinForgeText 'assinaturas com {0} dias' "$days") -Text (Get-WinForgeText 'As assinaturas do antivírus têm {0} dias. Use Segurança > Atualizar assinaturas do antivírus.' "$days")
+            $findings += New-WinForgeSecurityFinding -Id "signatures-old" -Level Warning -Short (Get-WinForgeText 'assinaturas com {0} dias' "$days") -Text (Get-WinForgeText 'As assinaturas do antivírus têm {0} dias. Use Segurança > Atualizar o antivírus.' "$days")
         }
         elseif ($days -gt 3) {
             $findings += New-WinForgeSecurityFinding -Id "signatures-aging" -Level Info -Text (Get-WinForgeText 'As assinaturas do antivírus têm {0} dias; o normal é atualizarem todo dia.' "$days")
@@ -622,7 +675,7 @@ function Show-WinForgeSecurityStatus {
     $search = $null
 
     try {
-        # "Última verificação completa" tem 27 letras: com o tamanho padrão da coluna (24), os dois pontos saíam tortos.
+        # "Última verificação completa" tem 27 letras: com o tamanho padrão da coluna (24), os dois pontos sairiam tortos.
         $labelWidth = 28
 
         # A consulta ao Windows Update, a mais demorada, começa antes e corre enquanto o antivírus e o firewall são lidos.
@@ -754,7 +807,8 @@ function Show-WinForgeSecurityStatus {
         # está sem proteção (antivírus ou tempo real desligado, ameaça ativa, firewall desligado na rede pública), e o
         # botão leva aonde se resolve o mais grave.
         $publicOff = ($null -ne $status.Firewall -and @(Get-WinForgeFirewallGaps -Firewall $status.Firewall | Where-Object { $_.Name -eq "Public" }).Count -gt 0)
-        # Com outro antivírus no lugar, as ameaças que o Defender guarda são ressalva (quem decide é o outro), como na auditoria.
+        # Com outro antivírus no lugar, as ameaças que o Defender guarda são ressalva (quem decide é o outro), como na
+        # auditoria.
         $severe = @($problems | Where-Object { $_.Id -in @("antivirus-off", "realtime-off") -or ($_.Id -eq "threats" -and $antivirus.Mode -ne "Other") -or ($_.Id -eq "firewall-off" -and $publicOff) })
         # Select-Object em vez de [0]: sem nenhum ponto, a lista vem vazia (e, com Set-StrictMode, o índice dá erro).
         $first = @(@($severe) + @($problems) + @($findings | Where-Object { $_.Id -eq "antivirus-unreadable" })) | Select-Object -First 1
@@ -937,7 +991,7 @@ function Invoke-WinForgeSignatureUpdate {
 
     try {
         try {
-            [void](Update-MpSignature -ErrorAction Stop)
+            Update-WinForgeMpSignature
         }
         catch {
             $failure = $_
@@ -956,7 +1010,7 @@ function Invoke-WinForgeSignatureUpdate {
             Write-WinForgeCommand -Command "Update-MpSignature -UpdateSource MMPC"
 
             try {
-                [void](Update-MpSignature -UpdateSource MMPC -ErrorAction Stop)
+                Update-WinForgeMpSignature -Source "MMPC"
                 $failure = $null
                 $after = Get-WinForgeAntivirusStatus
             }
@@ -1286,7 +1340,7 @@ function ConvertTo-WinForgeThreatResourceText {
     if ($text -match '^(?i)(process|behavior):_pid:([0-9]+)') { return (Get-WinForgeText 'programa em execução (processo {0})' "$($Matches[2])") }
 
     $text = ($text -replace '^(?i)[a-z]+:_', '')
-    if ($text.Contains("|")) { $text = $text.Substring(0, $text.IndexOf("|")) }
+    if ($text.Contains("|")) { $text = $text.Substring(0, $text.IndexOf([char]"|")) }
 
     return $text.Trim()
 }
@@ -1340,7 +1394,7 @@ function Write-WinForgeScanIntro {
     # pedir ação.
     switch ($Type) {
         "Full" {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Examina todos os arquivos: leva horas e deixa o PC mais lento.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Examina todos os arquivos: leva horas e deixa o PC mais lento.')
 
             # Com DisableRemovableDriveScanning, a completa não entra nas unidades removíveis (pendrives e cartões de memória),
             # e a de uma pasta, sim: quem espera que elas sejam examinadas precisa saber.
@@ -1666,6 +1720,14 @@ function ConvertTo-WinForgeScanFailure {
             -Headline (Get-WinForgeText 'Já havia uma verificação em andamento') -Note (Get-WinForgeText 'Verifique de novo quando ela terminar.') -Tone Warn)
     }
 
+    # Passado o prazo da rápida (Start-WinForgeMpScan), ela é cancelada, como no Parar: seguiria escondida no Defender.
+    if ($ErrorRecord -is [System.Management.Automation.ErrorRecord] -and $ErrorRecord.Exception -is [System.TimeoutException]) {
+        [void](Stop-WinForgeDefenderScan)
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação não terminou em {0} horas e foi cancelada. Reinicie o PC e tente de novo.' "$($script:WinForgeQuickScanHours)")
+        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'não terminou em {0} horas e foi cancelada' "$($script:WinForgeQuickScanHours)") -Data @{ ScanType = $Type }) `
+            -Headline (Get-WinForgeText 'A verificação não terminou') -Note (Get-WinForgeText 'O Windows Defender parou de responder. Reinicie o PC e tente de novo.') -Tone Warn)
+    }
+
     $info = Get-WinForgeDefenderErrorInfo -ErrorRecord $ErrorRecord
     Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A verificação não foi concluída: {0}.' "$($info.Full)")
 
@@ -1804,13 +1866,13 @@ function Get-WinForgeScanPathProblem {
     #>
     param ([AllowEmptyString()][string]$Path)
 
-    $complete = ($Path -match '^[A-Za-z]:[\\/]' -or $Path -match '^[\\/]{2}[^\\/]' -or ([System.IO.Path]::DirectorySeparatorChar -eq '/' -and $Path.StartsWith('/')))
+    $complete = ($Path -match '^[A-Za-z]:[\\/]' -or $Path -match '^[\\/]{2}[^\\/]' -or ([System.IO.Path]::DirectorySeparatorChar -eq '/' -and $Path.StartsWith('/', [StringComparison]::Ordinal)))
 
     if (-not $complete) {
         return [PSCustomObject]@{ Kind = "Incomplete"; Message = (Get-WinForgeText 'Informe o caminho completo, com a unidade (por exemplo, D:\Fotos): {0}' "$Path"); Note = "" }
     }
 
-    if (-not (Test-Path -LiteralPath $Path)) {
+    if (-not (Test-WinForgeTypedPath -Path $Path)) {
         return [PSCustomObject]@{ Kind = "Missing"; Message = (Get-WinForgeText 'Pasta ou arquivo não encontrado: {0}' "$Path"); Note = (Get-WinForgeMissingDriveNote -Path $Path) }
     }
 
@@ -1955,7 +2017,7 @@ function Invoke-WinForgeDefenderScan {
     $scanStart = Get-Date
 
     try {
-        [void](Start-MpScan @arguments -ErrorAction Stop)
+        Start-WinForgeMpScan -Type $Type -Parameters $arguments
         $finished = $true
     }
     catch {
@@ -2052,7 +2114,7 @@ function Update-WinForgeDefenderSignatures {
         [switch]$PassThru
     )
 
-    Enter-WinForgeAction -Title (Get-WinForgeText 'Atualizar assinaturas do antivírus') -Embedded:$Embedded
+    Enter-WinForgeAction -Title (Get-WinForgeText 'Atualizar o antivírus') -Embedded:$Embedded
 
     $result = $null
 
@@ -2064,7 +2126,7 @@ function Update-WinForgeDefenderSignatures {
         $result = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message
     }
 
-    $result.Etapa = (Get-WinForgeText 'Atualizar assinaturas do antivírus')
+    $result.Etapa = (Get-WinForgeText 'Atualizar o antivírus')
     Exit-WinForgeAction -Embedded:$Embedded -Result $result
 
     if ($PassThru) {
@@ -2096,7 +2158,7 @@ function Start-WinForgeFullScan {
 
             # Horas de disco e processador esgotam a bateria de um notebook (e a verificação recomeça do zero).
             if (Test-WinForgeOnBattery) {
-                Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O notebook está na bateria: conecte o carregador, a verificação completa pode levar horas.')
+                Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'O notebook está na bateria: conecte o carregador, a verificação completa pode levar horas.')
             }
 
             Write-Host ""
@@ -2427,7 +2489,7 @@ function Get-WinForgeSmb1State {
     Windows, e $null quando não foi possível ler (a consulta pede Administrador). É o recurso de "Ativar ou desativar
     recursos do Windows" (SMB1Protocol), o caminho que a Microsoft indica para conferir o SMB 1.0 no Windows 10 e 11.
     A consulta do DISM não tem prazo, e com o serviço de componentes do Windows ocupado (instalando uma atualização) ou com
-    defeito ela parava a auditoria, o relatório e o -Action Check: ela roda num runspace à parte, com o prazo das outras
+    defeito ela pararia a auditoria, o relatório e o -Action Check: ela roda num runspace à parte, com o prazo das outras
     leituras do Windows, e sem resposta nele o ponto fica sem leitura.
     #>
     $run = Invoke-WinForgeInBackground -ScriptBlock $script:WinForgeSmb1Read -TimeoutSeconds $script:WinForgeSmb1TimeoutSeconds
@@ -2450,7 +2512,8 @@ function Get-WinForgeBitLockerState {
     #>
     try {
         # A unidade que o Windows informa, e não a variável SystemDrive, que uma variável da conta troca.
-        $volume = Get-BitLockerVolume -MountPoint (Get-WinForgeSystemDrive) -ErrorAction Stop
+        # Com prazo: o Get-BitLockerVolume lê o WMI, e com ele travado a auditoria e o -Action Check não terminariam.
+        $volume = @((Invoke-WinForgeCommandWithDeadline -Name "Get-BitLockerVolume" -Parameters @{ MountPoint = (Get-WinForgeSystemDrive) }).Output)[0]
         $protection = [string](Get-WinForgeJsonValue -Object $volume -Name "ProtectionStatus" -Default "")
         $volumeStatus = [string](Get-WinForgeJsonValue -Object $volume -Name "VolumeStatus" -Default "")
         $protectors = @(Get-WinForgeJsonValue -Object $volume -Name "KeyProtector" -Default @() | Where-Object { $null -ne $_ })
@@ -2605,7 +2668,7 @@ function Get-WinForgeMemoryIntegrityState {
     drivers e programas não funcionam com ela, e ligá-la é escolha da pessoa.
     #>
     try {
-        $guard = @(Get-CimInstance -Namespace "root\Microsoft\Windows\DeviceGuard" -ClassName "Win32_DeviceGuard" -OperationTimeoutSec 15 -ErrorAction Stop) | Select-Object -First 1
+        $guard = @(Read-WinForgeCim -Namespace "root\Microsoft\Windows\DeviceGuard" -ClassName "Win32_DeviceGuard") | Select-Object -First 1
     }
     catch {
         return $null
@@ -2635,14 +2698,16 @@ function Get-WinForgeSecurityAuditFacts {
     $system = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
     $winlogon = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
 
-    $uac = Get-WinForgeRegistryValueOrNull -Path $system -Name "EnableLUA"
+    $uac = Get-WinForgeRegistryNumber -Path $system -Name "EnableLUA"
     # O nível "Nunca notificar" do UAC deixa EnableLUA em 1 e zera ConsentPromptBehaviorAdmin: os programas ganham
     # Administrador sem perguntar.
     $uacPrompt = Get-WinForgeRegistryValueOrNull -Path $system -Name "ConsentPromptBehaviorAdmin"
+    # Com a Proteção de Administrador do Windows 11, esse nível não vale: ela pergunta sempre.
+    $protection = ([string](Get-WinForgeRegistryValueOrNull -Path $system -Name "TypeOfAdminApprovalMode") -eq "2")
     # A Área de Trabalho Remota: a política (de grupo, ou do MDM da empresa), quando configurada, decide no lugar da chave
     # que a tela do Windows grava; sem ela, vale essa chave.
-    $denyRdpPolicy = Get-WinForgeRegistryValueOrNull -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" -Name "fDenyTSConnections"
-    $denyRdp = $(if ($null -ne $denyRdpPolicy) { $denyRdpPolicy } else { Get-WinForgeRegistryValueOrNull -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" })
+    $denyRdpPolicy = Get-WinForgeRegistryNumber -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" -Name "fDenyTSConnections"
+    $denyRdp = $(if ($null -ne $denyRdpPolicy) { $denyRdpPolicy } else { Get-WinForgeRegistryNumber -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" })
     # O Secure Boot com a mesma leitura do Diagnóstico (Sobre este PC): o modo de inicialização, o Registro (legível sem
     # Administrador) e, sem ele, a consulta do Windows. "Legacy" = o Windows iniciou no modo BIOS legado.
     $secureBootState = [string](Get-WinForgeSecureBootState)
@@ -2655,7 +2720,7 @@ function Get-WinForgeSecurityAuditFacts {
     $explorerSmartScreen = Get-WinForgeRegistryValueOrNull -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" -Name "SmartScreenEnabled"
     # Ligado de forma explícita (Warn ou RequireAdmin, ou a política em 1); sem nenhum dos dois, vale o padrão do Windows.
     $smartScreenSet = ([string]$explorerSmartScreen -in @("Warn", "RequireAdmin"))
-    $policySmartScreen = Get-WinForgeRegistryValueOrNull -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" -Name "EnableSmartScreen"
+    $policySmartScreen = Get-WinForgeRegistryNumber -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" -Name "EnableSmartScreen"
     $autoLogon = Get-WinForgeRegistryValueOrNull -Path $winlogon -Name "AutoAdminLogon"
     $storedPassword = Get-WinForgeRegistryValueOrNull -Path $winlogon -Name "DefaultPassword"
     $currentVersion = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
@@ -2669,11 +2734,12 @@ function Get-WinForgeSecurityAuditFacts {
         Firewall         = Get-WinForgeFirewallStatus
         Threats          = Get-WinForgeActiveThreats
         Updates          = $Updates
-        UacEnabled       = $(if ($null -eq $uac) { $null } else { [int]$uac -ne 0 })
-        UacNeverNotify   = ($null -ne $uacPrompt -and [string]$uacPrompt -eq "0")
-        SmartScreenOff   = ($explorerSmartScreen -eq "Off" -or ($null -ne $policySmartScreen -and [int]$policySmartScreen -eq 0))
-        SmartScreenSet   = ($smartScreenSet -or ($null -ne $policySmartScreen -and [string]$policySmartScreen -eq "1"))
-        RdpEnabled       = $(if ($null -eq $denyRdp) { $null } else { [int]$denyRdp -eq 0 })
+        UacEnabled       = $(if ($null -eq $uac) { $null } else { $uac -ne 0 })
+        UacNeverNotify   = (-not $protection -and $null -ne $uacPrompt -and [string]$uacPrompt -eq "0")
+        AdminProtection  = $protection
+        SmartScreenOff   = ($explorerSmartScreen -eq "Off" -or ($null -ne $policySmartScreen -and $policySmartScreen -eq 0))
+        SmartScreenSet   = ($smartScreenSet -or ($null -ne $policySmartScreen -and $policySmartScreen -eq 1))
+        RdpEnabled       = $(if ($null -eq $denyRdp) { $null } else { $denyRdp -eq 0 })
         RdpByPolicy      = ($null -ne $denyRdpPolicy)
         GuestEnabled     = $(if ($null -eq $guest) { $null } else { [bool]$guest.Enabled })
         GuestName        = $(if ($null -eq $guest) { "" } else { [string]$guest.Name })
@@ -2684,6 +2750,7 @@ function Get-WinForgeSecurityAuditFacts {
         BitLocker        = Get-WinForgeBitLockerState
         Smb1             = Get-WinForgeSmb1State
         SecureBoot       = $secureBoot
+        SecureBootKeys   = $(if ($secureBoot -eq $true) { Get-WinForgeSecureBootKeysState } else { "" })
         MemoryIntegrity  = Get-WinForgeMemoryIntegrityState
         WindowsBuild     = Get-WinForgeWindowsBuild
         WindowsRevision  = Get-WinForgeWindowsRevision
@@ -2722,7 +2789,8 @@ function New-WinForgeAuditCheck {
         Status   = $Status
         Weight   = $Weight
         Detail   = $Detail
-        # Num ponto que só informa (peso 0), o conselho vale também com tudo certo: o BitLocker ligado lembra de guardar a chave.
+        # Num ponto que só informa (peso 0), o conselho vale também com tudo certo: o BitLocker ligado lembra de guardar
+        # a chave.
         Advice   = $(if ($Status -in "Warn", "Bad" -or $Weight -eq 0) { $Advice } else { "" })
         Critical = [bool]$Critical
     }
@@ -2854,7 +2922,7 @@ function Get-WinForgeSecurityAuditChecks {
             # Nunca atualizadas (as que vêm com o Windows, de meses atrás): o mesmo ponto do Estado da proteção e do Início,
             # e não "não foi possível ler".
             $checks += New-WinForgeAuditCheck -Id "signatures" -Title (Get-WinForgeText 'Assinaturas do antivírus') -Status Bad -Weight 10 -Detail (Get-WinForgeText 'Nunca atualizadas') `
-                -Advice (Get-WinForgeText 'Use Segurança > Atualizar assinaturas do antivírus')
+                -Advice (Get-WinForgeText 'Use Segurança > Atualizar o antivírus')
         }
         elseif ($null -eq $age) {
             # Sem a data das assinaturas, o ponto não some da conta em silêncio: fica como não verificado, e a tela diz.
@@ -2863,11 +2931,11 @@ function Get-WinForgeSecurityAuditChecks {
         else {
             if ($age -gt 7) {
                 $checks += New-WinForgeAuditCheck -Id "signatures" -Title (Get-WinForgeText 'Assinaturas do antivírus') -Status Bad -Weight 10 -Detail (Get-WinForgeText 'Têm {0} dias' "$age") `
-                    -Advice (Get-WinForgeText 'Use Segurança > Atualizar assinaturas do antivírus')
+                    -Advice (Get-WinForgeText 'Use Segurança > Atualizar o antivírus')
             }
             elseif ($age -gt 3) {
                 $checks += New-WinForgeAuditCheck -Id "signatures" -Title (Get-WinForgeText 'Assinaturas do antivírus') -Status Warn -Weight 10 -Detail (Get-WinForgeText 'Têm {0} dias; o normal é atualizarem todo dia' "$age") `
-                    -Advice (Get-WinForgeText 'Use Segurança > Atualizar assinaturas do antivírus')
+                    -Advice (Get-WinForgeText 'Use Segurança > Atualizar o antivírus')
             }
             else {
                 $checks += New-WinForgeAuditCheck -Id "signatures" -Title (Get-WinForgeText 'Assinaturas do antivírus') -Status Ok -Weight 10 -Detail $(
@@ -2977,7 +3045,7 @@ function Get-WinForgeSecurityAuditChecks {
             -Advice (Get-WinForgeText 'Procure ''Alterar configurações de Controle de Conta de Usuário'' no menu Iniciar e escolha um nível acima de ''Nunca notificar''')
     }
     elseif ($Facts.UacEnabled) {
-        $checks += New-WinForgeAuditCheck -Id "uac" -Title (Get-WinForgeText 'Controle de Conta de Usuário (UAC)') -Status Ok -Weight 15 -Detail (Get-WinForgeText 'Ligado')
+        $checks += New-WinForgeAuditCheck -Id "uac" -Title (Get-WinForgeText 'Controle de Conta de Usuário (UAC)') -Status Ok -Weight 15 -Detail $(if ([bool](Get-WinForgeJsonValue -Object $Facts -Name "AdminProtection" -Default $false)) { (Get-WinForgeText 'Ligado, com a Proteção de Administrador') } else { (Get-WinForgeText 'Ligado') })
     }
     else {
         $checks += New-WinForgeAuditCheck -Id "uac" -Title (Get-WinForgeText 'Controle de Conta de Usuário (UAC)') -Status Bad -Weight 15 -Critical -Detail (Get-WinForgeText 'Desligado') `
@@ -3112,7 +3180,15 @@ function Get-WinForgeSecurityAuditChecks {
             -Advice (Get-WinForgeText 'Ela pede o modo UEFI, trabalho para um técnico')
     }
     elseif ($Facts.SecureBoot -eq $true) {
-        $checks += New-WinForgeAuditCheck -Id "secureboot" -Title (Get-WinForgeText 'Inicialização segura (Secure Boot)') -Status Ok -Detail (Get-WinForgeText 'Ligada')
+        # Os certificados só informam: quem os troca é o Windows Update, e o PC continua ligando com os antigos.
+        $keysText = switch ([string](Get-WinForgeJsonValue -Object $Facts -Name "SecureBootKeys" -Default "")) {
+            "Updated" { (Get-WinForgeText 'Ligada, com os certificados novos') }
+            "Error" { (Get-WinForgeText 'Ligada, mas a troca dos certificados parou num erro: instale as atualizações do Windows e veja se o fabricante do PC tem uma atualização da BIOS') }
+            "InProgress" { (Get-WinForgeText 'Ligada; o Windows está trocando os certificados') }
+            "NotStarted" { (Get-WinForgeText 'Ligada, com os certificados antigos; a troca vem pelo Windows Update') }
+            default { (Get-WinForgeText 'Ligada') }
+        }
+        $checks += New-WinForgeAuditCheck -Id "secureboot" -Title (Get-WinForgeText 'Inicialização segura (Secure Boot)') -Status Ok -Detail $keysText
     }
     else {
         $checks += New-WinForgeAuditCheck -Id "secureboot" -Title (Get-WinForgeText 'Inicialização segura (Secure Boot)') -Status Warn -Detail (Get-WinForgeText 'Desligada') `
@@ -3159,8 +3235,8 @@ function Get-WinForgeSecurityGrade {
     Unverified diz quantos pontos com peso ficaram de fora; Verified e Total, quantos pontos com peso existem e quantos
     foram lidos. Dois tetos evitam uma nota alta com um problema real: qualquer ponto em Bad deixa a nota em no máximo 89
     (fora de Ótima), e um problema grave (Critical + Bad: antivírus, tempo real, ameaças, um disco inteiro excluído do
-    antivírus, firewall público ou UAC) em no máximo 74 (fora do verde), como um ponto grave no Início. Cap é o teto aplicado (74, 89 ou nulo) e Capped diz se ele
-    baixou a nota.
+    antivírus, firewall público ou UAC) em no máximo 74 (fora do verde), como um ponto grave no Início. Cap é o teto
+    aplicado (74, 89 ou nulo) e Capped diz se ele baixou a nota.
     #>
     param (
         [Parameter(Mandatory)]
@@ -3268,6 +3344,7 @@ function Show-WinForgeSecurityAudit {
         # A consulta ao Windows Update, a mais demorada, começa antes e corre enquanto o resto é lido.
         $search = Start-WinForgePendingUpdatesSearch
         Write-Progress -Activity $title -Status (Get-WinForgeText 'consultando o antivírus, o firewall e as configurações do Windows')
+        $own = Enter-WinForgeReadRun
 
         try {
             $facts = Get-WinForgeSecurityAuditFacts
@@ -3275,6 +3352,7 @@ function Show-WinForgeSecurityAudit {
             $facts.Updates = Get-WinForgePendingWindowsUpdates -Search $search
         }
         finally {
+            if ($own) { Exit-WinForgeReadRun }
             Write-Progress -Activity $title -Completed
 
             # Sem chegar a pedir a resposta (um erro numa leitura, ou o Parar), a consulta não fica rodando.
@@ -3431,11 +3509,11 @@ function Get-WinForgeBitLockerVolumes {
     As chaves nunca vão para a tela nem para o log por aqui.
     Locked é um disco de dados trancado (um pendrive ou um segundo disco com BitLocker que ainda pede a senha): o Windows
     não diz a proteção nem o estado dele ("Unknown"), e as chaves de proteção dele ainda aparecem; sem olhar o LockStatus,
-    ele passava por um disco "com a proteção suspensa".
+    ele passaria por um disco "com a proteção suspensa".
     #>
     $found = @()
 
-    foreach ($volume in @(Get-BitLockerVolume -ErrorAction Stop)) {
+    foreach ($volume in @((Invoke-WinForgeCommandWithDeadline -Name "Get-BitLockerVolume").Output)) {
         $status = [string](Get-WinForgeJsonValue -Object $volume -Name "VolumeStatus" -Default "")
         $protection = [string](Get-WinForgeJsonValue -Object $volume -Name "ProtectionStatus" -Default "")
         $locked = ([string](Get-WinForgeJsonValue -Object $volume -Name "LockStatus" -Default "") -in @("Locked", "1"))
@@ -3613,7 +3691,7 @@ function Select-WinForgeBitLockerKeyFolder {
 
         # Uma pasta que não existe (um erro de digitação, ou uma unidade de rede mapeada, que o WinForge elevado não vê)
         # é perguntada de novo, com o motivo logo acima; na terceira, volta e a tela diz o motivo.
-        if ($attempt -eq 2 -or (Test-Path -LiteralPath $typed -PathType Container)) { return $typed }
+        if ($attempt -eq 2 -or (Test-WinForgeTypedPath -Path $typed -PathType Container)) { return $typed }
 
         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A pasta não existe: {0}' "$typed")
         $note = Get-WinForgeMissingDriveNote -Path $typed
@@ -3658,12 +3736,12 @@ function Show-WinForgeBitLockerKey {
         foreach ($volume in $volumes) {
             # Esperando ativação, o disco ainda abre sem chave: não ter uma é o normal, e não um alerta.
             if ($volume.State -eq "Pending") {
-                Write-WinForgeKeyValue -Label $volume.MountPoint -Value (Get-WinForgeBitLockerStateText -State $volume.State) -LabelWidth 8
+                Write-WinForgeKeyValue -Label $volume.MountPoint -Value (ConvertTo-WinForgeHeadline -Text (Get-WinForgeBitLockerStateText -State $volume.State)) -LabelWidth 8
                 continue
             }
 
             $keys = $(if (@($volume.Keys).Count -gt 0) { Join-WinForgeList -Items @($volume.Keys | ForEach-Object { (Get-WinForgeText 'chave {0}' "$($_.Id.Substring(0, [Math]::Min(8, $_.Id.Length)))") }) } else { (Get-WinForgeText 'sem chave de recuperação') })
-            Write-WinForgeKeyValue -Label $volume.MountPoint -Value (Get-WinForgeText '{0}; {1}' "$(Get-WinForgeBitLockerStateText -State $volume.State)" "$keys") -Level $(if (@($volume.Keys).Count -gt 0) { "Normal" } else { "Warn" }) -LabelWidth 8
+            Write-WinForgeKeyValue -Label $volume.MountPoint -Value (Get-WinForgeText '{0}; {1}' "$(ConvertTo-WinForgeHeadline -Text (Get-WinForgeBitLockerStateText -State $volume.State))" "$keys") -Level $(if (@($volume.Keys).Count -gt 0) { "Normal" } else { "Warn" }) -LabelWidth 8
         }
 
         Write-Host ""
@@ -3713,20 +3791,25 @@ function Show-WinForgeBitLockerKey {
 
         if ($answer -eq "C") {
             foreach ($volume in $withoutKeys) {
+                Suspend-WinForgeStop
+
                 try {
                     # O próprio comando escreve a chave nova num aviso: calado, para ela não ir para o log.
                     [void](Add-BitLockerKeyProtector -MountPoint $volume.MountPoint -RecoveryPasswordProtector -ErrorAction Stop -WarningAction SilentlyContinue)
+                    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Chave de recuperação do BitLocker') -Text (Get-WinForgeText 'chave criada para o disco {0}' "$($volume.MountPoint)"))
                 }
                 catch {
-                    # Uma política da empresa que exige guardar a chave no Active Directory recusa a criação quando não consegue:
-                    # a falha é de criar, e não de ler o BitLocker.
-                    $reason = ([string]$_.Exception.Message).Trim().TrimEnd('.')
+                    # Uma política da empresa que exige guardar a chave no Active Directory recusa a criação quando não
+                    # consegue: a falha é de criar, e não de ler o BitLocker.
+                    $reason = Get-WinForgeErrorReason -ErrorRecord $_
                     Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível criar a chave de recuperação de {0}: {1}.' "$($volume.MountPoint)" "$reason")
                     $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a chave de {0} não foi criada: {1}' "$($volume.MountPoint)" "$reason") -Title $title
                     break
                 }
+                finally {
+                    Resume-WinForgeStop
+                }
 
-                [void](Add-WinForgeChange -Action (Get-WinForgeText 'Chave de recuperação do BitLocker') -Text (Get-WinForgeText 'chave criada para o disco {0}' "$($volume.MountPoint)"))
                 $created += $volume.MountPoint
                 Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Chave de recuperação criada para o disco {0}.' "$($volume.MountPoint)")
             }
@@ -3796,7 +3879,7 @@ function Show-WinForgeBitLockerKey {
                     catch {
                         # A falha é de gravar (o pendrive tirado, protegido contra gravação ou cheio, a pasta sem permissão), e
                         # não de ler o BitLocker: a tela diz isso, e o botão tenta de novo.
-                        $reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
+                        $reason = Get-WinForgeErrorReason -ErrorRecord $_
                         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível salvar a cópia da chave: {0}.' "$reason")
                         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a cópia da chave não foi salva: {0}' "$reason") -Title $title) `
                             -Headline (Get-WinForgeText 'A cópia da chave não foi salva') -Note (Get-WinForgeText 'Confira se o pendrive está conectado e com espaço, ou escolha outra pasta.') `
@@ -3810,8 +3893,8 @@ function Show-WinForgeBitLockerKey {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler o BitLocker: {0}.' "$(([string]$_.Exception.Message).TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail ([string]$_.Exception.Message).TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler o BitLocker: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     # Uma chave criada agora sem cópia guardada (a pessoa desistiu de onde salvar, ou não deu para salvar): é o que o

@@ -1,6 +1,61 @@
 # Changelog
 
-O que mudou em cada versão publicada do WinForge. O detalhe de cada build está no [histórico de builds](https://github.com/guilhermehenn/winforge/blob/main/docs/historico-de-builds.md).
+O que mudou em cada versão do WinForge. O detalhe de cada build está no [histórico de builds](https://github.com/guilhermehenn/winforge/blob/main/docs/historico-de-builds.md).
+
+## 6.0.1 — 26/12/2026
+
+A 6.0.1 faz menos trabalho ao abrir, não deixa a janela parada à espera do Windows, termina cada ação com um resultado mais curto, fecha uma brecha de segurança e deixa o monitor e a atualização mais confiáveis.
+
+- **Menos trabalho ao abrir:** há uma compilação a menos antes de a janela aparecer, e os textos em inglês e em espanhol são lidos mais rápido.
+- **Sem paradas depois de abrir:** Ajustes do Windows, a busca, Sobre o WinForge e os atalhos usam o que o Início já leu do Windows; antes, cada um perguntava de novo, com a janela parada até a resposta.
+- **A Proteção do Sistema com prazo:** ligá-la para criar um ponto de restauração não espera mais sem fim por um Windows travado.
+- **O resultado diz cada coisa uma vez:** o que explicava a pergunta ("leva de 10 a 30 minutos") sai quando a ação termina, o resumo não repete a faixa do resultado, e o estado de antes ("Aberto agora: Não") sai quando a ação o mudou. Os detalhes técnicos continuam com tudo.
+- **O relógio espera por você:** o tempo de uma ação não conta enquanto ela espera a sua resposta, e a duração aparece com a unidade ("1min 05s").
+- **O texto grande do Windows chega aos ícones:** os ícones, as chaves e as caixas de marcar crescem com ele, na janela e no instalador.
+- **Mais itens à vista:** em Desinstalar programas, o nome e a versão ficam numa linha só; e, numa janela baixa, a barra lateral mostra mais páginas.
+- **O relatório começa pelo que importa:** os pontos graves e de atenção em cores, a segurança antes dos eventos e a lista dos ajustes no fim, em duas colunas.
+- **O menu de texto em colunas:** as descrições alinhadas também no console de 80 colunas, e os valores longos com recuo.
+- **Palavras do dia a dia:** "serviço de impressão" no lugar de "Spooler", e as pastas pessoais com o nome que o Explorador mostra (Imagens, e não Pictures).
+- **Os avisos do monitor mais curtos,** cada um com o próprio título.
+- **Mais seguro como Administrador:** o WinForge só carrega os módulos do Windows das pastas que só um Administrador muda. Antes, um programa comum podia deixar um módulo falso na pasta Documentos, e o WinForge o carregaria. Isso também faz o WinForge abrir direito a partir do PowerShell 7.
+- **A atualização termina sozinha depois de uma queda de energia:** se o PC desligar no meio da troca dos arquivos, o WinForge a termina na próxima vez que você o abrir.
+- **As chaves num PC de empresa:** quando uma política decide uma opção (o ID de publicidade, as notificações, o Sensor de Armazenamento e outras sete), a chave mostra o que vale de verdade, fica desligada e diz por quê; antes, ela mudava um valor que o Windows ignora.
+- **O agendamento de GPU só com um driver que o aceita,** como nas Configurações do Windows.
+- **A Proteção de Administrador do Windows 11:** com ela ligada, os avisos dizem o que acontece e como usar a sua conta.
+- **Avisos mais exatos:** a auditoria diz quando a troca dos certificados da Inicialização segura parou num erro, e o ponto de restauração criado diz que o Windows 11 mais novo o guarda por até 60 dias.
+- **A atualização espera um arquivo em uso:** quando o antivírus, o backup ou o OneDrive segura um arquivo do WinForge, ela tenta de novo por alguns segundos. Se não der, nada muda, e a mensagem diz isso; antes, ela dizia que alguns arquivos não tinham voltado.
+- **O monitor não perde um aviso:** ele avisa da primeira tela azul do PC (antes, só da segunda em diante); ao abrir de novo, lê outra vez o que já pedia atenção, em vez de dizer "nada pedindo atenção"; o que acontece durante uma pausa aparece quando ela termina; e um aviso não se repete depois de resolvido.
+- **Um Windows travado não segura a verificação:** quando o Windows para de responder, a verificação rápida termina em uns 2 minutos, e o relatório, em uns 3; antes, eram 8 e 10.
+- **Gerenciar inicialização e a Auditoria de segurança mais firmes:** um valor estragado por outro programa no registro não derruba mais a tela. Com o endereço da pasta Downloads estragado, vale a pasta padrão. Em Gerenciar inicialização, uma única sobra de programa desinstalado aparece no resumo.
+- **A busca mais certeira:** com uma letra a menos ("reprar o windows"), ela acha Reparar o Windows; "a internet não funciona" leva a Reparar a rede, "site não abre", ao teste da conexão, e "limpar o computador", à Limpeza rápida.
+- **Certo em qualquer região do Windows:** num Windows em turco, o WinForge reconhece as peças pelo nome (antes, não oferecia a ferramenta de drivers da Intel); num em húngaro ou em tcheco, a busca acha as páginas enquanto você digita.
+- **Os dados do Windows em dia:** o aviso de atualizações de segurança atrasadas passa a contar as de novembro de 2026.
+- **A pergunta inteira à vista** numa tela pequena com o texto do Windows muito grande.
+
+## 6.0 — 24/12/2026
+
+A 6.0 arruma o desenho do WinForge de ponta a ponta, tira as siglas dos nomes, deixa as mensagens de erro mais claras e duas telas mais rápidas, e perde as duas ações que não deixavam o PC mais rápido.
+
+- **A barra lateral inteira à vista:** todas as páginas cabem na janela no tamanho padrão, sem rolar.
+- **Nomes que dizem o que a ação faz:** Procurar erros no disco, Verificar os arquivos do Windows, Testar a conexão, Atualizar o antivírus... A ferramenta (DISM, SFC, CHKDSK, winget) fica na dica, e a busca continua achando pelos nomes antigos. Os resultados do reparo também falam sem as siglas.
+- **O texto grande do Windows cabe em toda a janela:** os nomes aparecem inteiros nos três idiomas, até 225%.
+- **Um sentido para cada ícone:** onze desenhos novos (a impressora, a memória, a Microsoft Store e outros).
+- **O resultado mais direto:** sem o desfecho repetido, sem os avisos que já foram respondidos e com o verbo em cada botão.
+- **O menu de texto como a janela:** as páginas nos mesmos grupos e na mesma ordem (os números mudaram), e as descrições alinhadas num console largo.
+- **O monitor mostra que algo pede atenção:** um ponto âmbar no ícone da bandeja, até o problema passar.
+- **O motivo de um erro no idioma da tela:** quando o Windows recusa uma mudança, a mensagem sai em português, inglês ou espanhol em todas as telas; antes, algumas terminavam em inglês, ou com dois pontos finais.
+- **As chaves batem com as Configurações do Windows:** desativar a personalização da digitação, os resultados da web na busca do Iniciar e os pedidos de opinião também aparece desativado nas Configurações; e desativar os recentes do Explorador tira também a seção Recomendado do Windows 11.
+- **Sem promessa a mais:** Liberar memória e Limpar o registro saíram, porque não deixavam o PC mais rápido: o Windows já libera a memória quando ela falta, e a Microsoft não dá suporte a limpadores de registro. O Histórico de mudanças continua desfazendo as limpezas do registro já feitas. Acelerar agora apaga os temporários e mostra os programas que mais pesam, com o botão para fechá-los.
+- **Cada opção só onde vale:** as dicas da tela de bloqueio avisam quando o Destaque do Windows as mantém; e o agendamento de GPU só aparece no Windows que tem o recurso.
+- **As perguntas cabem em qualquer janela:** a lista mostra pelo menos duas linhas ou, quando nem isso cabe, a pergunta rola. As respostas ficam sempre à vista, também num notebook pequeno com o texto do Windows em 225%. E a janela não trava mais refazendo o tamanho da pergunta.
+- **Parar não deixa nada pela metade:** o que já mudou entra no Histórico de mudanças, com o desfazer, e os serviços desligados pelo reparo voltam a ligar, seja qual for o instante do Parar ou do fechar. Fechar no meio de uma ação não trava mais a janela: ela fecha sozinha quando a ação termina de parar.
+- **Toda chave entra no Histórico:** também a que já estava mudada fora do WinForge; usar a chave de novo, ou desfazer, devolve exatamente o que havia. Uma chave só passa por cima de uma política da empresa depois de perguntar, e os recomendados, os perfis e a importação a deixam como está.
+- **O que mudou, à vista:** os detalhes técnicos de um ajuste mostram cada valor do registro que mudou, com o de antes e o de agora.
+- **Não espera sem fim:** o BitLocker, o antivírus, os aplicativos da Microsoft Store e o ponto de restauração têm prazo; com o Windows travado, a tela diz o que houve. A página Desempenho e o Parar respondem mesmo com o Windows ocupado.
+- **Auditoria de segurança mais fiel:** ela diz se a Inicialização segura já tem os certificados novos (os antigos venceram em 2026), e o Windows Defender desativado, sem outro antivírus, aparece como desligado, e não como sem leitura.
+- **O desfazer não deixa rastro:** as chaves de registro vazias, a marca do Gerenciador de Tarefas e o backup de uma troca de DNS que não valeu saem junto.
+- **A busca entende o jeito de falar:** "o windows não atualiza", "o wifi não funciona", "programas que abrem sozinhos", "demora para ligar" ou "mudar o idioma" acham a ação certa, nos três idiomas.
+- **Mais rápido:** a lista de Desinstalar programas aparece antes, e Encontrar arquivos duplicados compara os arquivos em menos tempo, com os mesmos resultados.
 
 ## 5.0.2 — 18/12/2026
 

@@ -185,8 +185,8 @@ function Format-WinForgeDnsModeLatency {
 
 # Onde o backup do DNS de antes fica: no registro do computador, na chave do WinForge (a mesma do limite dos pontos de
 # restauração, em Tweaks.psm1), que só os Administradores alteram. Desfazer a troca, como Administrador, põe o que está
-# no backup como o DNS do PC inteiro; na pasta de dados (%LOCALAPPDATA%), onde ficava, qualquer programa da conta o
-# trocava pelos servidores que quisesse, sem pedir Administrador.
+# no backup como o DNS do PC inteiro; na pasta de dados (%LOCALAPPDATA%), qualquer programa da conta o
+# trocaria pelos servidores que quisesse, sem pedir Administrador.
 $script:WinForgeDnsBackupKey = "HKLM:\SOFTWARE\WinForge"
 $script:WinForgeDnsBackupValue = "DnsBackup"
 
@@ -445,6 +445,17 @@ function ConvertFrom-WinForgeDnsBackupEntry {
 }
 
 
+function Restore-WinForgeDnsBackupText {
+    # Uma troca que não valeu (o DNS novo não funcionou, e o de antes voltou, ou nenhum adaptador o aceitou) não deixa backup:
+    # ele fica como estava antes dela (Before, de Read-WinForgeDnsBackupText).
+    param ([Parameter(Mandatory)]$Before)
+
+    if ([string]$Before.Status -eq "Missing") { Remove-WinForgeDnsBackupText; return }
+
+    try { Write-WinForgeDnsBackupText -Text ([string]$Before.Text) } catch { Write-Verbose "Backup do DNS: $($_.Exception.Message)" }
+}
+
+
 function Read-WinForgeDnsBackup {
     <#
     O backup do DNS original (no registro do computador): lista de Guid, Alias, Mode, Servers e o modo e os servidores de
@@ -601,6 +612,25 @@ function Test-WinForgeDnsWorking {
     }
 
     return $false
+}
+
+
+function Test-WinForgeDnsUntouched {
+    # Se os adaptadores (Get-WinForgeDnsAdapters, de antes da troca) continuam com o mesmo DNS, lido de novo agora. Sem
+    # conseguir ler, ou com um que sumiu, não.
+    param ([Parameter(Mandatory)][object[]]$Adapters)
+
+    $now = Get-WinForgeDnsAdapters -Status
+    if (-not $now.Read) { return $false }
+
+    $text = { param ($Adapter) "$($Adapter.V4Mode)|$(@($Adapter.V4Servers) -join ',')|$($Adapter.V6Mode)|$(@($Adapter.V6Servers) -join ',')" }
+
+    foreach ($before in $Adapters) {
+        $after = @($now.Adapters | Where-Object { $_.Guid -eq $before.Guid }) | Select-Object -First 1
+        if ($null -eq $after -or (& $text $before) -ne (& $text $after)) { return $false }
+    }
+
+    return $true
 }
 
 
@@ -761,7 +791,7 @@ function Set-WinForgeDnsProvider {
         foreach ($adapter in $adapters) {
             $primary = Get-WinForgeDnsPrimaryServer -Servers @($adapter.Servers)
             $text = Format-WinForgeDnsModeLatency -Text (Get-WinForgeDnsModeText -Adapter $adapter) -Server $primary -Value (Get-WinForgeDnsLatencyText -Latency $latency -Server $primary -Measured $measured)
-            Write-WinForgeKeyValue -Label $adapter.Alias -Value $text
+            Write-WinForgeKeyValue -Passing -Label $adapter.Alias -Value $text
         }
 
         Write-Host ""
@@ -780,7 +810,7 @@ function Set-WinForgeDnsProvider {
                 Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Este PC faz parte do domínio de uma empresa: o DNS dela é o que encontra os servidores da empresa, e trocá-lo pode impedir o login e o acesso à rede. Mantenha o atual.')
             }
             "CurrentFast" {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O DNS atual já é tão rápido quanto o melhor da lista ({0} ms): trocar não deixa as páginas mais rápidas.' "$($suggestion.CurrentMs)")
+                Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O DNS atual já é tão rápido quanto o melhor da lista ({0} ms): trocar não deixa as páginas mais rápidas.' "$($suggestion.CurrentMs)")
             }
             default {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Quanto menor o tempo, mais rápido. Em destaque, o mais rápido entre os que não filtram conteúdo.')
@@ -847,7 +877,7 @@ function Set-WinForgeDnsProvider {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText '{0}: nada mudou.' "$headline")
             $kept = $(if ($notChanged.Count -eq 1) { (Get-WinForgeText '1 adaptador não foi alterado ({0})' "$($notChanged[0])") } else { (Get-WinForgeText '{0} adaptadores não foram alterados ({1})' "$($notChanged.Count)" "$($notChanged -join ', ')") })
             $final = $(if ($notChanged.Count -gt 0) {
-                    Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail $kept -Title $title) -Headline $headline -Note (Get-WinForgeText '{0}; o motivo está no resumo.' "$($kept.Substring(0, 1).ToUpper())$($kept.Substring(1))")
+                    Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail $kept -Title $title) -Headline $headline -Note (Get-WinForgeText '{0}; o motivo está no resumo.' "$($kept.Substring(0, 1).ToUpperInvariant())$($kept.Substring(1))")
                 }
                 else {
                     Set-WinForgeResultView -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o DNS escolhido já estava em uso') -Title $title) -Headline $headline -Note (Get-WinForgeText 'Nada mudou.')
@@ -856,6 +886,8 @@ function Set-WinForgeDnsProvider {
             return
         }
 
+        # O que já estava guardado, para o caso de a troca não valer (Restore-WinForgeDnsBackupText).
+        $backupBefore = Read-WinForgeDnsBackupText
         Save-WinForgeDnsBackup -Adapters $changeable
 
         # O backup de uma versão anterior não é usado (Get-WinForgeLegacyDnsBackupPath): o de agora o substitui.
@@ -863,7 +895,7 @@ function Set-WinForgeDnsProvider {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O DNS de antes guardado por uma versão anterior do WinForge não é usado, por segurança: o Desfazer a troca de DNS volta ao DNS em uso até agora.')
         }
 
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para voltar ao DNS de antes, use Rede > Desfazer a troca de DNS.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Para voltar ao DNS de antes, use Rede > Desfazer a troca de DNS.')
 
         # A linha do Histórico de mudanças sai também no finally: parar no meio (a conferência do DNS novo pode levar
         # uns 15 segundos), um erro ou a volta que não deu certo não deixam o DNS trocado sem ela; só a volta inteira ao DNS
@@ -871,28 +903,54 @@ function Set-WinForgeDnsProvider {
         $changeText = $(if ($servers.Count -eq 0) { (Get-WinForgeText 'DNS automático') } else { (Get-WinForgeText 'trocado para {0}' "$choiceName") })
         $recorded = $false
         $reverted = $false
+        $held = $true
+
+        # O Parar vale durante a conferência; trocar, voltar e anotar não são cortados no meio.
+        Suspend-WinForgeStop
 
         try {
             foreach ($adapter in $changeable) {
+                if (Test-WinForgeStopAsked) { break }
+
                 try {
                     Set-WinForgeAdapterDns -Adapter $adapter -Servers $servers
                     $changed += $adapter
                     Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0}: DNS {1}' "$($adapter.Alias)" "$choiceName")
                 }
                 catch {
-                    $errors += "$($adapter.Alias): $($_.Exception.Message)"
+                    $reason = $_.Exception.Message
+
+                    # O erro pode chegar com o DNS já trocado (o comando que passou do prazo): lido de novo, o Windows diz.
+                    $now = @(Get-WinForgeDnsAdapters | Where-Object { $_.Guid -eq $adapter.Guid }) | Select-Object -First 1
+
+                    if ($null -ne $now -and (Test-WinForgeDnsAlready -Adapter $now -Servers $servers)) {
+                        $changed += $adapter
+                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0}: DNS {1}' "$($adapter.Alias)" "$choiceName")
+                        continue
+                    }
+
+                    $errors += "$($adapter.Alias): $reason"
                     $notChanged += $adapter.Alias
-                    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText '{0}: não foi possível trocar ({1})' "$($adapter.Alias)" "$($_.Exception.Message)")
+                    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText '{0}: não foi possível trocar ({1})' "$($adapter.Alias)" "$reason")
                 }
             }
 
             if ($changed.Count -eq 0) {
+                # O backup desta tentativa sai. Se o DNS mudou só em parte, ou não deu para conferir, ele fica, para o Desfazer
+                # a troca de DNS.
+                if (Test-WinForgeDnsUntouched -Adapters $changeable) { Restore-WinForgeDnsBackupText -Before $backupBefore }
                 $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'nenhum adaptador foi alterado') -Title $title
             }
             else {
                 Write-Progress -Activity $title -Status (Get-WinForgeText 'conferindo se o novo DNS resolve nomes')
 
+                Resume-WinForgeStop
+                $held = $false
+
                 try { $working = Test-WinForgeDnsWorking } finally { Write-Progress -Activity $title -Completed }
+
+                Suspend-WinForgeStop
+                $held = $true
 
                 if ($working) {
                     Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'O novo DNS está funcionando.')
@@ -904,13 +962,13 @@ function Set-WinForgeDnsProvider {
 
                     $final = if ($notChanged.Count -gt 0) {
                         Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail $partial -Title $title) -Headline $headline `
-                            -Note (Get-WinForgeText '{0}; o motivo está no resumo.' "$($partial.Substring(0, 1).ToUpper())$($partial.Substring(1))")
+                            -Note (Get-WinForgeText '{0}; o motivo está no resumo.' "$($partial.Substring(0, 1).ToUpperInvariant())$($partial.Substring(1))")
                     }
                     else {
                         # Na janela, o título diz qual DNS ficou; a frase, como voltar (ou, no automático, de onde ele vem).
                         Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail $(if ($servers.Count -eq 0) { (Get-WinForgeText 'DNS automático') } else { "DNS $choiceName" }) -Title $title) `
                             -Headline $(if ($servers.Count -eq 0) { (Get-WinForgeText 'DNS automático') } else { (Get-WinForgeText 'DNS trocado para {0}' "$choiceName") }) `
-                            -Note $(if ($servers.Count -eq 0) { (Get-WinForgeText 'O DNS vem do roteador ou da operadora.') } else { (Get-WinForgeText 'O novo DNS está funcionando. Para voltar ao de antes, use Desfazer a troca de DNS.') })
+                            -Note $(if ($servers.Count -eq 0) { (Get-WinForgeText 'O DNS vem do roteador ou da operadora.') } else { (Get-WinForgeText 'O novo DNS está funcionando. Para voltar ao de antes, use Rede > Desfazer a troca de DNS.') })
                     }
                 }
                 else {
@@ -924,6 +982,7 @@ function Set-WinForgeDnsProvider {
 
                     if ($undo.Failed.Count -eq 0 -and $undo.Unknown.Count -eq 0) {
                         $reverted = $true
+                        Restore-WinForgeDnsBackupText -Before $backupBefore
                         Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'O DNS de antes foi restaurado.')
                         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o novo DNS não resolveu nomes; desfeito') -Title $title) `
                             -Headline (Get-WinForgeText 'O novo DNS não funcionou') -Note (Get-WinForgeText 'O DNS de antes foi restaurado; a rede pode estar bloqueando DNS externo.')
@@ -940,6 +999,7 @@ function Set-WinForgeDnsProvider {
         }
         finally {
             if ($changed.Count -gt 0 -and -not $recorded -and -not $reverted) { [void](Add-WinForgeChange -Action "DNS" -Text $changeText -Undo @{ Kind = "dns" }) }
+            if ($held) { Resume-WinForgeStop }
         }
     }
     catch {
@@ -1053,7 +1113,7 @@ function Undo-WinForgeDnsChange {
             # Na janela, o título diz se o DNS de antes voltou; a frase, o que fazer com o resto.
             if ($undo.Restored -gt 0) {
                 $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'restauração parcial: {0}' "$restoredText") -Title $title) `
-                    -Headline (Get-WinForgeText 'DNS de antes restaurado em parte') -Note (Get-WinForgeText '{0}; o que faltou está no resumo.' "$($restoredText.Substring(0, 1).ToUpper())$($restoredText.Substring(1))")
+                    -Headline (Get-WinForgeText 'DNS de antes restaurado em parte') -Note (Get-WinForgeText '{0}; o que faltou está no resumo.' "$($restoredText.Substring(0, 1).ToUpperInvariant())$($restoredText.Substring(1))")
             }
             elseif ($undo.Failed.Count -gt 0) {
                 $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'nenhum adaptador foi restaurado') -Title $title) `
@@ -1123,7 +1183,7 @@ function Show-WinForgeWifiReport {
         $target = Join-Path $folder "Relatorio-WiFi-$((Get-Date).ToString('yyyy-MM-dd-HHmm', [System.Globalization.CultureInfo]::InvariantCulture)).html"
         Copy-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
 
-        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Relatório gerado.')
+        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Relatório gerado.')
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Arquivo') -Value $target
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'relatório salvo') -Title $title) -Headline (Get-WinForgeText 'Relatório do Wi-Fi gerado') -Note (Get-WinForgeText 'Salvo em {0}.' "$target")
         # O resumo no alto mostra as sessões de Wi-Fi dos últimos dias. Quedas repetidas no mesmo horário costumam vir do
@@ -1135,7 +1195,7 @@ function Show-WinForgeWifiReport {
             try {
                 # Pelo explorer.exe, que entrega a abertura ao Explorador da sessão: o navegador abre sem os privilégios de
                 # Administrador desta ação (aberto direto daqui, ele herdaria a elevação).
-                Start-Process -FilePath "explorer.exe" -ArgumentList "`"$target`"" -ErrorAction Stop
+                Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$target`"" -ErrorAction Stop
             }
             catch {
                 Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível abrir o relatório: {0}' "$($_.Exception.Message)")
@@ -1175,7 +1235,7 @@ function Read-WinForgeWifiProfiles {
     de empresa, que não guarda senha) e Kind (Personal, Open, Enterprise ou Unreadable: uma rede com senha que o Windows
     não entregou em texto). O Windows exporta os perfis em XML, que não muda com o idioma; os arquivos, com as senhas em
     texto, ficam só o tempo de ler numa pasta que só os Administradores abrem (New-WinForgePrivateFolder) e saem na hora.
-    Na Temp da conta, onde ficavam, qualquer programa dela, mesmo sem Administrador, podia ler as senhas nesse instante.
+    Na Temp da conta, qualquer programa dela, mesmo sem Administrador, poderia ler as senhas nesse instante.
     Pede Administrador (sem ele, o Windows não entrega as senhas). Lança erro quando o Windows não exporta.
     #>
     $folder = New-WinForgePrivateFolder -Prefix "WinForge-wifi"
@@ -1333,7 +1393,7 @@ function Show-WinForgeWifiPassword {
                     if ($chosen.Kind -eq "Personal") {
                         Write-WinForgeSecret -Label (Get-WinForgeText 'Senha') -Value $chosen.Key
                         Write-Host ""
-                        Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'A senha aparece só na tela: ela não vai para o log do WinForge.')
+                        Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'A senha aparece só na tela: ela não vai para o log do WinForge.')
 
                         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'senha mostrada na tela') -Title $title) `
                             -Headline (Get-WinForgeText 'Senha de {0}' "$($chosen.Ssid)") -Note (Get-WinForgeText 'A senha está no resumo, abaixo; ela não vai para o log do WinForge.')
@@ -1358,8 +1418,8 @@ function Show-WinForgeWifiPassword {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler as redes Wi-Fi: {0}.' "$(([string]$_.Exception.Message).TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail ([string]$_.Exception.Message).TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler as redes Wi-Fi: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -1545,7 +1605,7 @@ function Sync-WinForgeTime {
                     $synced = ((Invoke-WinForgeTimeResync).ExitCode -eq 0)
                 }
                 catch {
-                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Horário do Windows não respondeu: {0}.' "$(([string]$_.Exception.Message).Trim().TrimEnd('.'))")
+                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Horário do Windows não respondeu: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
                 }
                 finally {
                     Write-Progress -Activity $title -Completed
@@ -1557,18 +1617,19 @@ function Sync-WinForgeTime {
             # Fora de domínio, com o relógio ainda errado e a hora do servidor lida, a pessoa decide se o relógio vai para ela.
             if ($null -ne $after -and [Math]::Abs([double]$after) -gt 10 -and -not $domain) {
                 Write-Host ""
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O relógio continua errado: {0}.' "$((Get-WinForgeClockOffsetText -Seconds $after).ToLower())")
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O relógio continua errado: {0}.' "$((Get-WinForgeClockOffsetText -Seconds $after).ToLowerInvariant())")
 
                 if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Pôr o relógio na hora do servidor da Microsoft agora?') -DefaultKey "S" -YesLabel (Get-WinForgeText 'Acertar') -NoLabel (Get-WinForgeText 'Agora não')) {
                     try {
-                        [void](Set-Date -Date ((Get-Date).AddSeconds(-[double]$after)) -ErrorAction Stop)
-                        $setDirect = $true
+                        Suspend-WinForgeStop
+
+                        try { [void](Set-Date -Date ((Get-Date).AddSeconds(-[double]$after)) -ErrorAction Stop); $setDirect = $true } finally { Resume-WinForgeStop }
 
                         # Com o relógio perto da hora certa, o Windows consegue sincronizar e acertar os segundos.
                         if (-not $disabled -and -not $noSource) { $synced = ((Invoke-WinForgeTimeResync).ExitCode -eq 0) -or $synced }
                     }
                     catch {
-                        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Windows não deixou mudar o relógio: {0}.' "$(([string]$_.Exception.Message).Trim().TrimEnd('.'))")
+                        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Windows não deixou mudar o relógio: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
                     }
 
                     $after = Get-WinForgeClockOffset
@@ -1586,11 +1647,14 @@ function Sync-WinForgeTime {
                 [void](Add-WinForgeChange -Action $title -Text $(if ($setDirect) { (Get-WinForgeText 'relógio posto na hora do servidor da Microsoft') } elseif ($source) { (Get-WinForgeText 'relógio sincronizado com {0}' "$source") } else { (Get-WinForgeText 'relógio sincronizado') }))
                 $recorded = $true
             }
+
+            Suspend-WinForgeStop
         }
         finally {
             # No finally: parar no meio (a nova conferência e a nova sincronização levam alguns segundos) não deixa
             # sem anotação o relógio que já mudou.
             if (($synced -or $setDirect) -and -not $recorded) { [void](Add-WinForgeChange -Action $title -Text $(if ($setDirect) { (Get-WinForgeText 'relógio posto na hora do servidor da Microsoft') } else { (Get-WinForgeText 'relógio sincronizado') })) }
+            Resume-WinForgeStop
         }
 
         $right = ($null -ne $after -and [Math]::Abs([double]$after) -le 10)
@@ -1611,7 +1675,7 @@ function Sync-WinForgeTime {
             [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'O relógio está certo, mas não sincroniza') -Note $noSync)
         }
         elseif ($null -ne $after) {
-            $offText = (Get-WinForgeClockOffsetText -Seconds $after).ToLower()
+            $offText = (Get-WinForgeClockOffsetText -Seconds $after).ToLowerInvariant()
             # Num PC de domínio, o Windows acerta aos poucos pela hora do domínio, que é quem manda ali.
             $hint = $(if ($domain) { (Get-WinForgeText 'Neste PC de empresa, a hora vem do domínio, e o Windows a acerta aos poucos: confira em alguns minutos e, se continuar, fale com o suporte de TI.') } elseif (-not $synced) { $noSync } else { (Get-WinForgeText 'Acerte em Configurações > Hora e idioma > Data e hora.') })
             Write-WinForgeStatus -Type Info -Message $hint
@@ -1630,8 +1694,8 @@ function Sync-WinForgeTime {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível acertar a data e a hora: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível acertar a data e a hora: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

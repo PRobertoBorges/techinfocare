@@ -8,6 +8,7 @@
 #   Console - menus de texto (apenas WinForge.Console.ps1)
 #   Gui     - ponte entre a janela e as ações (apenas WinForge.Gui.ps1, na thread da janela)
 #   Setup   - a janela do instalador (apenas WinForge.Setup.ps1; sem eles, o instalador segue no console)
+#   Window  - as partes do WinForge.Gui.ps1, por assunto; não são módulos: ficam em gui\MainWindow.<nome>.ps1
 @{
     Common  = @(
         'Core',
@@ -59,5 +60,19 @@
     Setup   = @(
         'GuiDesign',
         'SetupWindow'
+    )
+
+    Window  = @(
+        'Elements',
+        'Theme',
+        'Output',
+        'Prompts',
+        'Run',
+        'Pages',
+        'HomeCards',
+        'Home',
+        'Tweaks',
+        'Navigation',
+        'Placement'
     )
 }

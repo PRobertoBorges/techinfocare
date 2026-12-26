@@ -48,7 +48,7 @@ function Get-WinForgeInnerMessage {
 function New-WinForgeSpeedHttpClient {
     <#
     O HttpClient do teste de velocidade, pelo proxy do sistema e com a conta do Windows: numa rede de empresa o proxy
-    pede autenticação, e o navegador passa por ele com a conta logada. Sem isso o teste parava num "407" sem explicação.
+    pede autenticação, e o navegador passa por ele com a conta logada. Sem isso o teste pararia num "407" sem explicação.
     #>
     param ([int]$TimeoutSeconds = 30)
 
@@ -76,28 +76,46 @@ function New-WinForgeSpeedHttpClient {
 
 
 function Get-WinForgeSpeedProblem {
-    # O motivo de uma medição ter falhado, para a pessoa: o proxy que pede autenticação (HTTP 407) vira uma frase; o resto
-    # é a mensagem mais interna da exceção.
+    <#
+    O motivo de uma medição ter falhado, numa frase no idioma da tela e sem o ponto final: o .NET escreve o dele em inglês,
+    embrulhado em várias exceções. Uma frase do próprio WinForge (Assert-WinForgeSpeedResponse, Wait-WinForgeTask) passa como
+    está; uma falha de outro tipo fica com a mensagem mais interna.
+    #>
     param (
         [Parameter(Mandatory)]
         [System.Exception]$Exception
     )
 
-    $message = Get-WinForgeInnerMessage -Exception $Exception
-    $texts = New-Object System.Collections.ArrayList
-    $current = $Exception
-
-    while ($null -ne $current) {
-        [void]$texts.Add([string]$current.Message)
-        $current = $current.InnerException
-    }
+    $chain = @(for ($current = $Exception; $null -ne $current; $current = $current.InnerException) { $current })
 
     # "(407) Proxy Authentication Required" (Windows PowerShell) ou "407 (Proxy Authentication Required)" (PowerShell 7).
-    if (($texts -join " ") -match '(?i)\(407\)|\b407 \(|proxy authentication required') {
+    if ((@($chain | ForEach-Object { [string]$_.Message }) -join " ") -match '(?i)\(407\)|\b407 \(|proxy authentication required') {
         return $script:WinForgeProxyAuthProblem
     }
 
-    return $message
+    # O que aconteceu, pela exceção mais interna que diz.
+    $what = ""
+
+    foreach ($item in $chain) {
+        $found = switch ($item.GetType().Name) {
+            "WebException" { [string]$item.Status }
+            "SocketException" { [string]$item.SocketErrorCode }
+            "AuthenticationException" { "TrustFailure" }
+            { $_ -in @("TaskCanceledException", "OperationCanceledException", "TimeoutException") } { "Timeout" }
+            { $_ -in @("IOException", "HttpIOException", "HttpRequestException") } { "ConnectionClosed" }
+        }
+
+        if ($found) { $what = [string]$found }
+    }
+
+    switch -Regex ($what) {
+        '^(NameResolutionFailure|ProxyNameResolutionFailure|ConnectFailure|HostNotFound|NoData|TryAgain|NoRecovery|ConnectionRefused|HostUnreachable|HostDown|NetworkUnreachable|NetworkDown|AccessDenied)$' { return (Get-WinForgeText 'sem conexão com o servidor do teste: confira a internet ou se esta rede o bloqueia') }
+        '^(Timeout|TimedOut)$' { return (Get-WinForgeText 'o servidor do teste não respondeu a tempo; tente de novo mais tarde') }
+        '^(TrustFailure|SecureChannelFailure)$' { return (Get-WinForgeText 'a conexão segura com o servidor do teste falhou; confira se a data e a hora do PC estão certas') }
+        '.' { return (Get-WinForgeText 'a conexão com o servidor do teste caiu no meio; tente de novo') }
+    }
+
+    return ([string](Get-WinForgeInnerMessage -Exception $Exception)).Trim().TrimEnd('.')
 }
 
 
@@ -105,11 +123,14 @@ function Assert-WinForgeSpeedResponse {
     # Falha com uma frase quando o servidor (ou o proxy) não respondeu com sucesso.
     param ([Parameter(Mandatory)]$Response)
 
-    if ([int]$Response.StatusCode -eq 407) {
-        throw $script:WinForgeProxyAuthProblem
-    }
+    if ($Response.IsSuccessStatusCode) { return }
 
-    [void]$Response.EnsureSuccessStatusCode()
+    $code = [int]$Response.StatusCode
+
+    if ($code -eq 407) { throw $script:WinForgeProxyAuthProblem }
+    if ($code -ge 500) { throw (Get-WinForgeText 'o servidor do teste está com problemas agora (erro {0}); tente de novo mais tarde' "$code") }
+
+    throw (Get-WinForgeText 'o servidor do teste recusou a medição (erro {0}); tente de novo mais tarde' "$code")
 }
 
 
@@ -141,7 +162,7 @@ function Invoke-WinForgeNetQuery {
     <#
     Uma consulta de rede ao Windows (Get-NetAdapter, Get-NetIPAddress, Get-DnsClientServerAddress, Get-VpnConnection...)
     com prazo, pelo Invoke-WinForgeCimCommand. Esses comandos passam pelo WMI e não têm prazo próprio: um WMI com defeito
-    deixava as telas da Rede, a troca de DNS e o reparo que o Otimizar faz sozinho parados sem fim. Depois de uma consulta
+    deixaria as telas da Rede, a troca de DNS e o reparo que o Otimizar faz sozinho parados sem fim. Depois de uma consulta
     sem resposta, as próximas falham na hora, com o mesmo erro (TimeoutException), por 5 minutos: uma tela faz várias, e
     cada uma esperaria o prazo inteiro de novo. Os outros erros sobem como vieram.
     #>
@@ -225,7 +246,7 @@ function Get-WinForgePingReplies {
 
             # Um prazo só para a rodada, contado do envio: cada pedido já tem o seu (TimeoutMilliseconds), e a folga cobre o
             # nome que ainda vira endereço antes do envio. Com um prazo novo para cada endereço, as esperas dos que não
-            # respondiam se somavam.
+            # respondem se somariam.
             $limit = [Math]::Ceiling($TimeoutMilliseconds / 1000) + 3
 
             foreach ($entry in $sent) {
@@ -456,12 +477,12 @@ function Get-WinForgeNetworkPageStatus {
     <#
     O resumo no alto da página Rede: a conexão, como o Windows a vê agora (Get-WinForgeInternetConnection, na hora, sem o
     WMI). Cada linha tem Label, Text, Level (Normal | Warn | Muted) e Opens. Sem internet, com o acesso limitado (um
-    Wi-Fi que pede login) ou sem rede, a linha fica em amarelo e abre o Testar conectividade, que confirma o problema e
+    Wi-Fi que pede login) ou sem rede, a linha fica em amarelo e abre o Testar a conexão, que confirma o problema e
     leva ao que resolve (o reparo, as configurações de rede ou a página de login da rede).
     #>
     $connection = Get-WinForgeInternetConnection
     $name = $(if ([string]$connection.Name) { [string]$connection.Name } else { (Get-WinForgeText 'Conectado') })
-    $row = [PSCustomObject]@{ Label = (Get-WinForgeText 'Conexão'); Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted"; Opens = "" }
+    $row = [PSCustomObject]@{ Label = (Get-WinForgeText 'Conexão'); Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted"; Opens = "" }
 
     switch ([string]$connection.Level) {
         "Internet" { $row.Text = (Get-WinForgeText '{0} · com internet' "$name"); $row.Level = "Normal" }
@@ -542,7 +563,7 @@ function Get-WinForgeProxySettings {
 
     # Usuário e senha embutidos ("conta:senha@servidor", e a senha pode ter "@", "/" ou ";"): fica só o que vem depois do
     # último "@". No script, o endereço volta sem a conta e sem a consulta ("?..."), que às vezes leva uma chave de acesso.
-    if ($server.Contains("@")) { $server = $server.Substring($server.LastIndexOf("@") + 1) }
+    if ($server.Contains("@")) { $server = $server.Substring($server.LastIndexOf([char]"@") + 1) }
 
     if ($scriptUrl) {
         $uri = $null
@@ -552,7 +573,7 @@ function Get-WinForgeProxySettings {
         }
         else {
             $scheme = $(if ($scriptUrl -match '^([A-Za-z][A-Za-z0-9+.-]*://)') { $Matches[1] } else { "" })
-            if ($scriptUrl.Contains("@")) { $scriptUrl = $scheme + $scriptUrl.Substring($scriptUrl.LastIndexOf("@") + 1) }
+            if ($scriptUrl.Contains("@")) { $scriptUrl = $scheme + $scriptUrl.Substring($scriptUrl.LastIndexOf([char]"@") + 1) }
             $scriptUrl = ($scriptUrl -split '\?')[0]
         }
     }
@@ -616,12 +637,12 @@ function Get-WinForgePingVerdict {
     }
 
     if ($answered.Count -eq 0) {
-        return (& $verdict "Warning" (Get-WinForgeText 'Nada respondeu: o PC está sem internet. Confira o Wi-Fi, o cabo e o roteador; se continuar, use Rede > Reparar rede e DNS.') (Get-WinForgeText 'nada respondeu; o PC está sem internet') `
+        return (& $verdict "Warning" (Get-WinForgeText 'Nada respondeu: o PC está sem internet. Confira o Wi-Fi, o cabo e o roteador; se continuar, use Rede > Reparar a rede.') (Get-WinForgeText 'nada respondeu; o PC está sem internet') `
                 (Get-WinForgeText 'Sem internet') (Get-WinForgeText 'Nada respondeu. Confira o Wi-Fi, o cabo e o roteador; se estiver tudo ligado, repare a rede.') "network.repair" (Get-WinForgeText 'Reparar a rede'))
     }
 
     if ($dnsBroken) {
-        return (& $verdict "Warning" (Get-WinForgeText 'A internet responde, mas os sites não abrem pelo nome: o problema é o DNS. Use Rede > Reparar rede e DNS ou Rede > Trocar o servidor DNS.') (Get-WinForgeText 'os sites não abrem pelo nome (problema de DNS)') `
+        return (& $verdict "Warning" (Get-WinForgeText 'A internet responde, mas os sites não abrem pelo nome: o problema é o DNS. Use Rede > Reparar a rede ou Rede > Trocar o servidor DNS.') (Get-WinForgeText 'os sites não abrem pelo nome (problema de DNS)') `
                 (Get-WinForgeText 'Os sites não abrem pelo nome') (Get-WinForgeText 'A internet responde, mas o DNS não. Reparar a rede costuma resolver; se não resolver, troque o servidor DNS.') "network.repair" (Get-WinForgeText 'Reparar a rede'))
     }
 
@@ -631,8 +652,8 @@ function Get-WinForgePingVerdict {
     }
 
     if ($answered.Count -lt @($Results).Count) {
-        return (& $verdict "Ok" (Get-WinForgeText 'A internet está funcionando; alguns endereços não responderam, mas há servidores que ignoram o ping.') (Get-WinForgeText 'a internet está funcionando; alguns endereços ignoram o ping') `
-                (Get-WinForgeText 'A internet está funcionando') (Get-WinForgeText 'Alguns endereços não responderam, mas há servidores que ignoram o ping.'))
+        return (& $verdict "Ok" (Get-WinForgeText 'A internet está funcionando; alguns endereços não responderam, mas há servidores que ignoram este teste.') (Get-WinForgeText 'a internet está funcionando; alguns endereços ignoram este teste') `
+                (Get-WinForgeText 'A internet está funcionando') (Get-WinForgeText 'Alguns endereços não responderam, mas há servidores que ignoram este teste.'))
     }
 
     if ($lossy.Count -gt 0) {
@@ -664,7 +685,7 @@ function Format-WinForgePingLine {
 
 
 function Test-WinForgePing {
-    Enter-WinForgeAction -Title (Get-WinForgeText 'Testar conectividade (ping)')
+    Enter-WinForgeAction -Title (Get-WinForgeText 'Testar a conexão')
 
     $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o teste não devolveu resultado')
     $targets = @(
@@ -738,7 +759,7 @@ function Test-WinForgePing {
             $loss = [int]$row.Stats.Loss
 
             if ($loss -ge 100 -and $row.Resolved) {
-                Write-WinForgeKeyValue -Label "$($row.Name) ($($row.Host))" -Value (Get-WinForgeText 'Não responde ao ping (normal em alguns servidores)') -LabelWidth 29
+                Write-WinForgeKeyValue -Label "$($row.Name) ($($row.Host))" -Value (Get-WinForgeText 'Não responde a este teste (normal em alguns servidores)') -LabelWidth 29
                 continue
             }
 
@@ -761,7 +782,7 @@ function Test-WinForgePing {
             -Next $verdict.Next -NextLabel $verdict.NextLabel
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Ocorreu um erro no teste de ping: {0}' "$($_.Exception.Message)")
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Ocorreu um erro no teste da conexão: {0}' "$($_.Exception.Message)")
         $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message
     }
 
@@ -847,7 +868,7 @@ function Invoke-WinForgeNetworkDnsOnly {
     # O reparo de manutenção com a conexão em uso (Get-WinForgeNetworkHoldReason): só limpa o DNS, que não corta nada, e
     # diz por que o resto ficou de fora. Devolve o WinForge.Result da etapa.
     param (
-        [string]$Title = (Get-WinForgeText 'Reparar rede e DNS'),
+        [string]$Title = (Get-WinForgeText 'Reparar a rede'),
         [string]$Reason
     )
 
@@ -1050,7 +1071,7 @@ function Invoke-WinForgeNetworkRepair {
         [switch]$Force
     )
 
-    $title = (Get-WinForgeText 'Reparar rede e DNS')
+    $title = (Get-WinForgeText 'Reparar a rede')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
 
@@ -1121,7 +1142,7 @@ function Invoke-WinForgeNetworkRepair {
         $evidence = $(if ($windowsInternet -eq $true) { (Get-WinForgeText 'o Windows informa acesso à internet') } else { (Get-WinForgeText 'os nomes de sites são resolvidos') })
         # Os servidores de teste não responderam direto: comum em redes com proxy ou firewall.
         Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'A rede funciona ({0}, comum em redes com proxy); o reparo não foi necessário.' "$evidence")
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Se a internet estiver com problema, use Rede > Reparar rede e DNS.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Se a internet estiver com problema, use Rede > Reparar a rede.')
 
         $early = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'a rede funciona ({0})' "$evidence") -Title $title
         if ($PassThru) { $early }
@@ -1174,12 +1195,12 @@ function Invoke-WinForgeNetworkRepair {
     $commandIds = @($repairCommands | ForEach-Object { [string]$_.Id })
 
     if ($commandIds -contains "renew") {
-        Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Pede um endereço novo ao roteador.')
+        Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'Pede um endereço novo ao roteador.')
     }
 
-    Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Apaga a memória de endereços de sites (DNS).')
+    Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'Apaga a memória de endereços de sites (DNS).')
     $resets = $(if ($commandIds -contains "ipreset") { (Get-WinForgeText 'Winsock e TCP/IP') } else { "Winsock" })
-    Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Refaz as configurações de rede do Windows ({0}); pede reiniciar.' "$resets")
+    Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'Refaz as configurações de rede do Windows ({0}); pede reiniciar.' "$resets")
 
     foreach ($command in $repairCommands) {
         Write-WinForgeCommand -Command "$($command.FilePath -replace '\.exe$', '') $($command.Arguments -join ' ')"
@@ -1210,7 +1231,7 @@ function Invoke-WinForgeNetworkRepair {
         if ($unread.Count -gt 0) { $where += (Get-WinForgeText 'DNS que não pôde ser lido em {0}' "$(Join-WinForgeList -Items $unread)") }
         # A frase começa pelo nome do que foi achado: em inglês ele vem em minúscula ("static DNS on Wi-Fi").
         $whereText = $where -join '; '
-        $whereText = $whereText.Substring(0, 1).ToUpper() + $whereText.Substring(1)
+        $whereText = $whereText.Substring(0, 1).ToUpperInvariant() + $whereText.Substring(1)
         Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText '{0}: redefinir TCP/IP foi removido para não apagar esses servidores DNS.' "$whereText")
     }
 
@@ -1218,18 +1239,18 @@ function Invoke-WinForgeNetworkRepair {
     # pergunta.
     if (-not $Embedded) {
         if (Test-WinForgeRemoteSession) {
-            Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Este PC está sendo usado pela Área de Trabalho Remota: o reparo derruba a conexão, e o acesso remoto pode não voltar sozinho.')
+            Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'Este PC está sendo usado pela Área de Trabalho Remota: o reparo derruba a conexão, e o acesso remoto pode não voltar sozinho.')
         }
         elseif (-not [string]::IsNullOrWhiteSpace((Get-WinForgeNetworkHoldReason))) {
-            Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Há uma VPN ligada: o reparo pode desconectá-la.')
+            Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'Há uma VPN ligada: o reparo pode desconectá-la.')
         }
     }
 
-    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A conexão pode cair por alguns instantes. O reset do Winsock pode afetar VPN e alguns antivírus.')
+    Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'A conexão pode cair por alguns instantes. O reparo pode afetar a VPN e alguns antivírus.')
 
     # Com a internet funcionando, só a tela do reparo chega aqui (dentro de um fluxo, ele parou antes): a pergunta vem a seguir.
     if ($connectivity.Ok) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'A internet parece funcionar normalmente: só continue se tiver um problema de rede.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'A internet parece funcionar normalmente: só continue se tiver um problema de rede.')
     }
     elseif ($false -eq (Test-WinForgeNetworkConnected)) {
         # Sem nenhuma rede, o problema é o Wi-Fi desligado, o cabo solto ou o modo avião, e nenhum comando do reparo liga isso.
@@ -1274,14 +1295,25 @@ function Invoke-WinForgeNetworkRepair {
 
         try {
             foreach ($command in $repairCommands) {
-                $step = Invoke-WinForgeNetworkCommand -Title $command.Title -FilePath $command.FilePath -Arguments $command.Arguments
-                $steps += $step
+                # Os que refazem a pilha de rede são rápidos e mudam o Windows: o Parar espera o resultado. Renovar o IP pode
+                # esperar o roteador, e para na hora.
+                if ($command.NeedsRestart) { Suspend-WinForgeStop }
+
+                try {
+                    $step = Invoke-WinForgeNetworkCommand -Title $command.Title -FilePath $command.FilePath -Arguments $command.Arguments
+                    $steps += $step
+                }
+                finally {
+                    if ($command.NeedsRestart) { Resume-WinForgeStop }
+                }
 
                 # Só os resets de Winsock e TCP/IP pedem reinício, e só se tiverem funcionado.
                 if ($command.NeedsRestart -and $step.Kind -ne "Failed") {
                     $needsRestart = $true
                 }
             }
+
+            Suspend-WinForgeStop
         }
         finally {
             Write-Progress -Activity (Get-WinForgeText 'Reparando a rede') -Completed
@@ -1291,6 +1323,7 @@ function Invoke-WinForgeNetworkRepair {
             # rodou.
             $ran = @($steps | Where-Object { $_.Kind -ne "Failed" } | ForEach-Object { [string]$_.Etapa })
             if ($ran.Count -gt 0) { [void](Add-WinForgeChange -Action $title -Text (Join-WinForgeList -Items $ran)) }
+            Resume-WinForgeStop
         }
 
         $failedSteps = @($steps | Where-Object { $_.Kind -eq "Failed" })
@@ -1346,8 +1379,8 @@ function Invoke-WinForgeNetworkRepair {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinicie o PC para o reparo terminar de valer.')
             }
             elseif ($needsRestart) {
-                # O Winsock e o TCP/IP refeitos só terminam de valer depois de reiniciar, como a Microsoft indica: a tela oferece
-                # ali mesmo (Depois como padrão), como o Corrigir o Windows Update.
+                # O Winsock e o TCP/IP refeitos só terminam de valer depois de reiniciar, como a Microsoft indica: a tela
+                # oferece ali mesmo (Depois como padrão), como o Corrigir o Windows Update.
                 Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Reiniciar agora termina o reparo da rede.') `
                     -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge após o reparo de rede.') `
                     -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. O reparo termina de valer quando você reiniciar.') `
@@ -1492,7 +1525,7 @@ function Measure-WinForgeDownload {
         $stream = $streamTask.Result
 
         # O relógio só corre a partir daqui: o tempo de resolver o nome, abrir a conexão e negociar o TLS não é velocidade da
-        # internet, e numa conexão rápida (25 MB em um segundo) ele sozinho derrubava o resultado em um quinto ou mais.
+        # internet, e numa conexão rápida (25 MB em um segundo) ele sozinho derrubaria o resultado em um quinto ou mais.
         $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
         # Blocos de até 256 KB: numa internet rápida, menos voltas no laço, que no PowerShell custam tempo.
         $buffer = New-Object byte[] 262144
@@ -1551,7 +1584,7 @@ function Measure-WinForgeUpload {
 
     try {
         # A conexão abre antes do relógio, como no download: resolver o nome, abrir a conexão e negociar o TLS não é
-        # velocidade de envio, e numa internet rápida esse tempo, todo no primeiro envio, derrubava o resultado. Um pedido
+        # velocidade de envio, e numa internet rápida esse tempo, todo no primeiro envio, derrubaria o resultado. Um pedido
         # vazio ao mesmo servidor deixa a conexão aberta para os envios. Se ele falhar, os envios tentam do mesmo jeito
         # (e dizem o erro deles).
         try {
@@ -1666,16 +1699,16 @@ function Test-WinForgeInternetSpeed {
     }
 
     # Uma medida aproximada: não substitui o teste da operadora, mas mostra gargalos claros.
-    Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Mede a latência e a velocidade até o servidor da Cloudflare mais próximo.')
+    Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Mede a latência e a velocidade até o servidor da Cloudflare mais próximo.')
 
     # Numa conexão limitada (celular roteado, chip, rede marcada como limitada), os 35 MB saem da franquia: o padrão vira Não.
     $metered = Test-WinForgeMeteredConnection
 
     if ($metered) {
-        Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 35 MB da sua franquia.')
+        Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 35 MB da sua franquia.')
     }
     else {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O teste usa até cerca de 35 MB de dados. Evite em conexões com franquia (4G/5G).')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O teste usa até cerca de 35 MB de dados. Evite em conexões com franquia (4G/5G).')
     }
 
     Write-Host ""
@@ -1707,7 +1740,7 @@ function Test-WinForgeInternetSpeed {
             }
             catch {
                 $downloadProblem = Get-WinForgeSpeedProblem -Exception $_.Exception
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O download falhou: {0}' "$downloadProblem")
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O download falhou: {0}.' "$downloadProblem")
             }
 
             Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'upload (até 8 s)') -PercentComplete 60
@@ -1717,7 +1750,7 @@ function Test-WinForgeInternetSpeed {
             }
             catch {
                 $uploadProblem = Get-WinForgeSpeedProblem -Exception $_.Exception
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O upload falhou: {0}' "$uploadProblem")
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O upload falhou: {0}.' "$uploadProblem")
             }
         }
         finally {
@@ -1800,9 +1833,9 @@ function Test-WinForgeInternetSpeed {
     }
     catch {
         Write-Host ""
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O teste de velocidade falhou: {0}' "$(Get-WinForgeSpeedProblem -Exception $_.Exception)")
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Verifique a conexão, o DNS, o firewall, a VPN ou um bloqueio do endereço de teste.')
         $problem = Get-WinForgeSpeedProblem -Exception $_.Exception
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O teste de velocidade falhou: {0}.' "$problem")
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Verifique a conexão, o DNS, o firewall, a VPN ou um bloqueio do endereço de teste.')
         $final = Set-WinForgeSpeedFailureView -Result (New-WinForgeResult -Kind Failed -Detail $problem) -Problem $problem
     }
 
@@ -1825,7 +1858,7 @@ function Set-WinForgeSpeedFailureView {
         return (Set-WinForgeResultView -Result $Result -Headline $headline -Note (Get-WinForgeText 'Verifique a conexão, o DNS, o firewall, a VPN ou um bloqueio do endereço de teste.'))
     }
 
-    $note = "$($reason.Substring(0, 1).ToUpper())$($reason.Substring(1))."
+    $note = "$($reason.Substring(0, 1).ToUpperInvariant())$($reason.Substring(1))."
 
     if ($Problem -eq $script:WinForgeProxyAuthProblem) {
         return (Set-WinForgeResultView -Result $Result -Headline $headline -Note $note)
@@ -1842,8 +1875,9 @@ function Set-WinForgeSpeedFailureView {
 function ConvertFrom-WinForgeWlanInterfaces {
     <#
     As interfaces Wi-Fi conectadas na saída de "netsh wlan show interfaces", em inglês, português ou espanhol. Cada linha
-    é "Campo : valor" e uma interface começa no campo Name (Nome, Nombre); o SSID só aparece quando ela está conectada. Os acentos
-    podem chegar trocados (página de código do console): por isso "r.{1,3}dio" e os campos comparados pelo começo.
+    é "Campo : valor" e uma interface começa no campo Name (Nome, Nombre); o SSID só aparece quando ela está conectada.
+    Os acentos podem chegar trocados (página de código do console): por isso "r.{1,3}dio" e os campos comparados pelo
+    começo.
     #>
     param ([string[]]$Lines = @())
 
@@ -1969,21 +2003,21 @@ function Show-WinForgeNetworkInfo {
             $name = [string]$adapter.Name
             Write-WinForgeSection -Title $name
 
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Adaptador') -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "InterfaceDescription" -Default "")) -LabelWidth 18
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Adaptador') -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "InterfaceDescription" -Default "")) -LabelWidth 20
             # O Windows escreve "866.7 Mbps"; no WinForge, a vírgula decimal ("866,7 Mbps").
             $linkSpeed = ([string](Get-WinForgeJsonValue -Object $adapter -Name "LinkSpeed" -Default "")) -replace '^([0-9]+)\.([0-9]+)(?= )', '$1,$2'
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Velocidade do link') -Value $linkSpeed -LabelWidth 18
-            Write-WinForgeKeyValue -Label "MAC" -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "MacAddress" -Default "")) -LabelWidth 18
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Velocidade do link') -Value $linkSpeed -LabelWidth 20
+            Write-WinForgeKeyValue -Label "MAC" -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "MacAddress" -Default "")) -LabelWidth 20
 
             $wifi = @($wifiList | Where-Object { $_.Name -eq $name }) | Select-Object -First 1
             $weak = $false
 
             if ($null -ne $wifi) {
                 $weak = $null -ne $wifi.Signal -and $wifi.Signal -lt 40
-                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Rede Wi-Fi') -Value $wifi.Ssid -LabelWidth 18
-                if ($null -ne $wifi.Signal) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Sinal') -Value "$($wifi.Signal)%" -LabelWidth 18 -Level $(if ($weak) { "Warn" } else { "Normal" }) }
+                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Rede Wi-Fi') -Value $wifi.Ssid -LabelWidth 20
+                if ($null -ne $wifi.Signal) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Sinal') -Value "$($wifi.Signal)%" -LabelWidth 20 -Level $(if ($weak) { "Warn" } else { "Normal" }) }
                 $link = Get-WinForgeWifiLinkText -Wifi $wifi
-                if ($link) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Conexão Wi-Fi') -Value $link -LabelWidth 18 }
+                if ($link) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Conexão Wi-Fi') -Value (ConvertTo-WinForgeHeadline -Text $link) -LabelWidth 20 }
             }
 
             $netProfile = @($profiles | Where-Object { [string](Get-WinForgeJsonValue -Object $_ -Name "InterfaceAlias" -Default "") -eq $name }) | Select-Object -First 1
@@ -1991,7 +2025,7 @@ function Show-WinForgeNetworkInfo {
             # Privada (o PC aparece para os outros da rede) ou pública (fica oculto): o que o Windows decidiu ao conectar.
             if ($null -ne $netProfile) {
                 $category = Get-WinForgeNetworkCategoryText -Category ([string](Get-WinForgeJsonValue -Object $netProfile -Name "NetworkCategory" -Default ""))
-                if ($category) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tipo de rede') -Value $category -LabelWidth 18 }
+                if ($category) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tipo de rede') -Value $category -LabelWidth 20 }
             }
 
             $config = @($ipConfigurations | Where-Object { [string]$_.InterfaceAlias -eq $name }) | Select-Object -First 1
@@ -2001,7 +2035,7 @@ function Show-WinForgeNetworkInfo {
                 Write-WinForgeNetworkConfig -Config $config
             }
             else {
-                Write-WinForgeKeyValue -Label "IP" -Value $(if ($ipUnreadable) { (Get-WinForgeText 'não foi possível ler') } else { (Get-WinForgeText 'nenhum endereço') }) -LabelWidth 18
+                Write-WinForgeKeyValue -Label "IP" -Value $(if ($ipUnreadable) { (Get-WinForgeText 'Não foi possível ler') } else { (Get-WinForgeText 'Nenhum endereço') }) -LabelWidth 20
             }
 
             if ($weak) {
@@ -2026,7 +2060,7 @@ function Show-WinForgeNetworkInfo {
         Write-WinForgeSection -Title (Get-WinForgeText 'Internet')
 
         $proxy = Get-WinForgeProxySettings
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Proxy') -Value $(if ($proxy.Text) { $proxy.Text } else { (Get-WinForgeText 'nenhum') }) -LabelWidth 18
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Proxy') -Value $(if ($proxy.Text) { $proxy.Text } else { (Get-WinForgeText 'Nenhum') }) -LabelWidth 20
 
         if ($activeAdapters.Count -eq 0) {
             # Sem adaptador ativo a consulta só esperaria o tempo limite.
@@ -2039,7 +2073,7 @@ function Show-WinForgeNetworkInfo {
 
                 # Rede com página de login (Wi-Fi de hotel ou de aeroporto) responde com HTML em vez do endereço.
                 if (Test-WinForgeIpAddressText -Text $publicIp) {
-                    Write-WinForgeKeyValue -Label (Get-WinForgeText 'IP público') -Value (Get-WinForgeText '{0} (consultado em api.ipify.org)' "$publicIp") -LabelWidth 18
+                    Write-WinForgeKeyValue -Label (Get-WinForgeText 'IP público') -Value (Get-WinForgeText '{0} (consultado em api.ipify.org)' "$publicIp") -LabelWidth 20
                 }
                 else {
                     Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A consulta do IP público devolveu algo que não é um endereço IP (comum em Wi-Fi com página de login, como o de hotel).')
@@ -2075,9 +2109,9 @@ function Write-WinForgeNetworkConfig {
     $ipv6 = @(Get-WinForgeJsonValue -Object $Config -Name "IPv6Address" -Default @()) | ForEach-Object { $_.IPAddress }
     $gateway = @(Get-WinForgeJsonValue -Object $Config -Name "IPv4DefaultGateway" -Default @()) | ForEach-Object { $_.NextHop }
 
-    if (@($ipv4).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'IPv4') -Value (@($ipv4) -join ", ") -LabelWidth 18 }
-    if (@($ipv6).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'IPv6') -Value (@($ipv6) -join ", ") -LabelWidth 18 }
-    if (@($gateway).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Gateway') -Value (@($gateway) -join ", ") -LabelWidth 18 }
+    if (@($ipv4).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'IPv4') -Value (@($ipv4) -join ", ") -LabelWidth 20 }
+    if (@($ipv6).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'IPv6') -Value (@($ipv6) -join ", ") -LabelWidth 20 }
+    if (@($gateway).Count -gt 0) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Gateway') -Value (@($gateway) -join ", ") -LabelWidth 20 }
 
     $index = Get-WinForgeJsonValue -Object $Config -Name "InterfaceIndex" -Default $null
     if ($null -eq $index) { return }
@@ -2097,7 +2131,7 @@ function Write-WinForgeNetworkConfig {
         if ($servers.Count -eq 0) { continue }
 
         $provider = Get-WinForgeDnsProviderName -Servers $servers
-        Write-WinForgeKeyValue -Label $family.Label -Value $(if ($provider) { "$($servers -join ', ') ($provider)" } else { $servers -join ", " }) -LabelWidth 18
+        Write-WinForgeKeyValue -Label $family.Label -Value $(if ($provider) { "$($servers -join ', ') ($provider)" } else { $servers -join ", " }) -LabelWidth 20
     }
 }
 

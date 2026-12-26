@@ -13,13 +13,11 @@ function Read-WinForgeMenuKey {
         [Parameter(Mandatory)]
         [object[]]$Options,
 
-        [switch]$ShowMenu,
-
         [string]$Hint = (Get-WinForgeText 'Digite o número e tecle Enter. 0 volta.')
     )
 
     try {
-        return (Read-WinForgeChoice -Message $Hint -Options $Options -ShowMenu:$ShowMenu)
+        return (Read-WinForgeChoice -Message $Hint -Options $Options)
     }
     catch {
         return $null
@@ -68,6 +66,7 @@ function Show-WinForgePageMenu {
         $options = @()
         $position = 0
         $group = $null
+        $labelWidth = Get-WinForgeMenuLabelWidth -Items @($Page.Items | ForEach-Object { @{ Label = $_.Label; Recommended = $_.Accent; Description = $_.Description } })
 
         # As seções da página ("Liberar espaço", "Ferramentas do Windows") separam os itens, como na janela; a numeração
         # segue direto de uma seção para a outra.
@@ -80,7 +79,7 @@ function Show-WinForgePageMenu {
                 $group = [string]$item.Group
             }
 
-            Write-WinForgeMenuItem -Key ([string]$position) -Label $item.Label -Description $item.Description -Accent:$item.Accent -Recommended:$item.Accent
+            Write-WinForgeMenuItem -Key ([string]$position) -Label $item.Label -Description $item.Description -Accent:$item.Accent -Recommended:$item.Accent -LabelWidth $labelWidth
             $options += @{ Key = [string]$position; Label = $item.Label; Description = $item.Description; Accent = $item.Accent }
         }
 
@@ -151,7 +150,8 @@ function Show-WinForgeTweaksMenu {
 
         foreach ($tweak in $overview) {
             if ($tweak.Category -ne $lastCategory) {
-                Write-WinForgeSection -Title $tweak.Category
+                Write-Host ""
+                Write-Host "  $($tweak.Category)" -ForegroundColor DarkCyan
                 $lastCategory = $tweak.Category
             }
 
@@ -196,8 +196,10 @@ function Show-WinForgeTweaksMenu {
                 Write-Host ((" " * $indent) + $lines[$i]) -ForegroundColor Gray -NoNewline
             }
 
-            if (-not [string]::IsNullOrWhiteSpace($tweak.LaptopNote)) {
-                $note = (Get-WinForgeText '  (aviso para notebook ao escolher)')
+            $byPolicy = [bool](Get-WinForgeJsonValue -Object $tweak -Name "ByPolicy" -Default $false)
+
+            if ($byPolicy -or -not [string]::IsNullOrWhiteSpace($tweak.LaptopNote)) {
+                $note = $(if ($byPolicy) { (Get-WinForgeText '  (decidido por uma política deste PC)') } else { (Get-WinForgeText '  (aviso para notebook ao escolher)') })
 
                 if ($width -gt 0 -and ($indent + ([string]$lines[-1]).Length + $note.Length) -gt $width) {
                     Write-Host ""
@@ -212,9 +214,12 @@ function Show-WinForgeTweaksMenu {
         }
 
         Write-Host ""
+        $actions = @($page.Items | Where-Object { $letters.Contains([string]$_.Id) })
+        $labelWidth = Get-WinForgeMenuLabelWidth -Items @($actions | ForEach-Object { @{ Label = $_.Label; Description = $_.Description } })
+
         foreach ($id in $letters.Keys) {
-            $item = $page.Items | Where-Object { $_.Id -eq $id } | Select-Object -First 1
-            Write-WinForgeMenuItem -Key $letters[$id] -Label $item.Label -Description $item.Description -Accent:$item.Accent
+            $item = $actions | Where-Object { $_.Id -eq $id } | Select-Object -First 1
+            Write-WinForgeMenuItem -Key $letters[$id] -Label $item.Label -Description $item.Description -Accent:$item.Accent -LabelWidth $labelWidth
             $options += @{ Key = $letters[$id]; Label = $item.Label }
         }
 
@@ -254,21 +259,24 @@ function Show-WinForgeMainMenu {
     while ($true) {
         Show-WinForgeHeader "WinForge"
 
-        $pages = @(Get-WinForgeNavigation)
+        # As páginas nos grupos e na ordem da barra lateral da janela (Get-WinForgeNavOrder), e no fim a do rodapé dela (Sobre
+        # o WinForge), separada das outras.
+        $all = @(Get-WinForgeNavigation)
+        $order = @(Get-WinForgeNavOrder -Pages @($all | Where-Object { [string]$_.Placement -ne "Footer" } | ForEach-Object { [string]$_.Id }))
+        $order += @($all | Where-Object { [string]$_.Placement -eq "Footer" } | ForEach-Object { [PSCustomObject]@{ Id = [string]$_.Id; Heading = "" } })
+        $pages = @(foreach ($entry in $order) { $all | Where-Object { [string]$_.Id -eq $entry.Id } | Select-Object -First 1 })
         $options = @()
         $position = 0
-        $footer = $false
+        $labelWidth = Get-WinForgeMenuLabelWidth -Items @($pages | ForEach-Object { @{ Label = $_.Title; Recommended = ($_ -eq $pages[0]); Description = $_.Summary } })
 
         foreach ($page in $pages) {
+            $heading = [string]$order[$position].Heading
             $position++
 
-            # A página do rodapé da barra lateral (Sobre o WinForge) fica separada das outras, como na janela.
-            if ([string]$page.Placement -eq "Footer" -and -not $footer) {
-                Write-Host ""
-                $footer = $true
-            }
+            if ($position -gt 1 -and ($heading -or [string]$page.Placement -eq "Footer")) { Write-Host "" }
+            if ($heading) { Write-Host "  $heading" -ForegroundColor DarkCyan }
 
-            Write-WinForgeMenuItem -Key ([string]$position) -Label $page.Title -Description $page.Summary -Accent:($position -eq 1) -Recommended:($position -eq 1)
+            Write-WinForgeMenuItem -Key ([string]$position) -Label $page.Title -Description $page.Summary -Accent:($position -eq 1) -Recommended:($position -eq 1) -LabelWidth $labelWidth
             $options += @{ Key = [string]$position; Label = $page.Title; Description = $page.Summary; Accent = ($position -eq 1) }
         }
 

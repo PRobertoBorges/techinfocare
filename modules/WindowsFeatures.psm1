@@ -58,7 +58,7 @@ function Get-WinForgeFeatureStates {
 
         foreach ($line in @($run.Output)) {
             $text = [string]$line
-            $cut = $text.LastIndexOf("|")
+            $cut = $text.LastIndexOf([char]"|")
 
             if ($cut -gt 0) { $states[$text.Substring(0, $cut)] = $text.Substring($cut + 1) }
         }
@@ -207,7 +207,7 @@ function Set-WinForgeWindowsFeatures {
         $states = $read.States
 
         if ($null -eq $states) {
-            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler os recursos do Windows neste PC.')
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler os recursos do Windows.')
 
             # Sem resposta no prazo, o comum é o Windows ocupado com uma atualização: a tela diz o motivo e o que fazer.
             if ($read.TimedOut) {
@@ -236,7 +236,7 @@ function Set-WinForgeWindowsFeatures {
         Write-WinForgeSection -Title (Get-WinForgeText 'Situação atual')
 
         foreach ($choice in $choices) {
-            Write-WinForgeKeyValue -Label $choice.Label -Value $(if ($choice.Enabled) { (Get-WinForgeText 'Ligado') } else { (Get-WinForgeText 'Desligado') }) -LabelWidth 38
+            Write-WinForgeKeyValue -Passing -Label $choice.Label -Value $(if ($choice.Enabled) { (Get-WinForgeText 'Ligado') } else { (Get-WinForgeText 'Desligado') }) -LabelWidth 38
         }
 
         foreach ($label in $pending) {
@@ -334,18 +334,33 @@ function Set-WinForgeWindowsFeatures {
 
                 Write-Progress -Activity (Get-WinForgeText 'Alterando recursos do Windows') -Status (Get-WinForgeText '{0} de {1}: {2} {3}' "$position" "$($changes.Count)" "$doing" "$($change.Label)") -PercentComplete ([int](($position - 1) * 100 / $changes.Count))
 
+                $applied = $null
+                $noted = $false
+                $entry = @{ Action = (Get-WinForgeText 'Recurso do Windows'); Text = "$($change.Label) $done"; Undo = @{ Kind = "feature"; Name = [string]$change.Name; Action = $(if ($change.Action -eq "Enable") { "Disable" } else { "Enable" }) } }
+
                 try {
                     $applied = Set-WinForgeOptionalFeature -Name $change.Name -Action $change.Action
                     $restart = $restart -or $applied.RestartNeeded
                     $result = New-WinForgeResult -Kind Ok -Detail $done -Data @{ RebootRequired = [bool]$applied.RestartNeeded }
                     Write-WinForgeStatus -Type Success -Message $(if ($applied.RestartNeeded) { (Get-WinForgeText '{0}: {1}; termina ao reiniciar o PC.' "$($change.Label)" "$done") } else { "$($change.Label): $done." })
-                    $opposite = $(if ($change.Action -eq "Enable") { "Disable" } else { "Enable" })
-                    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Recurso do Windows') -Text "$($change.Label) $done" -Undo @{ Kind = "feature"; Name = [string]$change.Name; Action = $opposite })
+                    Suspend-WinForgeStop
+
+                    try {
+                        [void](Add-WinForgeChange @entry)
+                        $noted = $true
+                    }
+                    finally {
+                        Resume-WinForgeStop
+                    }
                 }
                 catch {
                     $reason = Get-WinForgeFeatureErrorText -Message $_.Exception.Message -HResult $_.Exception.HResult
                     Write-WinForgeStatus -Type Error -Message "$($change.Label): $reason."
                     $result = New-WinForgeResult -Kind Failed -Detail $reason
+                }
+                finally {
+                    # Um Parar logo depois de o Windows terminar a mudança.
+                    if ($null -ne $applied -and -not $noted) { [void](Add-WinForgeChange @entry) }
                 }
 
                 $result.Etapa = $change.Label
@@ -416,8 +431,8 @@ function Set-WinForgeWindowsFeatures {
     }
     catch {
         # Um ponto só, o da frase, como nas outras telas.
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível alterar os recursos: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível alterar os recursos: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

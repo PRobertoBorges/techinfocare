@@ -13,6 +13,7 @@ using System.Globalization;
 using System.IO;
 using System.Management.Automation;
 using System.Management.Automation.Host;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 using System.Threading;
@@ -30,6 +31,139 @@ namespace WinForge
             string value;
             if (text != null && Table.TryGetValue(text, out value) && !string.IsNullOrEmpty(value)) { return value; }
             return text;
+        }
+    }
+
+    // Um processo do Windows, com os nomes do Win32_Process; CreationDate fica vazio quando o Windows não deixa ler.
+    public class WindowsProcess
+    {
+        public int ProcessId;
+        public int ParentProcessId;
+        public string Name;
+        public DateTime? CreationDate;
+    }
+
+    // O que a janela lê do Windows sem sair do fio dela (a memória e o tempo ligado da página Desempenho, os processos no
+    // Parar), direto dele e não pelo WMI: com o WMI travado, a janela ficaria parada por segundos.
+    public static class WindowsReading
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MemoryStatus
+        {
+            public uint Length;
+            public uint Load;
+            public ulong TotalPhysical;
+            public ulong AvailablePhysical;
+            public ulong TotalPageFile;
+            public ulong AvailablePageFile;
+            public ulong TotalVirtual;
+            public ulong AvailableVirtual;
+            public ulong AvailableExtendedVirtual;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct ProcessEntry
+        {
+            public uint Size;
+            public uint Usage;
+            public uint ProcessId;
+            public IntPtr DefaultHeap;
+            public uint ModuleId;
+            public uint Threads;
+            public uint ParentProcessId;
+            public int BasePriority;
+            public uint Flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+            public string ExeFile;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
+
+        [DllImport("kernel32.dll")]
+        private static extern ulong GetTickCount64();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint processId);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool Process32FirstW(IntPtr snapshot, ref ProcessEntry entry);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool Process32NextW(IntPtr snapshot, ref ProcessEntry entry);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr OpenProcess(uint access, bool inherit, uint processId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        // A memória do PC, em bytes: a total e a disponível. Vazio sem leitura.
+        public static double[] GetMemory()
+        {
+            MemoryStatus status = new MemoryStatus();
+            status.Length = (uint)Marshal.SizeOf(typeof(MemoryStatus));
+            if (!GlobalMemoryStatusEx(ref status) || status.TotalPhysical == 0) { return new double[0]; }
+            return new double[] { status.TotalPhysical, status.AvailablePhysical };
+        }
+
+        // Há quantos milissegundos o Windows está ligado.
+        public static double GetUptime()
+        {
+            return GetTickCount64();
+        }
+
+        // Os processos em execução. Vazio sem leitura.
+        public static WindowsProcess[] GetProcesses()
+        {
+            List<WindowsProcess> rows = new List<WindowsProcess>();
+            IntPtr snapshot = CreateToolhelp32Snapshot(0x00000002, 0);
+            if (snapshot == new IntPtr(-1) || snapshot == IntPtr.Zero) { return rows.ToArray(); }
+
+            try
+            {
+                ProcessEntry entry = new ProcessEntry();
+                entry.Size = (uint)Marshal.SizeOf(typeof(ProcessEntry));
+                bool more = Process32FirstW(snapshot, ref entry);
+
+                while (more)
+                {
+                    WindowsProcess row = new WindowsProcess();
+                    row.ProcessId = (int)entry.ProcessId;
+                    row.ParentProcessId = (int)entry.ParentProcessId;
+                    row.Name = entry.ExeFile;
+                    row.CreationDate = GetStart(entry.ProcessId);
+                    rows.Add(row);
+                    more = Process32NextW(snapshot, ref entry);
+                }
+            }
+            finally
+            {
+                CloseHandle(snapshot);
+            }
+
+            return rows.ToArray();
+        }
+
+        private static DateTime? GetStart(uint processId)
+        {
+            // PROCESS_QUERY_LIMITED_INFORMATION: basta para a hora de início.
+            IntPtr process = OpenProcess(0x1000, false, processId);
+            if (process == IntPtr.Zero) { return null; }
+
+            try
+            {
+                long creation, exit, kernel, user;
+                if (!GetProcessTimes(process, out creation, out exit, out kernel, out user) || creation <= 0) { return null; }
+                return DateTime.FromFileTime(creation);
+            }
+            finally
+            {
+                CloseHandle(process);
+            }
         }
     }
 
@@ -70,7 +204,8 @@ namespace WinForge
         public string DefaultKey;
         public bool Secure;
         public bool NoSelectAll;
-        // Os botões de uma lista de marcação ("Desinstalar", "Pular"); vazios, a janela usa Confirmar e Cancelar.
+        // Os botões de uma lista de marcação ("Desinstalar", "Pular"); vazios, a janela usa Continuar e Cancelar.
+        // Numa pergunta de texto, ConfirmLabel é o botão ao lado da caixa ("Buscar"); vazio, Continuar.
         public string ConfirmLabel;
         public string CancelLabel;
         // Uma revisão (a lista vem com o estado de agora marcado): o botão conta as mudanças e desmarcar tudo é resposta.
@@ -405,6 +540,77 @@ namespace WinForge
         public void ResetStop()
         {
             stopping = false;
+
+            lock (stopLock)
+            {
+                stopHolds = 0;
+                stopAsked = false;
+                stopSent = false;
+            }
+        }
+
+        // ----- O Parar que espera -----
+        //
+        // Um Stop do PowerShell que chega com um finally já rodando corta o resto dele: a anotação no Histórico, os serviços
+        // que voltariam a ligar. Entre HoldStop e ReleaseStop (Suspend-WinForgeStop e Resume-WinForgeStop, no Core), a janela
+        // guarda o pedido e só manda parar quando o trecho termina. Tudo na mesma trava: o Stop nunca sai com um trecho aberto.
+        private readonly object stopLock = new object();
+        private int stopHolds;
+        private bool stopAsked;
+        private bool stopSent;
+        private DateTime stopSince;
+
+        // Há um Parar pedido, atendido ou esperando.
+        public bool StopAsked { get { lock (stopLock) { return stopAsked; } } }
+
+        // O Parar pedido ainda deve chegar à ação: a janela o manda em décimos de segundo, e ele leva outros até chegar.
+        public bool StopOnTheWay
+        {
+            get { lock (stopLock) { return stopAsked && (DateTime.UtcNow - stopSince).TotalSeconds < (stopSent ? 1 : 5); } }
+        }
+
+        // Abre um trecho que o Parar não corta. false: já há um Parar a caminho, e o trecho não foi aberto.
+        public bool HoldStop()
+        {
+            lock (stopLock)
+            {
+                if (stopSent || (stopAsked && stopHolds == 0)) { return false; }
+
+                stopHolds++;
+                return true;
+            }
+        }
+
+        // Fecha o trecho. true: há um Parar esperando por ele.
+        public bool ReleaseStop()
+        {
+            lock (stopLock)
+            {
+                if (stopHolds > 0) { stopHolds--; }
+                if (stopHolds > 0 || !stopAsked || stopSent) { return false; }
+
+                stopSince = DateTime.UtcNow;
+                return true;
+            }
+        }
+
+        // O Parar da janela: true quando pode ser mandado agora. Um trecho que não termina em limitSeconds não segura mais.
+        public bool AskStop(int limitSeconds)
+        {
+            lock (stopLock)
+            {
+                if (!stopAsked)
+                {
+                    stopAsked = true;
+                    stopSince = DateTime.UtcNow;
+                }
+
+                if (stopHolds > 0 && (DateTime.UtcNow - stopSince).TotalSeconds < limitSeconds) { return false; }
+
+                stopSent = true;
+                stopSince = DateTime.UtcNow;
+                return true;
+            }
         }
 
         public void CancelPending()
@@ -479,7 +685,7 @@ namespace WinForge
             return AskMulti(title, message, options, noSelectAll, null, null, false);
         }
 
-        // confirmLabel e cancelLabel: o que os botões dizem ("Desinstalar", "Pular"); nulos, Confirmar e Cancelar.
+        // confirmLabel e cancelLabel: o que os botões dizem ("Desinstalar", "Pular"); nulos, Continuar e Cancelar.
         // allowNone: uma revisão, em que desmarcar tudo também é uma resposta (a lista volta vazia, e não nula).
         public string[] AskMulti(string title, string message, GuiOption[] options, bool noSelectAll, string confirmLabel, string cancelLabel, bool allowNone)
         {
@@ -540,10 +746,22 @@ namespace WinForge
 
         private string AskLine(string label, bool secure)
         {
+            return AskLine(label, secure, null);
+        }
+
+        // confirmLabel: o que o botão ao lado da caixa diz ("Buscar"); nulo, Continuar.
+        public string AskText(string message, string confirmLabel)
+        {
+            return AskLine(message, false, confirmLabel);
+        }
+
+        private string AskLine(string label, bool secure, string confirmLabel)
+        {
             GuiPromptRequest request = new GuiPromptRequest();
             request.Kind = "line";
             request.Label = label;
             request.Secure = secure;
+            request.ConfirmLabel = confirmLabel;
             Ask(request);
 
             string shown = secure ? "********" : request.Answer;
@@ -770,6 +988,12 @@ try { Get-WinForgeOutcome } catch { }
 
 $script:WinForgeWindowLock = $null
 
+# Quanto o Parar (e o fechar) espera um trecho de Suspend-WinForgeStop, em segundos. Religar os serviços do Windows Update
+# pode levar mais de um minuto; passado disso, algo travou, e o Parar corta.
+$script:WinForgeStopWaitSeconds = 120
+
+function Get-WinForgeStopLimit { return $script:WinForgeStopWaitSeconds }
+
 
 function Get-WinForgeWindowLockName {
     # Por sessão do Windows e por conta: a janela de outro Administrador (outra pasta de dados) não segura esta.
@@ -848,7 +1072,8 @@ function Send-WinForgeWindowRequest {
 function Receive-WinForgeWindowRequest {
     <#
     O pedido que outra abertura deixou (e que é apagado ao ser lido), ou $null. Um pedido de mais de um minuto (de uma
-    janela que estava travada) é descartado: rodar uma ação tanto tempo depois do clique surpreenderia a pessoa. Root e
+    janela que estava travada) é descartado: rodar uma ação tanto tempo depois do clique surpreenderia a pessoa. O mesmo com
+    um sem data, ou com data no futuro (o relógio estava adiantado): ele valeria para sempre. Root e
     App: a pasta e a identidade de quem pediu ("" num pedido de uma versão anterior, que não os grava). O arquivo é
     gravado sem elevação, por qualquer programa da conta: Root só serve para ser mostrado, numa linha e com um limite.
     #>
@@ -876,7 +1101,10 @@ function Receive-WinForgeWindowRequest {
     $at = [datetime]::MinValue
     $atText = [string](Get-WinForgeJsonValue -Object $document -Name "At" -Default "")
 
-    if ([datetime]::TryParse($atText, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$at) -and ((Get-Date) - $at).TotalSeconds -gt 60) {
+    $dated = [datetime]::TryParse($atText, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$at)
+    $age = ([datetime]::UtcNow - $at.ToUniversalTime()).TotalSeconds
+
+    if (-not $dated -or $age -gt 60 -or $age -lt -5) {
         return [PSCustomObject]@{ Action = ""; Root = $root; App = $app }
     }
 
@@ -947,6 +1175,7 @@ function New-WinForgeGuiSession {
         StartedAt   = $null
         EndedAt     = $null
         StopAskedAt = $null
+        StopWaiting = $false
     }
 }
 
@@ -987,6 +1216,7 @@ function Start-WinForgeGuiCommand {
     $Session.StartedAt = Get-Date
     $Session.EndedAt = $null
     $Session.StopAskedAt = $null
+    $Session.StopWaiting = $false
     $Session.Async = $ps.BeginInvoke()
     $Session.Status = "Running"
 
@@ -994,24 +1224,39 @@ function Start-WinForgeGuiCommand {
 }
 
 
-function Get-WinForgeDescendantProcesses {
-    <#
-    Os processos que descendem deste WinForge (os filhos e os filhos deles: o DISM e o DismHost que ele abre, o winget e o
-    instalador do programa, o atualizador de um navegador), numa leitura só do Win32_Process. Fica de fora o conhost: o
-    console do próprio WinForge mora num deles, e ele termina sozinho com quem o usa. Fica de fora também o MpCmdRun: depois
-    do Parar, é ele que pede ao Windows Defender para cancelar a verificação (fechar a janela nessa hora não pode matar o
-    pedido e deixar a verificação rodando por horas). Um "filho" mais velho que o pai é
-    um número de processo reaproveitado, e não entra. Devolve as linhas do Win32_Process (ProcessId, Name, CreationDate).
-    #>
-    param ([int]$RootId = $PID)
+function Get-WinForgeProcessRow {
+    # Os processos do Windows (ProcessId, ParentProcessId, Name, CreationDate), direto dele: o Parar é atendido no fio da
+    # janela, e com o WMI travado (às vezes, o motivo de a pessoa parar) ela ficaria sem responder. Sem essa leitura, o
+    # Win32_Process; nenhum quando nem ele responde.
+    try {
+        $rows = [WinForge.WindowsReading]::GetProcesses()
+        if (@($rows).Count -gt 0) { return $rows }
+    }
+    catch {
+        Write-Verbose "Processos: $($_.Exception.Message)"
+    }
 
     try {
-        $all = @(Get-CimInstance -ClassName Win32_Process -OperationTimeoutSec 10 -ErrorAction Stop)
+        return @(Get-CimInstance -ClassName Win32_Process -OperationTimeoutSec 10 -ErrorAction Stop)
     }
     catch {
         return @()
     }
+}
 
+
+function Get-WinForgeDescendantProcesses {
+    <#
+    Os processos que descendem deste WinForge (os filhos e os filhos deles: o DISM e o DismHost que ele abre, o winget e o
+    instalador do programa, o atualizador de um navegador), numa leitura só (Get-WinForgeProcessRow). Fica de fora o conhost: o
+    console do próprio WinForge mora num deles, e ele termina sozinho com quem o usa. Fica de fora também o MpCmdRun: depois
+    do Parar, é ele que pede ao Windows Defender para cancelar a verificação (fechar a janela nessa hora não pode matar o
+    pedido e deixar a verificação rodando por horas). Um "filho" mais velho que o pai é
+    um número de processo reaproveitado, e não entra. Devolve ProcessId, Name e CreationDate de cada um.
+    #>
+    param ([int]$RootId = $PID)
+
+    $all = @(Get-WinForgeProcessRow)
     $byParent = @{}
     $started = @{}
 
@@ -1084,6 +1329,8 @@ function Stop-WinForgeChildTools {
 
 
 function Stop-WinForgeGuiCommand {
+    # O Parar da janela. No meio de um trecho que não pode ser cortado (Suspend-WinForgeStop: anotar o que mudou, religar o
+    # que foi desligado), o pedido fica guardado, e Read-WinForgeGuiUpdate o manda quando o trecho termina.
     param (
         [Parameter(Mandatory)]
         $Session
@@ -1093,13 +1340,21 @@ function Stop-WinForgeGuiCommand {
         return
     }
 
+    $Session.StopAskedAt = Get-Date
+
+    if (-not $Session.Host.GuiUI.AskStop($script:WinForgeStopWaitSeconds)) {
+        $Session.StopWaiting = $true
+        return
+    }
+
+    $Session.StopWaiting = $false
+
     # A árvore é lida antes de parar: o PowerShell encerra só a ferramenta que ele mesmo abriu (o DISM), e os filhos dela
     # (o DismHost, que faz o reparo de verdade; o instalador que o winget abriu) ficariam rodando sem ninguém ver.
     $tree = @(Get-WinForgeDescendantProcesses)
 
     $Session.Host.GuiUI.CancelPending()
     [void]$Session.Ps.BeginStop($null, $null)
-    $Session.StopAskedAt = Get-Date
 
     if ($tree.Count -gt 0) { [void](Stop-WinForgeChildTools -Processes $tree) }
 }
@@ -1120,7 +1375,10 @@ function Read-WinForgeGuiUpdate {
 
         # Um "Parar" que chega enquanto a ação ainda está começando (carregando os módulos) pode não pegar: enquanto ela
         # não para, o pedido é repetido a cada 2 segundos.
-        if ($null -ne $Session.StopAskedAt -and -not $Session.Async.IsCompleted -and ((Get-Date) - $Session.StopAskedAt).TotalSeconds -ge 2) {
+        if ($Session.StopWaiting -and -not $Session.Async.IsCompleted) {
+            Stop-WinForgeGuiCommand -Session $Session
+        }
+        elseif ($null -ne $Session.StopAskedAt -and -not $Session.Async.IsCompleted -and ((Get-Date) - $Session.StopAskedAt).TotalSeconds -ge 2) {
             $Session.Host.GuiUI.CancelPending()
             [void]$ps.BeginStop($null, $null)
             $Session.StopAskedAt = Get-Date
@@ -1244,6 +1502,9 @@ function Close-WinForgeGuiSession {
 
     try {
         if ($Session.Status -eq "Running") {
+            # O trecho que não pode ser cortado termina antes (Suspend-WinForgeStop): o Dispose abaixo o cortaria.
+            while (-not $Session.Host.GuiUI.AskStop($script:WinForgeStopWaitSeconds) -and -not $Session.Async.IsCompleted) { Start-Sleep -Milliseconds 30 }
+
             $Session.Host.GuiUI.CancelPending()
 
             if ($null -ne $Session.Ps) {
@@ -1336,7 +1597,7 @@ function Get-WinForgePromptPlan {
             $index = 0
 
             # Um destaque só por pergunta: a resposta padrão só ganha a cor quando a ação não destacou nenhuma outra (na
-            # pasta da revisão, "Limpar com o WinForge" em destaque e "Pular esta pasta" como padrão ficavam os dois).
+            # pasta da revisão, "Limpar com o WinForge" em destaque e "Pular esta pasta" como padrão ficariam os dois).
             $anyAccent = (@($Prompt.Options | Where-Object { [bool]$_.Accent }).Count -gt 0)
 
             foreach ($option in @($Prompt.Options)) {
@@ -1363,7 +1624,7 @@ function Get-WinForgePromptPlan {
         }
 
         "multi" {
-            # Os botões (Confirmar, Marcar todos...) são montados pela janela; aqui só vai a lista.
+            # Os botões (Continuar, Marcar todos...) são montados pela janela; aqui só vai a lista.
         }
 
         default {
@@ -1381,8 +1642,8 @@ function Get-WinForgePromptPlan {
             }
             else {
                 # Texto livre. As dicas de teclado do console saem do rótulo e viram o que são na janela: "(ENTER = 30)"
-                # é a resposta já escrita na caixa; "(ENTER cancela)" e "(vazio = voltar)" viram o botão de sair. Sem
-                # resposta padrão, a caixa vazia é desistir (Read-WinForgeText): o botão Cancelar manda isso.
+                # é a resposta já escrita na caixa; "(ENTER cancela)" e "(vazio = voltar)", nos três idiomas, viram o botão
+                # de sair. Sem resposta padrão, a caixa vazia é desistir (Read-WinForgeText): o botão Cancelar manda isso.
                 $showText = $true
                 $exitText = (Get-WinForgeText 'Cancelar')
 
@@ -1391,11 +1652,11 @@ function Get-WinForgePromptPlan {
                     $label = $label.Replace($Matches[0], "")
                     $exitText = ""
                 }
-                elseif ($label -match '(?i)\s*\(\s*vazio\s*=\s*voltar\s*\)') {
+                elseif ($label -match '(?i)\s*\(\s*(?:vazio|empty|vac[ií]o)\s*=\s*(?:voltar|back|volver)\s*\)') {
                     $label = $label.Replace($Matches[0], "")
                     $exitText = (Get-WinForgeText 'Voltar')
                 }
-                elseif ($label -match '(?i)\s*\(\s*ENTER\s+cancela\s*\)') {
+                elseif ($label -match '(?i)\s*\(\s*ENTER\s+cancel(?:a|s)\s*\)') {
                     $label = $label.Replace($Matches[0], "")
                 }
 
@@ -1563,7 +1824,11 @@ function Close-WinForgeGuiReader {
     )
 
     try {
-        if ($null -ne $Reader.Ps) { [void]$Reader.Ps.BeginStop($null, $null) }
+        if ($null -ne $Reader.Ps) {
+            Add-WinForgeStuckTask -Shell $Reader.Ps
+            [void]$Reader.Ps.BeginStop($null, $null)
+        }
+
         $Reader.Runspace.CloseAsync()
     }
     catch {
@@ -1608,7 +1873,10 @@ function Get-WinForgeRunView {
         [TimeSpan]$Elapsed = [TimeSpan]::Zero
     )
 
-    $clock = Format-WinForgeClock -Span $Elapsed
+    # Uma ação de menos de um segundo não diz a duração. Com a unidade ("1min 05s"), como no histórico: "01:05" podia ser uma
+    # hora e cinco.
+    $clock = $(if ($Elapsed.TotalSeconds -ge 1) { Format-WinForgeDuration -Span $Elapsed } else { "" })
+    $duration = $(if ($clock) { (Get-WinForgeText ' Duração: {0}.' "$clock") } else { "" })
     $kind = "Done"
     $title = ""
     $summary = ""
@@ -1638,6 +1906,8 @@ function Get-WinForgeRunView {
         Next        = ""
         NextLabel   = ""
         HideSummary = $false
+        Canceled    = $false
+        Interrupted = ($Status -ne "Completed")
     }
 
     if ($Status -eq "Stopped") {
@@ -1701,7 +1971,7 @@ function Get-WinForgeRunView {
 
         # O botão do próximo passo vale para um fim normal, com ou sem título próprio: dentro do bloco acima, o botão das
         # faixas sem título (o disco cheio, os dispositivos com problema, os eventos sérios, a Lixeira e o registro numa
-        # ressalva) nunca aparecia.
+        # ressalva) nunca apareceria.
         if ($kind -in @("Ok", "Warning", "Failed", "Skipped")) {
             $view.Next = [string](Get-WinForgeJsonValue -Object $Outcome -Name "Next" -Default "")
             $view.NextLabel = [string](Get-WinForgeJsonValue -Object $Outcome -Name "NextLabel" -Default "")
@@ -1712,9 +1982,16 @@ function Get-WinForgeRunView {
         }
     }
 
-    $view.BannerText = ($view.BannerText + (Get-WinForgeText ' Duração: {0}.' "$clock")).Trim()
-    $view.ResultText = (Get-WinForgeResultSentence -Status $Status -Outcome $Outcome -ShowBanner $view.ShowBanner) + (Get-WinForgeText ' Duração: {0}.' "$clock")
-    $view.ResultText = $view.ResultText.Trim()
+    $view.BannerText = ($view.BannerText + $duration).Trim()
+    $sentence = Get-WinForgeResultSentence -Status $Status -Outcome $Outcome -ShowBanner $view.ShowBanner
+
+    # A frase igual ao título ("Não foi possível ler os recursos do Windows") não diz nada a mais.
+    if ((ConvertTo-WinForgePlainSentence -Text $sentence) -eq (ConvertTo-WinForgePlainSentence -Text $view.BannerTitle)) { $sentence = "" }
+    $view.ResultText = ($sentence + $duration).Trim()
+
+    # Cancelada antes de começar, a ação não tem o que contar: "Cancelado" diz tudo.
+    $view.Canceled = ($Status -eq "Completed" -and $kind -eq "Skipped" -and (Test-WinForgeCanceledText -Text ([string]$Outcome.Detail)))
+    if ($view.Canceled -and -not $headline) { $view.ResultText = "" }
 
     return [PSCustomObject]$view
 }
@@ -1753,7 +2030,7 @@ function Get-WinForgeResultSentence {
 
     # Longa demais, a frase é cortada num espaço, e não no meio de uma palavra.
     if ($detail.Length -gt 220) {
-        $cut = $detail.LastIndexOf(" ", 216)
+        $cut = $detail.LastIndexOf([char]" ", 216)
         if ($cut -lt 120) { $cut = 217 }
         $detail = $detail.Substring(0, $cut).TrimEnd(",", ";", " ") + "..."
     }
@@ -1762,7 +2039,7 @@ function Get-WinForgeResultSentence {
 
     if ($detail.Length -gt 0) {
         $sentence = $detail.Substring(0, 1).ToUpperInvariant() + $detail.Substring(1)
-        if (-not $sentence.EndsWith("...")) { $sentence += "." }
+        if (-not $sentence.EndsWith("...", [StringComparison]::Ordinal)) { $sentence += "." }
     }
 
     if ($Status -eq "Failed") {
@@ -1795,10 +2072,11 @@ function Get-WinForgePromptLayout {
     menor), o resumo acima dela encolhe primeiro, até sumir se preciso.
     Medidas em pixels, com o cartão sem limite: ViewHeight (a tela de execução), PromptTop (o alto do cartão), Margin (a
     margem embaixo dele), DetailsHeight (o que os detalhes técnicos precisam), PromptHeight (o cartão inteiro), ListHeight
-    (a lista ou as opções; 0 sem elas) e SummaryHeight (o resumo; 0 escondido).
-    Devolve PromptMaxHeight, SummaryMaxHeight (-1 = deixe o resumo como está) e Cramped (nem a pergunta sem a lista cabe
-    até o fim da tela: a janela tira o que der de dentro do cartão). O cartão nunca passa do fim da tela: medidas erradas
-    (uma lista contada como vazia) deixavam o cartão do tamanho da lista, sem rolar.
+    (a lista ou as opções; 0 sem elas), SummaryHeight (o resumo; 0 escondido) e MinRows (as duas primeiras linhas da lista).
+    Devolve PromptMaxHeight, SummaryMaxHeight (-1 = deixe o resumo como está), Cramped (nem a pergunta sem a lista cabe
+    até o fim da tela), Tight (a lista ficaria com menos de MinRows à vista) e DetailsCut (os detalhes técnicos ficariam
+    cortados embaixo dela): com qualquer um, a janela tira algo do caminho (Update-GuiPromptFit). O cartão nunca passa do
+    fim da tela: medidas erradas (uma lista contada como vazia) deixariam o cartão do tamanho da lista, sem rolar.
     #>
     param (
         [double]$ViewHeight,
@@ -1809,6 +2087,7 @@ function Get-WinForgePromptLayout {
         [double]$ListHeight = 0,
         [double]$SummaryHeight = 0,
         [double]$MinList = 160,
+        [double]$MinRows = 0,
 
         # O mínimo dos detalhes técnicos abertos (o cabeçalho, com a saída espremida): a saída deles cede espaço antes do
         # resumo e da lista. Negativo (o padrão): os detalhes não cedem nada.
@@ -1841,7 +2120,12 @@ function Get-WinForgePromptLayout {
     $cramped = ($bottom -lt [Math]::Min($chrome, $PromptHeight))
     if ($bottom -gt 0 -and $prompt -gt $bottom) { $prompt = $bottom }
 
-    return [PSCustomObject]@{ PromptMaxHeight = $prompt; SummaryMaxHeight = $summary; Cramped = $cramped }
+    # Os detalhes técnicos não cabem inteiros embaixo do cartão.
+    $detailsCut = (($PromptTop - $cut + [Math]::Min($prompt, $PromptHeight) + $Margin + $DetailsHeight) -gt ($ViewHeight + 1))
+
+    $tight = (($prompt - $chrome + 1) -lt [Math]::Min($ListHeight, $MinRows))
+
+    return [PSCustomObject]@{ PromptMaxHeight = $prompt; SummaryMaxHeight = $summary; Cramped = $cramped; Tight = $tight; DetailsCut = $detailsCut }
 }
 
 
@@ -1858,7 +2142,7 @@ function Get-WinForgeOutputFileName {
     if ($clean.Length -gt 60) { $clean = $clean.Substring(0, 60).Trim() }
     if ([string]::IsNullOrEmpty($clean)) { $clean = "saida" }
 
-    return ("WinForge - {0} - {1}.txt" -f $clean, $When.ToString("yyyy-MM-dd HHmm"))
+    return ("WinForge - {0} - {1}.txt" -f $clean, $When.ToString("yyyy-MM-dd HHmm", [System.Globalization.CultureInfo]::InvariantCulture))
 }
 
 

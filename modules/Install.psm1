@@ -13,6 +13,9 @@ $script:WinForgeUninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\
 $script:WinForgePackageFolders = @("modules", "gui", "lang", "assets")
 $script:WinForgePackageRootFiles = @("WinForge*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt")
 $script:WinForgePublisher = "Guilherme Henn"
+# Fica na pasta do WinForge só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no
+# WinForge.Resume.ps1, no WinForge.Setup.ps1 e no começo dos scripts que abrem o WinForge, que rodam sem os módulos.
+$script:WinForgeSwapMarkerName = "WinForge.troca.json"
 # Quanto esperar o WinForge fechar antes de trocar os arquivos (segundos).
 $script:WinForgeUpdateWaitSeconds = 120
 # Um resultado de atualização mais velho que isto não é mostrado (a janela abriu muito depois, por outro caminho).
@@ -148,7 +151,7 @@ function Expand-WinForgeReleasePackage {
         foreach ($entry in $zip.Entries) {
             $name = ([string]$entry.FullName).Replace('\', '/')
 
-            if ($name.EndsWith("/") -or $name.Length -eq 0) { continue }
+            if ($name.EndsWith("/", [StringComparison]::Ordinal) -or $name.Length -eq 0) { continue }
 
             $relative = $name.Replace('/', [System.IO.Path]::DirectorySeparatorChar)
             $path = [System.IO.Path]::GetFullPath((Join-Path $base $relative))
@@ -181,8 +184,83 @@ function Expand-WinForgeReleasePackage {
 # A troca dos arquivos
 # ---------------------------------------------------------------------------
 
+function Sync-WinForgeFile {
+    # Manda o Windows gravar no disco, agora, o que ainda está na memória dele: sem isto, uma queda de energia logo depois de
+    # uma cópia deixa um arquivo com o tamanho certo e só zeros.
+    param ([Parameter(Mandatory)][string]$Path)
+
+    $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::Read)
+    try { $stream.Flush($true) } finally { $stream.Dispose() }
+}
+
+
+function Invoke-WinForgeFileStep {
+    <#
+    Faz um passo da troca dos arquivos (Step: copiar, apagar ou ler um deles) e, se o Windows recusa, tenta de novo: o
+    antivírus, o backup e o OneDrive seguram um arquivo por instantes. Clock soma só a espera, a da troca inteira, e desiste
+    em Seconds. Um disco cheio não melhora esperando. Desistindo por um arquivo em uso, o erro sai no idioma do WinForge,
+    com o nome dele (Name).
+    #>
+    param (
+        [Parameter(Mandatory)][scriptblock]$Step,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][System.Diagnostics.Stopwatch]$Clock,
+        [double]$Seconds = 10
+    )
+
+    try {
+        while ($true) {
+            try {
+                & $Step
+                return
+            }
+            catch {
+                # Os códigos do Windows: 32 e 33, em uso por outro programa; 39 e 112, disco cheio.
+                $code = $_.Exception.GetBaseException().HResult -band 0xFFFF
+
+                if ($code -in @(39, 112) -or $Clock.Elapsed.TotalSeconds -ge $Seconds) {
+                    if ($code -in @(32, 33)) { throw (Get-WinForgeText 'outro programa está usando o arquivo {0}' "$Name") }
+                    throw
+                }
+
+                Write-Verbose "Tentar de novo ($Name): $($_.Exception.Message)"
+                $Clock.Start()
+                Start-Sleep -Milliseconds 250
+            }
+        }
+    }
+    finally {
+        $Clock.Stop()
+    }
+}
+
+
+function Test-WinForgeSameFile {
+    # Se os dois arquivos têm o mesmo conteúdo. Um arquivo que outro programa segura, sem deixar ler, vale pelo tamanho e pela
+    # data: uma cópia guarda a data do original.
+    param ([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Other)
+
+    $one = New-Object System.IO.FileInfo($Path)
+    $two = New-Object System.IO.FileInfo($Other)
+
+    if (-not $one.Exists -or -not $two.Exists -or $one.Length -ne $two.Length) { return $false }
+
+    try {
+        return ((Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash -eq (Get-FileHash -LiteralPath $Other -Algorithm SHA256 -ErrorAction Stop).Hash)
+    }
+    catch {
+        Write-Verbose "Comparar $(Split-Path -Leaf $Path): $($_.Exception.Message)"
+        return ($one.LastWriteTimeUtc -eq $two.LastWriteTimeUtc)
+    }
+}
+
+
 function Copy-WinForgeFile {
-    # Copia um arquivo por cima de outro, criando a pasta; um arquivo somente leitura no destino não impede a troca.
+    <#
+    Copia um arquivo por cima de outro, criando a pasta; um arquivo somente leitura no destino não impede a troca. A cópia
+    é gravada ao lado, vai para o disco e só então toma o lugar do arquivo: se o PC desligar ou o disco encher no meio,
+    ele está inteiro, o de antes ou o novo. Onde o Windows não troca assim (alguns discos de rede), copia por cima.
+    #>
     param ([Parameter(Mandatory)][string]$From, [Parameter(Mandatory)][string]$To)
 
     $folder = Split-Path -Parent $To
@@ -190,7 +268,88 @@ function Copy-WinForgeFile {
 
     if ([System.IO.File]::Exists($To)) { [System.IO.File]::SetAttributes($To, [System.IO.FileAttributes]::Normal) }
 
-    [System.IO.File]::Copy($From, $To, $true)
+    $beside = "$To.novo"
+
+    try {
+        [System.IO.File]::Copy($From, $beside, $true)
+        [System.IO.File]::SetAttributes($beside, [System.IO.FileAttributes]::Normal)
+        try { Sync-WinForgeFile -Path $beside } catch { Write-Verbose "Gravar no disco: $($_.Exception.Message)" }
+
+        try {
+            if ([System.IO.File]::Exists($To)) { [System.IO.File]::Replace($beside, $To, [NullString]::Value) } else { [System.IO.File]::Move($beside, $To) }
+        }
+        catch {
+            Write-Verbose "Troca de $(Split-Path -Leaf $To): $($_.Exception.Message)"
+            [System.IO.File]::Copy($From, $To, $true)
+        }
+    }
+    finally {
+        try { [System.IO.File]::Delete($beside) } catch { Write-Verbose "Cópia ao lado: $($_.Exception.Message)" }
+    }
+}
+
+
+function Get-WinForgeSwapMarkerPath {
+    param ([Parameter(Mandatory)][string]$Root)
+
+    return (Join-Path $Root $script:WinForgeSwapMarkerName)
+}
+
+
+function Read-WinForgeSwapMarker {
+    # A troca de arquivos que começou nesta pasta e não terminou (o PC desligou no meio): Source, Backup, From e Agent, e o
+    # texto do arquivo (Text). $null quando não há, ou quando ele não se lê (a troca nem começou).
+    param ([Parameter(Mandatory)][string]$Root)
+
+    $path = Get-WinForgeSwapMarkerPath -Root $Root
+    if (-not [System.IO.File]::Exists($path)) { return $null }
+
+    try {
+        $text = [System.IO.File]::ReadAllText($path)
+        $swap = ($text -split "\r?\n")[0] | ConvertFrom-Json
+        if ([string]::IsNullOrWhiteSpace([string](Get-WinForgeJsonValue -Object $swap -Name "Source" -Default ""))) { return $null }
+
+        return [PSCustomObject]@{
+            Text   = $text
+            Source = [string]$swap.Source
+            Backup = [string](Get-WinForgeJsonValue -Object $swap -Name "Backup" -Default "")
+            From   = [string](Get-WinForgeJsonValue -Object $swap -Name "From" -Default "")
+            Agent  = [bool](Get-WinForgeJsonValue -Object $swap -Name "Agent" -Default $false)
+        }
+    }
+    catch {
+        Write-Verbose "Troca dos arquivos: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+
+function Write-WinForgeSwapMarker {
+    <#
+    Anota na pasta do WinForge que a troca dos arquivos vai começar, já gravado no disco, e devolve o arquivo aberto: quem
+    abre o WinForge enquanto isso sabe que ela está acontecendo (WinForge.Resume.ps1). Numa troca retomada, as tentativas
+    anotadas (as linhas depois da primeira) continuam.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Root,
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Backup,
+        [string]$From = "",
+        [bool]$Agent = $false,
+        $Pending = $null
+    )
+
+    $path = Get-WinForgeSwapMarkerPath -Root $Root
+    $line = ConvertTo-Json -Compress -InputObject ([ordered]@{ Source = $Source; Backup = $Backup; From = $From; Agent = $Agent })
+    $tries = $(if ($null -ne $Pending) { @(([string]$Pending.Text -split "\r?\n") | Select-Object -Skip 1 | Where-Object { $_ }) } else { @() })
+
+    # Gravado ao lado e trocado inteiro, como os outros arquivos: nunca fica pela metade.
+    $beside = "$path.tmp"
+    [System.IO.File]::WriteAllText($beside, "$((@($line) + $tries) -join "`r`n")`r`n", (New-Object System.Text.UTF8Encoding($false)))
+    Copy-WinForgeFile -From $beside -To $path
+    [System.IO.File]::Delete($beside)
+
+    return [System.IO.File]::Open($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
 }
 
 
@@ -198,14 +357,21 @@ function Install-WinForgeFiles {
     <#
     Troca os arquivos do WinForge da pasta Target pelos da pasta Source, como uma coisa só: primeiro guarda em
     BackupFolder uma cópia de cada arquivo do WinForge que está em Target; depois copia os novos, apaga os que a versão
-    nova não tem e confere cada um pelo SHA-256. Se qualquer passo falha, tudo volta ao que era (os arquivos novos saem,
-    os guardados voltam). Devolve Ok, Copied, Removed, Error, RolledBack e RollbackFailed (algum arquivo não voltou: a
-    cópia guardada continua em BackupFolder).
+    nova não tem e confere cada um pelo SHA-256. Um arquivo em uso por outro programa ganha alguns segundos
+    (Invoke-WinForgeFileStep). Se qualquer passo falha, tudo volta ao que era (os arquivos novos saem, os guardados voltam).
+    Devolve Ok, Copied, Removed, Error, RolledBack e RollbackFailed (algum arquivo não voltou: a cópia guardada continua em
+    BackupFolder; o que a troca não chegou a mudar conta como de volta).
+
+    Se o PC desliga no meio, o WinForge.troca.json fica na pasta (Write-WinForgeSwapMarker), e o WinForge, ao abrir, chama
+    esta troca de novo. A cópia guardada na primeira vez é reaproveitada: a pasta agora tem arquivos das duas versões, e
+    guardá-los por cima perderia a de antes. FromBuild (a versão da pasta) e AgentWasOpen (o monitor aberto) vão nele.
     #>
     param (
         [Parameter(Mandatory)][string]$Source,
         [Parameter(Mandatory)][string]$Target,
-        [Parameter(Mandatory)][string]$BackupFolder
+        [Parameter(Mandatory)][string]$BackupFolder,
+        [string]$FromBuild = "",
+        [switch]$AgentWasOpen
     )
 
     $result = [PSCustomObject]@{ Ok = $false; Copied = 0; Removed = 0; Error = ""; RolledBack = $false; RollbackFailed = $false; BackupFolder = $BackupFolder }
@@ -229,38 +395,68 @@ function Install-WinForgeFiles {
         return $result
     }
 
+    # A cópia de antes só serve se está inteira e, com o WinForge em Arquivos de Programas, numa pasta que só o
+    # Administrador altera: em %LOCALAPPDATA%, um programa da conta poderia ter mexido nela desde então.
+    $pending = Read-WinForgeSwapMarker -Root $to
+    $programFiles = (Get-WinForgeProgramFilesFolders).Native
+    $reuse = ($null -ne $pending -and (Test-WinForgeSamePath -Path $pending.Backup -Other $backup) -and (Test-WinForgePackageFolder -Root $backup) -and
+        ((Test-WinForgePathInside -Path $backup -Folder $programFiles) -or -not (Test-WinForgePathInside -Path $to -Folder $programFiles)))
+
+    $hold = $null
     $newFiles = @()
     $oldFiles = @()
     $written = New-Object System.Collections.Generic.List[string]
     $removed = New-Object System.Collections.Generic.List[string]
+    $clock = New-Object System.Diagnostics.Stopwatch
 
     try {
-        $newFiles = @(Get-WinForgePackageFiles -Root $from)
-        $oldFiles = @(Get-WinForgePackageFiles -Root $to)
+        # Os scripts que abrem o WinForge vão primeiro: são eles que sabem terminar uma troca que parou no meio.
+        $newFiles = @(Get-WinForgePackageFiles -Root $from | Sort-Object -Property @{ Expression = { $(if ($_ -eq "WinForge.Resume.ps1") { 0 } elseif ($_ -like "WinForge.*.ps1") { 1 } else { 2 }) } }, @{ Expression = { $_ } })
+        $present = @(Get-WinForgePackageFiles -Root $to)
+        $oldFiles = $(if ($reuse) { @(Get-WinForgePackageFiles -Root $backup) } else { $present })
 
         if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to -Force -ErrorAction Stop) }
-        Remove-WinForgeFolder -Path $backup
-        [void](New-Item -ItemType Directory -Path $backup -Force -ErrorAction Stop)
 
-        foreach ($relative in $oldFiles) { Copy-WinForgeFile -From (Join-Path $to $relative) -To (Join-Path $backup $relative) }
+        if (-not $reuse) {
+            Remove-WinForgeFolder -Path $backup
+            [void](New-Item -ItemType Directory -Path $backup -Force -ErrorAction Stop)
+
+            foreach ($relative in $oldFiles) {
+                Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step { Copy-WinForgeFile -From (Join-Path $to $relative) -To (Join-Path $backup $relative) }
+            }
+        }
+
+        # Com a cópia guardada e a versão nova no disco, a troca pode parar em qualquer ponto e ser terminada depois. Numa
+        # pasta sem o WinForge, não há duas versões para misturar.
+        if ($present.Count -gt 0) {
+            foreach ($relative in $newFiles) {
+                try { Sync-WinForgeFile -Path (Join-Path $from $relative) } catch { Write-Verbose "Gravar no disco: $($_.Exception.Message)" }
+            }
+
+            $hold = Write-WinForgeSwapMarker -Root $to -Source $from -Backup $backup -From $FromBuild -Agent ([bool]$AgentWasOpen) -Pending $pending
+        }
 
         # Cada arquivo entra na lista do que volta antes de ser tocado: uma cópia que falha no meio (o disco cheio) já
         # apagou ou cortou o arquivo de antes, e ele também precisa voltar.
         foreach ($relative in $newFiles) {
             $written.Add($relative)
-            Copy-WinForgeFile -From (Join-Path $from $relative) -To (Join-Path $to $relative)
+            Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step { Copy-WinForgeFile -From (Join-Path $from $relative) -To (Join-Path $to $relative) }
         }
 
-        foreach ($relative in @($oldFiles | Where-Object { $newFiles -notcontains $_ })) {
+        foreach ($relative in @($oldFiles + $present | Select-Object -Unique | Where-Object { $newFiles -notcontains $_ })) {
             $path = Join-Path $to $relative
             $removed.Add($relative)
-            [System.IO.File]::SetAttributes($path, [System.IO.FileAttributes]::Normal)
-            [System.IO.File]::Delete($path)
+            if (-not [System.IO.File]::Exists($path)) { continue }
+
+            Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step {
+                [System.IO.File]::SetAttributes($path, [System.IO.FileAttributes]::Normal)
+                [System.IO.File]::Delete($path)
+            }
         }
 
         foreach ($relative in $newFiles) {
             $expected = (Get-FileHash -LiteralPath (Join-Path $from $relative) -Algorithm SHA256 -ErrorAction Stop).Hash
-            $actual = (Get-FileHash -LiteralPath (Join-Path $to $relative) -Algorithm SHA256 -ErrorAction Stop).Hash
+            $actual = Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step { (Get-FileHash -LiteralPath (Join-Path $to $relative) -Algorithm SHA256 -ErrorAction Stop).Hash }
 
             if ($expected -ne $actual) { throw (Get-WinForgeText 'o arquivo {0} não foi gravado como devia' "$relative") }
         }
@@ -276,26 +472,52 @@ function Install-WinForgeFiles {
         $result.Removed = $removed.Count
     }
     catch {
-        $result.Error = (ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.')
+        $result.Error = Get-WinForgeErrorReason -ErrorRecord $_
         $result.RolledBack = $true
 
-        foreach ($relative in @($written) + @($removed)) {
+        # Na ordem contrária: os scripts que abrem o WinForge são os últimos a voltar, porque os de antes podem não saber
+        # terminar uma troca que parou no meio. Numa troca retomada, voltam todos, e não só os que esta mexeu.
+        $back = @($(if ($reuse) { @($newFiles) + @($oldFiles | Where-Object { $newFiles -notcontains $_ }) } else { @($written) + @($removed) }))
+        [array]::Reverse($back)
+        $clock.Reset()
+
+        foreach ($relative in $back) {
             $path = Join-Path $to $relative
             $saved = Join-Path $backup $relative
 
             try {
                 if ($oldFiles -contains $relative) {
-                    Copy-WinForgeFile -From $saved -To $path
+                    # O arquivo em uso que parou a troca não chegou a mudar: já está como antes.
+                    if (Test-WinForgeSameFile -Path $path -Other $saved) { continue }
+
+                    Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step { Copy-WinForgeFile -From $saved -To $path }
                 }
                 elseif ([System.IO.File]::Exists($path)) {
-                    [System.IO.File]::SetAttributes($path, [System.IO.FileAttributes]::Normal)
-                    [System.IO.File]::Delete($path)
+                    Invoke-WinForgeFileStep -Name $relative -Clock $clock -Step {
+                        [System.IO.File]::SetAttributes($path, [System.IO.FileAttributes]::Normal)
+                        [System.IO.File]::Delete($path)
+                    }
                 }
             }
             catch {
+                Write-Verbose "Não voltou ($relative): $($_.Exception.Message)"
                 $result.RollbackFailed = $true
             }
         }
+    }
+
+    # A pasta está inteira, na versão nova ou na de antes: a troca acabou. O arquivo fica se algo não voltou e quando esta
+    # troca começou de uma pasta já misturada, sem a cópia de antes: com o texto que ela tinha.
+    if ($null -ne $hold) { $hold.Dispose() }
+
+    try {
+        $marker = Get-WinForgeSwapMarkerPath -Root $to
+
+        if ($result.Ok -or (-not $result.RollbackFailed -and ($null -eq $pending -or $reuse))) { [System.IO.File]::Delete($marker) }
+        elseif ($null -ne $pending -and -not $reuse) { [System.IO.File]::WriteAllText($marker, $pending.Text, (New-Object System.Text.UTF8Encoding($false))) }
+    }
+    catch {
+        Write-Verbose "Troca dos arquivos: $($_.Exception.Message)"
     }
 
     return $result
@@ -474,14 +696,14 @@ function Get-WinForgeInstallStateText {
     $root = Get-WinForgeAppRoot
 
     if (Test-WinForgeInstalledHere -Root $root) {
-        return [PSCustomObject]@{ Text = (Get-WinForgeText 'instalado; para desinstalar, use Configurações > Aplicativos'); Level = "Normal" }
+        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Instalado; para desinstalar, use Configurações > Aplicativos'); Level = "Normal" }
     }
 
     if (Test-Path -LiteralPath (Join-Path $root "WinForge-Setup.cmd") -PathType Leaf) {
-        return [PSCustomObject]@{ Text = (Get-WinForgeText 'sem instalar; para instalar, abra o WinForge-Setup.cmd desta pasta'); Level = "Muted" }
+        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar; para instalar, abra o WinForge-Setup.cmd desta pasta'); Level = "Muted" }
     }
 
-    return [PSCustomObject]@{ Text = (Get-WinForgeText 'sem instalar'); Level = "Muted" }
+    return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar'); Level = "Muted" }
 }
 
 
@@ -829,9 +1051,9 @@ function Read-WinForgeUpdateResult {
     <#
     O resultado da última atualização, uma vez só (o arquivo é apagado ao ler): From, To, Ok, Error, RollbackFailed e
     BackupFolder. $null quando não há, ou quando é velho demais para ser desta abertura. Depois de uma atualização que deu
-    certo, a pasta do pacote extraído e a cópia da versão de antes na pasta de dados saem também; as pastas que o Administrador preparou em Arquivos de Programas
-    (Remove-WinForgeProtectedUpdateFolders), depois de qualquer resultado, menos quando alguns arquivos não voltaram
-    sozinhos: aí a cópia de segurança de dentro delas ainda serve.
+    certo, a pasta do pacote extraído e a cópia da versão de antes na pasta de dados saem também; as pastas que o
+    Administrador preparou em Arquivos de Programas (Remove-WinForgeProtectedUpdateFolders), depois de qualquer resultado,
+    menos quando alguns arquivos não voltaram sozinhos: aí a cópia de segurança de dentro delas ainda serve.
     #>
     $folder = Get-WinForgeUpdateFolder
     $path = Join-Path $folder "result.json"
@@ -912,9 +1134,12 @@ function Install-WinForgeUpdatePackage {
         [ValidateSet("", "Gui", "Console")][string]$Reopen = ""
     )
 
-    $from = Get-WinForgePackageBuild -Root $Target
+    # Numa troca retomada (o PC desligou no meio da primeira), a pasta já tem arquivos da versão nova, e o monitor não abriu:
+    # a versão de antes e o monitor são os da primeira vez.
+    $pending = Read-WinForgeSwapMarker -Root $Target
+    $from = $(if ($null -ne $pending -and $pending.From) { $pending.From } else { Get-WinForgePackageBuild -Root $Target })
     $to = Get-WinForgePackageBuild -Root $Source
-    $agentWasOpen = $false
+    $agentWasOpen = ($null -ne $pending -and $pending.Agent)
     $outcome = $null
     $errorText = ""
 
@@ -941,17 +1166,19 @@ function Install-WinForgeUpdatePackage {
             $errorText = (Get-WinForgeText 'outra janela do WinForge continua aberta')
         }
         else {
-            $agentWasOpen = (@($copies | Where-Object { $_.Kind -eq "Agent" }).Count -gt 0)
-            if ($agentWasOpen) { [void](Stop-WinForgeAgent) }
+            if (@($copies | Where-Object { $_.Kind -eq "Agent" }).Count -gt 0) {
+                $agentWasOpen = $true
+                [void](Stop-WinForgeAgent)
+            }
 
-            $outcome = Install-WinForgeFiles -Source $Source -Target $Target -BackupFolder (Get-WinForgeUpdateBackupFolder -Source $Source)
+            $outcome = Install-WinForgeFiles -Source $Source -Target $Target -BackupFolder (Get-WinForgeUpdateBackupFolder -Source $Source) -FromBuild $from -AgentWasOpen:$agentWasOpen
             Write-Verbose "Arquivos: $(if ($outcome.Ok) { "$($outcome.Copied) gravados, $($outcome.Removed) apagados" } else { "$($outcome.Error); voltaram$(if ($outcome.RollbackFailed) { ' em parte' }) (cópia em $($outcome.BackupFolder))" })"
 
             if ($outcome.Ok) { Write-Verbose "Aplicativos instalados: $(if (Update-WinForgeInstallVersion -Root $Target -Build $to) { 'versão gravada' } else { 'sem a entrada desta pasta' })" } else { $errorText = $outcome.Error }
         }
     }
     catch {
-        $errorText = (ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.')
+        $errorText = Get-WinForgeErrorReason -ErrorRecord $_
     }
 
     $ok = ($null -ne $outcome -and $outcome.Ok)
@@ -1091,7 +1318,7 @@ function Install-WinForgePackage {
     $agentWasOpen = (@(Get-WinForgeRunningCopies -Root $Root | Where-Object { $_.Kind -eq "Agent" }).Count -gt 0)
     if ($agentWasOpen) { [void](Stop-WinForgeAgent) }
 
-    $outcome = Install-WinForgeFiles -Source $Source -Target $Root -BackupFolder (Join-Path (Get-WinForgeUpdateFolder) "anterior")
+    $outcome = Install-WinForgeFiles -Source $Source -Target $Root -BackupFolder (Join-Path (Get-WinForgeUpdateFolder) "anterior") -FromBuild $Current -AgentWasOpen:$agentWasOpen
 
     if (-not $outcome.Ok) {
         $text = $(if ($outcome.RollbackFailed) { (Get-WinForgeText 'Não foi possível instalar ({0}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {1}.' "$($outcome.Error)" "$($outcome.BackupFolder)") }
@@ -1109,7 +1336,7 @@ function Install-WinForgePackage {
         Register-WinForgeInstall -Root $Root -Build $Build
     }
     catch {
-        & $add $warnings 1 (Get-WinForgeText 'O WinForge não entrou em Aplicativos instalados: {0}' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+        & $add $warnings 1 (Get-WinForgeText 'O WinForge não entrou em Aplicativos instalados: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
     }
 
     & $report 2
@@ -1123,7 +1350,7 @@ function Install-WinForgePackage {
             Save-WinForgeInstallShortcut -Path $place.Path -Root $Root
         }
         catch {
-            & $add $warnings 2 (Get-WinForgeText 'Não foi possível criar o atalho {0}: {1}' "$(if ($place.Id -eq 'Desktop') { (Get-WinForgeText 'na Área de Trabalho') } else { (Get-WinForgeText 'no Menu Iniciar') })" "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+            & $add $warnings 2 (Get-WinForgeText 'Não foi possível criar o atalho {0}: {1}' "$(if ($place.Id -eq 'Desktop') { (Get-WinForgeText 'na Área de Trabalho') } else { (Get-WinForgeText 'no Menu Iniciar') })" "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
@@ -1159,7 +1386,7 @@ function Install-WinForgePackage {
             }
         }
         catch {
-            & $add $warnings 3 (Get-WinForgeText 'O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o WinForge > Monitor na bandeja.' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+            & $add $warnings 3 (Get-WinForgeText 'O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o WinForge > Monitor na bandeja.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
@@ -1180,7 +1407,7 @@ function Install-WinForgePackage {
 
     if ($agentWasOpen) { try { [void](Start-WinForgeAgent -Root $Root) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" } }
 
-    # A cópia da versão de antes só servia para voltar atrás: com tudo instalado, ela sai.
+    # A cópia da versão de antes só serve para voltar atrás: com tudo instalado, ela sai.
     Remove-WinForgeFolder -Path ([string]$outcome.BackupFolder) -Quiet
 
     & $report 4
@@ -1310,7 +1537,7 @@ function Uninstall-WinForge {
         if ($removedEntry) { $steps += (Get-WinForgeText 'monitor na bandeja desligado') }
     }
     catch {
-        $problems += (Get-WinForgeText 'monitor na bandeja: {0}' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+        $problems += (Get-WinForgeText 'monitor na bandeja: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
     }
 
     # A manutenção agendada, se ela roda esta pasta.
@@ -1323,7 +1550,7 @@ function Uninstall-WinForge {
         }
     }
     catch {
-        $problems += (Get-WinForgeText 'manutenção agendada: {0}' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+        $problems += (Get-WinForgeText 'manutenção agendada: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
     }
 
     # O que sobrou de uma execução sem Administrador interrompida (uma tarefa de uma vez só, sem horário): nunca dá erro.
@@ -1363,7 +1590,7 @@ function Uninstall-WinForge {
             $linkCount++
         }
         catch {
-            $problems += (Get-WinForgeText 'atalho {0}: {1}' "$link" "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+            $problems += (Get-WinForgeText 'atalho {0}: {1}' "$link" "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
@@ -1376,6 +1603,9 @@ function Uninstall-WinForge {
     $setupFiles = @(Get-WinForgeSetupFiles -Root $Root)
     $failed = @(Remove-WinForgePackageFileList -Root $Root -Files @($files | Where-Object { $setupFiles -notcontains $_ }))
     $keepEntry = ($failed.Count -gt 0)
+
+    # O que uma troca de arquivos que parou no meio deixou.
+    try { [System.IO.File]::Delete((Get-WinForgeSwapMarkerPath -Root $Root)) } catch { Write-Verbose "Troca dos arquivos: $($_.Exception.Message)" }
 
     if (-not $keepEntry) { $failed = @(Remove-WinForgePackageFileList -Root $Root -Files @($files | Where-Object { $setupFiles -contains $_ })) }
 
@@ -1392,7 +1622,7 @@ function Uninstall-WinForge {
             }
         }
         catch {
-            $problems += (Get-WinForgeText 'Aplicativos instalados: {0}' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+            $problems += (Get-WinForgeText 'Aplicativos instalados: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
@@ -1420,7 +1650,7 @@ function Uninstall-WinForge {
             $steps += (Get-WinForgeText 'dados do WinForge apagados')
         }
         catch {
-            $problems += (Get-WinForgeText 'dados do WinForge: {0}' "$((ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message)).TrimEnd('.'))")
+            $problems += (Get-WinForgeText 'dados do WinForge: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 

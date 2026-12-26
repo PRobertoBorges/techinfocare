@@ -11,7 +11,7 @@
 
 [English](README.md) · [Português](README.pt-BR.md) · **Español**
 
-Cuida tu PC con Windows en un solo lugar: WinForge limpia, repara, actualiza y avisa antes del problema, en una ventana sencilla o, si lo prefieres, en un menú en el terminal. Pregunta antes de lo que tiene peso y guarda cómo estaban las cosas, para que puedas volver atrás.
+WinForge es un programa gratuito y de código abierto para cuidar Windows 10 y 11 en un solo lugar. Limpia, repara, actualiza y avisa antes del problema, en una ventana sencilla o, si lo prefieres, en un menú en el terminal. Pregunta antes de lo que tiene peso y guarda cómo estaban las cosas, para que puedas volver atrás.
 
 [Sitio web](https://usewinforge.com.br/es/) · [**Descargar WinForge**](https://github.com/guilhermehenn/winforge/releases/latest/download/WinForge.zip) · [Todas las versiones](https://github.com/guilhermehenn/winforge/releases) · [Qué cambió (en portugués)](CHANGELOG.md)
 
@@ -32,7 +32,7 @@ Cuida tu PC con Windows en un solo lugar: WinForge limpia, repara, actualiza y a
 1. Descarga **WinForge.zip** y extrae la carpeta completa (clic derecho > **Extraer todo**).
 2. Abre **WinForge-Setup.cmd** y acepta el aviso de administrador de Windows. WinForge queda en el menú Inicio y en **Configuración > Aplicaciones**.
 3. Abre WinForge. En el **Inicio**, la nota de salud dice cómo está el PC, y dos botones se encargan del resto:
-   - **Revisar el PC** revisa el PC en 11 pasos y corrige con un clic lo que es seguro;
+   - **Revisar el PC** revisa el PC en 10 pasos y corrige con un clic lo que es seguro;
    - **Optimizar** tiene tres niveles: la optimización rápida, en minutos y sin preguntas; la recomendada, para cada mes; y la completa, que también repara Windows y el disco (puede tardar más de una hora). Las preguntas vienen al principio y después sigue solo.
 
 ¿Prefieres no instalarlo? Abre **WinForge.cmd** directamente desde la carpeta extraída.
@@ -42,7 +42,7 @@ Cuida tu PC con Windows en un solo lugar: WinForge limpia, repara, actualiza y a
 | Grupo | Páginas | Por ejemplo |
 |---|---|---|
 | **Cuidar** | Mantenimiento, Limpieza, Rendimiento | Limpieza rápida, análisis del espacio, archivos duplicados, lo que se abre con Windows, mantenimiento programado |
-| **Reparar** | Reparación, Diagnóstico, Red | Reparar Windows (DISM + SFC), CHKDSK, pantallas azules con la causa probable, prueba de memoria, salud de los discos, reparación de la red y del DNS, la impresión atascada |
+| **Reparar** | Reparación, Diagnóstico, Red | Reparar Windows (DISM y SFC), buscar errores en el disco (CHKDSK), pantallas azules con la causa probable, prueba de memoria, salud de los discos, reparación de la red, la impresión atascada |
 | **Proteger** | Seguridad, Actualizaciones | Estado de la protección, auditoría de seguridad, clave de recuperación de BitLocker, actualizaciones de Windows, controladores y programas |
 | **Configurar** | Programas, Ajustes de Windows, Personalización | Instalar y desinstalar programas, copia antes de formatear, 53 ajustes de Windows con perfiles listos |
 
@@ -74,7 +74,7 @@ Y además:
 
 ## Actualizar y desinstalar
 
-- **Actualizar:** **Acerca de WinForge > Buscar una versión nueva** descarga la versión nueva, comprueba su SHA-256 y la instala con un clic; WinForge se cierra y se abre de nuevo ya actualizado. Si algo falla a mitad de camino, vuelven los archivos anteriores. Con el monitor en la bandeja activado, WinForge avisa cuando sale una versión nueva. Vale desde la 4.0: desde una versión anterior, instala la versión nueva con **WinForge-Setup.cmd**.
+- **Actualizar:** **Acerca de WinForge > Buscar una versión nueva** descarga la versión nueva, comprueba su SHA-256 y la instala con un clic; WinForge se cierra y se abre de nuevo ya actualizado. Si algo falla a mitad de camino, vuelven los archivos anteriores; si se va la luz, WinForge termina la actualización la próxima vez que lo abras. Con el monitor en la bandeja activado, WinForge avisa cuando sale una versión nueva. Vale desde la 4.0: desde una versión anterior, instala la versión nueva con **WinForge-Setup.cmd**.
 - **Desinstalar:** desde **Configuración > Aplicaciones**, o abriendo **WinForge-Setup.cmd** en la carpeta instalada. Pregunta si también borra los datos de `%LOCALAPPDATA%\WinForge`. Los ajustes de Windows se quedan como están: para volver a como estaban, usa antes **Ajustes de Windows > Deshacer ajustes de WinForge**.
 
 ## Línea de comandos

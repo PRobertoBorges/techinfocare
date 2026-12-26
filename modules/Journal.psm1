@@ -127,7 +127,7 @@ function Undo-WinForgeChange {
                         }
                     }
                     catch {
-                        $problems += (Get-WinForgeText 'o backup dos valores não pôde ser lido ({0})' "$(([string]$_.Exception.Message).TrimEnd('.'))")
+                        $problems += (Get-WinForgeText 'o backup dos valores não pôde ser lido ({0})' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
                     }
                 }
             }
@@ -137,13 +137,18 @@ function Undo-WinForgeChange {
                     $gone += "keys"
                 }
                 else {
-                    $run = Invoke-WinForgeCapture -FilePath "reg" -Arguments @("import", $file)
+                    try {
+                        $run = Import-WinForgeRegistryBackup -Path $file
 
-                    if ($run.ExitCode -ne 0) {
-                        $problems += $(if ($admin) { (Get-WinForgeText 'o reg import terminou com o código {0}' "$($run.ExitCode)") } else { (Get-WinForgeText 'as chaves do backup não voltaram') })
+                        if ($run.ExitCode -ne 0) {
+                            $problems += $(if ($admin) { (Get-WinForgeText 'o reg import terminou com o código {0}' "$($run.ExitCode)") } else { (Get-WinForgeText 'as chaves do backup não voltaram') })
+                        }
+                        else {
+                            $done++
+                        }
                     }
-                    else {
-                        $done++
+                    catch {
+                        $problems += Get-WinForgeErrorReason -ErrorRecord $_
                     }
                 }
             }
@@ -198,7 +203,7 @@ function Undo-WinForgeChange {
 
                     # O primeiro motivo vai junto (por exemplo, o item de todos os usuários que exige Administrador): sem
                     # ele, a pessoa não sabe o que fazer para desfazer.
-                    if (-not $reason) { $reason = ([string]$_.Exception.Message).TrimEnd('.') }
+                    if (-not $reason) { $reason = Get-WinForgeErrorReason -ErrorRecord $_ }
                 }
             }
 
@@ -249,6 +254,37 @@ function Undo-WinForgeChange {
             }
 
             return (New-WinForgeResult -Kind Ok -Detail $(if ($report.HadBackup) { (Get-WinForgeText 'ajuste desfeito') } else { (Get-WinForgeText 'ajuste desfeito com os padrões do Windows (os valores de antes não estavam guardados)') }) -Data $data)
+        }
+        "tweak-off" {
+            # A chave retirou um ajuste que não era do WinForge: ele volta ao que era. Só os valores do catálogo voltam, e o
+            # estado anotado é conferido (Restore-WinForgeTweakState).
+            $tweak = Get-WinForgeTweakById -Id ([string](Get-WinForgeJsonValue -Object $undo -Name "Id" -Default ""))
+
+            if ($null -eq $tweak) {
+                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'ajuste desconhecido'))
+            }
+
+            if ((Get-WinForgeTweakStatus -Tweak $tweak) -eq "Aplicado") {
+                return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o ajuste já estava como antes'))
+            }
+
+            try {
+                Restore-WinForgeTweakState -Tweak $tweak -Before (Get-WinForgeJsonValue -Object $undo -Name "Before")
+            }
+            catch {
+                $help = Get-WinForgeTweakProtectedHelp -Tweak $tweak
+
+                if ($null -ne $help -and (Test-WinForgeAccessDenied -Exception $_.Exception)) {
+                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeTweakProtectedText -Help $help)
+                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o WinForge mudá-la'))
+                }
+
+                throw
+            }
+
+            $data = @{ RestartExplorer = [bool]$tweak.RestartExplorer; RebootRequired = [bool](Get-WinForgeTweakField -Entry $tweak -Name "NeedsReboot" -Default $false) }
+
+            return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'ajuste de volta, como estava antes') -Data $data)
         }
         "dns" {
             $read = Read-WinForgeDnsBackup -Status
@@ -452,38 +488,61 @@ function Show-WinForgeChangeHistory {
         $results = @()
         $reboot = $false
 
+        $mark = {
+            param ($Done)
+
+            Set-WinForgeChangeUndone -Id $Done.Id
+            [void](Add-WinForgeChange -Action (Get-WinForgeText 'Desfeito') -Text "$($Done.Action): $($Done.Text)")
+        }
+
         foreach ($change in $chosen) {
             # Um desfazer anterior desta mesma lista pode já ter coberto esta mudança: o DNS volta ao de antes da primeira
             # troca, e todas as trocas saem da lista juntas. Ela não é desfeita de novo, nem contada, nem anotada outra vez.
             if (@(Get-WinForgeChanges | Where-Object { $null -ne $_ -and [string]$_.Id -eq [string]$change.Id -and $_.Undone }).Count -gt 0) { continue }
 
+            # Desfazer e marcar como desfeita não são cortados no meio; o Parar vale entre uma mudança e outra. Um recurso do
+            # Windows leva minutos para ligar ou desligar: nele, o Parar vale na hora, como na ação que o muda.
+            $slow = ([string](Get-WinForgeJsonValue -Object $change.Undo -Name "Kind" -Default "") -eq "feature")
+            $result = $null
+            $marked = $false
+            if (-not $slow) { Suspend-WinForgeStop }
+
             try {
-                $result = Undo-WinForgeChange -Change $change
-            }
-            catch {
-                $result = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.')
-            }
+                try {
+                    $result = Undo-WinForgeChange -Change $change
+                }
+                catch {
+                    $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_)
+                }
 
-            # O nome da ação foi gravado no idioma da época: em português, a tabela de agora o traduz.
-            $result.Etapa = (Get-WinForgeContextText 'mudança' '{0} de {1}' "$(Get-WinForgeText ([string]$change.Action))" "$(Format-WinForgeDateTime -When $change.At -Pattern 'dd/MM HH:mm')")
+                if ($slow) { Suspend-WinForgeStop }
 
-            if ($result.Kind -eq "Failed") {
-                Write-WinForgeStatus -Type Error -Message "$($result.Etapa): $($result.Detail)."
-            }
-            elseif ($result.Kind -eq "Warning") {
-                # Deu certo só em parte (um item da inicialização, um adaptador): a mudança continua na lista para tentar
-                # de novo, o que é seguro (o que já voltou fica como está).
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText '{0}: {1}; a mudança continua na lista para tentar de novo.' "$($result.Etapa)" "$($result.Detail)")
-            }
-            else {
-                Set-WinForgeChangeUndone -Id $change.Id
-                [void](Add-WinForgeChange -Action (Get-WinForgeText 'Desfeito') -Text "$($change.Action): $($change.Text)")
-                Write-WinForgeStatus -Type Success -Message "$($result.Etapa): $($result.Detail)."
-            }
+                # O nome da ação foi gravado no idioma da época: em português, a tabela de agora o traduz.
+                $result.Etapa = (Get-WinForgeContextText 'mudança' '{0} de {1}' "$(Get-WinForgeText ([string]$change.Action))" "$(Format-WinForgeDateTime -When $change.At -Pattern 'dd/MM HH:mm')")
 
-            if (Test-WinForgeResultFlag -Result $result -Name "RebootRequired") { $reboot = $true }
+                if ($result.Kind -eq "Failed") {
+                    Write-WinForgeStatus -Type Error -Message "$($result.Etapa): $($result.Detail)."
+                }
+                elseif ($result.Kind -eq "Warning") {
+                    # Deu certo só em parte (um item da inicialização, um adaptador): a mudança continua na lista para
+                    # tentar de novo, o que é seguro (o que já voltou fica como está).
+                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText '{0}: {1}; a mudança continua na lista para tentar de novo.' "$($result.Etapa)" "$($result.Detail)")
+                }
+                else {
+                    & $mark $change
+                    $marked = $true
+                    Write-WinForgeStatus -Type Success -Message "$($result.Etapa): $($result.Detail)."
+                }
 
-            $results += $result
+                if (Test-WinForgeResultFlag -Result $result -Name "RebootRequired") { $reboot = $true }
+
+                $results += $result
+            }
+            finally {
+                # Um Parar logo depois de o Windows terminar o recurso.
+                if ($slow -and -not $marked -and $null -ne $result -and $result.Kind -eq "Ok") { & $mark $change }
+                Resume-WinForgeStop
+            }
         }
 
         $failed = @($results | Where-Object { $_.Kind -eq "Failed" })

@@ -116,7 +116,7 @@ function Start-WinForgeShellOpen {
     #>
     param ([Parameter(Mandatory)][string]$Target)
 
-    Start-Process -FilePath "explorer.exe" -ArgumentList "`"$Target`""
+    Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$Target`""
 }
 
 
@@ -129,7 +129,10 @@ function Open-WinForgeShortcut {
         [Parameter(Mandatory)]
         [string]$Name,
 
-        [switch]$Quiet
+        [switch]$Quiet,
+
+        # Abrir é só um complemento do que já deu certo: a recusa sai como aviso, e não como erro no meio do resultado.
+        [switch]$Optional
     )
 
     if (-not $script:WinForgeShortcuts.Contains($Name)) {
@@ -190,8 +193,8 @@ function Open-WinForgeShortcut {
         }
 
         # O motivo legível e sem o ponto dele, com o ponto da frase.
-        $reason = ([string](ConvertTo-WinForgeReadableError -Text ([string]$_.Exception.Message))).Trim().TrimEnd('.')
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível abrir ''{0}'': {1}.' "$($shortcut.Title)" "$reason")
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
+        Write-WinForgeStatus -Type $(if ($Optional) { "Warning" } else { "Error" }) -Notice:$Optional -Message (Get-WinForgeText 'Não foi possível abrir ''{0}'': {1}.' "$($shortcut.Title)" "$reason")
         return $false
     }
 }

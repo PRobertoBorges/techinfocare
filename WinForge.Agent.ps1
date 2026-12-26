@@ -17,6 +17,16 @@ param ()
 
 $ErrorActionPreference = "Continue"
 
+# Só os módulos e os programas de Arquivos de Programas e do Windows, como no WinForge.Gui.ps1 (lá está o porquê).
+$env:PSModulePath = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'WindowsPowerShell', 'Modules') + [IO.Path]::PathSeparator + [IO.Path]::Combine($PSHOME, 'Modules')
+if ([Environment]::SystemDirectory) { $env:PATH = [Environment]::SystemDirectory + [IO.Path]::PathSeparator + $env:PATH }
+
+# As regras neutras de texto num Windows em turco ou em azerbaijano, como no WinForge.Gui.ps1 (lá está o porquê).
+if ('I'.ToLower() -cne 'i') {
+    [System.Globalization.CultureInfo]::DefaultThreadCurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+    [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+}
+
 # O monitor nunca roda como Administrador: com o UAC ligado, um monitor elevado (aberto de uma janela elevada sem passar
 # pelo Explorador) fecha na hora, e quem o abriu diz que ele abre com o Windows. Com o UAC desligado, toda conta de
 # Administrador já roda assim, e não há como abrir sem a elevação.
@@ -31,6 +41,10 @@ try {
 catch {
     Write-Verbose "Monitor: $($_.Exception.Message)"
 }
+
+# Uma atualização que parou no meio deixou arquivos das duas versões: o monitor não abre com eles. O WinForge, ao abrir,
+# termina a troca e o abre de novo.
+if ([System.IO.File]::Exists([System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json"))) { exit 0 }
 
 # Uma cópia só por sessão do Windows.
 $createdNew = $false
@@ -70,13 +84,15 @@ $script:FirstRun = -not (Test-Path -LiteralPath (Get-WinForgeAgentStatePath) -Pa
 $script:State = Read-WinForgeAgentState
 $script:Alerts = @{}
 # O que o clique no último balão abre (o Id de uma ação, "" = só a janela). $null: o balão só informa, e o clique não
-# abre nada (sem isto, clicar no balão da pausa ou da pasta apagada repetia o aviso anterior).
+# abre nada (sem isto, clicar no balão da pausa ou da pasta apagada repetiria o aviso anterior).
 $script:LastAction = $null
 $script:Worker = $null
 $script:WorkerHandle = $null
 $script:WorkerIds = @()
 $script:WorkerStarted = [datetime]::MinValue
-$script:FirstReading = $false
+# O que falta ler desde que ele abriu: enquanto houver algo aqui, o ícone não diz "nada pedindo atenção".
+$script:Pending = @(Get-WinForgeAgentDueChecks -State $script:State | ForEach-Object { $_.Id })
+$script:FirstReading = ($script:Pending.Count -eq 0)
 $script:StateDirty = $false
 $script:Closing = $false
 
@@ -96,7 +112,7 @@ function Open-AgentWindow {
 
     if (-not (Test-Path -LiteralPath $gui -PathType Leaf)) {
         $script:LastAction = $null
-        $script:Notify.ShowBalloonTip(8000, "WinForge", (Get-WinForgeText 'A pasta do WinForge mudou de lugar ou foi apagada. Abra o WinForge na pasta nova e ligue o monitor em Sobre o WinForge > Monitor na bandeja.'), [System.Windows.Forms.ToolTipIcon]::Warning)
+        $script:Notify.ShowBalloonTip(8000, (Get-WinForgeText 'A pasta do WinForge não está mais aqui'), (Get-WinForgeText 'Ela mudou de lugar ou foi apagada. Abra o WinForge na pasta nova e ligue o monitor de novo.'), [System.Windows.Forms.ToolTipIcon]::Warning)
         return
     }
 
@@ -109,13 +125,59 @@ function Open-AgentWindow {
     catch {
         # O clique neste balão não pode repetir o aviso anterior.
         $script:LastAction = $null
-        $script:Notify.ShowBalloonTip(5000, "WinForge", (Get-WinForgeText 'O Windows não deixou abrir o WinForge agora. Tente de novo pelo atalho do WinForge.'), [System.Windows.Forms.ToolTipIcon]::Error)
+        $script:Notify.ShowBalloonTip(5000, (Get-WinForgeText 'O WinForge não abriu'), (Get-WinForgeText 'O Windows não deixou abri-lo agora. Tente de novo pelo atalho do WinForge.'), [System.Windows.Forms.ToolTipIcon]::Error)
     }
 }
 
 
+function Get-AgentAlertIcon {
+    # O ícone da bandeja com um ponto âmbar no canto: algo pede atenção. O ponto tem uma folga transparente em volta, para
+    # não encostar no desenho. Feito uma vez, ao abrir; sem conseguir desenhar, fica o ícone comum.
+    param ([Parameter(Mandatory)]$Icon)
+
+    $graphics = $null
+
+    try {
+        $bitmap = $Icon.ToBitmap()
+        $size = [int]$bitmap.Width
+        $dot = [int][Math]::Round($size * 0.44)
+        $gap = [int][Math]::Max(1, [Math]::Round($size / 16.0))
+
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $graphics.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+        $graphics.FillEllipse([System.Drawing.Brushes]::Transparent, $size - $dot - $gap, $size - $dot - $gap, $dot + (2 * $gap), $dot + (2 * $gap))
+        $graphics.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceOver
+        $amber = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml("#FFB900"))
+        $graphics.FillEllipse($amber, $size - $dot, $size - $dot, $dot - 1, $dot - 1)
+        $amber.Dispose()
+
+        return [System.Drawing.Icon]::FromHandle($bitmap.GetHicon())
+    }
+    catch {
+        Write-Verbose "Monitor: $($_.Exception.Message)"
+        return $Icon
+    }
+    finally {
+        if ($null -ne $graphics) { $graphics.Dispose() }
+    }
+}
+
+
+function Sync-AgentIcon {
+    # O ícone acompanha o estado (Get-WinForgeAgentIconState): o aviso do Windows some em segundos, e o ponto continua ali
+    # até o problema passar. Só troca quando muda.
+    $state = Get-WinForgeAgentIconState -Alerts @($script:Alerts.Values) -Paused (Test-WinForgeAgentPaused)
+    if ($state -eq $script:IconState) { return }
+
+    $script:IconState = $state
+    $script:Notify.Icon = $(if ($state -eq "Alert") { $script:AlertIcon } else { $script:NormalIcon })
+}
+
+
 function Update-AgentTooltip {
-    # O texto ao passar o mouse (até 63 caracteres; o texto vem de Get-WinForgeAgentTooltip).
+    # O texto ao passar o mouse (até 63 caracteres; o texto vem de Get-WinForgeAgentTooltip) e o ícone, que mudam juntos.
+    Sync-AgentIcon
     $script:Notify.Text = Get-WinForgeAgentTooltip -Alerts @($script:Alerts.Values) -FirstReading $script:FirstReading -PausedUntil (Get-WinForgeAgentPausedUntil)
 }
 
@@ -141,13 +203,19 @@ function Switch-AgentPause {
 
 function Show-AgentAlerts {
     <#
-    Mostra no máximo um balão por volta (a cada 15 segundos), o mais grave primeiro: vários de uma vez se atropelavam, e o
-    clique num balão antigo abria a tela do último. Os outros avisos abertos saem nas voltas seguintes. Clicar no balão
-    abre a tela do aviso que ele mostra.
+    Mostra no máximo um balão por volta (a cada 15 segundos), o mais grave primeiro: vários de uma vez se atropelariam, e o
+    clique num balão antigo abriria a tela do último. Os outros avisos abertos saem nas voltas seguintes. Clicar no balão
+    abre a tela do aviso que ele mostra. Um aviso só aparece com uma leitura recente (Test-WinForgeAgentAlertStale): a hora
+    de repetir, ou o fim da pausa, chega entre duas leituras, e o problema pode já ter passado. Ele é lido de novo antes, e
+    espera essa leitura.
     #>
     $now = Get-Date
     $active = @($script:Alerts.Values | Sort-Object @{ Expression = { if ($_.Level -eq "Warning") { 0 } else { 1 } } })
     $due = @(Select-WinForgeAgentAlerts -Alerts $active -State $script:State -Now $now -Paused (Test-WinForgeAgentPaused -Now $now))
+    $stale = @($due | Where-Object { Test-WinForgeAgentAlertStale -Id $_.Id -State $script:State -Now $now } | ForEach-Object { $_.Id })
+
+    foreach ($id in $stale) { $script:State.Checked.Remove($id) }
+    $due = @($due | Where-Object { $stale -notcontains $_.Id })
 
     if ($due.Count -gt 0) {
         $alert = $due[0]
@@ -156,6 +224,7 @@ function Show-AgentAlerts {
         $script:LastAction = [string]$alert.Action
         $icon = $(if ($alert.Level -eq "Warning") { [System.Windows.Forms.ToolTipIcon]::Warning } else { [System.Windows.Forms.ToolTipIcon]::Info })
         $script:Notify.ShowBalloonTip(10000, $alert.Title, $alert.Text, $icon)
+        Save-WinForgeAgentAlertSeen -Alert $alert
     }
 
     if ($script:StateDirty) {
@@ -184,7 +253,7 @@ function Stop-AgentIfFolderGone {
     }
 
     $script:LastAction = $null
-    $script:Notify.ShowBalloonTip(8000, "WinForge", (Get-WinForgeText 'A pasta do WinForge mudou de lugar ou foi apagada, e o monitor vai fechar. Para ligá-lo de novo, abra o WinForge na pasta nova e use Sobre o WinForge > Monitor na bandeja.'), [System.Windows.Forms.ToolTipIcon]::Warning)
+    $script:Notify.ShowBalloonTip(8000, (Get-WinForgeText 'O monitor vai fechar'), (Get-WinForgeText 'A pasta do WinForge mudou de lugar ou foi apagada. Abra o WinForge na pasta nova e ligue o monitor de novo.'), [System.Windows.Forms.ToolTipIcon]::Warning)
 
     $script:ExitTimer = New-Object System.Windows.Forms.Timer
     $script:ExitTimer.Interval = 8000
@@ -212,7 +281,9 @@ function Set-AgentReadings {
 
     foreach ($alert in @($Alerts | Where-Object { $null -ne $_ })) { $script:Alerts[$alert.Id] = $alert }
 
-    $script:FirstReading = $true
+    $script:State.Open = @($script:Alerts.Keys)
+    $script:Pending = @($script:Pending | Where-Object { $Checked -notcontains $_ })
+    $script:FirstReading = ($script:Pending.Count -eq 0)
     Update-AgentTooltip
 }
 
@@ -334,8 +405,11 @@ function Invoke-AgentTick {
 $script:Notify = New-Object System.Windows.Forms.NotifyIcon
 $iconPath = Get-WinForgeIconPath -Root $PSScriptRoot
 # O desenho do tamanho pequeno do Windows (16 a 100%, 20 ou 24 com a tela ampliada), que o .ico já tem: sem o tamanho, o
-# Windows reduzia o de 32 para a bandeja, e o ícone saía borrado.
-$script:Notify.Icon = $(if ($iconPath) { New-Object System.Drawing.Icon($iconPath, [System.Windows.Forms.SystemInformation]::SmallIconSize) } else { [System.Drawing.SystemIcons]::Application })
+# Windows reduziria o de 32 para a bandeja, e o ícone sairia borrado.
+$script:NormalIcon = $(if ($iconPath) { New-Object System.Drawing.Icon($iconPath, [System.Windows.Forms.SystemInformation]::SmallIconSize) } else { [System.Drawing.SystemIcons]::Application })
+$script:AlertIcon = Get-AgentAlertIcon -Icon $script:NormalIcon
+$script:IconState = "Normal"
+$script:Notify.Icon = $script:NormalIcon
 $script:Notify.Text = "WinForge"
 
 $script:Menu = New-Object System.Windows.Forms.ContextMenuStrip
@@ -389,11 +463,8 @@ function Update-AgentMenu {
 
     $alerts = @(Get-WinForgeAgentSortedAlerts -Alerts @($script:Alerts.Values))
 
-    if (-not $script:FirstReading) {
-        Add-AgentMenuItem -Text (Get-WinForgeText 'Conferindo o PC...') -Disabled
-    }
-    elseif ($alerts.Count -eq 0) {
-        Add-AgentMenuItem -Text (Get-WinForgeText 'Nada pedindo atenção') -Disabled
+    if ($alerts.Count -eq 0) {
+        Add-AgentMenuItem -Text $(if ($script:FirstReading) { (Get-WinForgeText 'Nada pedindo atenção') } else { (Get-WinForgeText 'Conferindo o PC...') }) -Disabled
     }
     else {
         foreach ($alert in $alerts) {
@@ -475,8 +546,10 @@ finally {
     $timer.Stop()
     $script:Notify.Visible = $false
     $script:Notify.Dispose()
-    if ($null -ne $script:Worker) { try { [void]$script:Worker.BeginStop($null, $null) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" } }
+    if ($null -ne $script:Worker) { try { Add-WinForgeStuckTask -Shell $script:Worker; [void]$script:Worker.BeginStop($null, $null) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" } }
     $script:StopSignal.Dispose()
     $script:Mutex.ReleaseMutex()
     $script:Mutex.Dispose()
 }
+
+Stop-WinForgeStuckProcess

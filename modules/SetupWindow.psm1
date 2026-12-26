@@ -76,7 +76,7 @@ function New-WinForgeSetupScreen {
 
 
 function Get-WinForgeSetupVersionLabel {
-    # "Versão 5.0" no alto da janela ("" sem versão).
+    # "Versão 6.0" no alto da janela ("" sem versão).
     param ([string]$Build = "")
 
     if ([string]::IsNullOrWhiteSpace($Build)) { return "" }
@@ -92,13 +92,13 @@ function ConvertTo-WinForgeSetupSentence {
 
     if ([string]::IsNullOrEmpty($Text)) { return "" }
 
-    return ($Text.Substring(0, 1).ToUpper([System.Globalization.CultureInfo]::CurrentCulture) + $Text.Substring(1))
+    return ($Text.Substring(0, 1).ToUpperInvariant() + $Text.Substring(1))
 }
 
 
 function Get-WinForgeSetupInstallSteps {
     <#
-    Os passos da instalação, na ordem da tela de andamento: os arquivos, a entrada em Configurações > Aplicativos, os
+    Os passos da instalação, na ordem da tela de andamento: os arquivos, a entrada na lista de aplicativos do Windows, os
     atalhos e o monitor com a manutenção agendada. Done: quantos já terminaram (o seguinte está em andamento);
     Problems: @{ <índice> = "o aviso" } nos que terminaram com um aviso; Failed: o índice do passo que falhou (-1 nenhum).
     #>
@@ -111,7 +111,7 @@ function Get-WinForgeSetupInstallSteps {
 
     $names = @(
         (Get-WinForgeText 'Arquivos do programa'),
-        (Get-WinForgeText 'Configurações > Aplicativos'),
+        (Get-WinForgeText 'Lista de aplicativos do Windows'),
         (Get-WinForgeText 'Atalhos'),
         (Get-WinForgeText 'Monitor e manutenção agendada')
     )
@@ -438,6 +438,7 @@ function Get-WinForgeSetupLook {
         Dark    = [bool]$dark
         Brushes = $brushes
         Sizes   = $sizes
+        Icon    = [double](Get-WinForgeTypeFactor -Name "Icon" -Scale $TextScale)
         Width   = [double][Math]::Round($width * [Math]::Min($grow, 1.4))
         Height  = [double][Math]::Round($height * $grow)
         Animate = [bool]$Animate
@@ -543,7 +544,7 @@ function ConvertTo-WinForgeSetupView {
         $notice = switch ([string]$Screen.Notice.Level) {
             "Warning" { @{ Data = (Get-WinForgeSetupIconData -Name "warning"); Brush = "WarnBrush"; Back = "WarnSoftBrush"; Line = "WarnLineBrush" } }
             "Error" { @{ Data = (Get-WinForgeSetupIconData -Name "error-circle"); Brush = "BadBrush"; Back = "BadSoftBrush"; Line = "BadLineBrush" } }
-            default { @{ Data = (Get-WinForgeSetupIconData -Name "info"); Brush = "AccentTextBrush"; Back = "AccentCardBrush"; Line = "AccentLineBrush" } }
+            default { @{ Data = (Get-WinForgeSetupIconData -Name "info"); Brush = "MutedBrush"; Back = "MutedSoftBrush"; Line = "MutedLineBrush" } }
         }
         $notice.Text = [string]$Screen.Notice.Text
     }
@@ -615,7 +616,7 @@ $script:WinForgeSetupWindowUi = {
         [xml]$xaml = [string]$Context.Xaml
         $window = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 
-        # Um recurso vai ao WPF como o objeto de verdade, como em Set-GuiResource (WinForge.Gui.ps1): pelo indexador, o
+        # Um recurso vai ao WPF como o objeto de verdade, como em Set-GuiResource (na janela): pelo indexador, o
         # PowerShell entregaria o embrulho (PSObject) de um objeto criado pelo New-Object, e o WPF o recusa ao aplicar o
         # recurso ("'#FF171A1C' is not a valid value for property 'Background'"), e a janela não abre.
         $setResource = {
@@ -632,6 +633,15 @@ $script:WinForgeSetupWindowUi = {
         }
 
         foreach ($key in @($Context.Sizes.Keys)) { & $setResource $key ([double]$Context.Sizes[$key]) }
+
+        # Os ícones e as caixas de marcar acompanham o texto do Windows, no meio da primeira linha do que vem ao lado deles.
+        $iconTransform = New-Object System.Windows.Media.ScaleTransform
+        $iconTransform.ScaleX = [double]$Context.Icon
+        $iconTransform.ScaleY = [double]$Context.Icon
+        & $setResource "IconTransform" $iconTransform
+        $iconTop = [Math]::Max(0.0, [Math]::Floor(([double]$Context.Sizes["BodyLineHeight"] - (18.0 * [double]$Context.Icon)) / 2.0))
+        & $setResource "CheckMargin" (New-Object System.Windows.Thickness (0, $iconTop, 12, 0))
+        & $setResource "NoticeIconMargin" (New-Object System.Windows.Thickness (0, $iconTop, 10, 0))
 
         # A fonte da janela principal: a Segoe UI Variable do Windows 11, quando o WPF a tem com o peso de verdade (um peso
         # que o WPF engrossasse sozinho ficaria borrado); senão, a Segoe UI.
@@ -722,6 +732,7 @@ $script:WinForgeSetupWindowUi = {
             $box.Child = $canvas
             $box.IsHitTestVisible = $false
             $box.VerticalAlignment = "Top"
+            $box.SetResourceReference([System.Windows.FrameworkElement]::LayoutTransformProperty, "IconTransform")
             return $box
         }
 
@@ -826,7 +837,7 @@ $script:WinForgeSetupWindowUi = {
                 [void]$grid.ColumnDefinitions.Add($second)
 
                 $icon = & $newIcon ([string]$step.Data) ([string]$step.Brush) 18
-                $icon.Margin = New-Object System.Windows.Thickness (0, 1, 12, 0)
+                $icon.Margin = New-Object System.Windows.Thickness (0, $iconTop, 12, 0)
 
                 $texts = New-Object System.Windows.Controls.StackPanel
                 [System.Windows.Controls.Grid]::SetColumn($texts, 1)
@@ -1036,6 +1047,7 @@ function Start-WinForgeSetupWindow {
             IconPath    = $IconPath
             Brushes     = $look.Brushes
             Sizes       = $look.Sizes
+            Icon        = $look.Icon
             Width       = $look.Width
             Height      = $look.Height
             Dark        = $look.Dark

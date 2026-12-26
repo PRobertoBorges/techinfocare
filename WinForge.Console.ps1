@@ -9,16 +9,16 @@
 
 .DESCRIPTION
     A versão com janela é WinForge.Gui.ps1 (abra pelo WinForge.cmd). As duas usam os mesmos módulos e a mesma
-    tabela de navegação (modules\Navigation.psm1), então oferecem as mesmas ações. O menu de texto segue a ordem da
-    tabela; a barra lateral da janela junta as páginas em quatro grupos (Cuidar, Consertar, Proteger e Configurar).
+    tabela de navegação (modules\Navigation.psm1), então oferecem as mesmas ações. O menu principal
+    traz as páginas nos mesmos quatro grupos da barra lateral da janela (Cuidar, Consertar, Proteger e Configurar).
 
 .PARAMETER Action
     Menu     - abre o menu interativo (padrão).
     Report   - gera o relatório HTML/TXT e termina.
     Shortcut - cria o atalho do WinForge (com o ícone) na Área de Trabalho e termina. Não pede Administrador.
     ScheduledMaintenance - o que a tarefa da Manutenção agendada executa: limpa os temporários do usuário com mais de
-               7 dias, salva o relatório e termina, sem perguntas e sem pedir Administrador (uma tarefa em segundo plano não pode
-               esperar por um pedido de elevação).
+               7 dias, salva o relatório e termina, sem perguntas e sem pedir Administrador (uma tarefa em segundo plano
+               não pode esperar por um pedido de elevação).
     Check    - verificação rápida e só de leitura: nota de saúde e nota de segurança (sem a consulta ao Windows Update).
                Não pede Administrador, não grava log e não pergunta nada, então serve para tarefas e scripts. O código
                de saída diz o resultado: 0 tudo em dia, 1 pontos de atenção, 2 algo crítico, 3 não foi possível avaliar.
@@ -52,6 +52,16 @@ param (
 
 $ErrorActionPreference = "Continue"
 
+# Só os módulos e os programas de Arquivos de Programas e do Windows, como no WinForge.Gui.ps1 (lá está o porquê).
+$env:PSModulePath = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'WindowsPowerShell', 'Modules') + [IO.Path]::PathSeparator + [IO.Path]::Combine($PSHOME, 'Modules')
+if ([Environment]::SystemDirectory) { $env:PATH = [Environment]::SystemDirectory + [IO.Path]::PathSeparator + $env:PATH }
+
+# As regras neutras de texto num Windows em turco ou em azerbaijano, como no WinForge.Gui.ps1 (lá está o porquê).
+if ('I'.ToLower() -cne 'i') {
+    [System.Globalization.CultureInfo]::DefaultThreadCurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+    [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+}
+
 # Na verificação rápida, o que impede de avaliar (um parâmetro errado, um arquivo ou módulo que falta, um erro
 # inesperado) sai com o 3, "não foi possível avaliar": o 1 é "pontos de atenção", e uma tarefa ou script o leria como
 # resultado da verificação. Nas outras ações, o 1 de sempre.
@@ -70,6 +80,9 @@ function Get-WinForgeStartupText {
 
     $table = @{
         "Não foi possível abrir a janela do WinForge. Abra o WinForge de novo." = @("The WinForge window could not be opened. Open WinForge again.", "No se pudo abrir la ventana de WinForge. Abre WinForge de nuevo.")
+        "O WinForge está sendo atualizado agora. Espere terminar; se ele não abrir sozinho, abra de novo." = @("WinForge is being updated right now. Wait for it to finish; if it does not open by itself, open it again.", "WinForge se está actualizando ahora. Espera a que termine; si no se abre solo, ábrelo de nuevo.")
+        "Uma atualização do WinForge parou no meio. Abra o WinForge de novo e aceite o aviso do Windows para terminá-la." = @("A WinForge update stopped halfway. Open WinForge again and accept the Windows prompt to finish it.", "Una actualización de WinForge se detuvo a la mitad. Abre WinForge de nuevo y acepta el aviso de Windows para terminarla.")
+        "Uma atualização do WinForge parou no meio, e alguns arquivos podem ser de versões diferentes. Baixe o WinForge de novo e abra o WinForge-Setup.cmd da pasta nova." = @("A WinForge update stopped halfway, and some files may be from different versions. Download WinForge again and open WinForge-Setup.cmd from the new folder.", "Una actualización de WinForge se detuvo a la mitad, y algunos archivos pueden ser de versiones distintas. Descarga WinForge de nuevo y abre WinForge-Setup.cmd en la carpeta nueva.")
         "Módulo obrigatório não encontrado: {0}" = @("Required module not found: {0}", "No se encontró un módulo necesario: {0}")
         "Arquivo da janela não encontrado: {0}" = @("Window file not found: {0}", "No se encontró el archivo de la ventana: {0}")
         "Extraia de novo o WinForge.zip inteiro (Extrair tudo), numa pasta sem colchetes no nome, e abra o WinForge da pasta extraída." = @("Extract the whole WinForge.zip again (Extract all) to a folder without brackets in its name, and open WinForge from the extracted folder.", "Vuelve a extraer todo WinForge.zip (Extraer todo) en una carpeta sin corchetes en el nombre y abre WinForge desde la carpeta extraída.")
@@ -77,6 +90,7 @@ function Get-WinForgeStartupText {
         "O WinForge não abriu.`n`n{0} Se continuar, mande este detalhe ao suporte:`n`n{1}" = @("WinForge did not open.`n`n{0} If it keeps happening, send this detail to support:`n`n{1}", "WinForge no se abrió.`n`n{0} Si sigue pasando, envía este detalle al soporte:`n`n{1}")
         "Ação desconhecida: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance ou Check." = @("Unknown action: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance or Check.", "Acción desconocida: '{0}'. Usa -Action Menu, Report, Shortcut, ScheduledMaintenance o Check.")
         "O -Json só vale com -Action Check (a verificação rápida)." = @("-Json only works with -Action Check (the quick check).", "-Json solo funciona con -Action Check (la verificación rápida).")
+        "A pasta de -ReportDirectory não vale: {0}. Tire a barra do fim: -ReportDirectory `"D:\Relatorios`"." = @("The -ReportDirectory folder is not valid: {0}. Remove the backslash at the end: -ReportDirectory `"D:\Reports`".", "La carpeta de -ReportDirectory no es válida: {0}. Quita la barra del final: -ReportDirectory `"D:\Informes`".")
         "Idioma desconhecido: '{0}'. Use -Language pt, en ou es." = @("Unknown language: '{0}'. Use -Language pt, en or es.", "Idioma desconocido: '{0}'. Usa -Language pt, en o es.")
         "Arquivo de módulos não encontrado: {0}" = @("Module list not found: {0}", "No se encontró la lista de módulos: {0}")
         "Extraia o WinForge por completo antes de executar." = @("Extract all of WinForge before running it.", "Extrae WinForge por completo antes de ejecutarlo.")
@@ -119,9 +133,36 @@ if ($matchedAction.Count -eq 0) {
 
 $Action = $matchedAction[0]
 
-if ($Json -and $Action -ne "Check") {
-    Write-Host (Get-WinForgeStartupText 'O -Json só vale com -Action Check (a verificação rápida).') -ForegroundColor Red
-    exit 1
+$wrongArgument = ""
+if ($Json -and $Action -ne "Check") { $wrongArgument = (Get-WinForgeStartupText 'O -Json só vale com -Action Check (a verificação rápida).') }
+
+# Em "D:\Meus Relatorios\", o Windows lê a barra antes da aspa como parte do texto: o caminho chega com uma aspa no lugar da
+# barra. No fim, ela volta a ser a barra; no meio, a aspa engoliu os parâmetros que vinham depois. Uma pasta também não tem
+# <, > ou |, e cada lugar que usa o caminho reclamaria em inglês.
+if ($ReportDirectory) { $ReportDirectory = $ReportDirectory -replace '"+$', '\' }
+
+if (-not $wrongArgument -and $ReportDirectory -match '["<>|\x00-\x1F]') {
+    $wrongArgument = (Get-WinForgeStartupText 'A pasta de -ReportDirectory não vale: {0}. Tire a barra do fim: -ReportDirectory "D:\Relatorios".' "$ReportDirectory")
+}
+
+if ($wrongArgument) {
+    Write-Host $wrongArgument -ForegroundColor Red
+    exit $failureCode
+}
+
+# --- Uma atualização que parou no meio ------------------------------------------------------------------
+# Como no WinForge.Gui.ps1. No menu de texto, o instalador da versão nova termina a troca e abre o menu de novo; as outras
+# ações (a manutenção agendada, a verificação rápida) só dizem o que falta, sem começar nada.
+if ([System.IO.File]::Exists([System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json"))) {
+    $resume = $null
+    try { $resume = & ([System.IO.Path]::Combine($PSScriptRoot, "WinForge.Resume.ps1")) -Reopen Console -Quiet:($Action -ne "Menu") } catch { Write-Verbose "Troca dos arquivos: $($_.Exception.Message)" }
+
+    if ($null -ne $resume) {
+        if ($resume.Text) { Write-Output $resume.Text }
+        if ($resume.State -eq "Started") { exit 0 }
+        if ($resume.State -ne "Continue") { exit $failureCode }
+        if ($resume.Text -and $Action -eq "Menu") { Start-Sleep -Seconds 5 }
+    }
 }
 
 # --- Módulos (lista em modules\Modules.psd1) ---------------------------------------------------------
@@ -285,5 +326,8 @@ catch {
 finally {
     Stop-WinForgeLogging
 }
+
+# Uma leitura presa no Windows não pode segurar quem chamou (uma tarefa agendada, um script).
+Stop-WinForgeStuckProcess -ExitCode $exitCode
 
 exit $exitCode

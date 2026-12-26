@@ -1,25 +1,50 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Desempenho: liberar memória, ver o que está pesando agora e "Acelerar agora" (memória + temporários, num clique).
+# Desempenho: ver o que está pesando agora e "Acelerar agora" (os temporários e o que mais pesa, num clique).
 #
-# Sobre a memória, o WinForge é honesto: o Windows usa a memória livre como cache e a recupera sozinho. Liberar ajuda
-# antes de abrir algo pesado (um jogo, um editor de vídeo) num PC com pouca memória; o efeito some aos poucos, conforme
-# os programas voltam a usar o que precisam. A tela mostra quanto foi liberado de fato, medido antes e depois.
-# O cache de arquivos (a lista de espera do Windows) não é esvaziado: ele já conta como memória disponível, e jogá-lo
-# fora só faz o Windows ler de novo do disco o que estava pronto, deixando o PC mais lento por um tempo.
+# Sobre a memória, o WinForge é honesto: quando falta memória, o próprio Windows tira dos programas o que eles não estão
+# usando. Esvaziá-la à força (o Liberar memória, que saiu na 6.0) não deixava o PC mais rápido: cada programa buscava de
+# novo no disco o que perdeu, e o efeito sumia em minutos. O que resolve é fechar o que pesa, e a tela mostra o que é.
 
 
 # ---------------------------------------------------------------------------
 # Memória
 # ---------------------------------------------------------------------------
 
-# Abaixo disto, a memória liberada (e, no Acelerar agora, os temporários apagados) é "quase nada".
-$script:WinForgeMemoryLittleBytes = 50MB
+function Get-WinForgeSystemReading {
+    <#
+    A memória do PC e a hora em que o Windows ligou, com os nomes do Win32_OperatingSystem (TotalVisibleMemorySize e
+    FreePhysicalMemory, em KB, e LastBootUpTime). Na janela, direto do Windows (WinForge.WindowsReading, em GuiHost.psm1):
+    a página Desempenho as lê no fio da janela, e com o WMI travado ela ficaria parada. Sem essa leitura, o
+    Win32_OperatingSystem; um erro quando nem ele responde.
+    #>
+    $windows = "WinForge.WindowsReading" -as [type]
+
+    if ($null -ne $windows) {
+        try {
+            $memory = @($windows::GetMemory())
+
+            if ($memory.Count -eq 2) {
+                return [PSCustomObject]@{
+                    TotalVisibleMemorySize = $memory[0] / 1KB
+                    FreePhysicalMemory     = $memory[1] / 1KB
+                    LastBootUpTime         = [DateTime]::UtcNow.AddMilliseconds(-1 * $windows::GetUptime()).ToLocalTime()
+                }
+            }
+        }
+        catch {
+            Write-Verbose "Leitura do Windows: $($_.Exception.Message)"
+        }
+    }
+
+    return (Get-CimInstance -ClassName Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop)
+}
+
 
 function Get-WinForgeMemoryUsage {
     # Total, disponível e em uso (bytes), como o Gerenciador de Tarefas mostra. $null sem leitura. -OperatingSystem: a
-    # leitura do Win32_OperatingSystem que quem chama já fez (a página usa a mesma para o tempo ligado).
+    # leitura (Get-WinForgeSystemReading) que quem chama já fez (a página usa a mesma para o tempo ligado).
     param (
         $OperatingSystem = $null
     )
@@ -28,7 +53,7 @@ function Get-WinForgeMemoryUsage {
 
     if ($null -eq $os) {
         try {
-            $os = Get-CimInstance -ClassName Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop
+            $os = Get-WinForgeSystemReading
         }
         catch {
             return $null
@@ -38,9 +63,9 @@ function Get-WinForgeMemoryUsage {
     $totalKb = Get-WinForgeJsonValue -Object $os -Name "TotalVisibleMemorySize" -Default $null
     $availableKb = Get-WinForgeJsonValue -Object $os -Name "FreePhysicalMemory" -Default $null
 
-    # As duas leituras, ou nenhuma: sem o disponível, ele contava como zero, e a página dizia "16 GB de 16 GB (100%) ·
-    # alta", a Verificação do PC pedia para fechar programas e o Liberar memória media a partir disso. Um disponível maior
-    # que o total também não é uma leitura (daria "0%").
+    # As duas leituras, ou nenhuma: sem o disponível, ele contaria como zero, e a página diria "16 GB de 16 GB (100%) ·
+    # alta" e a Verificação do PC pediria para fechar programas. Um disponível maior que o total também não é uma leitura
+    # (daria "0%").
     if ($null -eq $totalKb -or $null -eq $availableKb) { return $null }
 
     $total = [double]$totalKb * 1KB
@@ -79,14 +104,14 @@ function Get-WinForgePerformancePageStatus {
     $os = $null
 
     try {
-        $os = Get-CimInstance -ClassName Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop
+        $os = Get-WinForgeSystemReading
     }
     catch {
-        return @([PSCustomObject]@{ Label = $memoryLabel; Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted"; Opens = "" })
+        return @([PSCustomObject]@{ Label = $memoryLabel; Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted"; Opens = "" })
     }
 
     $memory = Get-WinForgeMemoryUsage -OperatingSystem $os
-    $row = [PSCustomObject]@{ Label = $memoryLabel; Text = (Get-WinForgeText 'não foi possível ler'); Level = "Muted"; Opens = "" }
+    $row = [PSCustomObject]@{ Label = $memoryLabel; Text = (Get-WinForgeText 'Não foi possível ler'); Level = "Muted"; Opens = "" }
 
     if ($null -ne $memory) {
         $row.Text = (Get-WinForgeText '{0} de {1} ({2}%)' "$(Format-WinForgeBytes -Bytes $memory.Used)" "$(Format-WinForgeBytes -Bytes $memory.Total)" "$($memory.Percent)")
@@ -124,312 +149,6 @@ function Get-WinForgePerformancePageStatus {
 }
 
 
-function Initialize-WinForgeMemoryNative {
-    # A chamada do Windows que esvazia a memória de trabalho dos processos.
-    if ($null -ne ('WinForgeMemoryNative' -as [type])) { return }
-
-    Add-Type -TypeDefinition @'
-using System;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-
-public static class WinForgeMemoryNative
-{
-    [DllImport("psapi.dll")]
-    private static extern bool EmptyWorkingSet(IntPtr process);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern IntPtr OpenProcess(uint access, bool inherit, int processId);
-
-    [DllImport("kernel32.dll")]
-    private static extern bool CloseHandle(IntPtr handle);
-
-    // PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA: o mínimo que o EmptyWorkingSet pede, segundo a
-    // documentação da Microsoft (a consulta limitada basta; a completa pede mais do que o necessário).
-    private const uint ProcessAccess = 0x1000 | 0x0100;
-
-    // Só os processos da sessão da pessoa: os serviços do Windows (o antivírus, por exemplo) e os programas de outras
-    // contas logadas no PC ficam como estão, sem ter de recarregar a memória por causa de quem pediu.
-    public static int TrimWorkingSets()
-    {
-        int trimmed = 0;
-        int session;
-        int self;
-
-        using (Process current = Process.GetCurrentProcess())
-        {
-            session = current.SessionId;
-            self = current.Id;
-        }
-
-        foreach (Process process in Process.GetProcesses())
-        {
-            try
-            {
-                // O próprio WinForge fica: a memória dele voltaria na hora de desenhar o resultado, e a conta mentiria.
-                if (process.SessionId != session || process.Id == self) { continue; }
-
-                IntPtr handle = OpenProcess(ProcessAccess, false, process.Id);
-
-                if (handle != IntPtr.Zero)
-                {
-                    if (EmptyWorkingSet(handle)) { trimmed++; }
-                    CloseHandle(handle);
-                }
-            }
-            catch (Exception)
-            {
-            }
-            finally
-            {
-                process.Dispose();
-            }
-        }
-
-        return trimmed;
-    }
-}
-'@
-}
-
-
-function Invoke-WinForgeMemoryTrim {
-    # Tira da memória as páginas dos processos da sessão da pessoa (os que o Windows deixa), menos o próprio WinForge.
-    # Devolve quantos processos.
-    Initialize-WinForgeMemoryNative
-
-    return [WinForgeMemoryNative]::TrimWorkingSets()
-}
-
-
-function Optimize-WinForgeMemory {
-    <#
-    Libera memória e mede o efeito: Before e After (Get-WinForgeMemoryUsage) e Freed (bytes a menos em uso; nunca
-    negativo). Espera um instante antes de medir de novo, para o Windows contabilizar.
-    #>
-    param (
-        [int]$SettleMilliseconds = 1500
-    )
-
-    $before = Get-WinForgeMemoryUsage
-    [void](Invoke-WinForgeMemoryTrim)
-
-    if ($SettleMilliseconds -gt 0) { Start-Sleep -Milliseconds $SettleMilliseconds }
-
-    $after = Get-WinForgeMemoryUsage
-    $measured = ($null -ne $before -and $null -ne $after)
-    $freed = $(if ($measured) { [Math]::Max([double]0, [double]$before.Used - [double]$after.Used) } else { 0 })
-
-    # Measured falso: a memória foi esvaziada, mas o Windows não informou o uso antes ou depois; Freed 0 aí não quer
-    # dizer "nada liberado".
-    return [PSCustomObject]@{ Before = $before; After = $after; Measured = $measured; Freed = [double]$freed }
-}
-
-
-function Test-WinForgeMemoryFreedLittle {
-    # Menos de 50 MB liberados é "quase nada": a memória já estava folgada. Sem a medição, não se sabe.
-    param ([Parameter(Mandatory)]$Optimization)
-
-    if (-not [bool](Get-WinForgeJsonValue -Object $Optimization -Name "Measured" -Default $true)) { return $false }
-
-    return ([double]$Optimization.Freed -lt $script:WinForgeMemoryLittleBytes)
-}
-
-
-function Test-WinForgeMemoryStillHigh {
-    # Verdadeiro quando, medida depois de liberar, a memória em uso continua alta (Test-WinForgeMemoryHigh): o que pesa são
-    # os programas abertos, e esvaziar a memória deles não resolve. Sem a medição, falso (não se sabe).
-    param ([Parameter(Mandatory)]$Optimization)
-
-    if (-not [bool](Get-WinForgeJsonValue -Object $Optimization -Name "Measured" -Default $true)) { return $false }
-
-    $after = Get-WinForgeJsonValue -Object $Optimization -Name "After" -Default $null
-
-    return ($null -ne $after -and (Test-WinForgeMemoryHigh -Memory $after))
-}
-
-
-function Format-WinForgeMemoryFreedText {
-    # "2 GB de memória liberados"; quase nada (Test-WinForgeMemoryFreedLittle), que a memória já estava folgada; sem a
-    # leitura do Windows antes e depois, que a memória foi liberada sem medir. Com a memória ainda alta depois, nunca
-    # "folgada": a frase diz que ela continua alta.
-    param ([Parameter(Mandatory)]$Optimization)
-
-    if (-not [bool](Get-WinForgeJsonValue -Object $Optimization -Name "Measured" -Default $true)) {
-        return (Get-WinForgeText 'memória liberada (o Windows não informou quanto)')
-    }
-
-    $high = Test-WinForgeMemoryStillHigh -Optimization $Optimization
-
-    if (Test-WinForgeMemoryFreedLittle -Optimization $Optimization) {
-        if ($high) { return (Get-WinForgeText 'quase nada a liberar: a memória continua alta ({0}%)' "$($Optimization.After.Percent)") }
-        return (Get-WinForgeText 'a memória já estava folgada (quase nada a liberar)')
-    }
-
-    $text = (Get-WinForgeText '{0} de memória liberados' "$(Format-WinForgeBytes -Bytes $Optimization.Freed)")
-    if ($high) { $text += (Get-WinForgeText '; a memória continua alta ({0}%)' "$($Optimization.After.Percent)") }
-
-    return $text
-}
-
-
-function Write-WinForgeMemoryStillHighNotice {
-    # O aviso de que a memória continua alta depois de liberar: um aviso sobre o PC, que não conta no desfecho, com o lugar
-    # que resolve.
-    param ([Parameter(Mandatory)]$Optimization)
-
-    if (-not (Test-WinForgeMemoryStillHigh -Optimization $Optimization)) { return $false }
-
-    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A memória continua alta ({0}%): o que pesa são os programas abertos; veja Desempenho > Programas pesando agora.' "$($Optimization.After.Percent)")
-
-    return $true
-}
-
-
-function Get-WinForgeMemoryNowText {
-    <#
-    A memória de agora depois de liberar, para as faixas de Liberar memória e do Acelerar agora: "Memória em uso: 62%";
-    com -WithBefore, "Memória em uso: 62% (antes, 75%)", só quando o Windows informou as duas. "" sem a leitura pedida.
-    #>
-    param (
-        [Parameter(Mandatory)]$Optimization,
-        [switch]$WithBefore
-    )
-
-    $after = Get-WinForgeJsonValue -Object $Optimization -Name "After" -Default $null
-    $before = Get-WinForgeJsonValue -Object $Optimization -Name "Before" -Default $null
-
-    if ($null -eq $after -or ($WithBefore -and $null -eq $before)) { return "" }
-
-    $now = (Get-WinForgeText 'Memória em uso: {0}%' "$($after.Percent)")
-
-    if ($WithBefore) { return (Get-WinForgeText '{0} (antes, {1}%)' "$now" "$($before.Percent)") }
-
-    return $now
-}
-
-
-function Set-WinForgeMemoryStillHighView {
-    <#
-    A faixa de quando a memória continua alta depois de liberar: o título diz isso (amarelo), a frase diz que o peso são
-    os programas abertos (com o que saiu, quando saiu algo que conte, e $Extra no fim) e o botão abre Programas pesando
-    agora. Devolve o próprio resultado.
-    #>
-    param (
-        [Parameter(Mandatory)]$Result,
-        [Parameter(Mandatory)]$Optimization,
-        [string]$Freed = "",
-        [string]$Extra = ""
-    )
-
-    $note = $(
-        if (Test-WinForgeMemoryFreedLittle -Optimization $Optimization) { (Get-WinForgeText 'Liberar quase não ajudou: o que pesa são os programas abertos.') }
-        else { (Get-WinForgeText '{0} liberados, mas o que pesa são os programas abertos.' "$Freed") }
-    )
-    if ($Extra) { $note += " $Extra" }
-
-    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'A memória continua alta ({0}%)' "$($Optimization.After.Percent)") -Note $note -Tone Warn `
-            -Next "performance.processes" -NextLabel (Get-WinForgeText 'Ver o que está pesando'))
-}
-
-
-function Write-WinForgeMemoryFacts {
-    param ([Parameter(Mandatory)]$Optimization)
-
-    if ($null -ne $Optimization.Before -and $null -ne $Optimization.After) {
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Memória em uso antes') -Value (Get-WinForgeText '{0} de {1} ({2}%)' "$(Format-WinForgeBytes -Bytes $Optimization.Before.Used)" "$(Format-WinForgeBytes -Bytes $Optimization.Before.Total)" "$($Optimization.Before.Percent)")
-        $high = Test-WinForgeMemoryStillHigh -Optimization $Optimization
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Memória em uso agora') -Value "$(Format-WinForgeBytes -Bytes $Optimization.After.Used) ($($Optimization.After.Percent)%)" -Level $(if ($high) { "Warn" } else { "Normal" })
-        # Verde só quando liberou algo que faça diferença; "0 B" em verde pareceria uma conquista. "Folgada" só quando a
-        # memória de fato está folgada: alta, o pouco que saiu é dos programas abertos que estão usando a memória.
-        $freedValue = Format-WinForgeBytes -Bytes $Optimization.Freed
-        if ((Test-WinForgeMemoryFreedLittle -Optimization $Optimization) -and -not $high) { $freedValue = (Get-WinForgeText '{0} (a memória já estava folgada)' "$freedValue") }
-
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Liberada') -Value $freedValue -Level $(if (-not (Test-WinForgeMemoryFreedLittle -Optimization $Optimization) -and -not $high) { "Ok" } else { "Normal" })
-    }
-    else {
-        # Sem a leitura de antes e depois, "0 B" diria que nada saiu; o esvaziamento aconteceu, só não foi medido.
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Liberada') -Value (Get-WinForgeText 'não foi possível medir')
-    }
-}
-
-
-function Set-WinForgeMemoryOptimizationView {
-    <#
-    A faixa de Liberar memória: quanto saiu no título, com a memória de agora e de antes embaixo. Folgada ou ainda alta,
-    o título diz isso (alta, em amarelo e com o botão para o que está pesando). Quando a faixa já diz tudo, o resumo (as
-    mesmas contas) fica nos detalhes. Devolve o próprio resultado.
-    #>
-    param (
-        [Parameter(Mandatory)]$Result,
-        [Parameter(Mandatory)]$Optimization
-    )
-
-    if (-not [bool](Get-WinForgeJsonValue -Object $Optimization -Name "Measured" -Default $true)) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Memória liberada') -Note (Get-WinForgeText 'O Windows não informou quanto.'))
-    }
-
-    $freed = (Get-WinForgeText '{0} de memória' "$(Format-WinForgeBytes -Bytes $Optimization.Freed)")
-
-    if (Test-WinForgeMemoryStillHigh -Optimization $Optimization) {
-        return (Set-WinForgeMemoryStillHighView -Result $Result -Optimization $Optimization -Freed $freed)
-    }
-
-    $now = Get-WinForgeMemoryNowText -Optimization $Optimization
-
-    if (Test-WinForgeMemoryFreedLittle -Optimization $Optimization) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'A memória já estava folgada') -Note $(if ($now) { (Get-WinForgeText '{0}; quase nada a liberar.' "$now") } else { (Get-WinForgeText 'Quase nada a liberar.') }) -HideSummary)
-    }
-
-    $lead = Get-WinForgeMemoryNowText -Optimization $Optimization -WithBefore
-    if ($lead) { $lead += ". " }
-
-    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText '{0} liberados' "$freed") -Note (Get-WinForgeText '{0}Ajuda antes de abrir algo pesado; o efeito some aos poucos.' "${lead}") -HideSummary)
-}
-
-
-function Invoke-WinForgeMemoryOptimization {
-    $title = (Get-WinForgeText 'Liberar memória')
-
-    Enter-WinForgeAction -Title $title
-
-    $final = New-WinForgeResult -Kind Ok -Title $title
-
-    try {
-        Write-Progress -Activity $title -Status (Get-WinForgeText 'esvaziando a memória que os programas não estão usando')
-
-        try {
-            $optimization = Optimize-WinForgeMemory
-        }
-        finally {
-            Write-Progress -Activity $title -Completed
-        }
-
-        Write-WinForgeMemoryFacts -Optimization $optimization
-        Write-Host ""
-
-        # Os programas abertos recarregam o que voltarem a usar: o efeito some aos poucos. O cache de arquivos do Windows
-        # fica como está: ele já conta como memória disponível e faz os programas abrirem mais rápido. Com a memória ainda
-        # alta, o conselho é outro: o que pesa são os programas abertos.
-        if (-not (Write-WinForgeMemoryStillHighNotice -Optimization $optimization)) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Ajuda antes de abrir algo pesado; o efeito some aos poucos.')
-        }
-
-        $final = New-WinForgeResult -Kind Ok -Detail (Format-WinForgeMemoryFreedText -Optimization $optimization) -Title $title -Data @{ FreedBytes = [int64]$optimization.Freed }
-        [void](Set-WinForgeMemoryOptimizationView -Result $final -Optimization $optimization)
-    }
-    catch {
-        # A mensagem do .NET (DLL, ponto de entrada, modo de linguagem) não diz nada para a pessoa; fica no detalhe técnico.
-        Write-Verbose "Liberar memória: $($_.Exception.Message)"
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível liberar a memória: o Windows não atendeu ao pedido.')
-        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows não atendeu ao pedido de liberar a memória') -Title $title
-        [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'A memória não foi liberada') -Note "$(Get-WinForgeText 'O Windows não atendeu ao pedido').")
-    }
-
-    Exit-WinForgeAction -Result $final
-}
-
-
 function Get-WinForgeBoostTempState {
     <#
     O que aconteceu com os temporários no Acelerar agora, numa palavra só, para o resumo e a faixa dizerem a mesma coisa:
@@ -454,85 +173,54 @@ function Get-WinForgeBoostTempState {
 
 function Set-WinForgeBoostView {
     <#
-    A faixa do Acelerar agora. O título diz o que importa: quanto de memória saiu (ou os temporários, quando eles foram o
-    ganho), que o PC já estava leve, que a memória continua alta (amarelo, com o botão para o que está pesando) ou que ela
-    não foi liberada; embaixo vêm a memória de agora e de antes e os temporários (Get-WinForgeBoostTempState). O que deu
-    errado com os temporários e a conta diferente vão no fim da frase, e aí o resumo fica à vista. Devolve o próprio
-    resultado.
+    A faixa do Acelerar agora: o que saiu (ou por que não saiu) no título, o que mais pesa agora embaixo e o botão que abre
+    Programas pesando agora, onde se fecha o que pesa. Com a memória alta, ela é o título, em amarelo: é o que deixa o PC
+    lento, e os temporários vão para a frase. Heavy: os nomes dos programas que mais pesam e podem ser fechados; Memory: a
+    memória de agora ($null sem leitura). Devolve o próprio resultado.
     #>
     param (
         [Parameter(Mandatory)]$Result,
-        $Optimization = $null,
-        [int64]$TempBytes = 0,
-        $Temp = $null,
+        [Parameter(Mandatory)][ValidateSet("Done", "None", "InUse", "Failed")][string]$TempState,
+        [string]$TempText = "",
+        [string]$TempReason = "",
+        [string[]]$Heavy = @(),
+        $Memory = $null,
         [bool]$OtherAccount = $false
     )
 
-    $tempText = Format-WinForgeBytes -Bytes $TempBytes
-    $tempState = Get-WinForgeBoostTempState -Temp $Temp -Bytes $TempBytes
-
-    # Os temporários em uso não são "nenhum temporário para apagar": eles existem, só não puderam sair.
-    $tempPart = switch ($tempState) {
-        "Done" { (Get-WinForgeText '{0} de temporários apagados' "$tempText") }
-        "None" { (Get-WinForgeText 'nenhum temporário para apagar') }
-        "InUse" { (Get-WinForgeText 'os temporários estavam em uso e ficaram') }
-        default { "" }
+    $temps = switch ($TempState) {
+        "Done" { (Get-WinForgeText '{0} de temporários apagados' "$TempText") }
+        "None" { (Get-WinForgeText 'Nenhum temporário para apagar') }
+        "InUse" { (Get-WinForgeText 'Os temporários estavam em uso e ficaram') }
+        "Failed" { (Get-WinForgeText 'Os temporários não foram apagados') }
     }
+    $names = @($Heavy | Where-Object { $_ })
+    $high = ($null -ne $Memory -and (Test-WinForgeMemoryHigh -Memory $Memory))
 
-    $extra = @(
-        if ($tempState -eq "Failed") { (Get-WinForgeText 'Os temporários não foram apagados: {0}.' "$(([string]$Temp.Detail).Trim().TrimEnd('.'))") }
+    $parts = @(
+        if ($names.Count -gt 0) { (Get-WinForgeText 'O que mais pesa agora: {0}.' "$(Join-WinForgeList -Items $names)") }
+        if ($high) { "$temps." }
+        if ($TempState -eq "Failed" -and $TempReason) { (Format-WinForgeReasonNote -Text $TempReason) }
         if ($OtherAccount) { (Get-WinForgeText 'Os temporários apagados foram os da conta com que o WinForge está aberto.') }
-    ) -join " "
+    )
 
-    # A frase: a parte principal, os temporários (quando não estão no título) e o que deu errado.
-    $join = {
-        param ([string]$Lead, [string]$Temps)
-        $text = $Lead
-        if ($Temps) { $text = $(if ($text) { "$text; $Temps" } else { $Temps }) }
-        if ($text -and -not $text.EndsWith(".")) { $text += "." }
-        if ($text) { $text = $text.Substring(0, 1).ToUpper() + $text.Substring(1) }
-        (@($text, $extra) | Where-Object { $_ }) -join " "
+    $view = @{ Result = $Result; Headline = $(if ($high) { (Get-WinForgeText 'A memória está alta ({0}%)' "$($Memory.Percent)") } else { $temps }); Note = ($parts -join " ") }
+    if ($high) { $view["Tone"] = "Warn" }
+
+    # Sem nada que dê para fechar (o que pesa é do Windows), o botão levaria a uma lista sem o que fazer.
+    if ($names.Count -gt 0) {
+        $view["Next"] = "performance.processes"
+        $view["NextLabel"] = (Get-WinForgeText 'Ver o que está pesando')
     }
 
-    $hide = ([string]$Result.Kind -eq "Ok")
-
-    if ($null -eq $Optimization) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'A memória não foi liberada') -Note (& $join (Get-WinForgeText 'O Windows não atendeu ao pedido') $tempPart))
-    }
-
-    if (-not [bool](Get-WinForgeJsonValue -Object $Optimization -Name "Measured" -Default $true)) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Memória liberada') -Note (& $join (Get-WinForgeText 'O Windows não informou quanto') $tempPart))
-    }
-
-    $memory = (Get-WinForgeText '{0} de memória' "$(Format-WinForgeBytes -Bytes $Optimization.Freed)")
-    $little = Test-WinForgeMemoryFreedLittle -Optimization $Optimization
-
-    if (Test-WinForgeMemoryStillHigh -Optimization $Optimization) {
-        $freed = $(if ($tempState -eq "Done") { (Get-WinForgeText '{0} e {1} de temporários' "$memory" "$tempText") } else { $memory })
-        return (Set-WinForgeMemoryStillHighView -Result $Result -Optimization $Optimization -Freed $freed -Extra $extra)
-    }
-
-    $after = Get-WinForgeJsonValue -Object $Optimization -Name "After" -Default $null
-    $now = Get-WinForgeMemoryNowText -Optimization $Optimization
-
-    if ($little -and $TempBytes -lt $script:WinForgeMemoryLittleBytes) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'O PC já estava leve') -Note (& $join $(if ($now) { (Get-WinForgeText '{0}; quase nada a liberar' "$now") } else { (Get-WinForgeText 'Quase nada a liberar') }) $(if ($tempState -eq "InUse") { $tempPart } else { "" })) -HideSummary:$hide)
-    }
-
-    if ($little) {
-        # A memória já estava folgada, e o ganho foram os temporários: eles vão no título.
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText '{0} de temporários apagados' "$tempText") -Note (& $join (Get-WinForgeText 'A memória já estava folgada{0}' "$(if ($null -ne $after) { (Get-WinForgeText ' ({0}% em uso)' "$($after.Percent)") })") "") -HideSummary:$hide)
-    }
-
-    $note = & $join (Get-WinForgeMemoryNowText -Optimization $Optimization -WithBefore) $tempPart
-    if ($tempState -ne "Failed" -and -not $OtherAccount) { $note += (Get-WinForgeText ' O efeito na memória some aos poucos.') }
-
-    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText '{0} liberados' "$memory") -Note $note -HideSummary:$hide)
+    return (Set-WinForgeResultView @view)
 }
 
 
 function Invoke-WinForgeBoost {
-    # Acelerar agora: libera memória e apaga os temporários do usuário, sem perguntar nada (nada disso faz falta).
+    # Acelerar agora: apaga os temporários do usuário e mostra o que está pesando, sem perguntar nada (os temporários não
+    # fazem falta). Ele não esvazia a memória dos programas: o Windows já faz isso quando falta memória, e forçar só obriga
+    # cada um a buscar no disco o que perdeu. O que deixa o PC leve é fechar o que pesa, e isso é escolha da pessoa.
     $title = (Get-WinForgeText 'Acelerar agora')
 
     Enter-WinForgeAction -Title $title
@@ -540,22 +228,24 @@ function Invoke-WinForgeBoost {
     $final = New-WinForgeResult -Kind Ok -Title $title
 
     try {
-        Write-Progress -Activity $title -Status (Get-WinForgeText '1 de 2: liberando memória') -PercentComplete 0
+        $heavy = @()
+        $memory = $null
 
         try {
-            # As duas partes são independentes: a memória que o Windows não deixou liberar não impede apagar os temporários.
-            $optimization = $null
+            Write-Progress -Activity $title -Status (Get-WinForgeText '1 de 2: apagando temporários') -PercentComplete 0
+            $temp = Clear-WinForgeUserTemp
 
+            Write-Progress -Activity $title -Status (Get-WinForgeText '2 de 2: medindo o que está pesando') -PercentComplete 50
+
+            # As duas partes são independentes: sem a medição, os temporários continuam apagados.
             try {
-                $optimization = Optimize-WinForgeMemory
+                $heavy = @(Get-WinForgeHeavyProcesses)
             }
             catch {
-                Write-Verbose "Acelerar agora, memória: $($_.Exception.Message)"
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível liberar a memória: o Windows não atendeu ao pedido.')
+                Write-Verbose "Acelerar agora, programas: $($_.Exception.Message)"
             }
 
-            Write-Progress -Activity $title -Status (Get-WinForgeText '2 de 2: apagando temporários') -PercentComplete 50
-            $temp = Clear-WinForgeUserTemp
+            $memory = Get-WinForgeMemoryUsage
         }
         finally {
             Write-Progress -Activity $title -Completed
@@ -564,62 +254,54 @@ function Invoke-WinForgeBoost {
         $tempBytes = [int64](Get-WinForgeResultData -Result $temp -Name "FreedBytes")
         $tempText = Format-WinForgeBytes -Bytes $tempBytes
         $tempState = Get-WinForgeBoostTempState -Temp $temp -Bytes $tempBytes
-        $tempFailed = ($tempState -eq "Failed")
 
-        Write-WinForgeSection -Title (Get-WinForgeText 'Resultado')
+        # Os que dá para fechar: um serviço ou um processo do Windows no alto da lista não diz o que fazer. Os temporários já
+        # têm as linhas deles, escritas pela limpeza.
+        $closable = @($heavy | Where-Object { -not $_.Protected } | Select-Object -First 3)
 
-        if ($null -ne $optimization) {
-            Write-WinForgeMemoryFacts -Optimization $optimization
-        }
-        else {
-            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Memória') -Value (Get-WinForgeText 'não foi possível liberar') -Level Warn
+        Write-WinForgeSection -Title (Get-WinForgeText 'O que mais pesa')
+
+        if ($null -ne $memory) {
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Memória em uso') -Value (Get-WinForgeText '{0} de {1} ({2}%)' "$(Format-WinForgeBytes -Bytes $memory.Used)" "$(Format-WinForgeBytes -Bytes $memory.Total)" "$($memory.Percent)") -Level $(if (Test-WinForgeMemoryHigh -Memory $memory) { "Warn" } else { "Normal" }) -LabelWidth 34
         }
 
-        # Os temporários que não puderam ser apagados, ou que estavam em uso, não são "0 B": a linha diz o que houve.
-        switch ($tempState) {
-            "Failed" { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Temporários apagados') -Value (Get-WinForgeText 'não foi possível apagar') -Level Warn }
-            "InUse" { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Temporários apagados') -Value (Get-WinForgeText 'nenhum (estavam em uso)') }
-            default { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Temporários apagados') -Value $tempText }
-        }
+        foreach ($process in $closable) { Write-WinForgeKeyValue -Label ([string]$process.Description) -Value (ConvertTo-WinForgeHeadline -Text (Format-WinForgeProcessUsage -Process $process)) -LabelWidth 34 }
+
         Write-Host ""
 
-        # Com a memória ainda alta, o aviso diz onde está o peso (os programas abertos); senão, o conselho de sempre.
-        $stillHigh = ($null -ne $optimization -and (Write-WinForgeMemoryStillHighNotice -Optimization $optimization))
-
-        if (-not $stillHigh) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para durar, use Desempenho > Gerenciar inicialização e Desempenho > Programas pesando agora.')
+        if ($closable.Count -gt 0) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para fechar o que pesa, use Desempenho > Programas pesando agora. Para o PC já ligar leve, Desempenho > Gerenciar inicialização.')
+        }
+        elseif ($heavy.Count -gt 0) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada do que mais pesa agora pode ser fechado por aqui.')
+        }
+        else {
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível ler os programas abertos agora.')
         }
 
         # Sem pergunta, o aviso da outra conta fica no resumo, e a faixa fica amarela: os temporários apagados foram os
         # dessa conta.
-        $otherAccount = Write-WinForgeOtherAccountNotice -What 'os temporários apagados'
+        $otherAccount = [bool](Write-WinForgeOtherAccountNotice -What 'os temporários apagados')
 
-        # O resumo diz o que aconteceu com cada parte: os temporários entram quando foram apagados ("0 B de temporários"
-        # não diz nada), quando estavam em uso ou quando não puderam ser apagados.
-        $tempDone = ($tempState -eq "Done")
-        $tempNote = switch ($tempState) {
+        $detail = switch ($tempState) {
             "Failed" { (Get-WinForgeText 'os temporários não foram apagados') }
             "InUse" { (Get-WinForgeText 'os temporários estavam em uso e ficaram') }
             "Done" { (Get-WinForgeText '{0} de temporários apagados' "$tempText") }
-            default { "" }
+            default { (Get-WinForgeText 'nenhum temporário para apagar') }
         }
-        $detail = $(
-            if ($null -eq $optimization) { (Get-WinForgeText 'a memória não foi liberada; {0}' "$(if ($tempNote) { $tempNote } else { (Get-WinForgeText 'nenhum temporário para apagar') })") }
-            elseif ($tempDone -and -not $optimization.Measured) { (Get-WinForgeText '{0} e {1} de temporários apagados' "$(Format-WinForgeMemoryFreedText -Optimization $optimization)" "$tempText") }
-            elseif ($tempDone -and $stillHigh) { (Get-WinForgeText '{0} de memória e {1} de temporários liberados; a memória continua alta ({2}%)' "$(Format-WinForgeBytes -Bytes $optimization.Freed)" "$tempText" "$($optimization.After.Percent)") }
-            elseif ($tempState -in @("Done", "None") -and -not $stillHigh -and $optimization.Measured -and (Test-WinForgeMemoryFreedLittle -Optimization $optimization) -and $tempBytes -lt $script:WinForgeMemoryLittleBytes) { (Get-WinForgeText 'o PC já estava leve: quase nada a liberar') }
-            elseif ($tempDone) { (Get-WinForgeText '{0} de memória e {1} de temporários liberados' "$(Format-WinForgeBytes -Bytes $optimization.Freed)" "$tempText") }
-            else { "$(Format-WinForgeMemoryFreedText -Optimization $optimization)$(if ($tempNote) { "; $tempNote" })" }
-        )
-        # As duas partes falhando é falha; uma só, ressalva.
-        $kind = $(if ($null -eq $optimization -and $tempFailed) { "Failed" } elseif ($null -eq $optimization -or $tempFailed -or $otherAccount) { "Warning" } else { "Ok" })
+        if ($heavy.Count -eq 0) { $detail += (Get-WinForgeText '; não foi possível ler os programas abertos') }
         if ($otherAccount) { $detail += (Get-WinForgeText '; os temporários apagados foram os da conta com que o WinForge está aberto') }
-        $final = New-WinForgeResult -Kind $kind -Detail $detail -Title $title -Data @{ FreedBytes = [int64]$tempBytes }
-        [void](Set-WinForgeBoostView -Result $final -Optimization $optimization -TempBytes $tempBytes -Temp $temp -OtherAccount ([bool]$otherAccount))
+
+        # As duas partes falhando é falha; uma só, ressalva.
+        $tempFailed = ($tempState -eq "Failed")
+        $kind = $(if ($tempFailed -and $heavy.Count -eq 0) { "Failed" } elseif ($tempFailed -or $heavy.Count -eq 0 -or $otherAccount) { "Warning" } else { "Ok" })
+        $final = New-WinForgeResult -Kind $kind -Detail $detail -Title $title -Data @{ FreedBytes = $tempBytes }
+        [void](Set-WinForgeBoostView -Result $final -TempState $tempState -TempText $tempText -TempReason $(if ($tempFailed) { [string]$temp.Detail } else { "" }) `
+                -Heavy @($closable | Select-Object -First 2 | ForEach-Object { [string]$_.Description }) -Memory $memory -OtherAccount $otherAccount)
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível acelerar: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível acelerar: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -700,8 +382,8 @@ function Get-WinForgeProcessSample {
     do processo; Add-WinForgeProcessDetails as preenche só para os que vão aparecer. Entram os processos desta sessão do
     Windows e os dos serviços (a sessão 0, onde o Windows os isola dos programas), estes num grupo à parte por nome, com
     Service e Protected: nunca são fechados por aqui, e só aparecem quando pesam no processador (Get-WinForgeHeavyProcesses).
-    Sem eles, a tela não explicava a lentidão de uma atualização do Windows (TiWorker) ou de uma verificação do antivírus
-    (MsMpEng), que a tabela dos protegidos até nomeava. Os de outras contas logadas (troca rápida de usuário) ficam de
+    Sem eles, a tela não explicaria a lentidão de uma atualização do Windows (TiWorker) ou de uma verificação do antivírus
+    (MsMpEng), que a tabela dos protegidos até nomeia. Os de outras contas logadas (troca rápida de usuário) ficam de
     fora: não são da pessoa.
     Processes guarda, de cada um, o Id e a hora em que começou: entre medir e fechar passam minutos, e o Windows
     reaproveita o número de um processo que saiu. A memória é lida no intervalo entre as duas leituras, que é de espera.
@@ -1370,7 +1052,7 @@ function Show-WinForgeHeavyProcesses {
             if ($process.Count -gt 1) { $label += " ($($process.Count))" }
 
             # Os protegidos aparecem (é bom saber o que pesa), com o motivo: não entram na lista para fechar.
-            $value = Format-WinForgeProcessUsage -Process $process
+            $value = ConvertTo-WinForgeHeadline -Text (Format-WinForgeProcessUsage -Process $process)
             if ($process.Protected) { $value += " · $(Get-WinForgeProtectedProcessReason -Name ([string]$process.Name) -Service:(Test-WinForgeProcessGroupService -Process $process))" }
 
             Write-WinForgeKeyValue -Label $label -Value $value -LabelWidth 34
@@ -1395,7 +1077,7 @@ function Show-WinForgeHeavyProcesses {
         }
 
         # Os programas do Windows não entram na lista.
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Fechar por aqui é como clicar no X: o que não foi salvo pode ser perdido.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Fechar por aqui é como clicar no X: o que não foi salvo pode ser perdido.')
         Write-Host ""
 
         $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Quer fechar algum programa?') -DefaultKey "X" -ShowMenu -TextPrompt (Get-WinForgeText 'Opção (F ou X; ENTER = concluir)') -Options @(
@@ -1513,8 +1195,8 @@ function Show-WinForgeHeavyProcesses {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível medir os programas: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível medir os programas: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

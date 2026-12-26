@@ -3,7 +3,7 @@
 
 # O visual da janela do WinForge: as cores dos temas claro e escuro, os ícones (desenhos de traço numa caixa de 24 x 24)
 # e a leitura da saída das ações para o resumo da tela de execução. Só dados e lógica, sem WPF: a janela
-# (WinForge.Gui.ps1) monta os controles a partir daqui, e tudo isto pode ser conferido fora do Windows.
+# (WinForge.Gui.ps1 e gui\MainWindow.*.ps1) monta os controles a partir daqui, e tudo isto pode ser conferido fora do Windows.
 
 # ---------------------------------------------------------------------------
 # Temas
@@ -110,7 +110,6 @@ $script:WinForgeIcons = @{
     "upload" = "M 12 15 V 4 M 7.5 8.5 L 12 4 L 16.5 8.5 M 5 19.5 H 19"
     "refresh" = "M 19.5 12 A 7.5 7.5 0 1 1 17.2 6.6 M 19.5 4 V 8.5 H 15"
     "stop" = "M 7.5 6.5 H 16.5 A 1 1 0 0 1 17.5 7.5 V 16.5 A 1 1 0 0 1 16.5 17.5 H 7.5 A 1 1 0 0 1 6.5 16.5 V 7.5 A 1 1 0 0 1 7.5 6.5 Z"
-    "play" = "M 8 5.5 L 18.5 12 L 8 18.5 Z"
     "clock" = "M 12 20.5 A 8.5 8.5 0 1 1 12 3.5 A 8.5 8.5 0 1 1 12 20.5 Z M 12 7.5 V 12 L 15 14"
     "history" = "M 4.3 12 A 7.7 7.7 0 1 0 6.6 6.6 L 4.3 8.9 M 4.3 4.6 V 8.9 H 8.6 M 12 8 V 12 L 14.8 13.8"
     "monitor" = "M 4.5 4.5 H 19.5 A 1 1 0 0 1 20.5 5.5 V 15 A 1 1 0 0 1 19.5 16 H 4.5 A 1 1 0 0 1 3.5 15 V 5.5 A 1 1 0 0 1 4.5 4.5 Z M 8.5 20 H 15.5 M 12 16 V 20"
@@ -139,6 +138,17 @@ $script:WinForgeIcons = @{
     "dots" = "M 6 12 L 6.01 12 M 12 12 L 12.01 12 M 18 12 L 18.01 12"
     "palette" = "M 12 3.5 C 7.3 3.5 3.5 7.3 3.5 12 C 3.5 16.7 7.3 20.5 12 20.5 C 13.2 20.5 13.9 19.7 13.9 18.7 C 13.9 17.6 13 17.2 13 16.2 C 13 15.2 13.8 14.5 14.8 14.5 H 16.8 C 18.9 14.5 20.5 12.9 20.5 10.8 C 20.5 6.8 16.7 3.5 12 3.5 Z M 7.8 12.2 L 7.81 12.2 M 9.6 8.2 L 9.61 8.2 M 14.2 7.6 L 14.21 7.6 M 17 10.6 L 17.01 10.6"
     "keyboard" = "M 4.5 6.5 H 19.5 A 1 1 0 0 1 20.5 7.5 V 16.5 A 1 1 0 0 1 19.5 17.5 H 4.5 A 1 1 0 0 1 3.5 16.5 V 7.5 A 1 1 0 0 1 4.5 6.5 Z M 7 10 L 7.01 10 M 10.3 10 L 10.31 10 M 13.7 10 L 13.71 10 M 17 10 L 17.01 10 M 8.5 14 H 15.5"
+    "printer" = "M 7 8.5 V 4 H 17 V 8.5 M 7 16 H 5 A 1.5 1.5 0 0 1 3.5 14.5 V 10 A 1.5 1.5 0 0 1 5 8.5 H 19 A 1.5 1.5 0 0 1 20.5 10 V 14.5 A 1.5 1.5 0 0 1 19 16 H 17 M 7 13.5 H 17 V 20 H 7 Z"
+    "eraser" = "M 8.5 19.5 L 3.9 14.9 A 1.4 1.4 0 0 1 3.9 12.9 L 12.4 4.4 A 1.4 1.4 0 0 1 14.4 4.4 L 19.6 9.6 A 1.4 1.4 0 0 1 19.6 11.6 L 11.7 19.5 Z M 8.4 8.4 L 15.6 15.6 M 11.7 19.5 H 20"
+    "pin" = "M 9 3.8 H 15 M 10 3.8 V 10 L 6.5 13.5 V 15.5 H 17.5 V 13.5 L 14 10 V 3.8 M 12 15.5 V 20.8"
+    "document-check" = "M 6.5 3.5 H 14 L 18.5 8 V 19.5 A 1 1 0 0 1 17.5 20.5 H 6.5 A 1 1 0 0 1 5.5 19.5 V 4.5 A 1 1 0 0 1 6.5 3.5 Z M 14 3.5 V 8 H 18.5 M 8.8 14.4 L 11 16.6 L 15.2 12"
+    "window" = "M 4.5 5 H 19.5 A 1 1 0 0 1 20.5 6 V 18 A 1 1 0 0 1 19.5 19 H 4.5 A 1 1 0 0 1 3.5 18 V 6 A 1 1 0 0 1 4.5 5 Z M 3.5 9.5 H 20.5 M 6.5 7.3 L 6.51 7.3 M 9.2 7.3 L 9.21 7.3"
+    "toolbox" = "M 4.5 8.5 H 19.5 A 1 1 0 0 1 20.5 9.5 V 18 A 1 1 0 0 1 19.5 19 H 4.5 A 1 1 0 0 1 3.5 18 V 9.5 A 1 1 0 0 1 4.5 8.5 Z M 8.5 8.5 V 6 A 1 1 0 0 1 9.5 5 H 14.5 A 1 1 0 0 1 15.5 6 V 8.5 M 3.5 13.5 H 9.5 M 14.5 13.5 H 20.5 M 9.5 12 H 14.5 V 15 H 9.5 Z"
+    "chart" = "M 4 20 H 20 M 6.5 16.5 V 11.5 M 12 16.5 V 5 M 17.5 16.5 V 8.5"
+    "memory" = "M 4.5 7.5 H 19.5 A 1 1 0 0 1 20.5 8.5 V 15 A 1 1 0 0 1 19.5 16 H 4.5 A 1 1 0 0 1 3.5 15 V 8.5 A 1 1 0 0 1 4.5 7.5 Z M 7.5 10.5 V 13 M 12 10.5 V 13 M 16.5 10.5 V 13 M 6.5 16 V 18.5 M 10.2 16 V 18.5 M 13.8 16 V 18.5 M 17.5 16 V 18.5"
+    "layers" = "M 12 4 L 20.5 8.3 L 12 12.6 L 3.5 8.3 Z M 3.5 12.2 L 12 16.5 L 20.5 12.2 M 3.5 16.1 L 12 20.4 L 20.5 16.1"
+    "archive" = "M 4.5 5 H 19.5 A 1 1 0 0 1 20.5 6 V 9 H 3.5 V 6 A 1 1 0 0 1 4.5 5 Z M 5 9 V 18 A 1 1 0 0 0 6 19 H 18 A 1 1 0 0 0 19 18 V 9 M 10 12.8 H 14"
+    "bag" = "M 5.6 8.5 H 18.4 L 19.5 19.4 A 1 1 0 0 1 18.5 20.5 H 5.5 A 1 1 0 0 1 4.5 19.4 Z M 9 11.5 V 7 A 3 3 0 0 1 15 7 V 11.5"
     "admin" = "M 12 3.2 L 19.5 6 V 11.5 C 19.5 16 16.4 19.4 12 20.8 C 7.6 19.4 4.5 16 4.5 11.5 V 6 Z"
 }
 
@@ -155,31 +165,31 @@ $script:WinForgeIconNames = @{
 
     "diagnostics.about" = "monitor"; "diagnostics.disks" = "disk"; "diagnostics.disk-health" = "pulse"; "diagnostics.battery" = "battery"
     "diagnostics.events" = "warning"; "diagnostics.devices" = "cpu"; "diagnostics.startup" = "clock"
-    "diagnostics.pending-reboot" = "power"; "diagnostics.report" = "document"; "diagnostics.device-manager" = "sliders"
+    "diagnostics.pending-reboot" = "power"; "diagnostics.report" = "document"; "diagnostics.device-manager" = "cpu"
     "diagnostics.reliability" = "history"; "diagnostics.windows-support" = "calendar"
-    "diagnostics.blue-screens" = "error-circle"; "diagnostics.memory-test" = "scan"
+    "diagnostics.blue-screens" = "error-circle"; "diagnostics.memory-test" = "memory"
 
     "security.status" = "shield"; "security.audit" = "list"; "security.signatures" = "download"; "security.scan" = "search"
-    "security.full-scan" = "disk"; "security.folder-scan" = "folder"; "security.windows-security" = "lock"; "security.bitlocker-key" = "key"
+    "security.full-scan" = "disk"; "security.folder-scan" = "folder"; "security.windows-security" = "shield"; "security.bitlocker-key" = "key"
 
     "cleanup.quick" = "bolt"; "cleanup.space" = "disk"; "cleanup.custom" = "list"
     "cleanup.recycle-bin" = "trash"; "cleanup.downloads" = "download"
-    "cleanup.components" = "package"; "cleanup.storage" = "sliders"; "cleanup.shortcuts" = "link"; "cleanup.duplicates" = "copy"
-    "cleanup.leftovers" = "folder"; "cleanup.registry" = "key"; "cleanup.wipe-free" = "lock"
+    "cleanup.components" = "layers"; "cleanup.storage" = "sliders"; "cleanup.shortcuts" = "link"; "cleanup.duplicates" = "copy"
+    "cleanup.leftovers" = "folder"; "cleanup.wipe-free" = "eraser"
 
-    "performance.boost" = "rocket"; "performance.processes" = "pulse"; "performance.memory" = "cpu"; "performance.startup" = "power"; "performance.task-manager" = "monitor"
+    "performance.boost" = "rocket"; "performance.processes" = "chart"; "performance.startup" = "power"; "performance.task-manager" = "chart"
 
-    "repair.dism-sfc" = "wrench"; "repair.dism" = "package"; "repair.sfc" = "document"; "repair.chkdsk" = "disk"
+    "repair.dism-sfc" = "wrench"; "repair.dism" = "layers"; "repair.sfc" = "document-check"; "repair.chkdsk" = "disk"
     "repair.device-scan" = "search"; "repair.optimize" = "speed"; "repair.system-restore" = "history"; "repair.recovery" = "restore"
-    "repair.print-queue" = "list"
+    "repair.print-queue" = "printer"
 
     "updates.install" = "download"; "updates.winget" = "package"; "updates.windows" = "sync"; "updates.optional" = "list"
-    "updates.store" = "apps"; "updates.drivers" = "cpu"; "updates.vendor-tools" = "search"; "updates.repair" = "wrench"
-    "updates.winget-hold" = "lock"
+    "updates.store" = "bag"; "updates.drivers" = "cpu"; "updates.vendor-tools" = "toolbox"; "updates.repair" = "wrench"
+    "updates.winget-hold" = "pin"
 
     "software.essentials" = "package"; "software.find" = "search"; "software.list" = "list"; "software.uninstall" = "trash"
-    "software.installed-apps" = "apps"; "software.programs-features" = "folder"; "software.remove-apps" = "minus-circle"
-    "software.startup-manager" = "power"; "software.startup" = "play"; "software.features" = "sliders"
+    "software.installed-apps" = "apps"; "software.programs-features" = "window"; "software.remove-apps" = "minus-circle"
+    "software.startup-manager" = "power"; "software.startup" = "power"; "software.features" = "sliders"
     "software.backup" = "upload"; "software.restore" = "download"; "software.winget-repair" = "wrench"
 
     "network.info" = "info"; "network.ping" = "pulse"; "network.speed" = "speed"; "network.wifi-report" = "document"
@@ -191,7 +201,7 @@ $script:WinForgeIconNames = @{
     "personalize.accent-color" = "palette"; "personalize.lock-screen" = "lock"; "personalize.settings" = "monitor"
 
     "app.about" = "info"; "app.update" = "download"; "app.shortcut" = "link"; "app.logs" = "folder"
-    "app.monitor" = "bell"; "app.catalog" = "refresh"; "app.support" = "package"; "app.website" = "globe"
+    "app.monitor" = "bell"; "app.catalog" = "refresh"; "app.support" = "archive"; "app.website" = "globe"
 
     "fact.windows" = "monitor"; "fact.disk" = "disk"; "fact.reboot" = "power"
     "fact.maintenance" = "history"; "fact.security" = "shield"; "fact.battery" = "battery"
@@ -274,10 +284,40 @@ function Get-WinForgeHighContrastConsolePalette {
 
 # A escala de tamanhos do Windows 11 (Fluent 2): legenda, texto, texto grande, subtítulo, título, título grande (o nome
 # da página e os números do histórico no Início) e o mostrador (a nota de saúde). Todo texto da janela usa um destes,
-# multiplicado pelo tamanho do texto escolhido no Windows. Cada tamanho tem a sua entrelinha (12/16, 14/20, 18/24, 20/28,
-# 28/36, 40/52 e 68/92).
+# no tamanho do texto escolhido no Windows (Get-WinForgeTypeFactor). Cada tamanho tem a sua entrelinha (12/16, 14/20,
+# 18/24, 20/28, 28/36, 40/52 e 68/92).
 $script:WinForgeTypeRamp = [ordered]@{ Caption = 12; Body = 14; BodyLarge = 18; Subtitle = 20; Title = 28; TitleLarge = 40; Display = 68 }
 $script:WinForgeLineRamp = [ordered]@{ Caption = 16; Body = 20; BodyLarge = 24; Subtitle = 28; Title = 36; TitleLarge = 52; Display = 92 }
+
+# Quanto do tamanho do texto escolhido no Windows vale para cada tamanho: o texto de ler cresce por inteiro, e os títulos,
+# que já são grandes, crescem menos, como no próprio Windows ("quanto maior o texto, menos ele é afetado", na documentação
+# do TextScaleFactor). A 225%, crescendo por inteiro, o nome da página teria 90 e não caberia na janela.
+# Os ícones, as chaves e as caixas de marcar (Icon) crescem um pouco menos que o texto: ao lado dele, parecem do mesmo tamanho.
+$script:WinForgeTypeGrowth = @{ Icon = 0.6; Title = 0.7; TitleLarge = 0.45; Display = 0.4 }
+
+
+function Get-WinForgeTypeFactor {
+    # O fator de um tamanho da escala (WinForgeTypeGrowth) para o tamanho do texto do Windows. Fora de 1 a 2,25, 1.
+    param ([Parameter(Mandatory)][string]$Name, [double]$Scale = 1.0)
+
+    if ($Scale -lt 1.0 -or $Scale -gt 2.25) { return 1.0 }
+
+    $growth = $(if ($script:WinForgeTypeGrowth.ContainsKey($Name)) { [double]$script:WinForgeTypeGrowth[$Name] } else { 1.0 })
+    return (1.0 + (($Scale - 1.0) * $growth))
+}
+
+
+function Get-WinForgeSidebarWidth {
+    <#
+    A largura da barra lateral para o tamanho do texto do Windows: 248 no normal, até 340 no maior (225%), para o nome das
+    páginas caber sem reticências nos três idiomas ("Personalização", "Mantenimiento"). A página fica com o resto.
+    #>
+    param ([double]$Scale = 1.0)
+
+    if ($Scale -lt 1.0 -or $Scale -gt 2.25) { $Scale = 1.0 }
+
+    return [double][Math]::Round(248.0 + (($Scale - 1.0) * 73.6))
+}
 
 
 function Get-WinForgeTextScale {
@@ -298,16 +338,14 @@ function Get-WinForgeTextScale {
 
 
 function Get-WinForgeTypeRamp {
-    # Os tamanhos da escala (Caption, Body, BodyLarge, Subtitle, Title, TitleLarge) já multiplicados pelo fator do tamanho
-    # do texto, em meios pontos. Um fator fora de 1 a 2,25 vale 1.
+    # Os tamanhos da escala (Caption, Body, BodyLarge, Subtitle, Title, TitleLarge, Display) no tamanho do texto escolhido
+    # (Get-WinForgeTypeFactor), em meios pontos.
     param ([double]$Scale = 1.0)
-
-    if ($Scale -lt 1.0 -or $Scale -gt 2.25) { $Scale = 1.0 }
 
     $ramp = @{}
 
     foreach ($key in @($script:WinForgeTypeRamp.Keys)) {
-        $ramp[$key] = [double]([Math]::Round([double]$script:WinForgeTypeRamp[$key] * $Scale * 2.0) / 2.0)
+        $ramp[$key] = [double]([Math]::Round([double]$script:WinForgeTypeRamp[$key] * (Get-WinForgeTypeFactor -Name $key -Scale $Scale) * 2.0) / 2.0)
     }
 
     return $ramp
@@ -315,16 +353,14 @@ function Get-WinForgeTypeRamp {
 
 
 function Get-WinForgeLineRamp {
-    # As entrelinhas da escala (Caption 16, Body 20...), multiplicadas pelo fator do tamanho do texto como os tamanhos, em
-    # meios pontos. Um fator fora de 1 a 2,25 vale 1.
+    # As entrelinhas da escala (Caption 16, Body 20...), com o mesmo fator dos tamanhos (Get-WinForgeTypeFactor), em meios
+    # pontos.
     param ([double]$Scale = 1.0)
-
-    if ($Scale -lt 1.0 -or $Scale -gt 2.25) { $Scale = 1.0 }
 
     $ramp = @{}
 
     foreach ($key in @($script:WinForgeLineRamp.Keys)) {
-        $ramp[$key] = [double]([Math]::Round([double]$script:WinForgeLineRamp[$key] * $Scale * 2.0) / 2.0)
+        $ramp[$key] = [double]([Math]::Round([double]$script:WinForgeLineRamp[$key] * (Get-WinForgeTypeFactor -Name $key -Scale $Scale) * 2.0) / 2.0)
     }
 
     return $ramp
@@ -345,54 +381,6 @@ function Convert-WinForgeXamlMotion {
     if ($Animate) { return $Xaml }
 
     return $Xaml.Replace('Duration="0:0:0.083"', 'Duration="0:0:0"')
-}
-
-
-function Get-WinForgeNavGroups {
-    <#
-    Os grupos da barra lateral da janela, na ordem da tela, com as páginas de cada um. Só a janela os usa: o menu de texto
-    e a busca seguem a ordem da tabela de navegação, e nenhuma página muda de nome nem de lugar.
-    #>
-    return @(
-        [PSCustomObject]@{ Label = (Get-WinForgeText 'Cuidar'); Pages = @("maintenance", "cleanup", "performance") },
-        [PSCustomObject]@{ Label = (Get-WinForgeText 'Consertar'); Pages = @("repair", "diagnostics", "network") },
-        [PSCustomObject]@{ Label = (Get-WinForgeText 'Proteger'); Pages = @("security", "updates") },
-        [PSCustomObject]@{ Label = (Get-WinForgeText 'Configurar'); Pages = @("software", "tweaks", "personalize") }
-    )
-}
-
-
-function Get-WinForgeNavOrder {
-    <#
-    A ordem das páginas da lista principal na barra lateral: as de cada grupo (Get-WinForgeNavGroups), e no fim as que não
-    estão em nenhum, sem título. Pages: os Id da lista principal, na ordem da tabela de navegação; um Id de grupo que não
-    está nela fica de fora. Devolve Id e Heading (o título do grupo, só na primeira página de cada um).
-    #>
-    param ([string[]]$Pages = @())
-
-    $order = @()
-    $placed = @{}
-
-    foreach ($group in @(Get-WinForgeNavGroups)) {
-        $first = $true
-
-        foreach ($id in @($group.Pages)) {
-            if ($Pages -notcontains $id -or $placed.ContainsKey($id)) { continue }
-
-            $order += [PSCustomObject]@{ Id = $id; Heading = $(if ($first) { [string]$group.Label } else { "" }) }
-            $placed[$id] = $true
-            $first = $false
-        }
-    }
-
-    foreach ($id in $Pages) {
-        if ($placed.ContainsKey($id)) { continue }
-
-        $order += [PSCustomObject]@{ Id = $id; Heading = "" }
-        $placed[$id] = $true
-    }
-
-    return @($order)
 }
 
 
@@ -495,11 +483,12 @@ function Get-WinForgeLogoDrawing {
 
 function Get-WinForgeIconName {
     # O ícone de uma página, de um item ("pagina.item") ou de um cartão do Início ("fact.<id>"). Um resultado da busca que
-    # leva a uma página ("search.page.<página>", ou a uma parte dela) tem o ícone da página; um ajuste ("search.tweak.<página>.<ajuste>"), o da página dele.
+    # leva a uma página ("search.page.<página>", ou a uma parte dela) tem o ícone da página; um ajuste
+    # ("search.tweak.<página>.<ajuste>"), o da página dele.
     param ([Parameter(Mandatory)][AllowEmptyString()][string]$Id)
 
-    if ($Id.StartsWith("search.page.")) { $Id = ($Id.Substring(12) -split '\.', 2)[0] }
-    elseif ($Id.StartsWith("search.tweak.")) { $Id = ($Id.Substring(13) -split '\.', 2)[0] }
+    if ($Id.StartsWith("search.page.", [StringComparison]::Ordinal)) { $Id = ($Id.Substring(12) -split '\.', 2)[0] }
+    elseif ($Id.StartsWith("search.tweak.", [StringComparison]::Ordinal)) { $Id = ($Id.Substring(13) -split '\.', 2)[0] }
 
     if ($script:WinForgeIconNames.ContainsKey($Id)) { return [string]$script:WinForgeIconNames[$Id] }
 
@@ -664,8 +653,8 @@ function Get-WinForgeFactEntry {
     valor), que entra no resumo da execução como um fato: o espaço livre depois de uma limpeza, a próxima execução de uma
     tarefa, a duração de uma etapa. Colors são as cores dos pedaços da linha, na ordem; a cor separa uma linha do
     WinForge da saída de um programa que por acaso tenha " : " (o ipconfig, por exemplo). Devolve Kind = "Fact", Label,
-    Value, Text ("rótulo: valor") e Level (a cor do valor: Green = Ok, Yellow = Warn, Red = Bad, as outras = Normal), ou
-    $null.
+    Value, Text ("rótulo: valor"), Level (a cor do valor: Green = Ok, Yellow = Warn, Red = Bad, as outras = Normal) e Passing
+    (Write-WinForgeKeyValue -Passing: os dois-pontos em cinza-claro), ou $null.
     #>
     param (
         [AllowEmptyString()][string]$Text,
@@ -673,7 +662,7 @@ function Get-WinForgeFactEntry {
     )
 
     if ([string]::IsNullOrWhiteSpace($Text) -or @($Colors).Count -lt 4) { return $null }
-    if ($Colors[1] -ne "DarkGray" -or $Colors[2] -ne "DarkGray") { return $null }
+    if ($Colors[1] -ne "DarkGray" -or $Colors[2] -notin @("DarkGray", "Gray")) { return $null }
     if ($Text -notmatch '^  (\S.*?)\s* : (.*\S)\s*$') { return $null }
 
     $label = $Matches[1].Trim()
@@ -683,7 +672,125 @@ function Get-WinForgeFactEntry {
 
     $level = switch ([string]$Colors[3]) { "Green" { "Ok" } "Yellow" { "Warn" } "Red" { "Bad" } default { "Normal" } }
 
-    return [PSCustomObject]@{ Kind = "Fact"; Label = $label; Value = $value; Text = "${label}: $value"; Level = $level }
+    return [PSCustomObject]@{ Kind = "Fact"; Label = $label; Value = $value; Text = "${label}: $value"; Level = $level; Passing = ($Colors[2] -eq "Gray") }
+}
+
+
+function Test-WinForgeShortOptionList {
+    # Uma lista de marcar em que o nome e a descrição de todo item cabem lado a lado, até na janela mais estreita: nomes e
+    # descrições curtos, com o texto do Windows no tamanho normal ou um pouco maior. Sem nenhuma descrição, não se aplica.
+    param (
+        [object[]]$Options = @(),
+        [double]$TextScale = 1.0
+    )
+
+    if ($TextScale -gt 1.25) { return $false }
+
+    $described = $false
+
+    foreach ($option in $Options) {
+        $about = [string]$option.Description
+        if ($about.Trim().Length -gt 0) { $described = $true }
+        if ($about.Length -gt 24 -or (([string]$option.Label).Length + $about.Length) -gt 60) { return $false }
+    }
+
+    return $described
+}
+
+
+function ConvertTo-WinForgePlainSentence {
+    # Uma frase sem o que não muda o sentido dela (maiúsculas, espaços repetidos, o ponto final), para comparar.
+    param ([AllowEmptyString()][string]$Text)
+
+    return ($Text -replace '\s+', ' ').Trim().TrimEnd(".").ToLowerInvariant()
+}
+
+
+function Get-WinForgeUnsaidText {
+    <#
+    O que uma linha do resumo (Entry: Kind, Text, Label e Value) diz além da faixa de resultado: as frases dela que não estão
+    inteiras no título nem no texto da faixa; "" quando a faixa já diz tudo. Também não diz nada a mais a linha que só manda
+    fazer o que o botão do próximo passo faz (Next, o destino dele) e o espaço liberado que está no título.
+    #>
+    param (
+        [Parameter(Mandatory)]$Entry,
+        [AllowEmptyString()][string]$Title,
+        [AllowEmptyString()][string]$Text,
+        [AllowEmptyString()][string]$Next = ""
+    )
+
+    $line = [string]$Entry.Text
+    $banner = " " + (ConvertTo-WinForgePlainSentence -Text "$Title. $Text") + "."
+
+    if ([string]$Entry.Kind -eq "Fact") {
+        $freed = ([string]$Entry.Label -eq (Get-WinForgeText 'Espaço liberado') -and (ConvertTo-WinForgePlainSentence -Text $Title).StartsWith((ConvertTo-WinForgePlainSentence -Text $Entry.Value) + " ", [StringComparison]::Ordinal))
+        return $(if ($freed) { "" } else { $line })
+    }
+
+    if ([string]$Entry.Kind -notin @("Ok", "Info", "Warn", "Bad")) { return $line }
+
+    if ($Next -and [string]$Entry.Kind -eq "Info") {
+        # Com dois destinos, a linha diz mais do que o botão faz. Na lista da auditoria ("O que fazer: Use..."), cada ponto tem
+        # o conselho dele, e o do botão continua ao lado dos outros.
+        $reference = Find-WinForgeNavReference -Text $line
+        $listed = $line.StartsWith(((Get-WinForgeText 'O que fazer: {0}.' "") -split ':')[0] + ":", [System.StringComparison]::Ordinal)
+
+        if ($null -ne $reference -and [string]$reference.ItemId -eq $Next -and -not $listed -and $null -eq (Find-WinForgeNavReference -Text $line.Substring($reference.Start + $reference.Length))) { return "" }
+    }
+
+    # A frase tem de estar inteira na faixa, entre pontos ou vírgulas: "Rede reparada" não está dita em "Nenhuma rede reparada".
+    $unsaid = @([regex]::Split($line, '(?<=[.!?])\s+') | Where-Object { $_.Trim() -and $banner -notmatch ('(?<=(?:^|[.,;:!?])\s*)' + [regex]::Escape((ConvertTo-WinForgePlainSentence -Text $_)) + '(?=[.,;:])') })
+
+    return ($unsaid -join " ")
+}
+
+
+function Select-WinForgeResultLine {
+    <#
+    O resumo de uma ação que terminou: o texto de cada linha de Entries, na ordem, ou $null para a que sai. Saem as linhas de
+    passagem (Passing, Write-WinForgeStatus -Passing) e as de andamento, o que a faixa de resultado já diz
+    (Get-WinForgeUnsaidText), o que só explicava a pergunta cancelada e o título de seção que ficou sem nada. View é o de
+    Get-WinForgeRunView. Os detalhes técnicos têm todas as linhas.
+    Um fato de passagem (Write-WinForgeKeyValue -Passing) é o estado de antes: numa ação cancelada, ou que não achou o que
+    fazer, ele continua valendo, e fica.
+    #>
+    param (
+        [AllowEmptyCollection()][object[]]$Entries,
+        [Parameter(Mandatory)]$View
+    )
+
+    $good = ([string]$View.Level -in @("Ok", "Muted") -and $View.ShowBanner)
+    $undone = ($View.Canceled -and @($Entries | Where-Object { [string]$_.Kind -in @("Ok", "Bad") }).Count -eq 0)
+
+    $lines = @(foreach ($entry in $Entries) {
+            $kind = [string]$entry.Kind
+
+            if ($entry.Passing -and $(if ($kind -eq "Fact") { [string]$View.Level -ne "Muted" } else { $kind -ne "Ok" -or $good })) { $null }
+            elseif ($View.Interrupted) { [string]$entry.Text }
+            elseif ($kind -eq "Run") { $null }
+            elseif ($undone -and $kind -in @("Info", "Warn")) { $null }
+            elseif (-not $View.ShowBanner) { [string]$entry.Text }
+            else {
+                $text = Get-WinForgeUnsaidText -Entry $entry -Title $View.BannerTitle -Text $View.ResultText -Next $View.Next
+                if ($text) { $text } else { $null }
+            }
+        })
+
+    # Um título de seção ou de parte fica enquanto alguma linha dele fica; o que já não tinha linhas no resumo fica quando o
+    # que ele tem está nos detalhes (uma tabela: Uncovered mudou), e sai quando logo depois vem outro título.
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ([string]$Entries[$i].Kind -notin @("Section", "Phase")) { continue }
+
+        $last = $i
+        while ($last + 1 -lt $lines.Count -and [string]$Entries[$last + 1].Kind -notin @("Section", "Step", "Phase")) { $last++ }
+
+        if ($last -gt $i) {
+            if (@($lines[($i + 1)..$last] | Where-Object { $null -ne $_ }).Count -eq 0) { $lines[$i] = $null }
+        }
+        elseif ($i + 1 -lt $lines.Count -and $Entries[$i].Uncovered -eq $Entries[$i + 1].Uncovered) { $lines[$i] = $null }
+    }
+
+    return , $lines
 }
 
 
@@ -709,27 +816,39 @@ function Get-WinForgeOverallProgress {
 }
 
 
-function Get-WinForgeSummaryMaxHeight {
+function Get-WinForgeSummaryLayout {
     <#
-    A altura máxima do resumo quando ele é o conteúdo da tela de execução: do topo dele até o cartão dos detalhes
-    técnicos, menos o que fica embaixo dele no cartão do resultado (20 de margem interna, 1 de borda), o espaço entre os
-    cartões (14) e 2 de folga. Top: onde o resumo começa, medido do alto da tela de execução. Nunca menos que $Minimum, a
-    altura de sempre do resumo (numa janela muito baixa, ou antes de a tela ter tamanho).
+    As alturas do resumo e do cartão dele na tela de execução, para os detalhes técnicos caberem inteiros embaixo:
+    SummaryMaxHeight, do topo do resumo até o cartão dos detalhes, menos o que fica embaixo dele no cartão do resultado (20
+    de margem interna, 1 de borda), o espaço entre os cartões (14) e 2 de folga; e CardMaxHeight, sem limite.
+    Usual: a altura de sempre do resumo, o máximo quando ele não é o conteúdo da tela (-Expanded) e a que vale antes de a
+    tela ter tamanho. Quando não sobram nem 96 para o resumo (janela baixa, texto grande), ele fica inteiro e quem rola é o
+    cartão, com o desfecho junto. HeroTop e SummaryTop: onde o cartão e o resumo começam, medidos do alto da tela.
     #>
     param (
         [double]$ViewHeight,
-        [double]$Top,
+        [double]$HeroTop,
+        [double]$SummaryTop,
+        [double]$SummaryHeight,
         [double]$DetailsHeight,
-        [double]$Minimum = 232
+        [double]$Usual = 232,
+        [switch]$Expanded
     )
 
-    $available = $ViewHeight - $Top - $DetailsHeight - 37
+    $free = [double]::PositiveInfinity
+    $room = $ViewHeight - $SummaryTop - $DetailsHeight - 37
 
-    if ([double]::IsNaN($available) -or [double]::IsInfinity($available) -or $available -lt $Minimum) {
-        return $Minimum
+    if ([double]::IsNaN($room) -or [double]::IsInfinity($room) -or $ViewHeight -le 0) {
+        return [PSCustomObject]@{ SummaryMaxHeight = $Usual; CardMaxHeight = $free }
     }
 
-    return [Math]::Floor($available)
+    if ($room -lt [Math]::Min(96.0, $SummaryHeight)) {
+        $card = [Math]::Floor($ViewHeight - $HeroTop - $DetailsHeight - 58)
+        return [PSCustomObject]@{ SummaryMaxHeight = $free; CardMaxHeight = [Math]::Max(72.0, $card) }
+    }
+
+    $summary = $(if ($Expanded) { $room } else { [Math]::Min($Usual, $room) })
+    return [PSCustomObject]@{ SummaryMaxHeight = [Math]::Max(96.0, [Math]::Floor($summary)); CardMaxHeight = $free }
 }
 
 
@@ -757,7 +876,7 @@ function Get-WinForgeSectionTitle {
 
     $title = $Matches[1]
 
-    if ($title.StartsWith("[") -or $title.Length -gt 90) { return $null }
+    if ($title.StartsWith("[", [StringComparison]::Ordinal) -or $title.Length -gt 90) { return $null }
 
     return $title
 }
@@ -765,7 +884,7 @@ function Get-WinForgeSectionTitle {
 
 function Get-WinForgeMessagePlan {
     <#
-    O desenho de uma mensagem da janela (Show-GuiMessage, no WinForge.Gui.ps1): o ícone, a cor dele e os botões, da
+    O desenho de uma mensagem da janela (Show-GuiMessage): o ícone, a cor dele e os botões, da
     esquerda para a direita, em duas colunas de mesma largura, como nas caixas de diálogo do Windows 11 (o OK sozinho fica
     na coluna da direita). Cada botão tem Answer (OK, Yes ou No), Text, Kind (Primary, Secondary ou Danger) e Icon.
     - Buttons: OK ou YesNo. Default: a resposta que começa com o foco (o Enter), Yes ou No.
@@ -790,7 +909,8 @@ function Get-WinForgeMessagePlan {
     $glyph = switch ($Icon) {
         "Warning" { @{ Name = "warning"; Color = "Warn" } }
         "Error" { @{ Name = "error-circle"; Color = "Bad" } }
-        default { @{ Name = "info"; Color = "AccentText" } }
+        # A informação fica na cor discreta: o laranja do destaque, ao lado do vermelho de erro, parecia um alerta.
+        default { @{ Name = "info"; Color = "Muted" } }
     }
 
     if ($Buttons -eq "OK") {

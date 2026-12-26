@@ -303,7 +303,7 @@ function Export-WinForgeBackupDrivers {
         }
         catch {
             # O pnputil faz a mesma cópia: a tentativa fica só nos detalhes técnicos, e o resumo diz o resultado.
-            $firstError = (ConvertTo-WinForgeReadableError -Text $_.Exception.Message).TrimEnd('.')
+            $firstError = Get-WinForgeErrorReason -ErrorRecord $_
             Write-Host (Get-WinForgeText 'O Export-WindowsDriver não funcionou ({0}); tentando o pnputil...' "$firstError") -ForegroundColor DarkGray
 
             $run = Invoke-WinForgeCapture -FilePath "pnputil" -Arguments @("/export-driver", "*", $target)
@@ -420,8 +420,8 @@ function Get-WinForgeBackupUserFolders {
 
     return @(
         Get-WinForgeUserFolderSizes -ProfilePath $ProfilePath -Top 60 |
-            Where-Object { $_.Name -notmatch '^(AppData|Application Data|Local Settings|Cookies|NetHood|PrintHood|Recent|SendTo|Start Menu|Templates|My Documents)$' -and -not $_.Name.StartsWith(".") -and $_.Size -gt 0 } |
-            Sort-Object -Property Name
+            Where-Object { $_.Name -notmatch '^(AppData|Application Data|Local Settings|Cookies|NetHood|PrintHood|Recent|SendTo|Start Menu|Templates|My Documents)$' -and -not $_.Name.StartsWith(".", [StringComparison]::Ordinal) -and $_.Size -gt 0 } |
+            Sort-Object -Property Label
     )
 }
 
@@ -477,7 +477,7 @@ function New-WinForgeBackupReadme {
     }
     else {
         foreach ($folder in $UserFolders) {
-            $lines.Add(("  {0,-28} {1}" -f $folder.Name, (Format-WinForgeBytes -Bytes $folder.Size)))
+            $lines.Add(("  {0,-28} {1}" -f $folder.Label, (Format-WinForgeBytes -Bytes $folder.Size)))
         }
     }
 
@@ -636,7 +636,7 @@ function Read-WinForgeBackupDestination {
 
         if ($drives.Count -eq 0) {
             $notice = $(if ($round -eq 1) { (Get-WinForgeText 'Conecte um pendrive ou HD externo agora para guardar o backup direto nele.') } else { (Get-WinForgeText 'Nenhum pendrive ou HD externo foi encontrado. Confira se ele aparece no Explorador de Arquivos.') })
-            Write-WinForgeStatus -Type Info -Notice -Message $notice
+            Write-WinForgeStatus -Type Info -Notice -Passing -Message $notice
             Write-Host ""
         }
 
@@ -688,7 +688,7 @@ function Read-WinForgeBackupDestination {
         return $none
     }
 
-    if (-not (Test-Path -LiteralPath $path -PathType Container)) {
+    if (-not (Test-WinForgeTypedPath -Path $path -PathType Container)) {
         return [PSCustomObject]@{ Path = ""; OnSystemDrive = $false; Missing = $path }
     }
 
@@ -728,7 +728,7 @@ function Write-WinForgeBackupUserFolders {
     Write-WinForgeSection -Title (Get-WinForgeText 'Copie à parte (não estão no backup)')
 
     foreach ($folder in @($Folders | Sort-Object -Property Size -Descending | Select-Object -First $Limit)) {
-        Write-WinForgeKeyValue -Label $folder.Name -Value (Format-WinForgeBytes -Bytes ([int64]$folder.Size))
+        Write-WinForgeKeyValue -Label $folder.Label -Value (Format-WinForgeBytes -Bytes ([int64]$folder.Size))
     }
 
     $rest = @($Folders).Count - $Limit
@@ -974,8 +974,8 @@ function Invoke-WinForgeBackupBeforeFormat {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível fazer o backup: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível fazer o backup: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -997,7 +997,7 @@ function Read-WinForgeBackupFolder {
         [string]$Path
     )
 
-    if (-not (Test-Path -LiteralPath $Path -PathType Container)) {
+    if (-not (Test-WinForgeTypedPath -Path $Path -PathType Container)) {
         throw (Get-WinForgeText 'a pasta não foi encontrada: {0}' "$Path")
     }
 
@@ -1449,7 +1449,7 @@ function Restore-WinForgeFromBackup {
             # Antes da pergunta: durante uma escolha, a janela mostra o resumo, e os detalhes técnicos ficam recolhidos.
             if ($backups.Count -eq 0) {
                 $notice = $(if ($round -eq 1) { (Get-WinForgeText 'Nenhum backup foi encontrado em Documentos nem nos pendrives e HDs conectados. Conecte o do backup e procure de novo.') } else { (Get-WinForgeText 'Nenhum backup foi encontrado. Confira se o pendrive ou HD aparece no Explorador de Arquivos, ou escolha Outra pasta.') })
-                Write-WinForgeStatus -Type Info -Notice -Message $notice
+                Write-WinForgeStatus -Type Info -Notice -Passing -Message $notice
                 Write-Host ""
             }
 
@@ -1499,7 +1499,7 @@ function Restore-WinForgeFromBackup {
         }
 
         # Quem cola o caminho do próprio backup.json (ou de outro arquivo da pasta) quer a pasta dele.
-        if (Test-Path -LiteralPath $path -PathType Leaf) {
+        if (Test-WinForgeTypedPath -Path $path -PathType Leaf) {
             $path = Split-Path -Path $path -Parent
         }
 
@@ -1509,7 +1509,7 @@ function Restore-WinForgeFromBackup {
             $backup = Read-WinForgeBackupFolder -Path $path
         }
         catch {
-            $why = ([string]$_.Exception.Message).Trim().TrimEnd('.')
+            $why = Get-WinForgeErrorReason -ErrorRecord $_
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível restaurar: {0}.' "$why")
             $notOpened = New-WinForgeResult -Kind Failed -Detail $why -Title $title
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $notOpened -Headline (Get-WinForgeText 'Não foi possível abrir o backup') -Note "$(ConvertTo-WinForgeHeadline -Text $why)." `
@@ -1586,7 +1586,7 @@ function Restore-WinForgeFromBackup {
 
         if (@($picked) -contains "programs") {
             # O winget baixa e instala um programa por vez.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinstalar os programas pode levar bastante tempo.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Reinstalar os programas pode levar bastante tempo.')
             Write-Host ""
         }
 
@@ -1623,12 +1623,15 @@ function Restore-WinForgeFromBackup {
                 $result.Etapa = $label
                 $results += $result
             }
+
+            Suspend-WinForgeStop
         }
         finally {
             # O que voltou do backup entra no Histórico de mudanças (os ajustes já entram um a um, pela importação), também
             # quando a restauração para no meio (o Parar, um erro): os itens que já tinham terminado.
             $back = @($results | Where-Object { $_.Kind -in @("Ok", "Warning") } | ForEach-Object { [string]$_.Etapa })
             if ($back.Count -gt 0) { [void](Add-WinForgeChange -Action $title -Text (Join-WinForgeList -Items $back)) }
+            Resume-WinForgeStop
         }
 
         # No console, a tabela junta tudo no fim; na janela, cada item já tem a sua seção no resumo.
@@ -1686,8 +1689,8 @@ function Restore-WinForgeFromBackup {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível restaurar: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível restaurar: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

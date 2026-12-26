@@ -185,7 +185,7 @@ function Get-WinForgeSfcUnrepairedResult {
     }
 
     $count = $names.Count
-    $detail = (Get-WinForgeText 'há arquivos corrompidos que o SFC não conseguiu reparar')
+    $detail = (Get-WinForgeText 'há arquivos corrompidos que o Windows não conseguiu reparar')
 
     if ($count -eq 1) { $detail = (Get-WinForgeText '1 arquivo corrompido não pôde ser reparado') }
     elseif ($count -gt 1) { $detail = (Get-WinForgeText '{0} arquivos corrompidos não puderam ser reparados' "$count") }
@@ -196,7 +196,7 @@ function Get-WinForgeSfcUnrepairedResult {
         $shown = @($names | Select-Object -First 5)
         $text = Join-WinForgeList -Items $shown
         if ($count -gt $shown.Count) { $text = ($shown -join ", ") + (Get-WinForgeText ' e mais {0}' "$($count - $shown.Count)") }
-        $notes += (Get-WinForgeText 'Arquivos que o SFC não reparou: {0}.' "$text")
+        $notes += (Get-WinForgeText 'Arquivos sem reparo: {0}.' "$text")
     }
 
     $notes += (Get-WinForgeText 'O registro completo fica em {0}.' "$(Get-WinForgeCbsLogPath)")
@@ -216,7 +216,7 @@ function Get-WinForgeSfcResult {
 
     # Em espanhol, as frases do SFC são "Protección de recursos de Windows ..." (e a da reparação pendente pede reiniciar).
     if ($OutputText -match "(?i)repair pending|reparo.{0,40}pendente|requires reboot|requer.{0,20}rein|exige.{0,20}reinicializa|reparaci.{1,3}n del sistema pendiente|requiere reiniciar") {
-        return (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'há um reparo do Windows pendente; depois de reiniciar, rode o SFC de novo') -Data @{ RebootRequired = $true })
+        return (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'há um reparo do Windows pendente; depois de reiniciar, verifique de novo') -Data @{ RebootRequired = $true })
     }
 
     if ($OutputText -match "(?i)unable to fix|n.{1,3}o p.{1,3}de (corrigir|reparar)|n.{1,3}o foi poss.{1,3}vel (corrigir|reparar)|n.{1,3}o conseguiu (corrigir|reparar)|no (pudo|consigui.{1,3}) (corregir|reparar)") {
@@ -228,7 +228,7 @@ function Get-WinForgeSfcResult {
     if ($OutputText -match "(?i)could not (perform|start)|n.{1,3}o p.{1,3}de (executar|iniciar)|no pudo (realizar|iniciar)") {
         # O SFC depende do serviço Instalador de Módulos do Windows (TrustedInstaller); desativado por algum "otimizador",
         # o SFC nem começa.
-        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o SFC não conseguiu executar a verificação') -Data @{ Notes = @((Get-WinForgeText 'Se o serviço Instalador de Módulos do Windows estiver desativado, volte-o para Manual, reinicie e tente de novo.')) })
+        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a verificação não conseguiu rodar') -Data @{ Notes = @((Get-WinForgeText 'Se o serviço Instalador de Módulos do Windows estiver desativado, volte-o para Manual, reinicie e tente de novo.')) })
     }
 
     $saysRepaired = ($OutputText -match "(?i)successfully repaired|reparou com .{1,3}xito|reparad[oa]s? com .{1,3}xito|los repar.{1,3}\s+correctamente")
@@ -236,7 +236,7 @@ function Get-WinForgeSfcResult {
 
     # O CBS.log só decide quando o SFC não disse com clareza como terminou. A Microsoft documenta linhas "Cannot repair
     # member file" de arquivos que o SFC não protege, enquanto ele mesmo diz que deu tudo certo: com elas valendo mais que
-    # a frase, a Manutenção avisava de arquivos não reparados (e repetia DISM e SFC, de 30 a 60 minutos) todo mês.
+    # a frase, a Manutenção avisaria de arquivos não reparados (e repetiria DISM e SFC, de 30 a 60 minutos) todo mês.
     if (-not $saysRepaired -and -not $saysClean -and $null -ne $LogSummary -and [int]$LogSummary.CannotRepair -gt 0) {
         return (Get-WinForgeSfcUnrepairedResult -LogSummary $LogSummary)
     }
@@ -294,11 +294,11 @@ function Get-WinForgeDismResult {
     $company = (Get-WinForgeText 'Num PC de empresa, fale com o suporte de TI.')
 
     switch ($code) {
-        "0x800F081F" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o DISM não encontrou os arquivos de que precisa para o reparo — erro {0}' "$code") -Data @{ Notes = @($internet) }) }
-        "0x800F0906" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o DISM não conseguiu baixar os arquivos de que precisa para o reparo — erro {0}' "$code") -Data @{ Notes = @($internet) }) }
-        "0x800F0907" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'uma política de rede impediu o DISM de baixar os arquivos do reparo — erro {0}' "$code") -Data @{ Notes = @($company) }) }
+        "0x800F081F" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows não encontrou os arquivos de que o reparo precisa — erro {0}' "$code") -Data @{ Notes = @($internet) }) }
+        "0x800F0906" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows não conseguiu baixar os arquivos de que o reparo precisa — erro {0}' "$code") -Data @{ Notes = @($internet) }) }
+        "0x800F0907" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'uma política de rede impediu o download dos arquivos do reparo — erro {0}' "$code") -Data @{ Notes = @($company) }) }
         "0x800F0954" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o PC busca atualizações num servidor da empresa (WSUS), sem os arquivos do reparo — erro {0}' "$code") -Data @{ Notes = @($company, (Get-WinForgeText 'Num PC de casa, um bloqueador de atualizações pode ter feito isso: desfaça por ele e tente de novo.')) }) }
-        "0x80070422" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'um serviço de que o DISM precisa está desativado (em geral, o Windows Update) — erro {0}' "$code") -Data @{ Notes = @((Get-WinForgeText 'Use Atualizações > Corrigir o Windows Update para religar o serviço.')) }) }
+        "0x80070422" { return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'um serviço de que o reparo precisa está desativado (em geral, o Windows Update) — erro {0}' "$code") -Data @{ Notes = @((Get-WinForgeText 'Use Atualizações > Corrigir o Windows Update para religar o serviço.')) }) }
     }
 
     # Operações do Windows esperando um reinício (0x800F0806 é o CBS_E_PENDING; 0x800F082F e o 3017 aparecem no mesmo
@@ -306,19 +306,19 @@ function Get-WinForgeDismResult {
     # O conselho de reiniciar vai na faixa (Set-WinForgeDismFailureView): no resumo, a linha final já diz "Reinicie o PC e
     # tente de novo", e uma observação repetiria isso.
     if ($code -in @("0x800F0806", "0x800F082F", "3017")) {
-        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows espera um reinício para terminar outra instalação, e o DISM só repara depois disso — erro {0}' "$code") -Data @{ RebootRequired = $true })
+        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows espera um reinício para terminar outra instalação, e o reparo só roda depois disso — erro {0}' "$code") -Data @{ RebootRequired = $true })
     }
 
     if ($ExitCode -eq 0) {
         if ($OutputText -match "(?i)corruption was repaired|corrup.{0,40}(foi|foram) reparad|se repar.{1,6}\s+(los\s+)?da.{1,3}os") {
-            return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'a imagem do Windows tinha danos e foi reparada') -Data @{ ImageRepaired = $true })
+            return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'os componentes do Windows tinham danos e foram reparados') -Data @{ ImageRepaired = $true })
         }
 
-        return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'a imagem do Windows está íntegra'))
+        return (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'os componentes do Windows estão em ordem'))
     }
 
     if ($ExitCode -eq 3010) {
-        return (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o reparo da imagem termina na próxima reinicialização') -Data @{ RebootRequired = $true })
+        return (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o reparo dos componentes termina na próxima reinicialização') -Data @{ RebootRequired = $true })
     }
 
     # Um código sem frase própria (o 1726, de um pedido interno que caiu; o próprio DISM interrompido): o que fazer e onde
@@ -363,7 +363,10 @@ function Write-WinForgeToolOutcome {
     # observações que o analisador anexou (Notes: arquivos não reparados, o que fazer diante de um código conhecido).
     param (
         [Parameter(Mandatory)][string]$Title,
-        [Parameter(Mandatory)]$Result
+        [Parameter(Mandatory)]$Result,
+
+        # O resultado tem título próprio na janela, que já diz o que aconteceu (Write-WinForgeStatus -Passing).
+        [switch]$Headline
     )
 
     $detail = ([string]$Result.Detail).Trim().TrimEnd(".")
@@ -371,7 +374,7 @@ function Write-WinForgeToolOutcome {
     switch ($Result.Kind) {
         "Ok" {
             $text = $(if ($detail) { $detail } else { (Get-WinForgeText 'concluído') })
-            Write-WinForgeStatus -Type Success -Message "${Title}: $text."
+            Write-WinForgeStatus -Type Success -Passing:$Headline -Message "${Title}: $text."
         }
         "Warning" {
             $text = $(if ($detail) { $detail } else { (Get-WinForgeText 'concluído com ressalvas') })
@@ -482,7 +485,7 @@ function Invoke-WinForgeTool {
             # pergunta de Sim e Não). Dentro de um fluxo não há pergunta, e o texto iria só alongar o resumo do fluxo.
             foreach ($line in @($Description) + @($Warnings)) {
                 if ($Embedded) { Write-Host "  $line" -ForegroundColor DarkGray }
-                else { Write-WinForgeStatus -Type Info -Message $line }
+                else { Write-WinForgeStatus -Type Info -Passing -Message $line }
             }
 
             $defaultKey = "S"
@@ -535,7 +538,7 @@ function Invoke-WinForgeTool {
                 }
 
                 Write-Host ""
-                Write-WinForgeToolOutcome -Title $Title -Result $result
+                Write-WinForgeToolOutcome -Title $Title -Result $result -Headline:($null -ne $ResultView -and -not $Embedded)
 
                 if ($null -ne $AfterResult -and -not $Embedded) {
                     & $AfterResult $result
@@ -574,11 +577,11 @@ function Request-WinForgeRepairRestart {
     dos componentes (o DISM /StartComponentCleanup, que recusa do mesmo jeito) passa os dela.
     #>
     param (
-        [string]$Note = (Get-WinForgeText 'O Windows espera um reinício para terminar uma atualização: o DISM e o SFC só reparam depois de reiniciar.'),
+        [string]$Note = (Get-WinForgeText 'O Windows espera um reinício para terminar uma atualização: o reparo só roda depois de reiniciar.'),
         [string]$Detail = (Get-WinForgeText 'o Windows espera um reinício para terminar uma atualização; o reparo só roda depois de reiniciar'),
         [string]$Headline = (Get-WinForgeText 'Reinicie antes de reparar'),
         [string]$Reason = (Get-WinForgeText 'Reiniciar agora deixa o Windows pronto para o reparo.'),
-        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes do reparo do Windows (DISM e SFC).'),
+        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes do reparo do Windows.'),
         [string]$DeclinedMessage = (Get-WinForgeText 'Reinicialização não iniciada. Depois de reiniciar, rode o reparo de novo.')
     )
 
@@ -616,15 +619,15 @@ function Invoke-WinForgeDism {
 
         if ($Result.Kind -eq "Ok") {
             if (Test-WinForgeResultFlag -Result $Result -Name "ImageRepaired") {
-                Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Imagem do Windows reparada') -Note (Get-WinForgeText 'Agora, o SFC confere os arquivos do Windows usando a imagem reparada.') `
-                    -Next "repair.sfc" -NextLabel (Get-WinForgeText 'Verificar os arquivos (SFC)')
+                Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Componentes do Windows reparados') -Note (Get-WinForgeText 'Agora, verifique os arquivos do Windows: o reparo deles usa os componentes consertados.') `
+                    -Next "repair.sfc" -NextLabel (Get-WinForgeText 'Verificar os arquivos')
             }
             else {
-                Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Imagem do Windows íntegra') -Note (Get-WinForgeText 'O DISM não encontrou dano a reparar.')
+                Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Componentes do Windows em ordem') -Note (Get-WinForgeText 'Não havia nada para reparar.')
             }
         }
         elseif ($Result.Kind -eq "Warning" -and (Test-WinForgeResultFlag -Result $Result -Name "RebootRequired")) {
-            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie para concluir o reparo') -Note (Get-WinForgeText 'O reparo da imagem do Windows termina ao reiniciar.')
+            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie para concluir o reparo') -Note (Get-WinForgeText 'O reparo dos componentes do Windows termina ao reiniciar.')
         }
         else {
             Set-WinForgeDismFailureView -Result $Result
@@ -632,13 +635,13 @@ function Invoke-WinForgeDism {
     }
 
     Invoke-WinForgeTool `
-        -Title (Get-WinForgeText 'Reparar imagem e componentes (DISM)') `
+        -Title (Get-WinForgeText 'Reparar os componentes do Windows') `
         -FilePath "dism.exe" `
         -Arguments @("/Online", "/Cleanup-Image", "/RestoreHealth") `
-        -Description @((Get-WinForgeText 'Repara a imagem de componentes do Windows, pela internet, em 10 a 30 minutos.')) `
+        -Description @((Get-WinForgeText 'Repara os componentes do Windows, pela internet, em 10 a 30 minutos.')) `
         -Warnings @((Get-WinForgeText 'Parar um tempo em 20% ou 62% é normal.')) `
-        -Question (Get-WinForgeText 'Iniciar o reparo da imagem agora?') -YesLabel (Get-WinForgeText 'Reparar') -NoLabel (Get-WinForgeText 'Cancelar') `
-        -BatteryNotice (Get-WinForgeText 'Ligue o carregador: o reparo da imagem pode levar até meia hora.') `
+        -Question (Get-WinForgeText 'Iniciar o reparo agora?') -YesLabel (Get-WinForgeText 'Reparar') -NoLabel (Get-WinForgeText 'Cancelar') `
+        -BatteryNotice (Get-WinForgeText 'Ligue o carregador: o reparo pode levar até meia hora.') `
         -ResultParser $parser `
         -ResultView $view `
         -NeedsServicing `
@@ -671,7 +674,7 @@ function Invoke-WinForgeSfc {
 
         if (Test-WinForgeResultFlag -Result $Result -Name "Unrepaired") {
             # O reparo completo corrige a imagem do Windows (de onde o SFC tira os arquivos bons) e repete o SFC.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Próximo passo: use Reparo > Reparar o Windows (DISM + SFC).')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Próximo passo: use Reparo > Reparar o Windows.')
         }
     }
 
@@ -680,26 +683,26 @@ function Invoke-WinForgeSfc {
         param ($Result)
 
         if (Test-WinForgeResultFlag -Result $Result -Name "Unrepaired") {
-            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos corrompidos sem reparo') -Note (Get-WinForgeText 'O reparo completo (DISM + SFC) conserta a imagem de onde o SFC tira os arquivos bons.') `
-                -Next "repair.dism-sfc" -NextLabel (Get-WinForgeText 'Fazer o reparo completo')
+            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos corrompidos sem reparo') -Note (Get-WinForgeText 'Reparar o Windows conserta também os componentes de onde saem os arquivos bons.') `
+                -Next "repair.dism-sfc" -NextLabel (Get-WinForgeText 'Reparar o Windows')
         }
         elseif ($Result.Kind -eq "Warning" -and (Test-WinForgeResultFlag -Result $Result -Name "RebootRequired")) {
-            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie e verifique de novo') -Note (Get-WinForgeText 'Há um reparo do Windows pendente: depois de reiniciar, rode o SFC de novo.')
+            Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie e verifique de novo') -Note (Get-WinForgeText 'Há um reparo do Windows pendente, que termina ao reiniciar.')
         }
         elseif ($Result.Kind -eq "Failed") {
             Set-WinForgeSfcFailureView -Result $Result
         }
         elseif ($Result.Kind -eq "Ok") {
             switch ([string](Get-WinForgeResultData -Result $Result -Name "Sfc")) {
-                "Repaired" { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos reparados') -Note (Get-WinForgeText 'O SFC encontrou arquivos corrompidos e os reparou.') }
-                "Clean" { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Nenhum arquivo corrompido') -Note (Get-WinForgeText 'O SFC conferiu os arquivos protegidos do Windows.') }
-                default { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Verificação concluída') -Note (Get-WinForgeText 'O SFC terminou sem erros.') }
+                "Repaired" { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos reparados') -Note (Get-WinForgeText 'Havia arquivos corrompidos, e o Windows os reparou.') }
+                "Clean" { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Nenhum arquivo corrompido') -Note (Get-WinForgeText 'Os arquivos protegidos do Windows estão em ordem.') }
+                default { Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Verificação concluída') -Note (Get-WinForgeText 'Terminou sem erros.') }
             }
         }
     }
 
     Invoke-WinForgeTool `
-        -Title (Get-WinForgeText 'Verificar arquivos do sistema (SFC)') `
+        -Title (Get-WinForgeText 'Verificar os arquivos do Windows') `
         -FilePath "sfc.exe" `
         -Arguments @("/scannow") `
         -Description @((Get-WinForgeText 'Verifica os arquivos protegidos do Windows e repara os corrompidos, em 5 a 20 minutos.')) `
@@ -729,7 +732,7 @@ function Set-WinForgeDismFailureView {
     if ($Result.Kind -ne "Failed" -or $Dism.Kind -ne "Failed") { return $Result }
 
     if ([string]$Dism.Detail -match '0x80070422') {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Windows Update desativado') -Note (Get-WinForgeText 'O DISM precisa dele para baixar os arquivos do reparo (erro 0x80070422).') `
+        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Windows Update desativado') -Note (Get-WinForgeText 'O reparo precisa dele para baixar os arquivos (erro 0x80070422).') `
                 -Next "updates.repair" -NextLabel (Get-WinForgeText 'Corrigir o Windows Update'))
     }
 
@@ -740,7 +743,7 @@ function Set-WinForgeDismFailureView {
     $note = [string](@(Get-WinForgeResultData -Result $Dism -Name "Notes") | Where-Object { $_ } | Select-Object -First 1)
 
     if ($note) {
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'A imagem do Windows não foi reparada') -Note $note)
+        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Os componentes do Windows não foram reparados') -Note $note)
     }
 
     return $Result
@@ -761,7 +764,7 @@ function Set-WinForgeSfcFailureView {
 
     if ($Result.Kind -ne "Failed" -or $Sfc.Kind -ne "Failed" -or -not $note) { return $Result }
 
-    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'O SFC não conseguiu rodar') -Note $note)
+    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'A verificação não conseguiu rodar') -Note $note)
 }
 
 
@@ -790,23 +793,18 @@ function Invoke-WinForgeTimedRepairStep {
 
 
 function Get-WinForgeRepairFailureText {
-    # "o DISM falhou (código de saída 5)" para a faixa do reparo completo; um detalhe que já começa pela ferramenta
-    # ("o SFC não conseguiu executar a verificação") fica como está.
+    # "componentes do Windows: falhou (código de saída 5)", para a faixa do reparo completo: a parte que falhou e por quê.
     param (
         [Parameter(Mandatory)][string]$Name,
         [Parameter(Mandatory)]$Result
     )
 
     $detail = ([string]$Result.Detail).Trim()
+    if (-not $detail) { $detail = (Get-WinForgeText 'falhou') }
+    # Um detalhe que é só o código precisa do "falhou"; uma frase já diz o que houve.
+    elseif ($detail -like (Get-WinForgeText 'código de saída {0}' '*')) { $detail = (Get-WinForgeText 'falhou ({0})' "$detail") }
 
-    # Com ou sem o artigo de cada idioma ("o DISM...", "DISM...", "el DISM...").
-    if ($detail -match "^(o |the |el )?$([regex]::Escape($Name)) ") { return $detail }
-
-    # "o Windows espera um reinício..." não é o DISM falhando: ele nem chegou a reparar.
-    if ($detail -match "^(o |el )?Windows ") { return (Get-WinForgeText 'o {0} não rodou: {1}' "$Name" "$detail") }
-    if ($detail) { return (Get-WinForgeText 'o {0} falhou ({1})' "$Name" "$detail") }
-
-    return (Get-WinForgeText 'o {0} falhou' "$Name")
+    return "${Name}: $detail"
 }
 
 
@@ -836,15 +834,15 @@ function Set-WinForgeRepairView {
         }
 
         if ($sfcState -eq "Clean") {
-            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Nenhum problema encontrado') -Note (Get-WinForgeText 'O DISM e o SFC conferiram o Windows: nenhum arquivo corrompido.'))
+            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Nenhum problema encontrado') -Note (Get-WinForgeText 'Os componentes e os arquivos do Windows estão em ordem.'))
         }
 
-        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reparo concluído') -Note (Get-WinForgeText 'O DISM e o SFC terminaram sem erros.'))
+        return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reparo concluído') -Note (Get-WinForgeText 'Terminou sem erros.'))
     }
 
     if ($Result.Kind -eq "Warning") {
         if ((Test-WinForgeResultFlag -Result $Sfc -Name "Unrepaired") -and -not $Pending) {
-            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos corrompidos sem reparo') -Note (Get-WinForgeText 'Mesmo depois do DISM, o SFC encontra arquivos que não consegue reparar.') `
+            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Arquivos corrompidos sem reparo') -Note (Get-WinForgeText 'Mesmo depois do reparo, sobraram arquivos que o Windows não conseguiu consertar.') `
                     -Next "repair.recovery" -NextLabel (Get-WinForgeText 'Abrir a Recuperação'))
         }
 
@@ -853,7 +851,7 @@ function Set-WinForgeRepairView {
         }
 
         if (Test-WinForgeResultFlag -Result $Result -Name "RebootRequired") {
-            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie para concluir o reparo') -Note (Get-WinForgeText 'O reparo da imagem do Windows termina ao reiniciar.'))
+            return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'Reinicie para concluir o reparo') -Note (Get-WinForgeText 'O reparo dos componentes do Windows termina ao reiniciar.'))
         }
 
         return $Result
@@ -880,7 +878,7 @@ function Invoke-WinForgeDismAndSfc {
         [switch]$PassThru
     )
 
-    $title = (Get-WinForgeText 'Reparar o Windows (DISM + SFC)')
+    $title = (Get-WinForgeText 'Reparar o Windows')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
 
@@ -904,7 +902,7 @@ function Invoke-WinForgeDismAndSfc {
             # Mensagem, e não texto solto: na janela ela fica no resumo, à vista durante a pergunta. Primeiro o DISM repara
             # a imagem do Windows (pela internet, no Windows Update); depois o SFC verifica os arquivos usando essa imagem.
             # Os arquivos pessoais não são tocados.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Leva de 20 a 60 minutos (mais num HD). Dá para usar o PC, mas não o desligue.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Leva de 20 a 60 minutos (mais num HD). Dá para usar o PC, mas não o desligue.')
 
             # Na bateria, o mesmo cuidado do Otimizar: a carga pode acabar no meio do reparo, e a pergunta começa no Não.
             $defaultKey = Show-WinForgeBatteryNotice -Message (Get-WinForgeText 'Ligue o carregador: o reparo pode levar até uma hora.')
@@ -945,8 +943,8 @@ function Invoke-WinForgeDismAndSfc {
             $data = @{}
             if ($pending) { $data["RebootRequired"] = $true }
 
-            # Cada etapa com o nome curto da ferramenta, para a faixa.
-            $steps = @(@{ Name = "DISM"; Result = $dism }, @{ Name = "SFC"; Result = $sfc })
+            # Cada etapa com o que ela conserta, para a faixa.
+            $steps = @(@{ Name = (Get-WinForgeText 'componentes do Windows'); Result = $dism }, @{ Name = (Get-WinForgeText 'arquivos do Windows'); Result = $sfc })
             $failed = @($steps | Where-Object { $_.Result.Kind -eq "Failed" })
             $warned = @($steps | Where-Object { $_.Result.Kind -eq "Warning" })
 
@@ -958,7 +956,7 @@ function Invoke-WinForgeDismAndSfc {
                 $detail = (Get-WinForgeText 'uma das etapas terminou com ressalvas')
 
                 if (Test-WinForgeResultFlag -Result $sfc -Name "Unrepaired") {
-                    $detail = (Get-WinForgeText 'o SFC ainda encontra arquivos corrompidos que não conseguiu reparar')
+                    $detail = (Get-WinForgeText 'ainda há arquivos corrompidos que o Windows não conseguiu reparar')
                 }
                 elseif (Test-WinForgeResultFlag -Result $sfc -Name "RebootRequired") {
                     # O SFC não chegou a verificar: há um reparo pendente, e só depois do reinício ele roda de verdade.
@@ -976,7 +974,7 @@ function Invoke-WinForgeDismAndSfc {
                 $detail = [string]$sfc.Detail
 
                 if (Test-WinForgeResultFlag -Result $dism -Name "ImageRepaired") {
-                    $detail = (@((Get-WinForgeText 'o DISM reparou a imagem do Windows'), $detail) | Where-Object { $_ }) -join "; "
+                    $detail = (@((Get-WinForgeText 'os componentes do Windows foram reparados'), $detail) | Where-Object { $_ }) -join "; "
                 }
 
                 $result = New-WinForgeResult -Kind Ok -Detail $detail -Data $data
@@ -1061,9 +1059,9 @@ function Get-WinForgeChkdskDrives {
 function Get-WinForgeExternalDriveLetters {
     <#
     As unidades ("E:") que ficam num disco ligado pela USB (ou outro barramento externo: FireWire, cartão SD ou MMC), de
-    uma leitura das partições e uma dos discos. Antes eram duas leituras por unidade: com três discos além do do
-    Windows, seis esperas pelo serviço de armazenamento, cada uma de até um minuto. Sem leitura do Windows, nenhuma.
-    Com prazo (Invoke-WinForgeCimCommand): um disco morrendo ou uma controladora travada deixavam a lista esperando sem
+    uma leitura das partições e uma dos discos: duas por unidade, com três discos além do do Windows, seriam seis esperas
+    pelo serviço de armazenamento, cada uma de até um minuto. Sem leitura do Windows, nenhuma.
+    Com prazo (Invoke-WinForgeCimCommand): um disco morrendo ou uma controladora travada deixariam a lista esperando sem
     fim. As letras de cada disco vêm de Get-WinForgePartitionLetters, a mesma leitura de Discos e espaço livre e da Saúde
     dos discos; sem nenhuma unidade com letra, os discos nem são lidos.
     #>
@@ -1157,16 +1155,21 @@ function Invoke-WinForgeScheduleChkdskRepair {
     # quando quem agenda é o fim do Otimizar, e não esta tela. A marcação não se desfaz: a linha vem sem desfazer.
     param ([string]$Drive = (Get-WinForgeSystemDrive))
 
+    Suspend-WinForgeStop
+
     try {
         [void](Set-WinForgeChkdskStartupRepair -Drive $Drive)
         # Com a Inicialização Rápida, "Desligar" e ligar pode pular a verificação de inicialização; "Reiniciar", não.
         Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Reparo da unidade {0} agendado: use Reiniciar (não Desligar) e não desligue o PC até o Windows abrir.' "$Drive")
-        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Verificar o sistema de arquivos (CHKDSK)') -Text (Get-WinForgeText 'reparo da unidade {0} agendado para a próxima inicialização' "$Drive"))
+        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Procurar erros no disco') -Text (Get-WinForgeText 'reparo da unidade {0} agendado para a próxima inicialização' "$Drive"))
         return $true
     }
     catch {
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível agendar o reparo: {0}.' "$($_.Exception.Message)")
         return $false
+    }
+    finally {
+        Resume-WinForgeStop
     }
 }
 
@@ -1185,14 +1188,14 @@ function Start-WinForgeChkdsk {
     )
 
     $script:WinForgeChkdskRepairPending = $false
-    $title = (Get-WinForgeText 'Verificar o sistema de arquivos (CHKDSK)')
+    $title = (Get-WinForgeText 'Procurar erros no disco')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
 
     $result = $null
 
     try {
-        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'O CHKDSK exige privilégios de Administrador.'))) {
+        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'Procurar erros no disco exige privilégios de Administrador.'))) {
             $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador')
         }
         elseif (-not (Get-Command "chkdsk.exe" -ErrorAction SilentlyContinue)) {
@@ -1214,7 +1217,7 @@ function Start-WinForgeChkdsk {
             if ($drive) {
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Unidade') -Value $drive
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Modo') -Value (Get-WinForgeText 'Verificação online (não exige reiniciar)')
-                if (-not $Embedded) { Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Leva poucos minutos num SSD, mais num HD.') }
+                if (-not $Embedded) { Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Leva poucos minutos num SSD, mais num HD.') }
                 Write-WinForgeCommand -Command "chkdsk.exe $($arguments -join ' ')"
                 Write-Host ""
             }
@@ -1229,14 +1232,23 @@ function Start-WinForgeChkdsk {
 
                 # A verificação pode levar muitos minutos num HDD: o PC não pode dormir no meio.
                 $keepAwake = $false
+                $run = $null
 
                 try {
                     $keepAwake = Set-WinForgeKeepAwake -Enabled $true
                     $run = Invoke-WinForgeCapture -FilePath "chkdsk.exe" -Arguments $arguments -Echo
+                    Suspend-WinForgeStop
                 }
                 finally {
                     if ($keepAwake) { [void](Set-WinForgeKeepAwake -Enabled $false) }
                     Write-Progress -Activity $title -Completed
+
+                    # Código 1: o CHKDSK encontrou erros e já os corrigiu.
+                    if ($null -ne $run -and $run.ExitCode -eq 1 -and -not (Test-WinForgeChkdskRepairRequired -ExitCode 1 -OutputText $run.Text)) {
+                        [void](Add-WinForgeChange -Action $title -Text (Get-WinForgeText 'erros foram encontrados e corrigidos na unidade {0}' "$drive"))
+                    }
+
+                    Resume-WinForgeStop
                 }
 
                 Write-Host ""
@@ -1250,39 +1262,38 @@ function Start-WinForgeChkdsk {
                 $repairRequired = ($code -ge 0) -and (Test-WinForgeChkdskRepairRequired -ExitCode $code -OutputText $run.Text)
 
                 if ($code -lt 0) {
-                    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O CHKDSK foi interrompido antes de terminar (código {0}).' "$codeText")
-                    $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o CHKDSK foi interrompido (código {0})' "$codeText")
+                    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A verificação do disco foi interrompida antes de terminar (código {0}).' "$codeText")
+                    $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a verificação do disco foi interrompida (código {0})' "$codeText")
                 }
                 elseif (-not $repairRequired) {
                     if ($code -eq 0) {
-                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Nenhum erro foi encontrado na unidade {0}.' "$drive")
+                        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Nenhum erro foi encontrado na unidade {0}.' "$drive")
                         $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'nenhum erro foi encontrado na unidade {0}' "$drive")
                         if (-not $Embedded) { [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Nenhum erro na unidade {0}' "$drive") -Note (Get-WinForgeText 'A verificação online terminou sem encontrar problemas.')) }
                     }
                     elseif ($code -eq 1) {
-                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Erros foram encontrados e corrigidos na unidade {0}.' "$drive")
+                        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Erros foram encontrados e corrigidos na unidade {0}.' "$drive")
                         $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'erros foram encontrados e corrigidos na unidade {0}' "$drive")
-                        [void](Add-WinForgeChange -Action $title -Text $result.Detail)
-                        if (-not $Embedded) { [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Erros corrigidos na unidade {0}' "$drive") -Note (Get-WinForgeText 'O CHKDSK encontrou e corrigiu erros com o Windows aberto.')) }
+                        if (-not $Embedded) { [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Erros corrigidos na unidade {0}' "$drive") -Note (Get-WinForgeText 'O Windows corrigiu os erros sem precisar reiniciar.')) }
                     }
                     else {
                         # Código 2: uma limpeza interna do disco, feita ou deixada para um reparo com /f (a documentação da
                         # Microsoft). Não é erro: ressalva aqui deixaria a etapa do Otimizar amarela todo mês por nada.
-                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Nenhum erro foi encontrado na unidade {0}.' "$drive")
+                        Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Nenhum erro foi encontrado na unidade {0}.' "$drive")
                         $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'nenhum erro foi encontrado na unidade {0}' "$drive")
-                        if (-not $Embedded) { [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Nenhum erro na unidade {0}' "$drive") -Note (Get-WinForgeText 'O CHKDSK só apontou uma limpeza interna do disco, que não pede reparo.')) }
+                        if (-not $Embedded) { [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Nenhum erro na unidade {0}' "$drive") -Note (Get-WinForgeText 'Só havia uma limpeza interna do disco, que não pede reparo.')) }
                     }
                 }
                 else {
                     if ($code -eq 3) {
-                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O CHKDSK não conseguiu verificar ou corrigir tudo com o Windows em uso (código 3).')
+                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não deu para verificar ou corrigir tudo com o Windows em uso (código 3).')
                     }
                     elseif ($code -gt 3) {
                         # Fora da tabela da Microsoft (0 a 3): na dúvida, o reparo offline é oferecido como no código 3.
-                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O CHKDSK terminou com um código desconhecido ({0}); por segurança, o reparo offline é oferecido.' "$codeText")
+                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação terminou com um código desconhecido ({0}); por segurança, o reparo ao reiniciar é oferecido.' "$codeText")
                     }
                     else {
-                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação encontrou problemas que só o reparo offline corrige.')
+                        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação encontrou problemas que só um reparo ao reiniciar corrige.')
                     }
 
                     # Mensagens, e não texto solto: na janela elas ficam no resumo, à vista durante a pergunta. Erro no disco
@@ -1303,7 +1314,7 @@ function Start-WinForgeChkdsk {
                         # No Otimizar a decisão é pedida ao final, sem interromper as etapas.
                         $script:WinForgeChkdskRepairPending = $true
                         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O agendamento do reparo vem no fim do Otimizar.')
-                        $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'reparo offline pendente')
+                        $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'reparo ao reiniciar pendente')
                     }
                     elseif (Confirm-WinForgeAction (Get-WinForgeText 'Agendar o reparo para a próxima reinicialização?') -DefaultKey N -YesLabel (Get-WinForgeText 'Agendar') -NoLabel (Get-WinForgeText 'Agora não')) {
                         if (Invoke-WinForgeScheduleChkdskRepair -Drive $drive) {
@@ -1321,7 +1332,7 @@ function Start-WinForgeChkdsk {
                             # O reinício ali mesmo, com Não como padrão. Um problema ao pedir não muda o agendamento.
                             try {
                                 [void](Request-WinForgeRestart -Reason (Get-WinForgeText 'Reiniciar agora já faz o reparo da unidade {0}.' "$drive") `
-                                        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para o reparo do disco (CHKDSK).') `
+                                        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para o reparo do disco.') `
                                         -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. O reparo roda quando você reiniciar o PC (use Reiniciar, não Desligar).'))
                             }
                             catch {
@@ -1337,7 +1348,7 @@ function Start-WinForgeChkdsk {
                     }
                     else {
                         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Reparo não agendado; para agendar depois, rode esta verificação de novo.')
-                        $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'reparo offline não agendado')
+                        $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'reparo ao reiniciar não agendado')
                         [void](Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'A unidade {0} precisa de reparo' "$drive") `
                                 -Note (Get-WinForgeText 'O reparo não foi agendado; para agendar, rode a verificação de novo. Antes, copie seus arquivos importantes.') `
                                 -Next "diagnostics.disk-health" -NextLabel (Get-WinForgeText 'Ver a saúde dos discos'))
@@ -1347,7 +1358,7 @@ function Start-WinForgeChkdsk {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Erro ao executar o CHKDSK: {0}' "$($_.Exception.Message)")
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A verificação do disco falhou: {0}' "$($_.Exception.Message)")
         $result = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message
     }
 
@@ -1393,23 +1404,23 @@ function Start-WinForgeDriveOptimization {
     $media = ""
 
     if (-not $Embedded) {
-        Write-Progress -Activity (Get-WinForgeText 'Otimizar a unidade do sistema') -Status (Get-WinForgeText 'lendo o tipo do disco')
-        try { $media = Get-WinForgeDriveMediaText -Drive $drive } finally { Write-Progress -Activity (Get-WinForgeText 'Otimizar a unidade do sistema') -Completed }
+        Write-Progress -Activity (Get-WinForgeText 'Otimizar o disco do sistema') -Status (Get-WinForgeText 'lendo o tipo do disco')
+        try { $media = Get-WinForgeDriveMediaText -Drive $drive } finally { Write-Progress -Activity (Get-WinForgeText 'Otimizar o disco do sistema') -Completed }
     }
 
     # /O delega ao Windows a escolha correta: retrim/otimização para SSD e desfragmentação para HDD (num SSD, o Windows
     # só desfragmenta raramente, quando vê necessidade). Sabendo o tipo do disco, a tela diz o que vai acontecer e quanto
     # demora, numa linha; sem saber, as duas possibilidades.
     $description = $(
-        if ($media -in @("SSD", "NVMe")) { (Get-WinForgeText 'Na unidade {0} (um SSD), o Windows manda o TRIM, que mantém o SSD rápido. Costuma levar segundos.' "$drive") }
+        if ($media -in @("SSD", "NVMe")) { (Get-WinForgeText 'Na unidade {0} (um SSD), o Windows faz a manutenção que mantém o SSD rápido. Costuma levar segundos.' "$drive") }
         elseif ($media -eq "HDD") { (Get-WinForgeText 'Na unidade {0} (um HD), o Windows desfragmenta o disco. Pode levar de minutos a horas.' "$drive") }
-        else { (Get-WinForgeText 'Na unidade {0}, o Windows faz o TRIM num SSD (segundos) ou desfragmenta num HD (pode demorar).' "$drive") }
+        else { (Get-WinForgeText 'Na unidade {0}, o Windows faz a manutenção do SSD (segundos) ou desfragmenta o HD (pode demorar).' "$drive") }
     )
 
     # A faixa: o que o Windows fez, conforme o tipo do disco.
     $optimizedTitle = (Get-WinForgeText 'Unidade {0} otimizada' "$drive")
     $optimizedNote = $(
-        if ($media -in @("SSD", "NVMe")) { (Get-WinForgeText 'O Windows fez o TRIM, que mantém o SSD rápido.') }
+        if ($media -in @("SSD", "NVMe")) { (Get-WinForgeText 'O Windows fez a manutenção que mantém o SSD rápido.') }
         elseif ($media -eq "HDD") { (Get-WinForgeText 'O Windows desfragmentou o disco.') }
         else { (Get-WinForgeText 'O Windows fez a otimização certa para o tipo do disco.') }
     )
@@ -1426,7 +1437,7 @@ function Start-WinForgeDriveOptimization {
     }
 
     Invoke-WinForgeTool `
-        -Title (Get-WinForgeText 'Otimizar a unidade do sistema') `
+        -Title (Get-WinForgeText 'Otimizar o disco do sistema') `
         -FilePath "defrag.exe" `
         -Arguments @($drive, "/O", "/U", "/V") `
         -Description @($description) `
@@ -1584,7 +1595,7 @@ function Test-WinForgeSpoolFolderUsable {
     param ([AllowEmptyString()][string]$Path)
 
     if ($Path -notmatch '^[A-Za-z]:\\[^\\]') { return $false }
-    if ($Path -match '\\\.{1,2}(\\|$)' -or $Path.IndexOf(':', 2) -ge 0 -or $Path -match '[*?"<>|]') { return $false }
+    if ($Path -match '\\\.{1,2}(\\|$)' -or $Path.IndexOf([char]':', 2) -ge 0 -or $Path -match '[*?"<>|]') { return $false }
     if (Test-WinForgeNetworkPath -Path $Path) { return $false }
 
     return (Test-Path -LiteralPath $Path -PathType Container)
@@ -1677,8 +1688,8 @@ function Reset-WinForgePrintQueue {
         $final = Invoke-WinForgePrintQueueReset -Title $title
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível destravar a impressão: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível destravar a impressão: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -1700,16 +1711,16 @@ function Invoke-WinForgePrintQueueReset {
     $state = Get-WinForgeServiceState -Name "Spooler"
 
     if ($null -eq $state -or [bool]$state.Missing) {
-        $text = $(if ($null -eq $state) { (Get-WinForgeText 'o Windows não respondeu sobre o serviço Spooler de Impressão') } else { (Get-WinForgeText 'o serviço Spooler de Impressão não existe neste Windows') })
+        $text = $(if ($null -eq $state) { (Get-WinForgeText 'o Windows não respondeu sobre o serviço de impressão') } else { (Get-WinForgeText 'o serviço de impressão (Spooler de Impressão) não existe neste Windows') })
         Write-WinForgeStatus -Type Error -Message "$(ConvertTo-WinForgeHeadline -Text $text)."
         return (New-WinForgeResult -Kind Failed -Detail $text -Title $Title)
     }
 
     if ($state.StartType -eq "Disabled") {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Spooler de Impressão está desativado: sem ele, o Windows não imprime.')
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço de impressão (Spooler de Impressão) está desativado: sem ele, o Windows não imprime.')
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge não liga um serviço desativado. Se você não o desativou, veja qual programa fez isso.')
-        $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o Spooler de Impressão está desativado') -Title $Title
-        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O Spooler de Impressão está desativado') -Note (Get-WinForgeText 'Sem ele, o Windows não imprime. O WinForge não liga um serviço desativado.'))
+        $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o serviço de impressão está desativado') -Title $Title
+        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O serviço de impressão está desativado') -Note (Get-WinForgeText 'Sem ele, o Windows não imprime. O WinForge não liga um serviço desativado.'))
     }
 
     # Ligando ou parando, o Windows não aceita o pedido de parar. Costuma passar em segundos; preso (um driver de impressora
@@ -1718,15 +1729,15 @@ function Invoke-WinForgePrintQueueReset {
         $wait = 30
         $passing = [string]$state.Status
 
-        Write-Progress -Activity $Title -Status (Get-WinForgeText 'esperando o Spooler de Impressão')
+        Write-Progress -Activity $Title -Status (Get-WinForgeText 'esperando o serviço de impressão')
         try { $state = Wait-WinForgeServiceSettled -Name "Spooler" -State $state -TimeoutSeconds $wait } finally { Write-Progress -Activity $Title -Completed }
 
         if ($null -eq $state -or [bool]$state.Missing -or [string]$state.Status -like "*Pending") {
             $how = $(if ($passing -eq "StopPending") { (Get-WinForgeText 'continua parando depois de {0} segundos' "$wait") } else { (Get-WinForgeText 'continua ligando depois de {0} segundos' "$wait") })
-            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Spooler de Impressão está travado: {0}.' "$how")
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O serviço de impressão está travado: {0}.' "$how")
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinicie o PC e tente imprimir de novo.')
-            $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Spooler de Impressão está travado') -Title $Title -Data @{ RebootRequired = $true }
-            return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'A impressão não foi destravada') -Note (Get-WinForgeText 'O Spooler de Impressão está travado. Reinicie o PC e tente imprimir de novo.'))
+            $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o serviço de impressão está travado') -Title $Title -Data @{ RebootRequired = $true }
+            return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'A impressão não foi destravada') -Note (Get-WinForgeText 'O serviço de impressão está travado. Reinicie o PC e tente imprimir de novo.'))
         }
     }
 
@@ -1742,34 +1753,34 @@ function Invoke-WinForgePrintQueueReset {
             @{
                 State    = (Get-WinForgeText 'Ligado')
                 Level    = "Normal"
-                Question = (Get-WinForgeText 'Reiniciar o Spooler de Impressão agora?')
+                Question = (Get-WinForgeText 'Reiniciar o serviço de impressão agora?')
                 Yes      = (Get-WinForgeText 'Reiniciar')
                 Enter    = (Get-WinForgeText 'Opção (ENTER = só reiniciar)')
-                Only     = (Get-WinForgeText 'Reiniciar o Spooler')
-                Clear    = (Get-WinForgeText 'Apagar a fila e reiniciar')
-                Done     = (Get-WinForgeText 'Spooler de Impressão reiniciado')
-                Emptied  = { param ($Documents) Get-WinForgeText 'fila esvaziada ({0}) e Spooler de Impressão reiniciado' "$Documents" }
-                Partly   = { param ($Kept) Get-WinForgeText 'O Spooler de Impressão foi reiniciado, mas {0}.' "$Kept" }
+                Only     = (Get-WinForgeText 'Reiniciar o serviço de impressão')
+                Clear    = (Get-WinForgeText 'Apagar a fila e reiniciar o serviço')
+                Done     = (Get-WinForgeText 'serviço de impressão reiniciado')
+                Emptied  = { param ($Documents) Get-WinForgeText 'fila esvaziada ({0}) e serviço de impressão reiniciado' "$Documents" }
+                Partly   = { param ($Kept) Get-WinForgeText 'O serviço de impressão foi reiniciado, mas {0}.' "$Kept" }
             }
         }
         else {
             @{
                 State    = (Get-WinForgeText 'Parado')
                 Level    = "Warn"
-                Question = (Get-WinForgeText 'Ligar o Spooler de Impressão agora?')
+                Question = (Get-WinForgeText 'Ligar o serviço de impressão agora?')
                 Yes      = (Get-WinForgeText 'Ligar')
                 Enter    = (Get-WinForgeText 'Opção (ENTER = só ligar)')
-                Only     = (Get-WinForgeText 'Ligar o Spooler')
-                Clear    = (Get-WinForgeText 'Apagar a fila e ligar')
-                Done     = (Get-WinForgeText 'Spooler de Impressão ligado')
-                Emptied  = { param ($Documents) Get-WinForgeText 'fila esvaziada ({0}) e Spooler de Impressão ligado' "$Documents" }
-                Partly   = { param ($Kept) Get-WinForgeText 'O Spooler de Impressão foi ligado, mas {0}.' "$Kept" }
+                Only     = (Get-WinForgeText 'Ligar o serviço de impressão')
+                Clear    = (Get-WinForgeText 'Apagar a fila e ligar o serviço')
+                Done     = (Get-WinForgeText 'serviço de impressão ligado')
+                Emptied  = { param ($Documents) Get-WinForgeText 'fila esvaziada ({0}) e serviço de impressão ligado' "$Documents" }
+                Partly   = { param ($Kept) Get-WinForgeText 'O serviço de impressão foi ligado, mas {0}.' "$Kept" }
             }
         }
     )
 
-    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Spooler de Impressão') -Value $say.State -Level $say.Level
-    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Documentos na fila') -Value $documents
+    Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Serviço de impressão') -Value $say.State -Level $say.Level
+    Write-WinForgeKeyValue -Passing -Label (Get-WinForgeText 'Documentos na fila') -Value $documents
 
     # A pasta só aparece quando não é a padrão: é dela que os documentos saem.
     if (-not $queue.Default) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta da fila') -Value $queue.Path }
@@ -1810,7 +1821,7 @@ function Invoke-WinForgePrintQueueReset {
     $startProblem = ""
 
     try {
-        Write-Progress -Activity $Title -Status (Get-WinForgeText 'parando o Spooler de Impressão')
+        Write-Progress -Activity $Title -Status (Get-WinForgeText 'parando o serviço de impressão')
         $stopped = Stop-WinForgeService -Name "Spooler"
 
         # Os arquivos só saem com o serviço parado: com ele ligado, estão em uso e o Windows os recria.
@@ -1821,11 +1832,14 @@ function Invoke-WinForgePrintQueueReset {
                 try { Remove-WinForgeItem -Path $file.FullName; $removed += $file.BaseName } catch { $kept++ }
             }
         }
+
+        # Daqui em diante o Parar espera: o Spooler tem de voltar a ligar.
+        Suspend-WinForgeStop
     }
     finally {
-        Write-Progress -Activity $Title -Status (Get-WinForgeText 'ligando o Spooler de Impressão')
+        Write-Progress -Activity $Title -Status (Get-WinForgeText 'ligando o serviço de impressão')
 
-        try { Start-WinForgeService -Name "Spooler" } catch { $startProblem = ([string]$_.Exception.Message).Trim().TrimEnd('.') }
+        try { Start-WinForgeService -Name "Spooler" } catch { $startProblem = Get-WinForgeErrorReason -ErrorRecord $_ }
 
         # Quem depende do Spooler parou junto (Stop-Service -Force): o que estava ligado volta a ligar.
         foreach ($dependent in @($state.Dependents)) {
@@ -1833,28 +1847,31 @@ function Invoke-WinForgePrintQueueReset {
         }
 
         Write-Progress -Activity $Title -Completed
+
+        $running = $false
+        try { $running = ([string](Get-Service -Name "Spooler" -ErrorAction Stop).Status -eq "Running") } catch { $running = $false }
+
+        # O que aconteceu entra no Histórico também quando a pessoa para no meio, com a fila já esvaziada.
+        $gone = @($removed | Select-Object -Unique).Count
+        $done = $(if ($gone -gt 0) { & $say.Emptied (Format-WinForgeCount -Count $gone -One (Get-WinForgeText 'documento') -Many (Get-WinForgeText 'documentos')) } else { $say.Done })
+        if ($stopped -and $running) { [void](Add-WinForgeChange -Action $Title -Text $done) }
+
+        Resume-WinForgeStop
     }
 
-    $running = $false
-    try { $running = ([string](Get-Service -Name "Spooler" -ErrorAction Stop).Status -eq "Running") } catch { $running = $false }
-
     if (-not $stopped) {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Spooler de Impressão não parou em 30 segundos; a fila ficou como estava.')
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O serviço de impressão não parou em 30 segundos; a fila ficou como estava.')
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinicie o PC e tente imprimir de novo.')
-        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Spooler de Impressão não parou em 30 segundos') -Title $Title
-        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'A impressão não foi destravada') -Note (Get-WinForgeText 'O Spooler de Impressão não parou. Reinicie o PC e tente imprimir de novo.'))
+        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o serviço de impressão não parou em 30 segundos') -Title $Title
+        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'A impressão não foi destravada') -Note (Get-WinForgeText 'O serviço de impressão não parou. Reinicie o PC e tente imprimir de novo.'))
     }
 
     if (-not $running) {
-        Write-WinForgeStatus -Type Error -Message $(if ($startProblem) { (Get-WinForgeText 'O Spooler de Impressão não ligou de novo: {0}.' "$startProblem") } else { (Get-WinForgeText 'O Spooler de Impressão não ligou de novo.') })
+        Write-WinForgeStatus -Type Error -Message $(if ($startProblem) { (Get-WinForgeText 'O serviço de impressão não ligou de novo: {0}.' "$startProblem") } else { (Get-WinForgeText 'O serviço de impressão não ligou de novo.') })
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Reinicie o PC para o Windows ligá-lo.')
-        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Spooler de Impressão não ligou de novo; reinicie o PC') -Title $Title -Data @{ RebootRequired = $true }
-        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O Spooler de Impressão não ligou') -Note (Get-WinForgeText 'Reinicie o PC para o Windows ligá-lo.'))
+        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o serviço de impressão não ligou de novo; reinicie o PC') -Title $Title -Data @{ RebootRequired = $true }
+        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O serviço de impressão não ligou') -Note (Get-WinForgeText 'Reinicie o PC para o Windows ligá-lo.'))
     }
-
-    $gone = @($removed | Select-Object -Unique).Count
-    $done = $(if ($gone -gt 0) { & $say.Emptied (Format-WinForgeCount -Count $gone -One (Get-WinForgeText 'documento') -Many (Get-WinForgeText 'documentos')) } else { $say.Done })
-    [void](Add-WinForgeChange -Action $Title -Text $done)
 
     if ($kept -gt 0) {
         $keptText = Format-WinForgeCount -Count $kept -One (Get-WinForgeText 'arquivo da fila não saiu') -Many (Get-WinForgeText 'arquivos da fila não saíram')
@@ -1869,7 +1886,7 @@ function Invoke-WinForgePrintQueueReset {
     $note = $(if ($documents -gt 0 -and -not $clear) { (Get-WinForgeText 'Tente imprimir de novo. Se continuar travada, use esta ação de novo e apague a fila.') } else { (Get-WinForgeText 'Tente imprimir de novo.') })
     $result = New-WinForgeResult -Kind Ok -Detail $done -Title $Title
 
-    return (Set-WinForgeResultView -Result $result -Headline $(if ($gone -gt 0) { (Get-WinForgeText 'Fila de impressão esvaziada') } else { $say.Done }) -Note $note)
+    return (Set-WinForgeResultView -Result $result -Headline $(if ($gone -gt 0) { (Get-WinForgeText 'Fila de impressão esvaziada') } else { (ConvertTo-WinForgeHeadline -Text $say.Done) }) -Note $note)
 }
 
 

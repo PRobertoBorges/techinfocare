@@ -30,8 +30,9 @@ param (
 )
 
 $root = Split-Path -Parent $PSScriptRoot
-$files = Get-ChildItem -LiteralPath $root -Recurse -File -Include *.ps1, *.psm1, *.psd1 |
-    Where-Object { $_.FullName -notmatch "[\\/]\.git[\\/]" }
+# O Windows PowerShell 5.1 ignora o -Include junto do -LiteralPath: a extensão é conferida aqui.
+$files = Get-ChildItem -LiteralPath $root -Recurse -File |
+    Where-Object { $_.Extension -in ".ps1", ".psm1", ".psd1" -and $_.FullName -notmatch "[\\/]\.git[\\/]" }
 
 foreach ($file in $files) {
     $result = Set-AuthenticodeSignature -FilePath $file.FullName -Certificate $Certificate -TimestampServer $TimestampServer -HashAlgorithm SHA256

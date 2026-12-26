@@ -74,8 +74,8 @@ function Find-WinForgeBrokenShortcuts {
     # pode estar instalado só no outro PC, e mandar o atalho para a Lixeira aqui o apagaria lá também.
     # O atalho guarda o destino relativo a %ProgramFiles% de quem o criou, e o Windows o devolve com o %ProgramFiles% de
     # quem lê: o atalho que um instalador de 32 bits criou para "Program Files (x86)" chega a este PowerShell de 64 bits
-    # como "Program Files". Por isso o destino só falta quando não existe nem na tradução de 32 bits (-Wow64), como no
-    # registro; sem isso, atalhos que funcionam iriam para a Lixeira.
+    # como "Program Files". Por isso o destino só falta quando não existe nem na tradução de 32 bits; sem isso, atalhos que
+    # funcionam iriam para a Lixeira.
     param (
         [object[]]$Folders = @(Get-WinForgeShortcutFolders)
     )
@@ -98,7 +98,7 @@ function Find-WinForgeBrokenShortcuts {
 
             if ($null -eq $link -or [string]::IsNullOrWhiteSpace($link.TargetPath)) { continue }
             if ($installerCache -and ([string]$link.TargetPath).StartsWith($installerCache + "\", [StringComparison]::OrdinalIgnoreCase)) { continue }
-            if (-not (Test-WinForgeLocalPathMissing -Path $link.TargetPath -Wow64)) { continue }
+            if (-not (Test-WinForgeLocalPathMissing -Path $link.TargetPath)) { continue }
 
             $found += [PSCustomObject]@{
                 Path     = $file.FullName
@@ -176,7 +176,7 @@ function Remove-WinForgeBrokenShortcuts {
             }
         )
 
-        $picked = Read-WinForgeMultiSelect -Message (Get-WinForgeText 'Marque os atalhos que devem ir para a Lixeira') -Options $options
+        $picked = Read-WinForgeMultiSelect -Message (Get-WinForgeText 'Marque os atalhos que devem ir para a Lixeira') -Options $options -ConfirmLabel (Get-WinForgeText 'Enviar para a Lixeira')
 
         if ($null -eq $picked -or @($picked).Count -eq 0) {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
@@ -188,8 +188,12 @@ function Remove-WinForgeBrokenShortcuts {
         $removed = @()
         $failed = @()
 
+        Suspend-WinForgeStop
+
         try {
             foreach ($shortcut in $chosen) {
+                if (Test-WinForgeStopAsked) { break }
+
                 try {
                     # Um item aberto por outro programa faria o Windows mostrar a janela "Arquivo em uso", que pararia a
                     # ação esperando resposta (às vezes atrás da janela do WinForge): ele fica de fora antes disso.
@@ -200,7 +204,7 @@ function Remove-WinForgeBrokenShortcuts {
                 }
                 catch {
                     $failed += $shortcut.Name
-                    Write-WinForgeStatus -Type Error -Message "$($shortcut.Name): $($_.Exception.Message.TrimEnd('.'))."
+                    Write-WinForgeStatus -Type Error -Message "$($shortcut.Name): $(Get-WinForgeErrorReason -ErrorRecord $_)."
                 }
             }
         }
@@ -209,10 +213,12 @@ function Remove-WinForgeBrokenShortcuts {
             if ($removed.Count -gt 0) {
                 [void](Add-WinForgeChange -Action (Get-WinForgeText 'Atalhos quebrados') -Text $(if ($removed.Count -eq 1) { (Get-WinForgeText '{0} foi para a Lixeira' "$(Join-WinForgeList -Items $removed)") } else { (Get-WinForgeText '{0} foram para a Lixeira' "$(Join-WinForgeList -Items $removed)") }))
             }
+
+            Resume-WinForgeStop
         }
 
         if ($removed.Count -gt 0) {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0} para a Lixeira.' "$(Format-WinForgeCount -Count $removed.Count -One (Get-WinForgeText 'atalho foi') -Many (Get-WinForgeText 'atalhos foram'))")
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText '{0} para a Lixeira.' "$(Format-WinForgeCount -Count $removed.Count -One (Get-WinForgeText 'atalho foi') -Many (Get-WinForgeText 'atalhos foram'))")
         }
 
         if ($failed.Count -eq 0) {
@@ -225,8 +231,8 @@ function Remove-WinForgeBrokenShortcuts {
         else { $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText '{0} de {1} não foram removidos: {2}' "$($failed.Count)" "$($chosen.Count)" "$(Join-WinForgeList -Items $failed)") -Title $title }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível conferir os atalhos: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível conferir os atalhos: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -236,6 +242,11 @@ function Remove-WinForgeBrokenShortcuts {
 # ---------------------------------------------------------------------------
 # Arquivos duplicados
 # ---------------------------------------------------------------------------
+
+# Quanto a amostra lê do começo e do fim de um arquivo, e o bloco da conta do arquivo inteiro (Get-WinForgeFileDigest).
+$script:WinForgeDigestSampleBytes = 64KB
+$script:WinForgeDigestBlockBytes = 1MB
+
 
 function Get-WinForgeProgramFolderNames {
     # Nomes de pasta que guardam programas e jogos em qualquer unidade (D:\Program Files, a biblioteca da Steam...): ali um
@@ -260,14 +271,15 @@ function Get-WinForgeFileDigest {
     $stream = $null
 
     try {
-        $stream = New-Object System.IO.FileStream -ArgumentList $Path, ([IO.FileMode]::Open), ([IO.FileAccess]::Read), ([IO.FileShare]::ReadWrite), 65536
-        $buffer = New-Object byte[] 1048576
+        $stream = New-Object System.IO.FileStream -ArgumentList $Path, ([IO.FileMode]::Open), ([IO.FileAccess]::Read), ([IO.FileShare]::ReadWrite), $script:WinForgeDigestSampleBytes
         $length = [int64]$stream.Length
 
+        # A memória do tamanho do que se lê de uma vez: com 1 MB para cada amostra, reservar custaria mais que ler.
         if ($Sample) {
-            $edge = [int][Math]::Min([int64]65536, $length)
+            $edge = [int][Math]::Min([int64]$script:WinForgeDigestSampleBytes, $length)
+            $buffer = New-Object byte[] $edge
             $positions = @([int64]0)
-            if ($length -gt 2 * 65536) { $positions += ($length - 65536) }
+            if ($length -gt 2 * $script:WinForgeDigestSampleBytes) { $positions += ($length - $script:WinForgeDigestSampleBytes) }
 
             foreach ($position in $positions) {
                 [void]$stream.Seek($position, [IO.SeekOrigin]::Begin)
@@ -283,6 +295,8 @@ function Get-WinForgeFileDigest {
             }
         }
         else {
+            $buffer = New-Object byte[] $script:WinForgeDigestBlockBytes
+
             while (($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
                 [void]$sha.TransformBlock($buffer, 0, $read, $null, 0)
             }
@@ -302,11 +316,12 @@ function Get-WinForgeFileDigest {
 function Find-WinForgeDuplicateGroups {
     <#
     Arquivos com o mesmo conteúdo numa pasta (e subpastas): primeiro pelo tamanho, depois por uma amostra (o começo e o
-    fim) e, por último, pelo SHA-256 do arquivo inteiro, só dos que empatam até ali. Arquivos menores que MinBytes, ocultos ou do sistema ficam de fora. Cada grupo: Size, Hash, Keep (o que
-    foi criado primeiro, que fica; uma cópia feita no Explorador mantém a data de modificação do original, mas ganha a de
-    criação do dia em que foi copiada), Copies (os outros) e Stamps (a data de modificação de cada um, para conferir
-    antes de mover). Truncated = parou no limite de arquivos; Links = itens que ficaram de fora por serem atalhos de
-    pasta ou arquivos do OneDrive (os que estão só na nuvem seriam baixados um a um para comparar).
+    fim) e, por último, pelo SHA-256 do arquivo inteiro, só dos que empatam até ali. Arquivos menores que MinBytes, ocultos
+    ou do sistema ficam de fora. Cada grupo: Size, Hash, Keep (o que foi criado primeiro, que fica; uma cópia feita no
+    Explorador mantém a data de modificação do original, mas ganha a de criação do dia em que foi copiada), Copies (os
+    outros) e Stamps (a data de modificação de cada um, para conferir antes de mover). Truncated = parou no limite de
+    arquivos; Links = itens que ficaram de fora por serem atalhos de pasta ou arquivos do OneDrive (os que estão só na
+    nuvem seriam baixados um a um para comparar).
     O percurso não entra em atalhos de pasta (junções e links simbólicos): o Get-ChildItem -Recurse do Windows PowerShell
     5.1 entra, e o mesmo arquivo apareceria duas vezes, por dois caminhos; a "cópia" enviada à Lixeira seria o próprio
     original. Pastas ocultas e do sistema, e as de programas e jogos (Get-WinForgeProgramFolderNames), também ficam de
@@ -564,7 +579,7 @@ function Find-WinForgeDuplicateFiles {
         }
 
         # Um caminho digitado que não existe não é desistência: a faixa diz que a pasta não foi encontrada.
-        if (-not (Test-Path -LiteralPath $path -PathType Container)) {
+        if (-not (Test-WinForgeTypedPath -Path $path -PathType Container)) {
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Pasta não encontrada: {0}' "$path")
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pasta não encontrada') -Title $title)
             return
@@ -627,7 +642,7 @@ function Find-WinForgeDuplicateFiles {
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Cópias repetidas') -Value (Format-WinForgeNumber -Value $copies)
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Espaço ocupado por elas') -Value (Format-WinForgeBytes -Bytes $wasted)
         Write-Host ""
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O arquivo mais antigo de cada grupo fica de fora da lista; nada vem marcado.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O arquivo mais antigo de cada grupo fica de fora da lista; nada vem marcado.')
         if (Test-WinForgeRecycleBinLimitExceeded -Items @($groups | ForEach-Object { [PSCustomObject]@{ Path = [string]$_.Keep; Size = [int64]$_.Size } }) -SizeProperty "Size") {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Uma cópia maior que o limite da Lixeira fica onde está: o Windows a apagaria em definitivo.')
         }
@@ -679,8 +694,12 @@ function Find-WinForgeDuplicateFiles {
         $moved = 0
         $failed = @()
 
+        Suspend-WinForgeStop
+
         try {
             foreach ($entry in $chosen) {
+                if (Test-WinForgeStopAsked) { break }
+
                 try {
                     # A cópia só sai se os dois arquivos continuam como na busca: o que fica, lá e com o mesmo tamanho;
                     # os dois, com a mesma data de modificação. Entre a busca e agora um deles pode ter sido apagado,
@@ -707,7 +726,7 @@ function Find-WinForgeDuplicateFiles {
                 }
                 catch {
                     $failed += [IO.Path]::GetFileName($entry.Path)
-                    Write-WinForgeStatus -Type Error -Message "$([IO.Path]::GetFileName($entry.Path)): $($_.Exception.Message.TrimEnd('.'))."
+                    Write-WinForgeStatus -Type Error -Message "$([IO.Path]::GetFileName($entry.Path)): $(Get-WinForgeErrorReason -ErrorRecord $_)."
                 }
             }
         }
@@ -716,10 +735,12 @@ function Find-WinForgeDuplicateFiles {
             if ($moved -gt 0) {
                 [void](Add-WinForgeChange -Action (Get-WinForgeText 'Arquivos duplicados') -Text $(if ($moved -eq 1) { (Get-WinForgeText '1 cópia de {0} foi para a Lixeira' "$path") } else { (Get-WinForgeText '{0} cópias de {1} foram para a Lixeira' "$moved" "$path") }))
             }
+
+            Resume-WinForgeStop
         }
 
         if ($moved -gt 0) {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0} para a Lixeira ({1}). O espaço só volta ao esvaziar a Lixeira (Limpeza > Esvaziar a Lixeira).' "$(Format-WinForgeCount -Count $moved -One (Get-WinForgeText 'cópia foi') -Many (Get-WinForgeText 'cópias foram'))" "$(Format-WinForgeBytes -Bytes $recycled)")
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText '{0} para a Lixeira ({1}). O espaço só volta ao esvaziar a Lixeira (Limpeza > Esvaziar a Lixeira).' "$(Format-WinForgeCount -Count $moved -One (Get-WinForgeText 'cópia foi') -Many (Get-WinForgeText 'cópias foram'))" "$(Format-WinForgeBytes -Bytes $recycled)")
         }
 
         # Mandar para a Lixeira não libera espaço no disco (como nos Downloads): FreedBytes é o que voltou ao disco, e quem
@@ -738,8 +759,8 @@ function Find-WinForgeDuplicateFiles {
     }
     catch {
         Write-Progress -Activity (Get-WinForgeText 'Procurando arquivos duplicados') -Completed
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar duplicados: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar duplicados: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -876,7 +897,9 @@ function Get-WinForgeInstalledProgramNames {
     # foi instalado de novo, por outro caminho). Uma lista, e não um array com +=: são centenas de programas.
     $names = New-Object System.Collections.Generic.List[string]
 
-    foreach ($root in @(Get-WinForgeRegistryRoots -Category "uninstall")) {
+    $uninstall = "Microsoft\Windows\CurrentVersion\Uninstall"
+
+    foreach ($root in @("HKCU:\Software\$uninstall", "HKLM:\SOFTWARE\$uninstall", "HKLM:\SOFTWARE\WOW6432Node\$uninstall")) {
         foreach ($key in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
             $value = [string](Get-ItemProperty -LiteralPath $key.PSPath -Name DisplayName -ErrorAction SilentlyContinue).DisplayName
             if ($value) { $names.Add($value) }
@@ -884,7 +907,7 @@ function Get-WinForgeInstalledProgramNames {
     }
 
     try {
-        foreach ($app in @(Get-AppxPackage -ErrorAction Stop | ForEach-Object { [string]$_.Name } | Where-Object { $_ })) { $names.Add($app) }
+        foreach ($app in @(Get-WinForgeAppxPackage | ForEach-Object { [string]$_.Name } | Where-Object { $_ })) { $names.Add($app) }
     }
     catch {
         Write-Verbose "Aplicativos da Store ilegíveis: $($_.Exception.Message)"
@@ -1102,8 +1125,12 @@ function Remove-WinForgeProgramLeftovers {
     $moved = @()
     $failed = @()
 
+    Suspend-WinForgeStop
+
     try {
         foreach ($item in $Items) {
+            if (Test-WinForgeStopAsked) { break }
+
             try {
                 # Sem isto, um arquivo aberto faria o Windows mostrar a janela "Arquivo em uso" e a ação ficaria parada.
                 if (Test-WinForgeItemInUse -Path $item.Path -IsDirectory) { throw (Get-WinForgeText 'há arquivos em uso nesta pasta; feche o programa que os usa e tente de novo') }
@@ -1114,7 +1141,7 @@ function Remove-WinForgeProgramLeftovers {
             }
             catch {
                 $failed += $item
-                Write-WinForgeStatus -Type Error -Message "$($item.Path): $($_.Exception.Message.TrimEnd('.'))."
+                Write-WinForgeStatus -Type Error -Message "$($item.Path): $(Get-WinForgeErrorReason -ErrorRecord $_)."
             }
         }
     }
@@ -1123,6 +1150,8 @@ function Remove-WinForgeProgramLeftovers {
         if ($moved.Count -gt 0) {
             [void](Add-WinForgeChange -Action (Get-WinForgeText 'Restos de programas') -Text $(if ($moved.Count -eq 1) { (Get-WinForgeText '{0} foi para a Lixeira' "$(Join-WinForgeList -Items @($moved | ForEach-Object { $_.Path }))") } else { (Get-WinForgeText '{0} foram para a Lixeira' "$(Join-WinForgeList -Items @($moved | ForEach-Object { $_.Path }))") }))
         }
+
+        Resume-WinForgeStop
     }
 
     if ($moved.Count -gt 0) {
@@ -1171,8 +1200,8 @@ function Find-WinForgeProgramLeftovers {
         $final = Remove-WinForgeProgramLeftovers -Items $chosen -Title $title
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar os restos: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível procurar os restos: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final
@@ -1280,7 +1309,7 @@ function Clear-WinForgeFreeSpace {
         $listed = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType=3" -OperationTimeoutSec 15 -ErrorAction Stop | Where-Object { $_.DeviceID } | Sort-Object -Property DeviceID)
 
         # Sem o tamanho e o espaço livre, a unidade não pode ser lida agora (bloqueada pelo BitLocker, sem formatação): o
-        # cipher falharia nela, e a escolha dizia "0 B livres de 0 B".
+        # cipher falharia nela, e a escolha diria "0 B livres de 0 B".
         $drives = @($listed | Where-Object { $null -ne $_.Size -and $null -ne $_.FreeSpace -and [uint64]$_.Size -gt 0 })
         $unreadable = $listed.Count - $drives.Count
 
@@ -1321,8 +1350,8 @@ function Clear-WinForgeFreeSpace {
 
         # Serve antes de vender ou doar o PC. O disco é preenchido por inteiro e depois liberado. Num SSD, o próprio Windows
         # já descarta o que foi apagado, e a gravação extra só desgasta o disco.
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Grava por cima do espaço livre para que o que já foi apagado não possa ser recuperado; nenhum arquivo é apagado.')
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Leva horas e enche o disco até o fim: feche os outros programas. Num SSD, use só se precisar (desgasta o disco).')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Grava por cima do espaço livre para que o que já foi apagado não possa ser recuperado; nenhum arquivo é apagado.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Leva horas e enche o disco até o fim: feche os outros programas. Num SSD, use só se precisar (desgasta o disco).')
         Write-Host ""
 
         # Cada unidade diz se é a do Windows e se é SSD ou HD: o aviso acima vale diferente para cada uma.
@@ -1393,8 +1422,8 @@ function Clear-WinForgeFreeSpace {
         }
     }
     catch {
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível apagar o espaço livre: {0}.' "$($_.Exception.Message.TrimEnd('.'))")
-        $final = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message.TrimEnd('.') -Title $title
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível apagar o espaço livre: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
     Exit-WinForgeAction -Result $final

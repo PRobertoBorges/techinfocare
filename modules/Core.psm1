@@ -4,7 +4,7 @@
 # Núcleo: ambiente, sessão, registro, log, formatação e execução de programas nativos.
 # Nada aqui desenha cabeçalhos ou faz perguntas; isso fica em Console.psm1.
 
-$script:WinForgeBuild = "5.0.2"
+$script:WinForgeBuild = "6.0.1"
 
 # A trava dos arquivos de estado (Invoke-WinForgeStateLock): uma por sessão do Windows.
 $script:WinForgeStateLockName = "Local\WinForge.State"
@@ -104,7 +104,7 @@ function Get-WinForgeWindowsFolder {
     $system = ([string](Get-WinForgeSystemDirectory)).Trim().TrimEnd("\")
 
     if ($system -match '^[A-Za-z]:\\.+\\[^\\]+$') {
-        return $system.Substring(0, $system.LastIndexOf("\"))
+        return $system.Substring(0, $system.LastIndexOf([char]"\"))
     }
 
     foreach ($value in @($env:SystemRoot, $env:windir)) {
@@ -704,6 +704,9 @@ $script:WinForgeLanguage = $null
 $script:WinForgeLanguageResolving = $false
 $script:WinForgeTextTable = $null
 $script:WinForgeTextLoading = $false
+# Uma entrada simples de um .po (Read-WinForgeTextCatalog): entre linhas vazias, os comentários (menos os "#,", em que vem o
+# "fuzzy"), uma linha de msgid e uma de msgstr, sem barra invertida.
+$script:WinForgePoSimpleEntry = [regex]'\n\r?\n(?:#(?!,)[^\n]*\n)*msgid "([^"\\\n]+)"\r?\nmsgstr "([^"\\\n]+)"(?=\r?\n\r?\n|\r?\n?\z)'
 
 
 function Get-WinForgeSystemLanguage {
@@ -802,14 +805,14 @@ function ConvertFrom-WinForgePoString {
     # O texto de uma linha de .po, sem as aspas e com \n, \t, \r, \" e \\ decodificados.
     param ([string]$Line)
 
-    $first = $Line.IndexOf('"')
-    $last = $Line.LastIndexOf('"')
+    $first = $Line.IndexOf([char]'"')
+    $last = $Line.LastIndexOf([char]'"')
 
     if ($first -lt 0 -or $last -le $first) { return "" }
 
     $text = $Line.Substring($first + 1, $last - $first - 1)
 
-    if ($text.IndexOf('\') -lt 0) { return $text }
+    if ($text.IndexOf([char]'\') -lt 0) { return $text }
 
     $builder = New-Object System.Text.StringBuilder
     $i = 0
@@ -842,13 +845,27 @@ function Read-WinForgeTextCatalog {
     Lê um arquivo .po (gettext) como um dicionário: o texto em português (msgid) e a tradução (msgstr). Ficam de fora o
     cabeçalho (msgid vazio), as traduções vazias e as marcadas como "fuzzy" (a conferir): nesses casos vale o português.
     Um texto com contexto (msgctxt) entra como contexto + caractere 4 + texto, a chave que Get-WinForgeContextText procura.
-    O arquivo tem milhares de linhas e é lido ao abrir: o texto entre as aspas sai aqui mesmo, e ConvertFrom-WinForgePoString
-    (uma chamada de função, cara no PowerShell) só entra quando a linha tem barra invertida, o que é raro.
+    O arquivo tem 25 mil linhas e é lido antes de a janela aparecer. Quase toda entrada tem a mesma forma, uma linha de msgid
+    e uma de msgstr ($script:WinForgePoSimpleEntry): essas saem de uma expressão, no .NET, e só o resto é lido linha a linha.
     #>
     param ([Parameter(Mandatory)][string]$Path)
 
     $table = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
-    $lines = [System.IO.File]::ReadAllLines($Path, [System.Text.Encoding]::UTF8)
+    $content = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
+    $rest = New-Object System.Text.StringBuilder
+    $from = 0
+
+    foreach ($match in $script:WinForgePoSimpleEntry.Matches($content)) {
+        # Entre duas entradas simples sobra só o fim da linha (1 caractere): não é preciso guardá-lo.
+        if (($match.Index - $from) -gt 1) { [void]$rest.Append($content.Substring($from, $match.Index - $from)) }
+
+        $table[$match.Groups[1].Value] = $match.Groups[2].Value
+        $from = $match.Index + $match.Length
+    }
+
+    [void]$rest.Append($content.Substring($from))
+
+    $lines = $rest.ToString().Split([char]10)
     $count = $lines.Length
     $context = $null
     $id = $null
@@ -860,7 +877,7 @@ function Read-WinForgeTextCatalog {
     for ($n = 0; $n -le $count; $n++) {
         if ($n -lt $count) { $line = $lines[$n].Trim() } else { $line = "" }
 
-        if ($line.Length -eq 0 -or ($field -eq "str" -and ($line.StartsWith("#") -or $line.StartsWith("msgctxt ") -or $line.StartsWith("msgid ")))) {
+        if ($line.Length -eq 0 -or ($field -eq "str" -and ($line.StartsWith("#", [StringComparison]::Ordinal) -or $line.StartsWith("msgctxt ", [StringComparison]::Ordinal) -or $line.StartsWith("msgid ", [StringComparison]::Ordinal)))) {
             if ($null -ne $id -and $null -ne $text -and $id.Length -gt 0 -and $text.Length -gt 0 -and -not $fuzzy) {
                 if ($null -ne $context) { $id = $context + [char]4 + $id }
 
@@ -876,21 +893,21 @@ function Read-WinForgeTextCatalog {
 
         if ($line.Length -eq 0) { continue }
 
-        if ($line.StartsWith("#")) {
-            if ($line.StartsWith("#,") -and $line.Contains("fuzzy")) { $fuzzy = $true }
+        if ($line.StartsWith("#", [StringComparison]::Ordinal)) {
+            if ($line.StartsWith("#,", [StringComparison]::Ordinal) -and $line.Contains("fuzzy")) { $fuzzy = $true }
             continue
         }
 
         # O mesmo que ConvertFrom-WinForgePoString devolve: o que está entre a primeira e a última aspa, decodificado.
-        $first = $line.IndexOf('"')
-        $last = $line.LastIndexOf('"')
+        $first = $line.IndexOf([char]'"')
+        $last = $line.LastIndexOf([char]'"')
         $value = ""
         if ($first -ge 0 -and $last -gt $first) { $value = $line.Substring($first + 1, $last - $first - 1) }
-        if ($value.IndexOf('\') -ge 0) { $value = ConvertFrom-WinForgePoString -Line $line }
+        if ($value.IndexOf([char]'\') -ge 0) { $value = ConvertFrom-WinForgePoString -Line $line }
 
-        if ($line.StartsWith("msgctxt ")) { $context = $value; $field = "ctxt"; continue }
-        if ($line.StartsWith("msgid ")) { $id = $value; $field = "id"; continue }
-        if ($line.StartsWith("msgstr ")) { $text = $value; $field = "str"; continue }
+        if ($line.StartsWith("msgctxt ", [StringComparison]::Ordinal)) { $context = $value; $field = "ctxt"; continue }
+        if ($line.StartsWith("msgid ", [StringComparison]::Ordinal)) { $id = $value; $field = "id"; continue }
+        if ($line.StartsWith("msgstr ", [StringComparison]::Ordinal)) { $text = $value; $field = "str"; continue }
 
         if ($first -eq 0) {
             if ($field -eq "ctxt") { $context += $value }
@@ -1054,7 +1071,7 @@ function Convert-WinForgeXamlText {
 
             $value = [System.Net.WebUtility]::HtmlDecode($match.Groups["value"].Value)
 
-            if ($value.Length -eq 0 -or $value.StartsWith("{")) { return $match.Value }
+            if ($value.Length -eq 0 -or $value.StartsWith("{", [StringComparison]::Ordinal)) { return $match.Value }
 
             $translated = Get-WinForgeText $value
             $escaped = [System.Security.SecurityElement]::Escape($translated)
@@ -1195,6 +1212,32 @@ function ConvertTo-WinForgeCommandLineArgument {
 }
 
 
+function Test-WinForgeTypedPath {
+    # Se existe um caminho que a pessoa digitou. Com uma letra que o Windows não aceita (", <, > ou |), ele não existe: o
+    # Test-Path do Windows PowerShell 5.1 diria isso com um erro cru, em inglês, ao lado da mensagem da tela.
+    param (
+        [AllowEmptyString()][string]$Path,
+        [ValidateSet("Any", "Container", "Leaf")][string]$PathType = "Any"
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or $Path -match '["<>|\x00-\x1F]') { return $false }
+
+    return (Test-Path -LiteralPath $Path -PathType $PathType)
+}
+
+
+function Test-WinForgeFullPath {
+    # Se um texto que veio do registro é um caminho completo ("C:\pasta" ou "\\servidor\pasta"). Um nome solto ("abc"),
+    # "C:pasta", "\pasta", uma variável que não existe ou uma letra que o Windows não aceita não são: a pasta seria
+    # procurada, ou criada, dentro da pasta atual.
+    param ([AllowEmptyString()][string]$Path)
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or $Path -match '["<>|\x00-\x1F]' -or $Path -match '^(?:[A-Za-z]:(?![\\/])|\\(?!\\))') { return $false }
+
+    return [System.IO.Path]::IsPathRooted($Path)
+}
+
+
 function ConvertTo-WinForgeUncPath {
     <#
     Um caminho numa unidade de rede mapeada (Z:\pasta) como \\servidor\pasta: a unidade mapeada só existe na sessão sem
@@ -1263,7 +1306,8 @@ function Restart-WinForgeAsAdministrator {
     Write-Host (Get-WinForgeText '  Clique em Sim no aviso do Windows: o WinForge continua numa janela nova.') -ForegroundColor Cyan
     Write-Host ""
 
-    Start-Sleep -Seconds 2
+    # Um instante para a frase ser lida; ela continua à vista atrás do aviso.
+    Start-Sleep -Seconds 1
 
     if (-not (Test-Path -LiteralPath $ScriptPath)) {
         Write-Host (Get-WinForgeText '  Não foi possível identificar o caminho do script principal.') -ForegroundColor Red
@@ -1311,7 +1355,7 @@ function Get-WinForgeSessionShellUser {
     #>
     try {
         $sessionId = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
-        $shell = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'explorer.exe' AND SessionId = $sessionId" -OperationTimeoutSec 15 -ErrorAction Stop) | Select-Object -First 1
+        $shell = @(Read-WinForgeCim -ClassName Win32_Process -Filter "Name = 'explorer.exe' AND SessionId = $sessionId") | Select-Object -First 1
 
         if ($null -eq $shell) { return "" }
 
@@ -1337,14 +1381,14 @@ function Get-WinForgeInteractiveUser {
     if (-not [string]::IsNullOrWhiteSpace($shellUser)) { return $shellUser }
 
     try {
-        $interactiveUser = (Get-CimInstance Win32_ComputerSystem -OperationTimeoutSec 15 -ErrorAction Stop).UserName
+        $interactiveUser = (Read-WinForgeCim -ClassName Win32_ComputerSystem).UserName
 
         if (-not [string]::IsNullOrWhiteSpace($interactiveUser)) {
             return $interactiveUser.Trim()
         }
     }
     catch {
-        # Informação auxiliar; não bloqueia a execução.
+        Write-Verbose "Conta de quem usa o PC: $($_.Exception.Message)"
     }
 
     return ""
@@ -1434,10 +1478,10 @@ function Get-WinForgeInteractiveUserProfile {
 function Get-WinForgeInteractiveUserFolder {
     <#
     Com o WinForge elevado pela conta de outro Administrador (Test-WinForgeUserContextMismatch), uma pasta pessoal de quem
-    está usando o PC: Downloads, Desktop (a Área de Trabalho) ou Documents (Documentos). Ela vem do registro da conta dessa pessoa (User Shell
-    Folders, com o %USERPROFILE% trocado pela pasta do perfil dela: Get-WinForgeInteractiveUserProfile), e não das pastas
-    da conta do WinForge, que são de outra pessoa. "" sem leitura (a conta precisa estar com a sessão aberta) ou quando a
-    pasta não existe.
+    está usando o PC: Downloads, Desktop (a Área de Trabalho) ou Documents (Documentos). Ela vem do registro da conta
+    dessa pessoa (User Shell Folders, com o %USERPROFILE% trocado pela pasta do perfil dela:
+    Get-WinForgeInteractiveUserProfile), e não das pastas da conta do WinForge, que são de outra pessoa. "" sem leitura (a
+    conta precisa estar com a sessão aberta) ou quando a pasta não existe.
     #>
     param (
         [Parameter(Mandatory)]
@@ -1465,8 +1509,9 @@ function Get-WinForgeInteractiveUserFolder {
         if ($folder.Contains("%")) { $folder = "" }
     }
 
-    if (-not $folder -and $profilePath) { $folder = "$profilePath\$Name" }
-    if (-not $folder) { return "" }
+    # Um valor estragado por outro programa ("abc") vale como sem valor.
+    if (-not (Test-WinForgeFullPath -Path $folder) -and $profilePath) { $folder = "$profilePath\$Name" }
+    if (-not (Test-WinForgeFullPath -Path $folder)) { return "" }
 
     try {
         if (Test-Path -LiteralPath $folder -PathType Container) { return $folder }
@@ -1486,17 +1531,17 @@ function Test-WinForgeLaptop {
     $desktopTypes = @(3, 4, 5, 6, 7, 13, 15, 16, 17, 23, 24, 25, 28, 29, 34, 35, 36)
 
     try {
-        $chassis = @((Get-CimInstance Win32_SystemEnclosure -OperationTimeoutSec 15 -ErrorAction Stop).ChassisTypes | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+        $chassis = @((Read-WinForgeCim -ClassName Win32_SystemEnclosure).ChassisTypes | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
 
         if (@($chassis | Where-Object { $portableTypes -contains $_ }).Count -gt 0) { return $true }
         if (@($chassis | Where-Object { $desktopTypes -contains $_ }).Count -gt 0) { return $false }
     }
     catch {
-        # Segue para a bateria.
+        Write-Verbose "Tipo do gabinete (segue para a bateria): $($_.Exception.Message)"
     }
 
     try {
-        return (@(Get-CimInstance Win32_Battery -OperationTimeoutSec 15 -ErrorAction Stop).Count -gt 0)
+        return (@(Read-WinForgeCim -ClassName Win32_Battery).Count -gt 0)
     }
     catch {
         # Sem informação: assume desktop.
@@ -1509,7 +1554,7 @@ function Test-WinForgeOnBattery {
     # $true quando o notebook está funcionando na bateria (BatteryStatus 1 = descarregando, 4 = baixa, 5 = crítica).
     # Desktop, tomada conectada e falha na consulta dão $false: na dúvida, o WinForge não atrapalha o usuário.
     try {
-        $batteries = @(Get-CimInstance Win32_Battery -OperationTimeoutSec 15 -ErrorAction Stop)
+        $batteries = @(Read-WinForgeCim -ClassName Win32_Battery)
         return (@($batteries | Where-Object { [int]$_.BatteryStatus -in 1, 4, 5 }).Count -gt 0)
     }
     catch {
@@ -1639,7 +1684,7 @@ function Get-WinForgeWindowsBuild {
 
     if ($build -le 0) {
         try {
-            $operatingSystem = Get-CimInstance -ClassName Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop
+            $operatingSystem = Read-WinForgeCim -ClassName Win32_OperatingSystem
             $build = [int]$operatingSystem.BuildNumber
         }
         catch {
@@ -1688,13 +1733,40 @@ function Get-WinForgeWindowsDisplayVersion {
 }
 
 
-function Get-WinForgeSessionInfo {
-    param (
-        [switch]$Refresh
-    )
+function Test-WinForgeSessionRead {
+    # Se Get-WinForgeSessionInfo já tem a resposta, deste runspace ou de outro do mesmo processo: aí ela sai na hora.
+    return ($null -ne $script:WinForgeSession -or $null -ne [AppDomain]::CurrentDomain.GetData("WinForge.Session"))
+}
 
-    if ($null -ne $script:WinForgeSession -and -not $Refresh) {
+
+function Test-WinForgeAdministratorProtection {
+    <#
+    Se este WinForge está aberto pela Proteção de Administrador do Windows 11 (TypeOfAdminApprovalMode = 2): em vez de
+    elevar a conta de quem usa o PC, o Windows abre o que pede Administrador com uma conta escondida que ele cria para isso
+    (ADMIN_ e o nome), com o perfil e o registro dela. Só a política ligada não basta: a sessão pode ser de outro
+    Administrador de verdade.
+    #>
+    param ([string]$User = "")
+
+    if (($User -split '\\')[-1] -notlike "ADMIN_*") { return $false }
+
+    return ([string](Get-WinForgeRegistryValueOrNull -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "TypeOfAdminApprovalMode") -eq "2")
+}
+
+
+function Get-WinForgeSessionInfo {
+    # Quem usa o PC e o Windows aberto (Administrador, conta, notebook, versão e build), lidos uma vez por processo e
+    # divididos entre os runspaces dele, como o idioma. São até seis consultas ao WMI: o leitor do Início as faz em segundo
+    # plano, e o fio da janela (os Ajustes do Windows, a busca, um atalho) encontra a resposta pronta.
+    if ($null -ne $script:WinForgeSession) {
         return $script:WinForgeSession
+    }
+
+    $shared = [AppDomain]::CurrentDomain.GetData("WinForge.Session")
+
+    if ($null -ne $shared) {
+        $script:WinForgeSession = $shared
+        return $shared
     }
 
     $build = 0
@@ -1702,7 +1774,7 @@ function Get-WinForgeSessionInfo {
     $caption = ""
 
     try {
-        $os = Get-CimInstance Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop
+        $os = Read-WinForgeCim -ClassName Win32_OperatingSystem
         $build = [int]$os.BuildNumber
         $windowsLabel = if ($build -ge 22000) { "Windows 11" } else { "Windows 10" }
         $caption = Get-WinForgeWindowsName -Caption ([string](Get-WinForgeJsonValue -Object $os -Name "Caption" -Default "")) -Build $build
@@ -1718,28 +1790,35 @@ function Get-WinForgeSessionInfo {
     $version = Get-WinForgeWindowsDisplayVersion
 
     try {
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $mismatch = Test-WinForgeUserContextMismatch
+
         $script:WinForgeSession = [PSCustomObject]@{
-            IsAdmin        = Test-WinForgeAdministrator
-            User           = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-            UserMismatch   = Test-WinForgeUserContextMismatch
-            IsLaptop       = Test-WinForgeLaptop
-            WindowsLabel   = $windowsLabel
-            WindowsBuild   = $build
-            WindowsName    = $caption
-            WindowsVersion = $version
+            IsAdmin         = Test-WinForgeAdministrator
+            User            = $user
+            UserMismatch    = $mismatch
+            AdminProtection = ($mismatch -and (Test-WinForgeAdministratorProtection -User $user))
+            IsLaptop        = Test-WinForgeLaptop
+            WindowsLabel    = $windowsLabel
+            WindowsBuild    = $build
+            WindowsName     = $caption
+            WindowsVersion  = $version
         }
+
+        [AppDomain]::CurrentDomain.SetData("WinForge.Session", $script:WinForgeSession)
     }
     catch {
         # As informações de sessão são auxiliares; nunca devem impedir a exibição de uma tela.
         $script:WinForgeSession = [PSCustomObject]@{
-            IsAdmin        = $false
-            User           = $env:USERNAME
-            UserMismatch   = $false
-            IsLaptop       = $false
-            WindowsLabel   = $windowsLabel
-            WindowsBuild   = $build
-            WindowsName    = $caption
-            WindowsVersion = $version
+            IsAdmin         = $false
+            User            = $env:USERNAME
+            UserMismatch    = $false
+            AdminProtection = $false
+            IsLaptop        = $false
+            WindowsLabel    = $windowsLabel
+            WindowsBuild    = $build
+            WindowsName     = $caption
+            WindowsVersion  = $version
         }
     }
 
@@ -1755,21 +1834,24 @@ function Set-WinForgeConsoleEncoding {
     # Garante melhor exibição de acentos no Windows PowerShell 5.1 e em consoles legados.
     try {
         $utf8Encoding = New-Object System.Text.UTF8Encoding -ArgumentList $false
-        # As duas propriedades já trocam a página de código do console (SetConsoleCP e SetConsoleOutputCP), o que o
-        # chcp 65001 fazia de novo.
+        # As duas propriedades já trocam a página de código do console (SetConsoleCP e SetConsoleOutputCP): o chcp 65001
+        # não é preciso.
         [Console]::InputEncoding = $utf8Encoding
         [Console]::OutputEncoding = $utf8Encoding
         $global:OutputEncoding = $utf8Encoding
     }
     catch {
-        # Não bloqueia a execução caso o console não permita alteração de encoding.
+        Write-Verbose "UTF-8 no console: $($_.Exception.Message)"
     }
 }
 
 
 function Enable-WinForgeTls12 {
-    # O Windows PowerShell 5.1 em alguns sistemas só negocia TLS 1.0/1.1, que os servidores atuais recusam.
+    # O Windows PowerShell 5.1 em alguns sistemas só negocia TLS 1.0/1.1, que os servidores atuais recusam. Em 0
+    # (SystemDefault), quem escolhe é o Windows, que já usa o 1.2 e o 1.3: somar o 1.2 tiraria o 1.3.
     try {
+        if ([int][Net.ServicePointManager]::SecurityProtocol -eq 0) { return }
+
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     }
     catch {
@@ -1819,8 +1901,8 @@ function Resolve-WinForgeDnsNames {
     Resolve os nomes todos ao mesmo tempo, com um prazo só para todos (TimeoutMilliseconds). Devolve uma tabela nome ->
     endereços IP (IPAddress[]), com $null para o nome que não virou endereço dentro do prazo (inexistente, DNS fora do ar
     ou sem resposta). Nunca lança erro.
-    Sem prazo, a pergunta ao DNS esperava o cliente DNS do Windows desistir: com o servidor sem responder, ele tenta de
-    novo por até 10 segundos a cada nome, e um nome depois do outro somava esse tempo. O prazo não interrompe a consulta
+    Sem prazo, a pergunta ao DNS esperaria o cliente DNS do Windows desistir: com o servidor sem responder, ele tenta de
+    novo por até 10 segundos a cada nome, e um nome depois do outro somaria esse tempo. O prazo não interrompe a consulta
     do Windows: ela termina sozinha, em segundo plano, e a resposta que chega depois é ignorada.
     #>
     param (
@@ -1920,11 +2002,57 @@ function Get-WinForgeGuiHostUI {
 }
 
 
+function Get-WinForgeStopGate {
+    # Quem guarda o Parar da janela (HoldStop, na WinForge.GuiHostUI); $null fora dela e numa janela aberta antes de os
+    # arquivos do WinForge serem trocados, que ainda não sabe esperar.
+    $ui = Get-WinForgeGuiHostUI
+
+    if ($null -eq $ui -or $null -eq $ui.PSObject.Methods["HoldStop"]) { return $null }
+
+    return $ui
+}
+
+
+function Suspend-WinForgeStop {
+    <#
+    Daqui até Resume-WinForgeStop, o Parar da janela (e o fechar) espera: o trecho anota o que mudou ou religa o que foi
+    desligado, e cortado no meio deixaria o PC mudado sem o Histórico, ou um serviço parado. O finally sozinho não basta:
+    um Parar que chega com ele já rodando corta o resto. Use em trechos curtos, sem perguntas, e feche sempre: numa lista,
+    abra antes do try, saia do laço com Test-WinForgeStopAsked e feche no fim do finally; com um corpo demorado, abra na
+    última linha do try. No menu de texto não faz nada.
+    Um Parar que já saiu chega aqui, antes do trecho. -NoWait: não espera por ele (quem já está num finally).
+    #>
+    param ([switch]$NoWait)
+
+    $ui = Get-WinForgeStopGate
+    if ($null -eq $ui -or $ui.HoldStop() -or $NoWait) { return }
+
+    while ($ui.StopOnTheWay) { Start-Sleep -Milliseconds 30 }
+}
+
+
+function Resume-WinForgeStop {
+    # Fecha o trecho de Suspend-WinForgeStop. Se a pessoa clicou em Parar durante ele, a ação para aqui.
+    $ui = Get-WinForgeStopGate
+    if ($null -eq $ui -or -not $ui.ReleaseStop()) { return }
+
+    while ($ui.StopOnTheWay) { Start-Sleep -Milliseconds 30 }
+}
+
+
+function Test-WinForgeStopAsked {
+    # Há um Parar esperando o trecho de Suspend-WinForgeStop terminar: quem percorre uma lista para no item de agora.
+    $ui = Get-WinForgeStopGate
+
+    return ($null -ne $ui -and [bool]$ui.StopAsked)
+}
+
+
 function Start-WinForgeLogging {
     <#
     Abre o log da sessão em %LOCALAPPDATA%\WinForge\logs (os 20 mais recentes ficam). Idempotente: chamar de novo com o
     log ativo não abre um segundo. No console, é o transcript do PowerShell; na janela, o próprio host grava cada linha
-    que as ações escrevem, com a hora: o transcript não vê o que passa pelo host da janela, e o log ficava vazio.
+    que as ações escrevem, com a hora: o transcript não vê o que passa pelo host da janela, e o log ficaria vazio.
     #>
     if ($script:WinForgeLoggingActive) {
         return $true
@@ -1942,11 +2070,11 @@ function Start-WinForgeLogging {
             Select-Object -Skip 20 |
             Remove-Item -Force -ErrorAction SilentlyContinue
 
-        $script:WinForgeLogPath = Join-Path $logDirectory ("winforge-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
+        $script:WinForgeLogPath = Join-Path $logDirectory "winforge-$((Get-Date).ToString('yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture)).log"
         $gui = Get-WinForgeGuiHostUI
 
         if ($null -ne $gui -and $null -ne $gui.PSObject.Methods["OpenLog"]) {
-            $header = (Get-WinForgeText 'WinForge Build {0} - {1} - {2} - PowerShell {3}' "$($script:WinForgeBuild)" "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" "$env:COMPUTERNAME" "$($PSVersionTable.PSVersion)")
+            $header = (Get-WinForgeText 'WinForge Build {0} - {1} - {2} - PowerShell {3}' "$($script:WinForgeBuild)" "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture))" "$env:COMPUTERNAME" "$($PSVersionTable.PSVersion)")
             if (-not $gui.OpenLog($script:WinForgeLogPath, $header)) { throw (Get-WinForgeText 'o log não pôde ser aberto') }
             $script:WinForgeLogMode = "Gui"
         }
@@ -1978,7 +2106,7 @@ function Stop-WinForgeLogging {
         }
     }
     catch {
-        # O log pode não estar ativo.
+        Write-Verbose "Fechar o registro da sessão: $($_.Exception.Message)"
     }
 
     $script:WinForgeLoggingActive = $false
@@ -2029,13 +2157,14 @@ function Write-WinForgeSecret {
 
 function Add-WinForgeOpenTime {
     <#
-    Anota em logs\abertura.log quanto a janela (ou o menu) levou para abrir: a data, a versão, os segundos e se abriu como
-    Administrador. Ficam as 100 aberturas mais recentes. Serve para medir a abertura num PC de verdade; uma falha aqui não
-    muda nada.
+    Anota em logs\abertura.log quanto a janela (ou o menu) levou para abrir: a data, a versão, os segundos, se abriu como
+    Administrador e, com -Marks (nome e segundos), a que altura cada parte da abertura terminou. Ficam as 100 aberturas mais
+    recentes. Serve para medir a abertura num PC de verdade; uma falha aqui não muda nada.
     #>
     param (
         [Parameter(Mandatory)][double]$Seconds,
-        [string]$Kind = "Gui"
+        [string]$Kind = "Gui",
+        [System.Collections.IDictionary]$Marks = @{}
     )
 
     try {
@@ -2045,6 +2174,9 @@ function Add-WinForgeOpenTime {
         $path = Join-Path $folder "abertura.log"
         $culture = [System.Globalization.CultureInfo]::InvariantCulture
         $line = "{0}  Build {1}  {2}  {3} s  {4}" -f (Get-Date).ToString("yyyy-MM-dd HH:mm:ss", $culture), $script:WinForgeBuild, $Kind, $Seconds.ToString("0.00", $culture), $(if (Test-WinForgeAdministrator) { "admin" } else { "user" })
+        $steps = @($Marks.Keys | ForEach-Object { "$_ $(([double]$Marks[$_]).ToString("0.00", $culture))" })
+        if ($steps.Count -gt 0) { $line += "  ($($steps -join ', '))" }
+
         $lines = @()
 
         if (Test-Path -LiteralPath $path -PathType Leaf) { $lines = @([System.IO.File]::ReadAllLines($path) | Select-Object -Last 99) }
@@ -2137,6 +2269,23 @@ function Get-WinForgeRegistryValueOrNull {
     catch {
         return $null
     }
+}
+
+
+function Get-WinForgeRegistryNumber {
+    # O número de um valor do registro, ou $null sem o valor. Um texto que não é número, ou um valor binário, deixado por
+    # outro programa no lugar de um DWORD, também dá $null: convertido direto, ele derrubaria a tela inteira.
+    param (
+        [string]$Path,
+        [string]$Name
+    )
+
+    $value = Get-WinForgeRegistryValueOrNull -Path $Path -Name $Name
+    $number = 0L
+
+    if ($null -eq $value -or $value -is [array] -or -not [long]::TryParse([string]$value, [ref]$number)) { return $null }
+
+    return $number
 }
 
 
@@ -2335,6 +2484,62 @@ function Remove-WinForgeRegistryValue {
 }
 
 
+function Get-WinForgeMissingRegistryKey {
+    # A chave mais de cima que ainda não existe num caminho do registro ("" quando ele existe): gravar um valor ali a cria,
+    # com as de baixo, e o desfazer precisa saber quais tirar (Clear-WinForgeEmptyRegistryKey).
+    param (
+        [Parameter(Mandatory)]
+        [string]$Path
+    )
+
+    $missing = ""
+    $current = $Path
+
+    while ($current -and -not (Test-Path -LiteralPath $current)) {
+        $missing = $current
+        $cut = $current.LastIndexOf([char]'\')
+        $current = $(if ($cut -gt 0) { $current.Substring(0, $cut) } else { "" })
+    }
+
+    return $missing
+}
+
+
+function Clear-WinForgeEmptyRegistryKey {
+    <#
+    Tira a chave Path e as de cima dela, até Top (a de Get-WinForgeMissingRegistryKey, criada junto com o valor). Só saem as
+    vazias: com um valor ou outra chave dentro, alguém já a usa. Top fora do caminho não tira nada. Não falha: uma chave
+    vazia a mais não tem efeito nenhum.
+    #>
+    param (
+        [Parameter(Mandatory)]
+        [string]$Path,
+
+        [string]$Top = ""
+    )
+
+    if ($Top -notlike "HK*:\?*" -or -not "$Path\".StartsWith("$Top\", [StringComparison]::OrdinalIgnoreCase)) { return }
+
+    try {
+        $current = $Path
+
+        while ($current.Length -ge $Top.Length) {
+            $key = Get-Item -LiteralPath $current -ErrorAction SilentlyContinue
+
+            if ($null -ne $key) {
+                if ($key.ValueCount -gt 0 -or $key.SubKeyCount -gt 0) { return }
+                Remove-Item -LiteralPath $current -Force -ErrorAction Stop
+            }
+
+            $current = $current.Substring(0, $current.LastIndexOf([char]'\'))
+        }
+    }
+    catch {
+        Write-Verbose "Chave vazia ${Path}: $($_.Exception.Message)"
+    }
+}
+
+
 function Test-WinForgeRegistryKey {
     param (
         [Parameter(Mandatory)]
@@ -2363,7 +2568,8 @@ function Set-WinForgeRegistryKeyDefault {
 
 
 function Remove-WinForgeRegistryKey {
-    # Remove a chave com tudo o que há dentro; com -OnlyIfEmpty, só se não tiver subchaves nem valores. Chave ausente não é erro.
+    # Remove a chave com tudo o que há dentro; com -OnlyIfEmpty, só se não tiver subchaves nem valores. Chave ausente não
+    # é erro.
     param (
         [Parameter(Mandatory)]
         [string]$Path,
@@ -2385,6 +2591,144 @@ function Remove-WinForgeRegistryKey {
     }
 
     Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+}
+
+
+# ---------------------------------------------------------------------------
+# O arquivo que um comando ou uma entrada do registro aponta, e se ele ainda existe
+# ---------------------------------------------------------------------------
+
+function Get-WinForgeWow64PathVariants {
+    <#
+    Onde um caminho gravado por um programa de 32 bits fica de fato num Windows de 64 bits. Para ele, System32 é a pasta
+    SysWOW64, Sysnative é a System32 de verdade e Arquivos de Programas (também %ProgramFiles% e %CommonProgramFiles%) é
+    "Program Files (x86)". Devolve só os caminhos traduzidos (sem o original); vazio quando nenhuma tradução se aplica.
+    #>
+    param (
+        [AllowEmptyString()][string]$Path
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Path)) { return @() }
+
+    $expanded = [Environment]::ExpandEnvironmentVariables($Path.Trim().Trim('"'))
+    $pairs = @()
+
+    $windows = $(if (-not [string]::IsNullOrWhiteSpace($env:WINDIR)) { $env:WINDIR } else { $env:SystemRoot })
+
+    if (-not [string]::IsNullOrWhiteSpace($windows)) {
+        $windows = $windows.TrimEnd('\')
+        $pairs += , @("$windows\System32", "$windows\SysWOW64")
+        $pairs += , @("$windows\Sysnative", "$windows\System32")
+    }
+
+    # ProgramW6432 é sempre a pasta de 64 bits, mesmo quando ProgramFiles já foi traduzida para a de 32.
+    $programFiles = $(if (-not [string]::IsNullOrWhiteSpace($env:ProgramW6432)) { $env:ProgramW6432 } else { $env:ProgramFiles })
+    $programFilesX86 = ${env:ProgramFiles(x86)}
+
+    if (-not [string]::IsNullOrWhiteSpace($programFiles) -and -not [string]::IsNullOrWhiteSpace($programFilesX86) -and
+        -not [string]::Equals($programFiles.TrimEnd('\'), $programFilesX86.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+        $pairs += , @($programFiles.TrimEnd('\'), $programFilesX86.TrimEnd('\'))
+    }
+
+    $variants = @()
+
+    foreach ($pair in $pairs) {
+        $from = [string]$pair[0]
+
+        if ($expanded.StartsWith($from + "\", [StringComparison]::OrdinalIgnoreCase)) {
+            $variants += ([string]$pair[1] + $expanded.Substring($from.Length))
+        }
+    }
+
+    return @($variants)
+}
+
+
+function Test-WinForgeLocalPathMissing {
+    <#
+    Verdadeiro só quando o caminho é um arquivo local (C:\...) numa unidade que o Windows vê como disco fixo e o arquivo
+    não existe. Caminho de rede, de uma unidade que não está ligada ou que não é disco fixo (pendrive, cartão, DVD,
+    unidade de rede mapeada: a letra pode ser hoje de outro aparelho, e a pasta de rede pode só estar fora do ar) ou que
+    não dá para entender (aspas e argumentos no meio, caracteres que um caminho não tem) fica como "não sei": falso.
+    Um HD externo USB costuma aparecer como disco fixo: desconectado, a letra some e o caminho fica como "não sei"; com
+    outro disco na mesma letra, não há como distinguir.
+    O caminho pode ter sido gravado por um programa de 32 bits: só falta quando não existe nem como está escrito nem na
+    tradução de 32 bits (Get-WinForgeWow64PathVariants). Sem isso, um arquivo que um instalador de 32 bits pôs em
+    System32, e que está na verdade em SysWOW64, pareceria apagado.
+    #>
+    param (
+        [AllowEmptyString()][string]$Path
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
+
+    $expanded = [Environment]::ExpandEnvironmentVariables($Path.Trim().Trim('"'))
+
+    if ($expanded -notmatch '^[A-Za-z]:\\') { return $false }
+    if ($expanded -match '[%"<>|*?]' -or $expanded.IndexOf([char]':', 2) -ge 0) { return $false }
+
+    $drive = $expanded.Substring(0, 3)
+
+    if ((Get-WinForgeDriveType -Root $drive) -ne "Fixed") { return $false }
+    if (-not (Test-Path -LiteralPath $drive -PathType Container)) { return $false }
+
+    if (Test-Path -LiteralPath $expanded) { return $false }
+
+    foreach ($variant in @(Get-WinForgeWow64PathVariants -Path $expanded)) {
+        if (Test-Path -LiteralPath $variant) { return $false }
+    }
+
+    return $true
+}
+
+
+function Test-WinForgeRegistryViewMismatch {
+    # Verdadeiro quando o WinForge roda num PowerShell de 32 bits num Windows de 64 bits: aí o Windows troca, por baixo,
+    # o registro (SOFTWARE vira WOW6432Node) e as pastas do sistema (System32 vira SysWOW64), e a busca do que aponta para
+    # um arquivo que não existe olharia as chaves e os arquivos errados.
+    return ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess)
+}
+
+
+function Get-WinForgeRegistryViewMismatchText {
+    return (Get-WinForgeText 'o WinForge está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do WinForge')
+}
+
+
+function Get-WinForgeCommandTargetPath {
+    <#
+    O arquivo que uma linha de comando executa: "C:\App\app.exe" --min, C:\App\app.exe /x ou rundll32.exe C:\x.dll,Entry
+    (aí, a DLL). Devolve "" quando não dá para saber (sem caminho completo, msiexec, comandos do sistema).
+    #>
+    param (
+        [AllowEmptyString()][string]$Command
+    )
+
+    $text = ([string]$Command).Trim()
+
+    if ([string]::IsNullOrWhiteSpace($text)) { return "" }
+
+    if ($text.StartsWith('"', [StringComparison]::Ordinal)) {
+        $close = $text.IndexOf([char]'"', 1)
+        if ($close -lt 2) { return "" }
+        $target = $text.Substring(1, $close - 1)
+        $rest = $text.Substring($close + 1).Trim()
+    }
+    else {
+        $match = [regex]::Match($text, '^(.+?\.(exe|com|bat|cmd))(\s|$)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        if (-not $match.Success) { return "" }
+        $target = $match.Groups[1].Value
+        $rest = $text.Substring($match.Length).Trim()
+    }
+
+    if ([IO.Path]::GetFileName($target) -ieq "rundll32.exe" -or $target -ieq "rundll32") {
+        $dll = ($rest -split ',', 2)[0].Trim().Trim('"')
+        return $(if ($dll -match '^[A-Za-z]:\\|^%') { $dll } else { "" })
+    }
+
+    if ($target -notmatch '^[A-Za-z]:\\|^%') { return "" }
+
+    return $target
 }
 
 
@@ -2801,8 +3145,9 @@ function Invoke-WinForgeNative {
 function Get-WinForgeProgressPercent {
     <#
     O percentual de uma linha de progresso do DISM ("[====    25.0%    ====]"), do SFC ("Verification 25% complete."
-    / "Verificação 25% concluída." / "Se completó la comprobación de 25%.") ou do winget ("  ████▒▒▒▒  40%" e "  ████▒▒▒▒  512 KB / 1.50 MB"), ou $null quando a
-    linha é outra coisa. Reconhece só esses formatos: o que não for reconhecido continua aparecendo inteiro.
+    / "Verificação 25% concluída." / "Se completó la comprobación de 25%.") ou do winget ("  ████▒▒▒▒  40%" e
+    "  ████▒▒▒▒  512 KB / 1.50 MB"), ou $null quando a linha é outra coisa. Reconhece só esses formatos: o que não for
+    reconhecido continua aparecendo inteiro.
     #>
     param ([string]$Line)
 
@@ -3132,7 +3477,7 @@ function Get-WinForgePathStats {
     alteração mais recente). Itens ilegíveis são ignorados: o resultado é uma estimativa.
     -ExcludeShellMetadata ignora desktop.ini e Thumbs.db, que não são conteúdo do usuário.
     A soma fica em variáveis locais, sem chamar um bloco por arquivo: Analisar uso de espaço passa por cada arquivo do
-    perfil, e um bloco chamado a cada um, somando nas propriedades de um objeto, deixava a soma cinco vezes mais lenta.
+    perfil, e um bloco chamado a cada um, somando nas propriedades de um objeto, deixaria a soma cinco vezes mais lenta.
     #>
     param (
         [string]$Path,
@@ -3215,6 +3560,81 @@ function Get-WinForgePathStats {
 # físicos pelo WMI (Diagnostics.psm1) usa o mesmo número, escrito na chamada.
 $script:WinForgeCimTimeoutSec = 60
 
+# Uma leitura do PC inteiro (a verificação rápida, o relatório, o Início) faz dezenas de consultas ao Windows, cada uma com
+# o prazo dela. Com o WMI parado, os prazos se somavam: a verificação rápida levava 8 minutos. Depois de duas consultas sem
+# resposta, somando um minuto, o parado é o Windows, e não a consulta: as que faltam esperam só o prazo curto, e o que não
+# foi lido sai como sempre ("Não foi possível ler"). Num PC só lento, as respostas chegam, e nada muda.
+$script:WinForgeReadRun = [PSCustomObject]@{ Active = $false; Silent = 0; Waited = 0.0 }
+$script:WinForgeReadRunSec = 60
+$script:WinForgeShortReadSec = 5
+
+
+function Enter-WinForgeReadRun {
+    # Começa uma leitura do PC inteiro. Devolve $false dentro de outra (o relatório lê o Início): quem começou é quem termina
+    # (Exit-WinForgeReadRun, num finally). -Keep: continua a conta da anterior, como as etapas do Início na janela.
+    param ([switch]$Keep)
+
+    if ($script:WinForgeReadRun.Active) { return $false }
+
+    $script:WinForgeReadRun.Active = $true
+    if (-not $Keep) { $script:WinForgeReadRun.Silent = 0; $script:WinForgeReadRun.Waited = 0.0 }
+
+    return $true
+}
+
+
+function Exit-WinForgeReadRun {
+    $script:WinForgeReadRun.Active = $false
+}
+
+
+function Get-WinForgeReadTimeout {
+    # Quanto uma consulta espera: Seconds, o prazo dela, ou o curto quando o Windows já deixou outras sem resposta.
+    param ([Parameter(Mandatory)][int]$Seconds)
+
+    $run = $script:WinForgeReadRun
+    if (-not $run.Active -or $run.Silent -lt 2 -or $run.Waited -lt $script:WinForgeReadRunSec) { return $Seconds }
+
+    return [Math]::Min($Seconds, $script:WinForgeShortReadSec)
+}
+
+
+function Add-WinForgeSilentRead {
+    # Uma consulta que passou do prazo sem resposta, e quanto esperou.
+    param ([Parameter(Mandatory)][double]$Waited)
+
+    if (-not $script:WinForgeReadRun.Active) { return }
+
+    $script:WinForgeReadRun.Silent++
+    $script:WinForgeReadRun.Waited += $Waited
+}
+
+
+function Read-WinForgeCim {
+    # Uma consulta direta ao WMI (Get-CimInstance), com prazo, que entra na conta da leitura do PC inteiro. Um erro sobe como
+    # veio.
+    param (
+        [Parameter(Mandatory)][string]$ClassName,
+        [string]$Namespace = "",
+        [string]$Filter = "",
+        [int]$TimeoutSeconds = 15
+    )
+
+    $with = @{ ClassName = $ClassName; OperationTimeoutSec = (Get-WinForgeReadTimeout -Seconds $TimeoutSeconds) }
+    if ($Namespace) { $with["Namespace"] = $Namespace }
+    if ($Filter) { $with["Filter"] = $Filter }
+
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+
+    try {
+        return @(Get-CimInstance @with -ErrorAction Stop)
+    }
+    catch {
+        if ($clock.Elapsed.TotalSeconds -ge $with["OperationTimeoutSec"] - 0.5) { Add-WinForgeSilentRead -Waited $clock.Elapsed.TotalSeconds }
+        throw
+    }
+}
+
 
 function Invoke-WinForgeCimCommand {
     <#
@@ -3239,14 +3659,17 @@ function Invoke-WinForgeCimCommand {
         return @(& $command @Parameters -ErrorAction Stop)
     }
 
+    $limit = Get-WinForgeReadTimeout -Seconds $script:WinForgeCimTimeoutSec
     $job = & $command @Parameters -AsJob -ErrorAction Stop
 
-    if (-not (Wait-Job -Job $job -Timeout $script:WinForgeCimTimeoutSec)) {
+    if (-not (Wait-Job -Job $job -Timeout $limit)) {
+        Add-WinForgeSilentRead -Waited $limit
+
         # Parar o trabalho esperando por ele travaria do mesmo jeito: o pedido de parada vai sem espera, e o trabalho
         # termina sozinho (ou junto com o WinForge).
         # O erro é de tempo esgotado (TimeoutException): quem chama pode não tentar de novo outra consulta que travaria igual.
         try { [void]$job.StopJobAsync() } catch { Write-Verbose "A consulta $Name não aceitou o pedido de parada." }
-        throw (New-Object System.TimeoutException (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$script:WinForgeCimTimeoutSec"))
+        throw (New-Object System.TimeoutException (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$limit"))
     }
 
     try {
@@ -3255,6 +3678,77 @@ function Invoke-WinForgeCimCommand {
     finally {
         Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
     }
+}
+
+
+function Invoke-WinForgeCommandWithDeadline {
+    <#
+    Um comando do Windows que não tem prazo nem -AsJob (Get-BitLockerVolume, Get-AppxPackage, Checkpoint-Computer...), num
+    runspace à parte e com prazo: o serviço por trás dele travado deixaria a tela parada sem fim, e o Parar não o
+    interrompe por dentro. Name e Parameters são o comando e os parâmetros dele. Devolve Output (o que o comando escreveu,
+    os mesmos objetos) e Warnings (o texto dos avisos dele). Um erro do comando volta como o mesmo registro de erro, com o
+    código e o tipo dele; passado o prazo, o erro é de tempo esgotado (TimeoutException), como em
+    Invoke-WinForgeCimCommand, e o comando é abandonado. TimedOutText: a frase desse erro, quando a comum não serve.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Name,
+
+        [hashtable]$Parameters = @{},
+
+        [ValidateRange(1, 86400)]
+        [int]$TimeoutSeconds = $script:WinForgeCimTimeoutSec,
+
+        [string]$TimedOutText = ""
+    )
+
+    $task = Start-WinForgeInBackground -ArgumentList @($Name, $Parameters) -ScriptBlock {
+        param ([string]$Command, [hashtable]$With)
+
+        $warned = $null
+
+        try {
+            $written = @(& $Command @With -ErrorAction Stop -WarningAction SilentlyContinue -WarningVariable warned)
+            [PSCustomObject]@{ Output = $written; Warnings = @($warned | ForEach-Object { [string]$_ }); Failure = $null }
+        }
+        catch {
+            [PSCustomObject]@{ Output = @(); Warnings = @($warned | ForEach-Object { [string]$_ }); Failure = $_ }
+        }
+    }
+
+    $TimeoutSeconds = Get-WinForgeReadTimeout -Seconds $TimeoutSeconds
+    $run = Receive-WinForgeInBackground -Task $task -TimeoutSeconds $TimeoutSeconds
+
+    if ($run.TimedOut) {
+        if (-not $TimedOutText) { $TimedOutText = (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$TimeoutSeconds") }
+        throw (New-Object System.TimeoutException $TimedOutText)
+    }
+
+    $answer = @($run.Output) | Select-Object -Last 1
+
+    if ($null -eq $answer) { throw $(if ($run.Error) { $run.Error } else { (Get-WinForgeText 'o Windows não respondeu') }) }
+    if ($null -ne $answer.Failure) { throw $answer.Failure }
+
+    return [PSCustomObject]@{ Output = @($answer.Output); Warnings = @($answer.Warnings) }
+}
+
+
+function Get-WinForgeAppxPackage {
+    # Os aplicativos (pacotes AppX) da conta de quem abriu o WinForge, com prazo: com o serviço de implantação ocupado (a
+    # Microsoft Store atualizando), o Get-AppxPackage pode ficar parado sem fim. Name: só os pacotes com esse nome.
+    param ([string]$Name = "")
+
+    $with = @{}
+    if ($Name) { $with["Name"] = $Name }
+
+    return @((Invoke-WinForgeCommandWithDeadline -Name "Get-AppxPackage" -Parameters $with).Output | Where-Object { $null -ne $_ })
+}
+
+
+function Get-WinForgeExplorerPath {
+    # O explorer.exe da pasta que o próprio Windows informa (Get-WinForgeWindowsFolder), e não da variável windir, que uma
+    # variável da conta troca. Pelo nome só, o Windows o procura também onde a conta manda (o PATH e as App Paths dela), e
+    # um programa com esse nome abriria com o Administrador do WinForge.
+    return (Join-Path (Get-WinForgeWindowsFolder) "explorer.exe")
 }
 
 
@@ -3274,13 +3768,66 @@ function Invoke-WinForgeInBackground {
 
         [object[]]$ArgumentList = @(),
 
-        [ValidateRange(1, 3600)]
+        [ValidateRange(1, 86400)]
         [int]$TimeoutSeconds = 60
     )
 
     $task = Start-WinForgeInBackground -ScriptBlock $ScriptBlock -ArgumentList $ArgumentList
 
     return (Receive-WinForgeInBackground -Task $task -TimeoutSeconds $TimeoutSeconds)
+}
+
+
+function Add-WinForgeStuckTask {
+    # Anota uma tarefa que foi largada sem terminar (o Windows não respondeu no prazo, ou a pessoa parou). A lista vale
+    # para o processo inteiro: a tarefa é largada num runspace, e quem fecha o WinForge está em outro. As que já terminaram
+    # saem dela aqui: o monitor na bandeja fica aberto por semanas.
+    param ([Parameter(Mandatory)]$Shell)
+
+    $tasks = [AppDomain]::CurrentDomain.GetData("WinForge.StuckTasks")
+
+    if ($null -eq $tasks) {
+        $tasks = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList))
+        [AppDomain]::CurrentDomain.SetData("WinForge.StuckTasks", $tasks)
+    }
+
+    foreach ($task in $tasks.ToArray()) {
+        if (-not (Test-WinForgeTaskRunning -Shell $task)) { $tasks.Remove($task) }
+    }
+
+    [void]$tasks.Add($Shell)
+}
+
+
+function Test-WinForgeTaskRunning {
+    # Se uma tarefa em segundo plano (um [powershell]) ainda roda, também a que já recebeu o pedido de parar.
+    param ([Parameter(Mandatory)]$Shell)
+
+    return ([string]$Shell.InvocationStateInfo.State -in @("Running", "Stopping"))
+}
+
+
+function Stop-WinForgeStuckProcess {
+    <#
+    A última coisa que o WinForge faz ao fechar. Uma tarefa largada que continua presa no Windows (Add-WinForgeStuckTask)
+    seguraria o processo aberto, sem janela, até o Windows responder: um script que chama a verificação rápida ficaria
+    esperando, e a atualização, também. Dá alguns segundos para ela sair sozinha (o fim de uma ação ainda pode estar
+    gravando) e, se não sair, encerra o processo com o código dado. Sem nada preso, não faz nada.
+    #>
+    param (
+        [int]$ExitCode = 0,
+        [int]$WaitSeconds = 3
+    )
+
+    $tasks = [AppDomain]::CurrentDomain.GetData("WinForge.StuckTasks")
+    if ($null -eq $tasks) { return }
+
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+
+    while (@($tasks.ToArray() | Where-Object { Test-WinForgeTaskRunning -Shell $_ }).Count -gt 0) {
+        if ($clock.Elapsed.TotalSeconds -ge $WaitSeconds) { [Environment]::Exit($ExitCode) }
+        Start-Sleep -Milliseconds 50
+    }
 }
 
 
@@ -3329,16 +3876,19 @@ function Receive-WinForgeInBackground {
         [Parameter(Mandatory)]
         $Task,
 
-        [ValidateRange(1, 3600)]
+        [ValidateRange(1, 86400)]
         [int]$TimeoutSeconds = 60
     )
 
     $shell = $Task.Shell
     $finished = $false
+    $waiting = [System.Diagnostics.Stopwatch]::StartNew()
+    $TimeoutSeconds = Get-WinForgeReadTimeout -Seconds $TimeoutSeconds
 
     try {
         while (-not $Task.Handle.AsyncWaitHandle.WaitOne(200)) {
             if ($Task.Clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+                Add-WinForgeSilentRead -Waited $waiting.Elapsed.TotalSeconds
                 return [PSCustomObject]@{ Completed = $false; TimedOut = $true; Output = @(); Error = "" }
             }
         }
@@ -3368,6 +3918,7 @@ function Receive-WinForgeInBackground {
         }
         else {
             # Tempo esgotado ou interrompido: pede para parar sem esperar (Dispose bloquearia numa chamada COM presa).
+            Add-WinForgeStuckTask -Shell $shell
             try { [void]$shell.BeginStop($null, $null) } catch { Write-Verbose "A tarefa em segundo plano não aceitou o pedido de parada: $($_.Exception.Message)" }
         }
     }
@@ -3386,7 +3937,7 @@ function Stop-WinForgeInBackground {
     try {
         # Já terminado, o runspace é só liberado; ainda rodando, pedir para parar não espera (Dispose bloquearia numa chamada
         # COM presa).
-        if ($Task.Handle.IsCompleted) { $Task.Shell.Dispose() } else { [void]$Task.Shell.BeginStop($null, $null) }
+        if ($Task.Handle.IsCompleted) { $Task.Shell.Dispose() } else { Add-WinForgeStuckTask -Shell $Task.Shell; [void]$Task.Shell.BeginStop($null, $null) }
     }
     catch {
         Write-Verbose "A tarefa em segundo plano não aceitou o pedido de parada: $($_.Exception.Message)"
@@ -3516,72 +4067,78 @@ function Restart-WinForgeExplorerShell {
 
     $previousProcessIds = @(& $getSessionExplorer | Select-Object -ExpandProperty Id)
 
-    if ($previousProcessIds.Count -gt 0) {
-        & $getSessionExplorer | Stop-Process -Force -ErrorAction SilentlyContinue
-    }
+    # Com o Explorador fechado, o Parar espera ele voltar (uns 20 segundos, no pior caso): cortado aqui, a pessoa ficaria
+    # sem a barra de tarefas e sem o Iniciar.
+    Suspend-WinForgeStop
 
-    # 1) Aguarda o encerramento dos processos antigos.
-    $exitDeadline = [DateTime]::UtcNow.AddSeconds(5)
-    $stillRunning = $false
-
-    do {
-        $stillRunning = @(
-            Get-Process -ErrorAction SilentlyContinue |
-                Where-Object { $previousProcessIds -contains $_.Id }
-        ).Count -gt 0
-
-        if (-not $stillRunning) { break }
-
-        Start-Sleep -Milliseconds 100
-    } while ([DateTime]::UtcNow -lt $exitDeadline)
-
-    if ($stillRunning) {
-        throw (Get-WinForgeText 'O Explorer do Windows não pôde ser encerrado.')
-    }
-
-    # 2) Dá tempo ao Windows para relançar o shell automaticamente.
-    $autoDeadline = [DateTime]::UtcNow.AddSeconds(6)
-
-    do {
-        if (@(& $getSessionExplorer).Count -gt 0) {
-            return
-        }
-
-        Start-Sleep -Milliseconds 250
-    } while ([DateTime]::UtcNow -lt $autoDeadline)
-
-    # 3) Fallback: inicia manualmente. Elevado com a conta de outro Administrador, não: o explorer.exe aberto daqui seria o
-    # Explorador (a área de trabalho, o Iniciar e a barra de tarefas) dessa conta, com Administrador, na tela de quem usa o
-    # PC, e tudo o que a pessoa abrisse por ele rodaria na conta do outro, elevado. O motivo diz como trazê-lo de volta na
-    # conta dela: o Gerenciador de Tarefas do Ctrl + Shift + Esc roda na conta de quem está na frente da tela.
-    $session = Get-WinForgeSessionInfo
-
-    if ([bool](Get-WinForgeJsonValue -Object $session -Name "UserMismatch" -Default $false)) {
-        throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'o Windows não o abriu de novo sozinho, e aberto pelo WinForge ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer' "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"))
-    }
-
-    # O explorer.exe vem da pasta do Windows que o próprio Windows informa (Get-WinForgeWindowsFolder), e não da variável
-    # windir: uma variável da conta (HKCU\Environment) a troca também no WinForge elevado, e o programa de outra pasta
-    # abriria com Administrador.
-    # Daqui em diante, o Explorador está fechado até aparecer de novo: uma falha deixa a marca.
     try {
-        [void](Start-Process -FilePath (Join-Path (Get-WinForgeWindowsFolder) "explorer.exe") -ErrorAction Stop)
-    }
-    catch {
-        throw (New-WinForgeExplorerClosedError -Message ([string]$_.Exception.Message) -Inner $_.Exception)
-    }
-
-    $startupDeadline = [DateTime]::UtcNow.AddSeconds(8)
-
-    do {
-        if (@(& $getSessionExplorer).Count -gt 0) {
-            return
+        if ($previousProcessIds.Count -gt 0) {
+            & $getSessionExplorer | Stop-Process -Force -ErrorAction SilentlyContinue
         }
 
-        Start-Sleep -Milliseconds 200
-    } while ([DateTime]::UtcNow -lt $startupDeadline)
+        # 1) Aguarda o encerramento dos processos antigos.
+        $exitDeadline = [DateTime]::UtcNow.AddSeconds(5)
+        $stillRunning = $false
 
-    throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'O Explorer do Windows não reiniciou no tempo esperado.'))
+        do {
+            $stillRunning = @(
+                Get-Process -ErrorAction SilentlyContinue |
+                    Where-Object { $previousProcessIds -contains $_.Id }
+            ).Count -gt 0
+
+            if (-not $stillRunning) { break }
+
+            Start-Sleep -Milliseconds 100
+        } while ([DateTime]::UtcNow -lt $exitDeadline)
+
+        if ($stillRunning) {
+            throw (Get-WinForgeText 'O Explorer do Windows não pôde ser encerrado.')
+        }
+
+        # 2) Dá tempo ao Windows para relançar o shell automaticamente.
+        $autoDeadline = [DateTime]::UtcNow.AddSeconds(6)
+
+        do {
+            if (@(& $getSessionExplorer).Count -gt 0) {
+                return
+            }
+
+            Start-Sleep -Milliseconds 250
+        } while ([DateTime]::UtcNow -lt $autoDeadline)
+
+        # 3) Fallback: inicia manualmente. Elevado com a conta de outro Administrador, não: o explorer.exe aberto daqui
+        # seria o Explorador (a área de trabalho, o Iniciar e a barra de tarefas) dessa conta, com Administrador, na tela de
+        # quem usa o PC, e tudo o que a pessoa abrisse por ele rodaria na conta do outro, elevado. O motivo diz como trazê-lo
+        # de volta na conta dela: o Gerenciador de Tarefas do Ctrl + Shift + Esc roda na conta de quem está na frente da tela.
+        $session = Get-WinForgeSessionInfo
+
+        if ([bool](Get-WinForgeJsonValue -Object $session -Name "UserMismatch" -Default $false)) {
+            throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'o Windows não o abriu de novo sozinho, e aberto pelo WinForge ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer' "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"))
+        }
+
+        # Daqui em diante, o Explorador está fechado até aparecer de novo: uma falha deixa a marca.
+        try {
+            [void](Start-Process -FilePath (Get-WinForgeExplorerPath) -ErrorAction Stop)
+        }
+        catch {
+            throw (New-WinForgeExplorerClosedError -Message ([string]$_.Exception.Message) -Inner $_.Exception)
+        }
+
+        $startupDeadline = [DateTime]::UtcNow.AddSeconds(8)
+
+        do {
+            if (@(& $getSessionExplorer).Count -gt 0) {
+                return
+            }
+
+            Start-Sleep -Milliseconds 200
+        } while ([DateTime]::UtcNow -lt $startupDeadline)
+
+        throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'O Explorer do Windows não reiniciou no tempo esperado.'))
+    }
+    finally {
+        Resume-WinForgeStop
+    }
 }
 
 
@@ -3592,7 +4149,7 @@ function Set-WinForgeHighPerformancePowerPlan {
         [switch]$ThrowOnFailure,
 
         # Uma cópia do plano que o WinForge já criou antes: se ela ainda existe, é ativada em vez de criar outra (sem
-        # isso, cada aplicação deixava mais um "Alto desempenho" na lista de planos).
+        # isso, cada aplicação deixaria mais um "Alto desempenho" na lista de planos).
         [string]$PreferredGuid = "",
 
         [switch]$PassThru
@@ -3765,7 +4322,7 @@ function Set-WinForgeLastMaintenance {
 
     try {
         $entry = New-WinForgeMaintenanceHistoryEntry -Results $Results -StartedAt $StartedAt -Before $Before -After $After -ProfileId $ProfileId -RunId $RunId
-        # O "gravou?" não sai daqui: no fim do resumo da manutenção ele aparecia na tela como uma linha "True".
+        # O "gravou?" não sai daqui: no fim do resumo da manutenção ele apareceria na tela como uma linha "True".
         [void](Add-WinForgeMaintenanceHistory -Entry $entry)
     }
     catch {
@@ -4203,9 +4760,11 @@ function Save-WinForgeChanges {
 
 function Add-WinForgeChange {
     <#
-    Anota uma mudança. Action é o nome curto ("Limpeza do registro"); Text, o que mudou ("12 entradas removidas"). Undo
+    Anota uma mudança. Action é o nome curto ("DNS"); Text, o que mudou ("Cloudflare em 1 adaptador"). Undo
     é $null (não dá para desfazer) ou uma hashtable com Kind e os dados de Undo-WinForgeChange: registry (File),
-    startup (Items), tweak (Id), dns, feature (Name, Action), winget-pin (Items) ou keyboard-hotkeys (Before e After). Devolve o Id da mudança ("" se não foi possível anotar).
+    startup (Items), tweak (Id), tweak-off (Id, Before e After), dns, feature (Name, Action), winget-pin (Items) ou
+    keyboard-hotkeys (Before e After).
+    Devolve o Id da mudança ("" se não foi possível anotar).
     #>
     param (
         [Parameter(Mandatory)][string]$Action,
@@ -4215,6 +4774,8 @@ function Add-WinForgeChange {
     )
 
     # Anotar nunca interrompe a ação que mudou o PC: qualquer falha aqui só deixa a mudança fora do histórico.
+    Suspend-WinForgeStop -NoWait
+
     try {
         $id = [guid]::NewGuid().ToString("N").Substring(0, 12)
 
@@ -4232,6 +4793,9 @@ function Add-WinForgeChange {
     }
     catch {
         Write-Verbose "Histórico de mudanças: $($_.Exception.Message)"
+    }
+    finally {
+        Resume-WinForgeStop
     }
 
     # A mudança já foi feita, e quem anota não espera a resposta: o aviso sai daqui, na tela e no log da ação, para a
@@ -4302,7 +4866,7 @@ function Set-WinForgeChangesUndone {
 # Os tipos de desfazer que o Undo-WinForgeChange (Journal) sabe fazer, um para cada caso do switch dele. Uma anotação de
 # outro tipo (gravada por uma versão mais nova ou de desenvolvimento) fica no histórico sem o desfazer: o botão só
 # apareceria para falhar.
-$script:WinForgeUndoKinds = @("registry", "startup", "tweak", "dns", "feature", "keyboard-hotkeys", "winget-pin")
+$script:WinForgeUndoKinds = @("registry", "startup", "tweak", "tweak-off", "dns", "feature", "keyboard-hotkeys", "winget-pin")
 
 function Test-WinForgeChangeUndoable {
     # Se a mudança tem como ser desfeita agora (tem um modo de desfazer que esta versão conhece e ainda não foi desfeita).

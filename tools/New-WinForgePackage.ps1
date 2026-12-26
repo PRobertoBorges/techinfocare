@@ -67,7 +67,7 @@ else {
 }
 
 function Get-WinForgePackageChangelog {
-    # O CHANGELOG do zip: até a quinta versão ("## 5.0 — ..."), e depois o link para as anteriores. Com cinco ou menos,
+    # O CHANGELOG do zip: até a quinta versão ("## 6.0 — ..."), e depois o link para as anteriores. Com cinco ou menos,
     # inteiro.
     param ([Parameter(Mandatory)][string]$Text)
 
