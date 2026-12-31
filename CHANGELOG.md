@@ -1,17 +1,17 @@
 # Changelog
 
-O que mudou em cada versão do WinForge. O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
+O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1, 2 e 3. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 4. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
 
 ### Desligado o autor original
 
-- **Sem atualizador automático:** saiu a checagem de versão nova (tela, monitor de bandeja e menu), o download e a instalação com um clique e os modos `-Update`/`-StageUpdate` do instalador. Atualizar é abrir o `WinForge-Setup.cmd` da pasta da versão nova, que atualiza a instalação guardando os arquivos anteriores.
+- **Sem atualizador automático:** saiu a checagem de versão nova (tela, monitor de bandeja e menu), o download e a instalação com um clique e os modos `-Update`/`-StageUpdate` do instalador. Atualizar é abrir o `TechInfoCare-Setup.cmd` da pasta da versão nova, que atualiza a instalação guardando os arquivos anteriores.
 - **Catálogo só embutido:** a lista de programas e as datas de suporte do Windows vêm dentro do programa. Nada de `catalog.json` baixado, e uma cópia guardada por versão anterior é ignorada.
-- **Sem site nem atalhos do autor:** saíram o link para o site, o atalho "Site do WinForge" e os links gravados na instalação (`URLInfoAbout`/`HelpLink`/`URLUpdateInfo`, apagados de instalações anteriores). Os READMEs e a política de segurança apontam para este repositório.
-- **Troca de arquivos interrompida não roda nada sozinha:** se a marca `WinForge.troca.json` ficar na pasta, o programa avisa (instalação em andamento ou interrompida) e pede para rodar o `WinForge-Setup.cmd` de uma cópia completa, em vez de executar um instalador a partir da marca.
+- **Sem site nem atalhos do autor:** saíram o link para o site, o atalho "Site do autor original" e os links gravados na instalação (`URLInfoAbout`/`HelpLink`/`URLUpdateInfo`, apagados de instalações anteriores). Os READMEs e a política de segurança apontam para este repositório.
+- **Troca de arquivos interrompida não roda nada sozinha:** se a marca `TechInfoCare.troca.json` ficar na pasta, o programa avisa (instalação em andamento ou interrompida) e pede para rodar o `TechInfoCare-Setup.cmd` de uma cópia completa, em vez de executar um instalador a partir da marca.
 
 ### Senha fora de arquivo em texto puro
 
@@ -36,6 +36,13 @@ Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn),
 - **Sem ponto, nunca em silêncio:** se o ponto de restauração for desmarcado no plano ou a criação falhar, o Otimizar avisa e pergunta antes de seguir, com Cancelar como padrão. O mesmo vale na instalação de **drivers**, que antes seguia sem ponto.
 - **Modo embutido só dentro de plano aprovado:** as etapas internas (`-Embedded` — reparo, limpeza, Windows Update, rede, segurança, navegadores, Store, ajustes e afins) só rodam sem a pergunta própria dentro do plano aprovado (ou da seleção/confirmação equivalente de um fluxo pai). Fora de plano, a confirmação própria continua valendo; `-Embedded` sozinho não pula pergunta.
 - **Resultado registrado:** o plano aprovado (marcados e desmarcados) e o resultado (executados, pulados e falhos) ficam em `logs\plano.log` e no Histórico de mudanças, com o caminho do desfazer quando a etapa permite. No perfil **Técnico**, a aprovação do plano é a confirmação registrada; no **Servidor**, o plano nem abre.
+
+### Rebrand TechInfoCare, da 2HBorges (lote 4)
+
+- **Marca nova:** o produto passa a se chamar **TechInfoCare**, da **2HBorges**, com a logo **17B Varredura Vital** (radar marinho com pulso teal) na janela, no instalador, nos atalhos, na bandeja e no relatório. O crédito ao WinForge, de Guilherme Henn, continua visível no Sobre, no README e na licença GPL v3.
+- **Identidade própria no sistema:** pasta de dados `TechInfoCare`, monitor `TechInfoCare Monitor`, tarefa `\TechInfoCare\Manutencao-Mensal`, entrada de desinstalação e AppId próprios, instalação em `Program Files\TechInfoCare` e lançadores `TechInfoCare.cmd`, `TechInfoCare-Console.cmd` e `TechInfoCare-Setup.cmd`. Nada colide com um WinForge original instalado no mesmo PC.
+- **Migração sem apagar nada:** com a pasta nova vazia, os dados do WinForge original são **copiados** para a pasta do TechInfoCare (com marcador da cópia); a pasta antiga fica intacta. Monitor e tarefa antigos não são removidos nem desativados — o Sobre avisa que eles existem e que os dois coexistem.
+- **Versão:** TechInfoCare **4.0.0 em desenvolvimento**, sem lançamento fingido. Os nomes internos das funções continuam com o prefixo técnico antigo para sincronizar com o upstream; nada visível ao usuário usa a marca antiga fora de crédito, histórico e migração.
 
 ## 6.0.1 — 26/12/2026
 

@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Dúvidas / Questions
+    url: https://github.com/PRobertoBorges/techinfocare/discussions
+    about: Pergunte nas Discussions do TechInfoCare. / Ask in the TechInfoCare Discussions.

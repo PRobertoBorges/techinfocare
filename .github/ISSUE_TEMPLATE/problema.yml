@@ -8,11 +8,21 @@ body:
         Obrigado por relatar! Antes de anexar logs ou o Pacote de suporte, confira o conteúdo e remova informações pessoais.
         Thanks for reporting! Before attaching logs or the Support package, review them and remove personal information.
   - type: input
-    id: versao-winforge
+    id: versao-techinfocare
     attributes:
-      label: Versão do WinForge / WinForge version
-      description: Em Sobre o WinForge. / In About WinForge.
-      placeholder: "6.0.1"
+      label: Versão do TechInfoCare / TechInfoCare version
+      description: Em Sobre o TechInfoCare. / In About TechInfoCare.
+      placeholder: "4 (em desenvolvimento / in development)"
+    validations:
+      required: true
+  - type: dropdown
+    id: perfil
+    attributes:
+      label: Perfil / Profile
+      options:
+        - Casa / Home
+        - Técnico / Technician
+        - Servidor / Server (somente leitura / read-only)
     validations:
       required: true
   - type: input

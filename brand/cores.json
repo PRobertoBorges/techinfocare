@@ -1,162 +1,199 @@
 {
-  "nome": "WinForge",
-  "observacao": "As cores da marca. As da janela (temas claro e escuro) ficam em modules/GuiDesign.psm1 (Get-WinForgePalette); o CMYK é aproximado, sem perfil de cor.",
-  "marca": [
+  "nome": "TechInfoCare",
+  "marca": "2HBorges",
+  "observacao": "As cores da marca (símbolo 17B Varredura Vital, aprovado em 30/12/2026). As cores da janela (temas claro e escuro) e as de estado ficam no código da interface, não aqui. O CMYK é aproximado, sem perfil de cor. O contraste segue a fórmula do WCAG 2.x (luminância relativa).",
+  "cores": [
     {
-      "id": "grafite",
-      "nome": "Grafite",
-      "hex": "#17191F",
+      "id": "marinho",
+      "nome": "Marinho",
+      "hex": "#0B2B4B",
       "rgb": [
-        23,
-        25,
-        31
+        11,
+        43,
+        75
       ],
       "cmyk_aproximado": [
-        26,
-        19,
+        85,
+        43,
         0,
-        88
+        71
       ],
-      "uso": "O quadrado do ícone e os fundos escuros da marca."
+      "uso": "Anéis do radar e TechInfo no fundo claro; texto principal sobre claro."
     },
     {
-      "id": "bigorna",
-      "nome": "Branco bigorna",
-      "hex": "#F3F5F7",
+      "id": "teal",
+      "nome": "Teal",
+      "hex": "#0E9C8C",
       "rgb": [
-        243,
-        245,
-        247
+        14,
+        156,
+        140
       ],
       "cmyk_aproximado": [
+        91,
+        0,
+        10,
+        39
+      ],
+      "uso": "Cunha, pulso, pontos e Care no fundo claro. Destaque gráfico e texto grande; não usar em texto pequeno sobre branco (3,41:1)."
+    },
+    {
+      "id": "gelo",
+      "nome": "Gelo",
+      "hex": "#EAF2F8",
+      "rgb": [
+        234,
+        242,
+        248
+      ],
+      "cmyk_aproximado": [
+        6,
         2,
-        1,
         0,
         3
       ],
-      "uso": "O corpo da bigorna no ícone."
+      "uso": "Anéis do radar e TechInfo no fundo escuro; texto principal sobre escuro."
     },
     {
-      "id": "forja",
-      "nome": "Laranja forja",
-      "hex": "#F49367",
+      "id": "teal-claro",
+      "nome": "Teal claro",
+      "hex": "#2EC4B6",
       "rgb": [
-        244,
-        147,
-        103
+        46,
+        196,
+        182
       ],
       "cmyk_aproximado": [
+        77,
         0,
-        40,
-        58,
-        4
-      ],
-      "uso": "A face da bigorna e o destaque no fundo escuro (com texto escuro por cima)."
-    },
-    {
-      "id": "brasa",
-      "nome": "Laranja brasa",
-      "hex": "#B9501E",
-      "rgb": [
-        185,
-        80,
-        30
-      ],
-      "cmyk_aproximado": [
-        0,
-        57,
-        84,
-        27
-      ],
-      "uso": "O destaque no fundo claro: botões e a face da bigorna (com texto branco por cima)."
-    },
-    {
-      "id": "osso",
-      "nome": "Osso",
-      "hex": "#F1EEE7",
-      "rgb": [
-        241,
-        238,
-        231
-      ],
-      "cmyk_aproximado": [
-        0,
-        1,
-        4,
-        5
-      ],
-      "uso": "O texto e o nome no fundo escuro."
-    },
-    {
-      "id": "tinta",
-      "nome": "Tinta",
-      "hex": "#1B1E1F",
-      "rgb": [
-        27,
-        30,
-        31
-      ],
-      "cmyk_aproximado": [
-        13,
-        3,
-        0,
-        88
-      ],
-      "uso": "O texto e o nome no fundo claro."
-    },
-    {
-      "id": "fundo-claro",
-      "nome": "Fundo claro",
-      "hex": "#F5F6F6",
-      "rgb": [
-        245,
-        246,
-        246
-      ],
-      "cmyk_aproximado": [
-        0,
-        0,
-        0,
-        4
-      ],
-      "uso": "O fundo das páginas e da janela no tema claro."
-    },
-    {
-      "id": "fundo-escuro",
-      "nome": "Fundo escuro",
-      "hex": "#171A1C",
-      "rgb": [
-        23,
-        26,
-        28
-      ],
-      "cmyk_aproximado": [
-        18,
         7,
-        0,
-        89
+        23
       ],
-      "uso": "O fundo das páginas e da janela no tema escuro."
+      "uso": "Cunha, pulso, pontos, Care e 2HBORGES no fundo escuro."
+    },
+    {
+      "id": "marinho-fundo",
+      "nome": "Marinho fundo",
+      "hex": "#0B1F33",
+      "rgb": [
+        11,
+        31,
+        51
+      ],
+      "cmyk_aproximado": [
+        78,
+        39,
+        0,
+        80
+      ],
+      "uso": "Quadrado do ícone do aplicativo e fundo escuro da marca."
+    },
+    {
+      "id": "cinza-azulado",
+      "nome": "Cinza-azulado",
+      "hex": "#5A7186",
+      "rgb": [
+        90,
+        113,
+        134
+      ],
+      "cmyk_aproximado": [
+        33,
+        16,
+        0,
+        47
+      ],
+      "uso": "2HBORGES na assinatura clara e texto secundário sobre branco."
+    },
+    {
+      "id": "branco",
+      "nome": "Branco",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "cmyk_aproximado": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "uso": "Fundo claro e versão de uma cor só (mono branca)."
+    },
+    {
+      "id": "preto",
+      "nome": "Preto",
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "cmyk_aproximado": [
+        0,
+        0,
+        0,
+        100
+      ],
+      "uso": "Versão de uma cor só (mono preta): impressão em uma cor, gravação."
     }
   ],
-  "estado": [
+  "contraste": [
     {
-      "id": "ok",
-      "nome": "Tudo certo",
-      "claro": "#0F7B0F",
-      "escuro": "#95D3AE"
+      "frente": "#0B2B4B",
+      "fundo": "#FFFFFF",
+      "razao": 14.37,
+      "uso": "Nome e texto no claro: passa AA e AAA."
     },
     {
-      "id": "atencao",
-      "nome": "Atenção",
-      "claro": "#9D5D00",
-      "escuro": "#F2C462"
+      "frente": "#0E9C8C",
+      "fundo": "#FFFFFF",
+      "razao": 3.41,
+      "uso": "Care e destaque no claro: só texto grande/gráfico (AA grande), não texto pequeno."
     },
     {
-      "id": "problema",
-      "nome": "Problema",
-      "claro": "#C42B1C",
-      "escuro": "#FF99A4"
+      "frente": "#5A7186",
+      "fundo": "#FFFFFF",
+      "razao": 5.07,
+      "uso": "2HBORGES e texto secundário no claro: passa AA."
+    },
+    {
+      "frente": "#EAF2F8",
+      "fundo": "#0B1F33",
+      "razao": 14.75,
+      "uso": "Nome e texto no escuro: passa AA e AAA."
+    },
+    {
+      "frente": "#2EC4B6",
+      "fundo": "#0B1F33",
+      "razao": 7.7,
+      "uso": "Care, 2HBORGES e destaque no escuro: passa AA e AAA."
+    },
+    {
+      "frente": "#FFFFFF",
+      "fundo": "#0E9C8C",
+      "razao": 3.41,
+      "uso": "Texto branco sobre botão teal: não passa AA em texto pequeno."
+    },
+    {
+      "frente": "#0B1F33",
+      "fundo": "#0E9C8C",
+      "razao": 4.89,
+      "uso": "Texto marinho-fundo sobre teal: passa AA; preferir a branco sobre teal."
+    },
+    {
+      "frente": "#0B1F33",
+      "fundo": "#2EC4B6",
+      "razao": 7.7,
+      "uso": "Texto escuro sobre teal claro: passa AA e AAA."
+    },
+    {
+      "frente": "#2EC4B6",
+      "fundo": "#FFFFFF",
+      "razao": 2.17,
+      "uso": "Teal claro sobre branco: não usar; no claro o destaque é o teal #0E9C8C."
     }
   ]
 }

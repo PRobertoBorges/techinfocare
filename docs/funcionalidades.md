@@ -1,34 +1,35 @@
-# WinForge — mapa de funcionalidades
+# TechInfoCare — mapa de funcionalidades
 
-O mapa do que o WinForge faz na versão 6.0.1, conferido contra a tabela de navegação do código: cada função, o que ela faz, onde aparece e com quem conversa. No fim, o que fica de fora de propósito, e por quê.
+O mapa do que o **TechInfoCare**, da 2HBorges, faz na versão 4 (**em desenvolvimento, ainda não lançada**), conferido contra a tabela de navegação do código: cada função, o que ela faz, onde aparece e com quem conversa. No fim, o que fica de fora de propósito, e por quê. O TechInfoCare é um fork do WinForge 6.0.1 (© 2026 Guilherme Henn, GNU GPL, versão 3 somente); o crédito completo fica no [README](../README.pt-BR.md#origem-e-licença).
 
 ## Visão geral
 
-- **12 páginas e 105 itens.** São 11 páginas no menu e Sobre o WinForge no rodapé. Dos itens, 85 são funções do próprio WinForge e 20 abrem uma ferramenta do Windows ou o site do WinForge (↗). Quatro ficam fora da lista e são achados pela busca.
+- **12 páginas e 102 itens.** São 11 páginas no menu e Sobre o TechInfoCare no rodapé. Dos itens, 83 são funções do próprio TechInfoCare e 19 abrem uma ferramenta do Windows (↗). Quatro ficam fora da lista e são achados pela busca. (Saíram os itens do autor original: verificar nova versão, conferir dados online e o site.)
 - **53 ajustes do Windows** em 10 grupos, nas páginas Ajustes do Windows e Personalização. Cada ajuste guarda o valor original, para desfazer.
 - **Duas formas de usar, com as mesmas páginas:** a janela e o menu de texto.
-- **Linha de comando:** `-Action Menu`, `Report`, `Shortcut`, `ScheduledMaintenance` e `Check` (com `-Json`), mais `-Language pt|en|es`.
+- **Linha de comando:** `-Action Menu`, `Report`, `Shortcut`, `ScheduledMaintenance` e `Check` (com `-Json`), mais `-Language pt|en|es` e `-Profile Casa|Tecnico|Servidor`.
+- **Perfis Casa, Técnico e Servidor:** Casa é o fluxo guiado padrão; no Técnico, toda mudança pede confirmação explícita (padrão Não) e fica registrada; no Servidor — forçado num Windows Server — o programa é **somente leitura**: a mutação é recusada pelo núcleo antes de rodar, sem monitor, sem tarefa mensal e sem elevação automática.
 - **Três idiomas:** português, inglês e espanhol, seguindo o Windows (mais de 5.800 textos traduzidos).
-- **A janela:** a barra lateral em quatro grupos (Cuidar, Consertar, Proteger e Configurar), as páginas em listas com o caminho recomendado em destaque, a fonte e os tamanhos do Windows 11, títulos em negrito e o laranja da bigorna do ícone nos botões e destaques. Ela segue o contraste alto e o tamanho do texto do Windows. Cada linha mostra uma frase curta; a inteira fica na dica, no leitor de tela e na busca.
-- **Programa do Windows:** instala pelo WinForge-Setup.cmd, numa janela que mostra cada passo, atualiza com um clique e desinstala por Configurações > Aplicativos, também numa janela. Também abre direto da pasta extraída, sem instalar.
+- **A janela:** a barra lateral em quatro grupos (Cuidar, Consertar, Proteger e Configurar), as páginas em listas com o caminho recomendado em destaque, a fonte e os tamanhos do Windows 11, títulos em negrito e o marinho `#0B2B4B` e o teal `#0E9C8C` da logo 17B Varredura Vital nos botões e destaques. Ela segue o contraste alto e o tamanho do texto do Windows. Cada linha mostra uma frase curta; a inteira fica na dica, no leitor de tela e na busca.
+- **Programa do Windows:** instala pelo TechInfoCare-Setup.cmd em `Program Files\TechInfoCare`, numa janela que mostra cada passo, e desinstala por Configurações > Aplicativos (entrada TechInfoCare), também numa janela. Não há atualizador automático: atualizar é abrir o TechInfoCare-Setup.cmd da pasta da versão nova. Também abre direto da pasta, sem instalar, e convive com o WinForge original (instalação, atalho `TechInfoCare.lnk`, monitor, tarefa e dados separados; os dados antigos são migrados por cópia, sem apagar a pasta antiga).
 
 ## Os sistemas que ligam tudo
 
 | Sistema | O que faz | Leva a |
 |---|---|---|
 | **Início** | A nota de saúde (a frase, a nota de 0 a 100 com dez traços e os pontos de atenção); "Seu PC", com os cartões Disco do sistema (com a barra de uso), Proteção e Sistema e a linha da última manutenção (a recomendada ou a completa; a rápida, que não conta como a do mês, entra na frase), do reinício pendente e da bateria; "Histórico neste PC" (o espaço liberado nas manutenções, as manutenções feitas e as mudanças anotadas, só o que já aconteceu); e a faixa "Configuração inicial" (atalho, monitor e manutenção agendada) | A tela de cada assunto. Otimizar e Verificar o PC pelos botões da nota; os números de "Histórico neste PC", ao Histórico de manutenções e ao Histórico de mudanças |
-| **Busca (Ctrl+K)** | Acha os 105 itens, as páginas, os ajustes, a Aparência e a Saúde do PC do Início nos três idiomas, por nome, sinônimo, singular ou plural, ou o nome em inglês das ferramentas do Windows, e corrige o erro de digitação. Quem busca pelo nome de uma página vê a página e, logo depois, o caminho recomendado dela; cada resultado diz de onde vem ("Ajustes do Windows > Explorador") | O item |
+| **Busca (Ctrl+K)** | Acha os 102 itens, as páginas, os ajustes, a Aparência e a Saúde do PC do Início nos três idiomas, por nome, sinônimo, singular ou plural, ou o nome em inglês das ferramentas do Windows, e corrige o erro de digitação. Quem busca pelo nome de uma página vê a página e, logo depois, o caminho recomendado dela; cada resultado diz de onde vem ("Ajustes do Windows > Explorador") | O item |
 | **Verificar o PC** | 10 etapas: espaço e saúde dos discos, temporários, atalhos, memória, o que abre com o Windows, programas desatualizados (o winget corre junto com as outras etapas, com prazo), suporte e atualizações do Windows (com a pausa do Windows Update), proteção, reinício pendente e telas azuis. Corrige num clique o que é seguro | A tela de cada ponto de atenção; sem o winget, o reparo do Instalador de Aplicativo; com as atualizações pausadas e atrasadas, o Windows Update |
-| **Otimizar** | A manutenção do PC em três níveis, escolhidos no começo: a Rápida (4 etapas, alguns minutos, sem perguntas), a Recomendada (9 etapas, a rotina do mês: proteção, atualizações e limpeza) e a Completa (20 etapas, com o reparo do Windows e do disco e as revisões com você). No fim, a faixa diz o que aconteceu e qual etapa pede atenção | A tela que roda sozinha a etapa com problema, pelo botão da faixa |
-| **Monitor na bandeja** | 11 conferências em segundo plano: espaço, reinício, manutenção, proteção, suporte do Windows, programas, dados online, saúde do disco, teste de memória, telas azuis e versão nova do WinForge. Ao abrir, lê de novo o que pedia atenção; um aviso que chega na pausa espera ela terminar. Cada aviso tem uma ação | A tela do aviso |
-| **Manutenção agendada** | Uma limpeza leve e um relatório todo mês, sem abrir o WinForge | — |
-| **Histórico de mudanças** | O que o WinForge mudou no PC, com o desfazer onde há volta | O desfazer |
+| **Otimizar** | A manutenção do PC em três níveis, escolhidos no começo: a Rápida (4 etapas, alguns minutos), a Recomendada (9 etapas, a rotina do mês: proteção, atualizações e limpeza) e a Completa (20 etapas, com o reparo do Windows e do disco e as revisões com você). **Nos três, um plano aprovável vem antes de executar:** item a item, com o que cada etapa faz, o risco e se dá para desfazer; tudo vem marcado, desmarcar tira a etapa, e sem aprovação nada roda. A Rápida também tem plano (resumido) e ponto de restauração. No fim, a faixa diz o que aconteceu e qual etapa pede atenção | A tela que roda sozinha a etapa com problema, pelo botão da faixa |
+| **Monitor na bandeja** | 9 conferências em segundo plano: espaço, reinício, manutenção, proteção, suporte do Windows, programas, saúde do disco, teste de memória e telas azuis. (Sem conferência de versão nova nem de dados online: não há atualizador nem catálogo baixado.) Só nos perfis Casa e Técnico. Ao abrir, lê de novo o que pedia atenção; um aviso que chega na pausa espera ela terminar. Cada aviso tem uma ação | A tela do aviso |
+| **Manutenção agendada** | Uma limpeza leve e um relatório todo mês, sem abrir o TechInfoCare | — |
+| **Histórico de mudanças** | O que o TechInfoCare mudou no PC, com o desfazer onde há volta | O desfazer |
 | **Relatório (HTML e texto)** | Pontos de atenção em cores, sistema, hardware, bateria, discos, segurança, eventos críticos, telas azuis e memória, a última manutenção e, no fim, os ajustes | — |
 | **Verificação rápida** (`-Action Check -Json`) | A nota de saúde, a auditoria de segurança e as telas azuis, com um código de saída para scripts | — |
 | **Pacote de suporte** | Um zip com versões, logs, tempo de abertura, o log da janela, a verificação rápida, o último relatório, os históricos e as preferências | — |
 | **Próximo passo** | O botão da faixa de resultado que leva à tela seguinte (dos componentes aos arquivos do Windows, de uma tela azul de memória ao teste de memória...) | A tela seguinte |
 | **Referências "Página > Item"** | Os textos que mandam para outro lugar viram link na janela | O item |
-| **Idioma** | Português, inglês ou espanhol, em Sobre o WinForge > Idioma | — |
+| **Idioma** | Português, inglês ou espanhol, em Sobre o TechInfoCare > Idioma | — |
 
 ## As páginas e os itens
 
@@ -42,13 +43,13 @@ _Cuide do PC e volte atrás se algo der errado._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
-| Otimizar | A manutenção do PC em três níveis: rápida, recomendada (a do mês) ou completa (pode passar de uma hora) | Cuidar do PC | Sim |
+| Otimizar | A manutenção do PC em três níveis: rápida, recomendada (a do mês) ou completa (pode passar de uma hora), sempre com o plano aprovável antes de executar | Cuidar do PC | Sim |
 | Verificar o PC | Confere o PC em uma passada e corrige, num clique, o que é seguro | Cuidar do PC | Sim |
-| Manutenção agendada | Uma limpeza leve e um relatório todo mês, sem você abrir o WinForge | Cuidar do PC | Sim |
+| Manutenção agendada | Uma limpeza leve e um relatório todo mês, sem você abrir o TechInfoCare | Cuidar do PC | Sim |
 | Histórico de manutenções (pelo cartão Última manutenção e pela busca) | A última manutenção, o que pediu atenção nela (e, se houve, a otimização rápida feita depois dela) e a variação de espaço das anteriores | Cuidar do PC | — |
-| Agendador de Tarefas ↗ (só pela busca) | Abre o Agendador de Tarefas do Windows, onde a tarefa do WinForge aparece | Cuidar do PC | — |
+| Agendador de Tarefas ↗ (só pela busca) | Abre o Agendador de Tarefas do Windows, onde a tarefa do TechInfoCare aparece | Cuidar do PC | — |
 | Criar ponto de restauração | Guarda o estado do Windows de agora, para voltar a ele depois; ligar a Proteção do Sistema para isso entra no Histórico de mudanças | Se algo der errado | Sim |
-| Histórico de mudanças | O que o WinForge mudou no PC; desfaça o que tiver volta | Se algo der errado | — |
+| Histórico de mudanças | O que o TechInfoCare mudou no PC; desfaça o que tiver volta | Se algo der errado | — |
 | Restauração do Sistema ↗ | Abre a janela do Windows que volta o PC a um ponto de restauração | Se algo der errado | — |
 
 ### Diagnóstico
@@ -80,7 +81,7 @@ _Veja se o PC está protegido e rode a verificação do Windows._
 |---|---|---|---|
 | Estado da proteção | Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas | Proteção | — |
 | Auditoria de segurança | Além do antivírus e do firewall, confere senhas, acesso remoto e criptografia, e dá uma nota | Proteção | — |
-| Chave de recuperação do BitLocker | Mostra se o disco está criptografado e guarda uma cópia da chave fora do PC | Proteção | Sim |
+| Chave de recuperação do BitLocker | Mostra se o disco está criptografado e a chave só na tela, para anotar fora do PC — nunca salva em arquivo; no perfil Servidor, não é mostrada | Proteção | Sim |
 | Atualizar o antivírus | Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas) | Proteção | Sim |
 | Verificar vírus | Atualiza o antivírus e faz a verificação rápida do Windows Defender, em alguns minutos | Procurar ameaças | Sim |
 | Verificação completa de vírus | Atualiza o antivírus e o Windows Defender examina todos os arquivos; pode levar horas | Procurar ameaças | Sim |
@@ -101,7 +102,7 @@ _Libere espaço, do mais seguro ao mais profundo._
 | Configurações de armazenamento ↗ | Abre Armazenamento, nas Configurações do Windows, onde ficam os arquivos temporários e o Sensor de Armazenamento | Liberar espaço | — |
 | Remover atalhos quebrados | Atalhos que apontam para o que não existe mais; eles vão para a Lixeira | Arrumar o que sobrou | — |
 | Encontrar arquivos duplicados | Arquivos iguais (mesmo conteúdo) numa pasta; você escolhe o que vai para a Lixeira | Arrumar o que sobrou | — |
-| Restos de programas desinstalados | Pastas que sobraram de programas desinstalados pelo WinForge; você escolhe o que vai para a Lixeira | Arrumar o que sobrou | — |
+| Restos de programas desinstalados | Pastas que sobraram de programas desinstalados pelo TechInfoCare; você escolhe o que vai para a Lixeira | Arrumar o que sobrou | — |
 | Limpar componentes do Windows | Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram | Avançado | Sim |
 | Apagar o espaço livre | Sobrescreve o espaço livre do disco: o que já foi apagado não pode mais ser trazido de volta | Avançado | Sim |
 
@@ -143,7 +144,7 @@ _Windows, drivers, Microsoft Store e programas._
 | Ferramentas do fabricante | Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS | Windows e drivers | — |
 | Corrigir o Windows Update | Quando as atualizações falham ou travam: refaz o cache do Windows Update e religa os serviços | Windows e drivers | Sim |
 | Atualizar programas | Mostra os programas com versão nova no winget e atualiza os que você escolher | Programas e aplicativos | — |
-| Manter programas na versão atual | Marque os programas que devem ficar na versão de agora: eles saem das atualizações do WinForge | Programas e aplicativos | — |
+| Manter programas na versão atual | Marque os programas que devem ficar na versão de agora: eles saem das atualizações do TechInfoCare | Programas e aplicativos | — |
 | Atualizar aplicativos da Microsoft Store | Pede à Microsoft Store as atualizações dos aplicativos e abre a lista para acompanhar | Programas e aplicativos | — |
 | Windows Update ↗ | Abre o Windows Update nas Configurações do Windows | Ferramentas do Windows | — |
 | Atualizações opcionais ↗ | Abre nas Configurações do Windows as opcionais: drivers e prévias da próxima atualização | Ferramentas do Windows | — |
@@ -162,8 +163,8 @@ _Instale, remova e organize o que roda no PC. Na janela, quando falta o Instalad
 | Reparar o Instalador de Aplicativo (pela faixa do alto da página e pelo botão da faixa "Falta o Instalador de Aplicativo", quando ele falta, e pela busca) | Registra de novo o winget para esta conta, como a Microsoft indica; se não resolver, abre a Microsoft Store | Instalar e remover | — |
 | Gerenciar inicialização | O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início (a mesma ação de Desempenho) | Inicialização e recursos | — |
 | Recursos opcionais do Windows | Liga ou desliga recursos como WSL, Hyper-V, Windows Sandbox e .NET 3.5 | Inicialização e recursos | Sim |
-| Backup antes de formatar | Guarda a lista de programas, os drivers e os ajustes; fotos e documentos você copia à parte | Backup e formatação | Sim |
-| Restaurar a partir de um backup | Reinstala os programas e os drivers e reaplica os ajustes de um backup do WinForge, achado em Documentos ou na raiz dos pendrives e HDs conectados | Backup e formatação | Sim |
+| Backup antes de formatar | Guarda a lista de programas, os drivers e os ajustes, sem senhas de Wi-Fi; fotos e documentos você copia à parte | Backup e formatação | Sim |
+| Restaurar a partir de um backup | Reinstala os programas e os drivers e reaplica os ajustes de um backup do TechInfoCare, achado em Documentos ou na raiz dos pendrives e HDs conectados | Backup e formatação | Sim |
 | Aplicativos instalados ↗ | Abre nas Configurações do Windows, em Aplicativos, a lista completa, com a opção de desinstalar | Ferramentas do Windows | — |
 | Programas e Recursos ↗ | Abre o painel de controle clássico, para programas antigos | Ferramentas do Windows | — |
 | Aplicativos de inicialização ↗ | Abre nas Configurações do Windows, em Aplicativos, Inicialização, o que abre junto com o Windows | Ferramentas do Windows | — |
@@ -178,15 +179,15 @@ _Veja, teste, meça e conserte a conexão, do mais simples ao que mexe mais. Na 
 | Testar a conexão | Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados | Ver e testar | — |
 | Testar velocidade da internet | Latência, download e upload (usa cerca de 35 MB) | Ver e testar | — |
 | Relatório de Wi-Fi | Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias | Ver e testar | Sim |
-| Senha do Wi-Fi | Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela | Ver e testar | Sim |
+| Senha do Wi-Fi | Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela e nunca em arquivo ou log; no perfil Servidor, não é mostrada | Ver e testar | Sim |
 | Acertar a data e a hora | Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft | Consertar e configurar | Sim |
 | Reparar a rede | Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos | Consertar e configurar | Sim |
 | Trocar o servidor DNS | Mede o tempo de resposta e troca para Cloudflare, Google, Quad9 ou o filtro para famílias | Consertar e configurar | Sim |
-| Desfazer a troca de DNS | Devolve o DNS que o PC usava antes da troca feita pelo WinForge | Consertar e configurar | Sim |
+| Desfazer a troca de DNS | Devolve o DNS que o PC usava antes da troca feita pelo TechInfoCare | Consertar e configurar | Sim |
 
 ### Ajustes do Windows
 
-_Mudanças reversíveis, com backup do valor original. Na janela, o alto da página tem Aplicar ajustes recomendados, Mais opções (as outras ações) e Atualizar estado; abaixo, o resumo diz quantos recomendados estão em uso (e leva a aplicá-los) e quantos ajustes da página o WinForge mudou (e leva ao Histórico de mudanças). Cada chave muda o ajuste na própria linha; quando uma política do PC (da empresa ou de outro programa) define a opção, ela pergunta antes; e, quando a política decide no lugar da chave, ela fica desligada e a linha diz por quê. As teclas do idioma e as notificações ficam como linhas no grupo Notificações e teclado. Com o WinForge aberto com a conta de outro Administrador, os ajustes do perfil do usuário ficam de fora, e o resumo e o relatório dizem isso._
+_Mudanças reversíveis, com backup do valor original. Na janela, o alto da página tem Aplicar ajustes recomendados, Mais opções (as outras ações) e Atualizar estado; abaixo, o resumo diz quantos recomendados estão em uso (e leva a aplicá-los) e quantos ajustes da página o TechInfoCare mudou (e leva ao Histórico de mudanças). Cada chave muda o ajuste na própria linha; quando uma política do PC (da empresa ou de outro programa) define a opção, ela pergunta antes; e, quando a política decide no lugar da chave, ela fica desligada e a linha diz por quê. As teclas do idioma e as notificações ficam como linhas no grupo Notificações e teclado. Com o TechInfoCare aberto com a conta de outro Administrador, os ajustes do perfil do usuário ficam de fora, e o resumo e o relatório dizem isso._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
@@ -197,11 +198,11 @@ _Mudanças reversíveis, com backup do valor original. Na janela, o alto da pág
 | Criar ponto de restauração | Um ponto para voltar atrás se algo der errado | — | Sim |
 | Exportar ajustes aplicados | Salva em um arquivo os ajustes aplicados neste PC, para repetir em outro | — | — |
 | Importar ajustes | Aplica ajustes de um arquivo exportado antes, depois de você escolher quais | — | Sim |
-| Desfazer ajustes do WinForge | Desfaz tudo o que o WinForge aplicou aqui e na Personalização, usando o backup | — | Sim |
+| Desfazer ajustes do TechInfoCare | Desfaz tudo o que o TechInfoCare aplicou aqui e na Personalização, usando o backup | — | Sim |
 
 ### Personalização
 
-_Barra de tarefas, área de trabalho, cores, tela de bloqueio: o visual do Windows. Na janela, o resumo do alto diz quantos ajustes da página o WinForge mudou, cada chave muda o ajuste na própria linha, e a cor de destaque e a tela de bloqueio ficam como linhas nos grupos Cores e transparência e Tela de bloqueio. Quando uma chave reinicia o Explorador e o Windows não o abre de novo, a tela diz como trazê-lo de volta._
+_Barra de tarefas, área de trabalho, cores, tela de bloqueio: o visual do Windows. Na janela, o resumo do alto diz quantos ajustes da página o TechInfoCare mudou, cada chave muda o ajuste na própria linha, e a cor de destaque e a tela de bloqueio ficam como linhas nos grupos Cores e transparência e Tela de bloqueio. Quando uma chave reinicia o Explorador e o Windows não o abre de novo, a tela diz como trazê-lo de volta._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
@@ -209,20 +210,17 @@ _Barra de tarefas, área de trabalho, cores, tela de bloqueio: o visual do Windo
 | Tela de bloqueio do Windows ↗ | Abre nas Configurações do Windows a tela de bloqueio: a imagem e o que aparece nela | — | — |
 | Personalização do Windows ↗ | Abre nas Configurações do Windows a tela de fundo, os temas, as cores e as fontes | — | — |
 
-### Sobre o WinForge
+### Sobre o TechInfoCare
 
-_A versão, o suporte e as preferências do WinForge. No alto, o resumo diz a versão (e se há uma mais nova, pelo que a última consulta viu), o atalho e a instalação. Quando a consulta ao GitHub, o download da versão nova, os dados online ou o pacote de suporte não dão certo, a faixa oferece "Tentar de novo"._
+_A versão, o suporte e as preferências do TechInfoCare. No alto, o resumo diz a versão, o perfil, o atalho e a instalação. Não há verificação de versão nova, dados online nem site do produto: o programa não se atualiza sozinho e o catálogo vem embutido._
 
 | Item | O que faz | Grupo | Administrador |
 |---|---|---|---|
 | Versão e pastas | Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios | Versão e dados | — |
-| Verificar nova versão | Vê se há uma versão mais nova do WinForge e instala com um clique, conferindo o SHA-256 | Versão e dados | — |
-| Conferir dados online | Confere na internet a lista de essenciais e as datas de suporte do Windows mais recentes | Versão e dados | — |
 | Pasta de logs e relatórios ↗ | Abre a pasta com os logs e os relatórios gerados | Versão e dados | — |
 | Pacote de suporte | Junta logs, verificação e versões num zip para mandar a quem vai ajudar | Versão e dados | — |
-| Site do WinForge ↗ | Abre o site do WinForge no navegador, na página do idioma da janela | Versão e dados | — |
-| Criar atalho do WinForge | Coloca o WinForge, com o ícone dele, na Área de Trabalho ou no Menu Iniciar | Integração com o Windows | — |
-| Monitor na bandeja | Avisa, perto do relógio, quando o disco enche ou falha, a proteção desliga ou falta manutenção | Integração com o Windows | — |
+| Criar atalho do TechInfoCare | Coloca o TechInfoCare (`TechInfoCare.lnk`), com o ícone dele, na Área de Trabalho ou no Menu Iniciar | Integração com o Windows | — |
+| Monitor na bandeja | Avisa, perto do relógio, quando o disco enche ou falha, a proteção desliga ou falta manutenção (perfis Casa e Técnico) | Integração com o Windows | — |
 | Idioma (só pela busca) | Português, inglês ou espanhol; no automático, o mesmo idioma do Windows | Integração com o Windows | — |
 
 ## Como os sinais de saúde circulam
@@ -249,7 +247,7 @@ Onde cada sinal aparece além da própria tela (✓ = aparece).
 | Exclusões do antivírus arriscadas | Auditoria de segurança | — | — | — | — | ✓ |
 
 **O que entra no Histórico de mudanças:**
-- os ajustes do Windows (com desfazer), também os que uma chave retira sem terem sido feitos pelo WinForge ("Ajuste retirado"; o desfazer devolve o que havia);
+- os ajustes do Windows (com desfazer), também os que uma chave retira sem terem sido feitos pelo TechInfoCare ("Ajuste retirado"; o desfazer devolve o que havia);
 - os programas marcados para ficar na versão atual e os que voltam a atualizar (com desfazer);
 - o DNS (com desfazer);
 - os itens que abrem com o Windows (com desfazer);
@@ -278,3 +276,6 @@ A lista fica na ordem em que as mudanças foram feitas, a mais recente primeiro,
 | A limpeza de componentes (WinSxS) e Acelerar agora no histórico | Não mudam configuração do Windows: só limpam |
 | Liberar memória e Limpar o registro | Saíram na 6.0. O Windows já esvazia a memória quando falta, e forçar só faz cada programa buscar de novo no disco o que perdeu; e a Microsoft não dá suporte a limpadores de registro (KB 2563254). Nenhum dos dois deixava o PC mais rápido |
 | O backup dos arquivos pessoais | Seria uma função nova, e não uma integração |
+| Atualizador automático, catálogo baixado e site do autor original | Saíram no fork: nada do PC é enviado, a lista de programas e as datas de suporte vêm embutidas, e atualizar é abrir o TechInfoCare-Setup.cmd da versão nova |
+| Senha em texto puro | O backup não grava senhas de Wi-Fi e a chave do BitLocker só aparece na tela; backup antigo com a pasta `wifi` é restaurado só com opção desmarcada e aviso |
+| Mudar algo no perfil Servidor | Somente leitura de propósito: a recusa é do núcleo, antes de rodar, e não depende de esconder botão |
