@@ -358,6 +358,30 @@ function Get-WinForgeAuditFindings {
         }
     }
 
+    # --- Autoruns (só na completa) -------------------------------------------
+    if ($complete) {
+        $autorunHigh = Get-WinForgeAuditDataValue -Data $Data -Name "AutorunHighRiskCount"
+        $autorunMissing = Get-WinForgeAuditDataValue -Data $Data -Name "AutorunMissingCount"
+        if ($null -ne $autorunHigh -or $null -ne $autorunMissing) {
+            $highCount = if ($null -ne $autorunHigh) { [int]$autorunHigh } else { 0 }
+            $missingCount = if ($null -ne $autorunMissing) { [int]$autorunMissing } else { 0 }
+            if ($highCount -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "sistema.autoruns" -Area (Get-WinForgeText 'Sistema') -Title (Get-WinForgeText 'Programas que abrem sozinhos') -Risk "Alto" `
+                    -Evidence (Get-WinForgeText '{0} item(ns) de risco alto e {1} apontando para arquivo que sumiu.' "$highCount" "$missingCount") `
+                    -Recommendation (Get-WinForgeText 'Confira em Diagnóstico > O que abre sozinho (autoruns): sem assinatura em pasta gravável ou comando codificado merece verificação completa do Defender.')
+            }
+            elseif ($missingCount -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "sistema.autoruns" -Area (Get-WinForgeText 'Sistema') -Title (Get-WinForgeText 'Programas que abrem sozinhos') -Risk "Medio" `
+                    -Evidence (Get-WinForgeText '{0} item(ns) apontando para arquivo que não existe mais.' "$missingCount") `
+                    -Recommendation (Get-WinForgeText 'Confira em Diagnóstico > O que abre sozinho (autoruns) e limpe a entrada órfã pelo caminho indicado.')
+            }
+            else {
+                $findings += New-WinForgeAuditFinding -Id "sistema.autoruns" -Area (Get-WinForgeText 'Sistema') -Title (Get-WinForgeText 'Programas que abrem sozinhos') -Risk "Ok" `
+                    -Evidence (Get-WinForgeText 'Nenhum autorun de risco alto nem arquivo sumido.')
+            }
+        }
+    }
+
     # --- Proteção -----------------------------------------------------------
     $antivirus = Get-WinForgeAuditDataValue -Data $Data -Name "AntivirusEnabled"
     $realTime = Get-WinForgeAuditDataValue -Data $Data -Name "RealTimeProtectionEnabled"
@@ -858,6 +882,15 @@ function Get-WinForgeAuditData {
         }
     }
     catch { Write-Verbose "Auditoria, inicialização: $($_.Exception.Message)" }
+
+    try {
+        if (Get-Command Get-WinForgeAutorunsData -ErrorAction SilentlyContinue) {
+            $autoruns = Get-WinForgeAutorunsData
+            $data.AutorunHighRiskCount = @($autoruns.Entries | Where-Object { $_.Risk -eq "Alto" }).Count
+            $data.AutorunMissingCount = @($autoruns.Entries | Where-Object { $_.Exists -eq $false }).Count
+        }
+    }
+    catch { Write-Verbose "Auditoria, autoruns: $($_.Exception.Message)" }
 
     try {
         if (Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue) {
