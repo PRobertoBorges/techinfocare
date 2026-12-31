@@ -1,17 +1,21 @@
 <p align="center">
-  <img src="brand/logo/assinatura-fundo-claro.svg" width="420" alt="TechInfoCare, by 2HBorges">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/assinatura-fundo-escuro.svg">
+    <source media="(prefers-color-scheme: light)" srcset="brand/logo/assinatura-fundo-claro.svg">
+    <img src="brand/logo/assinatura-fundo-claro.svg" width="420" alt="TechInfoCare, by 2HBorges">
+  </picture>
 </p>
 
 <p align="center">
-![Version 4.0.0 in development](https://img.shields.io/badge/version-4.0.0%20in%20development-0E9C8C)
-[![GPLv3 license](https://img.shields.io/badge/license-GPL--3.0--only-0B2B4B)](LICENSE)
-[![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#requirements)
-[![Windows PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE)](#requirements)
-[![Tests 249 of 249](https://img.shields.io/badge/tests-249%2F249-0E9C8C)](#for-developers)
-![Brazilian Portuguese first](https://img.shields.io/badge/language-pt--BR%20first-0B2B4B)
+  <img src="https://img.shields.io/badge/version-4.0.0%20in%20development-0E9C8C" alt="Version 4.0.0 in development">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-0B2B4B" alt="GPLv3 license"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
+  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-256%2F256-0E9C8C" alt="Tests 256 of 256"></a>
+  <img src="https://img.shields.io/badge/language-pt--BR%20first-0B2B4B" alt="Brazilian Portuguese first">
 </p>
 
-<p align="center">[Português](README.md) · **English** · [Español](README.es.md)</p>
+<p align="center"><a href="README.md">Português</a> · <strong>English</strong> · <a href="README.es.md">Español</a></p>
 
 # TechInfoCare
 
@@ -28,7 +32,7 @@
 | **53 Windows tweaks** | In 10 groups, each storing the original value for undo |
 | **3 profiles** | Home, Technician and Server (read-only, forced on Windows Server) |
 | **3 languages** | Portuguese, English and Spanish, following the Windows language |
-| **249 automated tests** | Full Pester suite green on every batch |
+| **256 automated tests** | Full Pester suite green on every batch |
 | **Zero cost** | No account, no telemetry, no paid service |
 
 ## What it does
@@ -113,7 +117,7 @@ docs/                                          technical docs and feature map (P
 ## For developers
 
 - Start with the [technical documentation](docs/documentacao-tecnica.md) and the [feature map](docs/funcionalidades.md), both in Portuguese; the index is [docs/README.md](docs/README.md).
-- Tests: `Invoke-Pester -Path .\tests` on Windows PowerShell 5.1 or PowerShell 7. The suite currently has **249 tests** and runs without touching the real machine.
+- Tests: `Invoke-Pester -Path .\tests` on Windows PowerShell 5.1 or PowerShell 7. The suite currently has **256 tests** and runs without touching the real machine.
 - New changes come with a test, English and Spanish translations with no empty strings, and a [CHANGELOG](CHANGELOG.md) entry.
 - Found a problem? Issues and Discussions in this repository, with version, profile, Windows build and steps to reproduce. Security flaws do not go to a public issue: follow the [security policy](.github/SECURITY.md).
 

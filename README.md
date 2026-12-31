@@ -1,17 +1,21 @@
 <p align="center">
-  <img src="brand/logo/assinatura-fundo-claro.svg" width="420" alt="TechInfoCare, da 2HBorges">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/assinatura-fundo-escuro.svg">
+    <source media="(prefers-color-scheme: light)" srcset="brand/logo/assinatura-fundo-claro.svg">
+    <img src="brand/logo/assinatura-fundo-claro.svg" width="420" alt="TechInfoCare, da 2HBorges">
+  </picture>
 </p>
 
 <p align="center">
-![Versão 4.0.0 em desenvolvimento](https://img.shields.io/badge/vers%C3%A3o-4.0.0%20em%20desenvolvimento-0E9C8C)
-[![Licença GPLv3](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--only-0B2B4B)](LICENSE)
-[![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#requisitos)
-[![Windows PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE)](#requisitos)
-[![Testes 249 de 249](https://img.shields.io/badge/testes-249%2F249-0E9C8C)](#para-quem-desenvolve)
-![Português do Brasil](https://img.shields.io/badge/idioma-pt--BR-0B2B4B)
+  <img src="https://img.shields.io/badge/vers%C3%A3o-4.0.0%20em%20desenvolvimento-0E9C8C" alt="Versão 4.0.0 em desenvolvimento">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--only-0B2B4B" alt="Licença GPLv3"></a>
+  <a href="#requisitos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11"></a>
+  <a href="#requisitos"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
+  <a href="#para-quem-desenvolve"><img src="https://img.shields.io/badge/testes-256%2F256-0E9C8C" alt="Testes 256 de 256"></a>
+  <img src="https://img.shields.io/badge/idioma-pt--BR-0B2B4B" alt="Português do Brasil">
 </p>
 
-<p align="center">**Português** · [English](README.en.md) · [Español](README.es.md)</p>
+<p align="center"><strong>Português</strong> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a></p>
 
 # TechInfoCare
 
@@ -28,7 +32,7 @@ O **TechInfoCare**, da **2HBorges**, cuida do Windows 10 e do 11 num lugar só: 
 | **53 ajustes** do Windows | Em 10 grupos, cada um guardando o valor original para desfazer |
 | **3 perfis** | Casa, Técnico e Servidor (somente leitura, forçado no Windows Server) |
 | **3 idiomas** | Português, inglês e espanhol, seguindo o idioma do Windows |
-| **249 testes** automatizados | Suíte Pester completa verde a cada lote |
+| **256 testes** automatizados | Suíte Pester completa verde a cada lote |
 | **Custo zero** | Sem conta, sem telemetria, sem serviço pago |
 
 ## O que ele faz
@@ -113,7 +117,7 @@ docs/                                          documentação técnica e funcion
 ## Para quem desenvolve
 
 - Comece pela [documentação técnica](docs/documentacao-tecnica.md) e pelo [mapa de funcionalidades](docs/funcionalidades.md); o índice está em [docs/README.md](docs/README.md).
-- Testes: `Invoke-Pester -Path .\tests` no Windows PowerShell 5.1 ou PowerShell 7. A suíte atual tem **249 testes** e roda sem tocar na máquina real.
+- Testes: `Invoke-Pester -Path .\tests` no Windows PowerShell 5.1 ou PowerShell 7. A suíte atual tem **256 testes** e roda sem tocar na máquina real.
 - Mudança nova entra com teste, tradução em inglês e espanhol sem texto vazio e linha no [CHANGELOG](CHANGELOG.md).
 - Achou um problema? Issues e Discussions deste repositório, com versão, perfil, build do Windows e passos para reproduzir. Falha de segurança não vai para issue pública: siga a [política de segurança](.github/SECURITY.md).
 
