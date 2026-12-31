@@ -39,6 +39,12 @@ $script:WinForgeNavAccess = @{
     "diagnostics.report"         = "Read"
     "diagnostics.audit"          = "Read"
     "diagnostics.bench"          = "Read"
+    "diagnostics.office-audit"   = "Read"
+    "diagnostics.office-errors"  = "Read"
+    "diagnostics.office-cache"   = "Mutation"
+    "diagnostics.office-repair"  = "Mutation"
+    "diagnostics.office-data"    = "Read"
+    "diagnostics.office-data-repair" = "Mutation"
     "diagnostics.disks"          = "Read"
     "diagnostics.disk-health"    = "Read"
     "diagnostics.devices"        = "Read"
@@ -144,6 +150,12 @@ $script:WinForgeCommandAccess = @{
     "Get-WinForgeCheckReport"             = "Read"
     "Show-WinForgeAudit"                  = "Read"
     "Show-WinForgeBench"                  = "Read"
+    "Show-WinForgeOfficeAudit"            = "Read"
+    "Show-WinForgeOfficeErrors"           = "Read"
+    "Clear-WinForgeOfficeCache"           = "Mutation"
+    "Repair-WinForgeOffice"               = "Mutation"
+    "Show-WinForgeOfficeDataFiles"        = "Read"
+    "Repair-WinForgeOfficeDataFile"       = "Mutation"
 }
 
 
@@ -338,6 +350,24 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.bench" -Label (Get-WinForgeText 'Modo Bancada') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'bancada técnico atendimento diagnóstico completo desatualizados prévia limpeza inicialização plano de ação antes depois comparação') `
             -Description (Get-WinForgeText 'Somente leitura: auditoria, desatualizados, prévia de limpeza e plano de ação') -Detail (Get-WinForgeText 'Uma tela de bancada somente leitura: auditoria por faixa de risco, programas desatualizados só listados, prévia de limpeza só com totais, espaço livre, inicialização, comparação antes/depois e plano de ação aprovável item a item') -Command "Show-WinForgeBench"),
+        (New-WinForgeNavItem -Id "diagnostics.office-audit" -Label (Get-WinForgeText 'Auditoria do Office') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'office microsoft 365 word excel outlook versão canal ativação licença click to run') `
+            -Description (Get-WinForgeText 'Versão, canal, ativação e aplicativos, somente leitura') -Detail (Get-WinForgeText 'Versão, plataforma, canal de atualização, ativação e aplicativos presentes do Microsoft Office, somente leitura e sem ler nenhuma chave') -Command "Show-WinForgeOfficeAudit"),
+        (New-WinForgeNavItem -Id "diagnostics.office-errors" -Label (Get-WinForgeText 'Erros recentes do Office') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'office outlook erro travando fechando sozinho evento log falha word excel') `
+            -Description (Get-WinForgeText 'Erros e avisos do Office dos últimos 14 dias') -Detail (Get-WinForgeText 'Erros e avisos do Office, do Outlook e do Click-to-Run nos últimos 14 dias, agrupados por origem') -Command "Show-WinForgeOfficeErrors"),
+        (New-WinForgeNavItem -Id "diagnostics.office-cache" -Label (Get-WinForgeText 'Limpeza de cache do Office') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'office cache limpeza outlook roamcache anexo temporário upload center lento') `
+            -Description (Get-WinForgeText 'Apaga só os caches conhecidos, com plano e confirmação') -Detail (Get-WinForgeText 'Mostra os caches conhecidos do Office e do Outlook com tamanho e apaga só o conteúdo deles, com confirmação; documentos e e-mails não são tocados') -Command "Clear-WinForgeOfficeCache"),
+        (New-WinForgeNavItem -Id "diagnostics.office-repair" -Label (Get-WinForgeText 'Reparo do Office') -Group (Get-WinForgeText 'Office') -Admin `
+            -Keywords (Get-WinForgeText 'office reparo reparar conserto quick repair full repair word excel outlook não abre') `
+            -Description (Get-WinForgeText 'Reparo rápido ou completo pelo programa oficial') -Detail (Get-WinForgeText 'Reparo rápido (offline) ou completo (online) do Office pelo programa oficial da Microsoft, com os aplicativos fechados') -Command "Repair-WinForgeOffice"),
+        (New-WinForgeNavItem -Id "diagnostics.office-data" -Label (Get-WinForgeText 'Analisar OST e PST do Outlook') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'outlook ost pst arquivo de dados tamanho grande lento caixa de correio') `
+            -Description (Get-WinForgeText 'Tamanho e alerta dos arquivos de dados, somente leitura') -Detail (Get-WinForgeText 'Localiza os arquivos OST e PST do Outlook, mostra tamanho e data e alerta perto do limite de 50 GB, sem ler nenhum e-mail') -Command "Show-WinForgeOfficeDataFiles"),
+        (New-WinForgeNavItem -Id "diagnostics.office-data-repair" -Label (Get-WinForgeText 'Corrigir OST/PST do Outlook') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'outlook ost pst scanpst reparo corrompido erro arquivo de dados recriar') `
+            -Description (Get-WinForgeText 'Recria o OST ou repara o PST com backup antes') -Detail (Get-WinForgeText 'Com o Outlook fechado: recria o OST renomeando o atual, ou repara o PST com a ferramenta oficial SCANPST depois de cópia de segurança') -Command "Repair-WinForgeOfficeDataFile"),
         (New-WinForgeNavItem -Id "diagnostics.disks" -Label (Get-WinForgeText 'Discos e espaço livre') -Group (Get-WinForgeText 'Hardware') `
             -Keywords (Get-WinForgeText 'armazenamento ssd hdd hd cheio capacidade unidade') `
             -Description (Get-WinForgeText 'SSD ou HDD, espaço livre e uso de cada unidade') -Command "Show-WinForgeDisks"),

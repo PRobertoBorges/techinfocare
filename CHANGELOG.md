@@ -2,6 +2,7 @@
 
 O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
 
+- Módulo Office (lote 14): grupo Office em Diagnóstico com auditoria do pacote (versão, plataforma, canal, ativação sem ler chave), erros recentes de 14 dias agrupados, limpeza de cache com plano e confirmação, reparo rápido/completo pelo OfficeClickToRun oficial, análise de OST/PST com alerta de tamanho e correção (recriar OST renomeando; SCANPST no PST com backup antes). Navegação: 104 para 110 itens.
 - Ajustes do teste no BRGS (lote 13): auditoria e Modo Bancada não despejam mais os objetos crus nos detalhes técnicos; teste de velocidade no padrão do speed.cloudflare.com — latência com 10 amostras e jitter, download de até 100 MB e upload de até 50 MB com número ao vivo na barra de progresso (o teste usa até cerca de 150 MB, avisado antes da confirmação).
 - Correção do teste no BRGS (31/12/2026): referências a tipos nativos `[WinForge.*]` viraram `[TechInfoCare.*]`, o namespace em que são compilados; sem isso qualquer ação na janela falhava com "Não é possível localizar o tipo [WinForge.GuiText]". Teste de regressão novo.
 ## Não lançado — TechInfoCare 4

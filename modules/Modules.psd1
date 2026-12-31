@@ -30,6 +30,7 @@
         'Security',
         'Audit',
         'Bench',
+        'Office',
         'Reports',
         'Tweaks',
         'Backup',
