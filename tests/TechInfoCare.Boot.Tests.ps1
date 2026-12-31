@@ -5,6 +5,7 @@
 BeforeAll {
     $root = Split-Path -Parent $PSScriptRoot
     $env:TECHINFOCARE_LANG = 'pt'
+    $env:LOCALAPPDATA = Join-Path ([System.IO.Path]::GetTempPath()) "TechInfoCare-boot-tests-$PID"
     foreach ($name in @('Core', 'Console', 'Boot', 'Audit', 'Navigation')) {
         Import-Module -Name (Join-Path $root "modules/$name.psm1") -Force -DisableNameChecking -Global
     }
@@ -53,6 +54,52 @@ Describe 'Boot assessment' {
         $grouped[0].AverageSeconds | Should -Be 10
         $grouped[0].InStartup | Should -BeTrue
         $grouped[1].InStartup | Should -BeFalse
+    }
+}
+
+Describe 'Boot dirty startup paths (lote 30)' {
+    It 'normalizes quoted commands with arguments' {
+        ConvertTo-WinForgeBootNameKey -Text '"C:\Program Files\Microsoft Teams\current\Teams.exe" --processStart "Teams.exe"' | Should -Be 'teams'
+        ConvertTo-WinForgeBootNameKey -Text 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe --no-startup-window' | Should -Be 'chrome'
+    }
+    It 'normalizes variables, missing drive and relative paths' {
+        ConvertTo-WinForgeBootNameKey -Text '%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe /background' | Should -Be 'onedrive'
+        ConvertTo-WinForgeBootNameKey -Text '\SystemRoot\System32\drivers\SomeDriver.sys' | Should -Be 'somedriver'
+        ConvertTo-WinForgeBootNameKey -Text 'Apps\Spotify.exe' | Should -Be 'spotify'
+        ConvertTo-WinForgeBootNameKey -Text 'rundll32.exe shell32.dll,Control_RunDLL' | Should -Be 'rundll32'
+    }
+    It 'survives invalid and control characters without throwing' {
+        { ConvertTo-WinForgeBootNameKey -Text '"C:\Apps\foo<bar>|baz?.exe" /x' } | Should -Not -Throw
+        ConvertTo-WinForgeBootNameKey -Text "C:\Apps\Tea`0ms.exe" | Should -Be 'teams'
+        ConvertTo-WinForgeBootNameKey -Text '"""' | Should -Be ''
+        ConvertTo-WinForgeBootNameKey -Text '' | Should -Be ''
+        ConvertTo-WinForgeBootNameKey -Text $null | Should -Be ''
+    }
+    It 'keeps plain labels readable' {
+        ConvertTo-WinForgeBootNameKey -Text 'Microsoft Teams' | Should -Be 'microsoft teams'
+        ConvertTo-WinForgeBootBaseName -Text '"C:\Program Files\AMD\CNext\CNext\cncmd.exe" startwithdelay' | Should -Be 'cncmd.exe'
+    }
+    It 'crosses degraders with dirty startup commands and ignores unusable names' {
+        $delays = @(
+            [PSCustomObject]@{ Name = 'Teams.exe'; Category = 'Aplicativo'; DegradationSeconds = 12 },
+            [PSCustomObject]@{ Name = '"""'; Category = 'Aplicativo'; DegradationSeconds = 5 },
+            [PSCustomObject]@{ Name = 'OneDrive.exe'; Category = 'Aplicativo'; DegradationSeconds = 4 }
+        )
+        $startup = @(
+            '"C:\Users\Alguem\AppData\Local\Microsoft\Teams\current\Teams.exe" --processStart "Teams.exe"',
+            '%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe /background',
+            '"C:\Apps\foo<bar>.exe"'
+        )
+        $grouped = @(Get-WinForgeBootDegraders -Delays $delays -StartupNames $startup)
+        $grouped.Count | Should -Be 2
+        ($grouped | Where-Object { $_.Name -eq 'Teams.exe' }).InStartup | Should -BeTrue
+        ($grouped | Where-Object { $_.Name -eq 'OneDrive.exe' }).InStartup | Should -BeTrue
+    }
+    It 'parses a delay event whose only name is a dirty path' {
+        $xml = '<Event><System><EventID>102</EventID></System><EventData><Data Name="Path">\SystemRoot\System32\drivers\foo&lt;bar&gt;.sys</Data><Data Name="DegradationTime">3000</Data></EventData></Event>'
+        $delay = ConvertFrom-WinForgeBootEventXml -Xml $xml
+        $delay.Name | Should -Be 'foobar.sys'
+        $delay.Category | Should -Be 'Driver'
     }
 }
 

@@ -2754,6 +2754,9 @@ msgid "Para desligar o que não precisa abrir junto com o Windows: Desempenho > 
 msgstr ""
 
 #: modules/Boot.psm1:278
+msgid "Os tempos acima foram lidos, mas não foi possível cruzar quem atrasou com os programas de inicialização desta vez."
+msgstr ""
+
 msgid "Nenhum aplicativo, serviço ou driver foi apontado como atraso nas inicializações registradas."
 msgstr ""
 

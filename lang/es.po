@@ -2756,6 +2756,9 @@ msgid "Para desligar o que não precisa abrir junto com o Windows: Desempenho > 
 msgstr "Para desactivar lo que no necesita abrir con Windows: Rendimiento > Gestionar inicio. Cada elemento se confirma allí antes de cambiar."
 
 #: modules/Boot.psm1:278
+msgid "Os tempos acima foram lidos, mas não foi possível cruzar quem atrasou com os programas de inicialização desta vez."
+msgstr "Los tiempos anteriores se leyeron, pero no fue posible cruzar qué causó el retraso con los programas de inicio esta vez."
+
 msgid "Nenhum aplicativo, serviço ou driver foi apontado como atraso nas inicializações registradas."
 msgstr "Ninguna aplicación, servicio o controlador fue señalado como retraso en los inicios registrados."
 

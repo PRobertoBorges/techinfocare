@@ -2756,6 +2756,9 @@ msgid "Para desligar o que não precisa abrir junto com o Windows: Desempenho > 
 msgstr "To turn off what does not need to open with Windows: Performance > Manage startup. Each item is confirmed there before changing."
 
 #: modules/Boot.psm1:278
+msgid "Os tempos acima foram lidos, mas não foi possível cruzar quem atrasou com os programas de inicialização desta vez."
+msgstr "The times above were read, but it was not possible to cross-check what caused the delay against the startup programs this time."
+
 msgid "Nenhum aplicativo, serviço ou driver foi apontado como atraso nas inicializações registradas."
 msgstr "No application, service or driver was flagged as a delay in the recorded startups."
 

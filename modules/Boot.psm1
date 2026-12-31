@@ -8,6 +8,72 @@
 # Coleta separada da avaliação, como na auditoria: as funções puras recebem dados e devolvem o
 # veredito, e os testes rodam com dados fictícios.
 
+function ConvertTo-WinForgeBootBaseName {
+    # Nome-base de um comando/caminho de inicialização, sem nunca lançar: comando real vem com
+    # aspas, argumentos, %VAR%, sem unidade e até caractere de controle, e
+    # [System.IO.Path]::GetFileName lança "Caracteres inválidos no caminho" nesses casos (foi o
+    # que derrubou a tela no BRGS depois de listar as inicializações). Aqui a extração é manual:
+    # tira controle, desembrulha aspas, expande variável, corta no fim do executável (descarta
+    # argumentos) e pega o último pedaço do caminho. Devolve "" quando não sobra nome aproveitável.
+    param ([AllowNull()][AllowEmptyString()][string]$Text)
+
+    try {
+        if ([string]::IsNullOrWhiteSpace($Text)) { return "" }
+        $value = (($Text -replace '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '') -replace '[\t\r\n]', ' ').Trim()
+        if ($value.StartsWith('"')) {
+            $closing = $value.IndexOf('"', 1)
+            if ($closing -gt 1) { $value = $value.Substring(1, $closing - 1).Trim() }
+            else { $value = $value.Trim('"').Trim() }
+        }
+        try { $value = [System.Environment]::ExpandEnvironmentVariables($value) } catch { Write-Verbose "Inicialização, variável no caminho: $($_.Exception.Message)" }
+        $executable = [regex]::Match($value, '(?i)\.(exe|dll|sys|bat|cmd|com|lnk|msc|cpl)\b')
+        if ($executable.Success) {
+            $value = $value.Substring(0, $executable.Index + $executable.Length)
+        }
+        elseif ($value -match '[\\/]') {
+            # Caminho sem extensão conhecida: o primeiro pedaço é o comando, o resto é argumento.
+            $value = ($value -split '\s+')[0]
+        }
+        $parts = @(($value -replace '\\', '/').Split('/') | Where-Object { $_ -ne '' })
+        if ($parts.Count -gt 0) { $value = [string]$parts[$parts.Count - 1] }
+        $value = ($value -replace '[<>:"|?*]', '').Trim().TrimEnd('.', ' ')
+        return $value
+    }
+    catch {
+        Write-Verbose "Inicialização, nome ignorado: $($_.Exception.Message)"
+        return ""
+    }
+}
+
+
+function ConvertTo-WinForgeBootNameKey {
+    # Chave de comparação do cruzamento atraso x inicialização: nome-base em minúsculas e sem
+    # extensão, porque o evento traz "Teams.exe" e a lista traz o comando inteiro ou o rótulo.
+    param ([AllowNull()][AllowEmptyString()][string]$Text)
+
+    $base = ConvertTo-WinForgeBootBaseName -Text $Text
+    if (-not $base) { return "" }
+    return (($base.ToLowerInvariant()) -replace '\.(exe|dll|sys|bat|cmd|com|lnk|msc|cpl)$', '')
+}
+
+
+function Write-WinForgeBootLog {
+    # Registro do que a tela ignorou (logs\inicializacao.log): só contagem, nenhum caminho nem nome
+    # da máquina. Falha em silêncio, como os outros registros.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "inicializacao.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Inicialização: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
 function ConvertFrom-WinForgeBootEventXml {
     # Um evento do log de desempenho em objeto simples. O XML traz os campos em
     # EventData/Data[@Name]; os nomes mudam um pouco entre aplicativo, serviço e driver, por isso a
@@ -55,7 +121,8 @@ function ConvertFrom-WinForgeBootEventXml {
         foreach ($key in @("Name", "FriendlyName", "FileName", "ServiceName", "DriverName")) {
             if ($fields.ContainsKey($key) -and -not [string]::IsNullOrWhiteSpace([string]$fields[$key])) { $name = [string]$fields[$key]; break }
         }
-        if (-not $name -and $fields.ContainsKey("Path")) { $name = [System.IO.Path]::GetFileName([string]$fields["Path"]) }
+        if (-not $name -and $fields.ContainsKey("Path")) { $name = ConvertTo-WinForgeBootBaseName -Text ([string]$fields["Path"]) }
+        $name = ($name -replace '[\x00-\x1F\x7F]', ' ').Trim()
         $degradation = & $toSeconds $fields["DegradationTime"]
         if ($null -eq $degradation) { $degradation = & $toSeconds $fields["TotalTime"] }
         $kind = switch ($Id) {
@@ -135,17 +202,13 @@ function Get-WinForgeBootDegraders {
         [AllowEmptyCollection()][string[]]$StartupNames = @()
     )
 
-    $normalize = {
-        param([string]$Text)
-        $value = ([string]$Text).Trim().ToLowerInvariant() -replace '\\', '/'
-        $value = [System.IO.Path]::GetFileName($value)
-        return ($value -replace '\.(exe|dll|sys)$', '')
-    }
-    $startupSet = @($StartupNames | ForEach-Object { & $normalize $_ } | Where-Object { $_ })
+    $startupSet = @($StartupNames | ForEach-Object { ConvertTo-WinForgeBootNameKey -Text ([string]$_) } | Where-Object { $_ })
 
     $groups = @{}
+    $ignored = 0
     foreach ($delay in @($Delays | Where-Object { $null -ne $_ -and $_.Name })) {
-        $key = & $normalize ([string]$delay.Name)
+        $key = ConvertTo-WinForgeBootNameKey -Text ([string]$delay.Name)
+        if (-not $key) { $ignored++; continue }
         if (-not $groups.ContainsKey($key)) {
             $groups[$key] = [PSCustomObject]@{
                 Name = [string]$delay.Name; Category = [string]$delay.Category
@@ -158,6 +221,10 @@ function Get-WinForgeBootDegraders {
             $group.TotalSeconds += [double]$delay.DegradationSeconds
             if ([double]$delay.DegradationSeconds -gt $group.MaxSeconds) { $group.MaxSeconds = [double]$delay.DegradationSeconds }
         }
+    }
+
+    if ($ignored -gt 0) {
+        Write-WinForgeBootLog -Message "IGNORADOS itens=$ignored motivo=nome-sem-aproveitamento"
     }
 
     return @($groups.Values | ForEach-Object {
@@ -261,7 +328,21 @@ function Show-WinForgeBootPerformance {
         }
     }
 
-    $degraders = @(Get-WinForgeBootDegraders -Delays $data.Delays -StartupNames $data.StartupNames | Select-Object -First 10)
+    # O cruzamento com a inicialização nunca derruba a tela depois dos dados mostrados: se falhar,
+    # o aviso entra e o que já foi lido continua valendo.
+    $degraders = @()
+    $degradersFailed = $false
+    try {
+        $degraders = @(Get-WinForgeBootDegraders -Delays $data.Delays -StartupNames $data.StartupNames | Select-Object -First 10)
+    }
+    catch {
+        $degradersFailed = $true
+        Write-WinForgeBootLog -Message "CRUZAMENTO-FALHOU motivo=$($_.Exception.GetType().Name)"
+        Write-Verbose "Inicialização, cruzamento: $($_.Exception.Message)"
+    }
+    if ($degradersFailed) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Os tempos acima foram lidos, mas não foi possível cruzar quem atrasou com os programas de inicialização desta vez.')
+    }
     if ($degraders.Count -gt 0) {
         Write-WinForgeSection -Title (Get-WinForgeText 'Quem atrasou a inicialização')
         foreach ($item in $degraders) {
@@ -274,7 +355,7 @@ function Show-WinForgeBootPerformance {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para desligar o que não precisa abrir junto com o Windows: Desempenho > Gerenciar inicialização. Lá cada item é confirmado antes de mudar.')
         }
     }
-    else {
+    elseif (-not $degradersFailed) {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum aplicativo, serviço ou driver foi apontado como atraso nas inicializações registradas.')
     }
 }
