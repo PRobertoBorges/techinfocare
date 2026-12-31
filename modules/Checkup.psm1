@@ -623,7 +623,7 @@ function Format-WinForgeCheckupReason {
 function Set-WinForgeCheckupView {
     <#
     Como a janela mostra o fim da verificação. O título da faixa diz o que aconteceu ("3 correções feitas, 1,9 GB
-    liberados", "Nenhuma correção funcionou", "2 pontos pedem você", "Nada pedindo atenção no que foi lido"); a frase
+    liberados", "Nenhuma correção funcionou", "2 itens pedem sua atenção", "Nada pedindo atenção no que foi lido"); a frase
     embaixo, a correção que deu problema e por quê, o que ainda pede a pessoa e o que não foi lido. Os pontos vêm do mais
     importante ao menos (Get-WinForgeCheckupWeight), e o botão da faixa leva à tela do primeiro deles. O console continua
     com o Detail.
@@ -682,7 +682,7 @@ function Set-WinForgeCheckupView {
         $headline = (Get-WinForgeText 'Nenhuma correção feita')
     }
     elseif ($still.Count -gt 0) {
-        $headline = Format-WinForgeCount -Count $still.Count -One (Get-WinForgeText 'ponto pede você') -Many (Get-WinForgeText 'pontos pedem você')
+        $headline = Format-WinForgeCount -Count $still.Count -One (Get-WinForgeText 'item pede sua atenção') -Many (Get-WinForgeText 'itens pedem sua atenção')
     }
     elseif (-not [string]::IsNullOrWhiteSpace($Unread)) {
         # Tudo o que foi lido está em dia, mas não tudo foi lido: "Tudo certo" afirmaria o que não foi visto.
@@ -707,7 +707,7 @@ function Set-WinForgeCheckupView {
         $names = Join-WinForgeShortList -Items @($still | ForEach-Object { [string]$_.Short })
 
         if (@($Results).Count -gt 0 -or $Declined) {
-            $notes += $(if ($still.Count -eq 1) { (Get-WinForgeText 'Ainda pede você: {0}' "$names") } else { (Get-WinForgeText 'Ainda pedem você: {0}' "$names") })
+            $notes += $(if ($still.Count -eq 1) { (Get-WinForgeText 'Ainda pede sua atenção: {0}' "$names") } else { (Get-WinForgeText 'Ainda pedem sua atenção: {0}' "$names") })
         }
         elseif ($still.Count -eq 1) {
             # Um ponto só: o que ele é, e não só o nome ("Proteção: 2 ameaças ativas e antivírus desligado").

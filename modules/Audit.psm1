@@ -714,8 +714,8 @@ function Get-WinForgeAuditFindings {
             }
             else {
                 $findings += New-WinForgeAuditFinding -Id "office.ativacao" -Area (Get-WinForgeText 'Office') -Title (Get-WinForgeText 'Ativação do Office') -Risk "Medio" `
-                    -Evidence (Get-WinForgeText 'O Office não aparece ativado.') `
-                    -Recommendation (Get-WinForgeText 'Confira a conta ou a licença do Office: sem ativação ele entra em modo reduzido.')
+                    -Evidence (Get-WinForgeText 'Não foi possível confirmar a ativação do Office (a assinatura do Microsoft 365 nem sempre aparece nesta leitura).') `
+                    -Recommendation (Get-WinForgeText 'Confira em Arquivo, Conta, num aplicativo do Office: sem ativação ele entra em modo reduzido.')
             }
         }
 
@@ -1002,14 +1002,11 @@ function Get-WinForgeAuditData {
         if (Test-Path -LiteralPath $clickToRun) {
             $configuration = Get-ItemProperty -LiteralPath $clickToRun -ErrorAction Stop
             $data.OfficeVersion = [string]$configuration.VersionToReport
-            $audience = [string]$configuration.AudienceId
-            $data.OfficeChannel = switch -Regex ($audience) {
-                "Production::CC" { "Current" }
-                "Production::MEC" { "Monthly Enterprise" }
-                "Production::LTSC" { "LTSC" }
-                "Production::DC|SemiAnnual" { "Semi-Annual" }
-                default { $audience }
-            }
+            $channelRaw = @([string]$configuration.AudienceId, [string]$configuration.UpdateChannel, [string]$configuration.CDNBaseUrl) |
+                Where-Object { $_ } | Select-Object -First 1
+            $data.OfficeChannel = $(if (Get-Command Get-WinForgeOfficeChannelName -ErrorAction SilentlyContinue) {
+                Get-WinForgeOfficeChannelName -AudienceId ([string]$channelRaw)
+            } else { [string]$channelRaw })
             try {
                 $updates = (Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Updates" -Name "UpdatesEnabled" -ErrorAction Stop).UpdatesEnabled
                 $data.OfficeUpdatesEnabled = ([string]$updates -eq "True")
@@ -1029,8 +1026,22 @@ function Get-WinForgeAuditData {
             # Só o estado da licença; nenhuma chave é lida nem selecionada.
             $products = @(Get-CimInstance -ClassName SoftwareLicensingProduct -Filter "Name LIKE 'Office%'" -ErrorAction Stop |
                 Where-Object { $null -ne $_.LicenseStatus })
-            if ($products.Count -gt 0) {
-                $data.OfficeLicensed = [bool](@($products | Where-Object { [int]$_.LicenseStatus -eq 1 }).Count -gt 0)
+            $sppStatuses = @($products | ForEach-Object { [int]$_.LicenseStatus })
+
+            # Assinatura Microsoft 365: só presença de arquivo/registro, sem abrir nem ler chave (lote 23).
+            $subscriptionCount = 0
+            $licenseFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Microsoft\Office\Licenses'
+            if (Test-Path -LiteralPath $licenseFolder) {
+                $subscriptionCount = @(Get-ChildItem -LiteralPath $licenseFolder -Recurse -File -ErrorAction SilentlyContinue).Count
+            }
+            $licensingRegistry = (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Office\16.0\Common\Licensing\Next')
+
+            if (Get-Command Get-WinForgeOfficeLicenseState -ErrorAction SilentlyContinue) {
+                $licenseState = Get-WinForgeOfficeLicenseState -SppStatuses $sppStatuses -SubscriptionLicenseCount $subscriptionCount -LicensingRegistryPresent $licensingRegistry
+                if ($null -ne $licenseState.Licensed) { $data.OfficeLicensed = [bool]$licenseState.Licensed }
+            }
+            elseif ($sppStatuses.Count -gt 0) {
+                $data.OfficeLicensed = [bool](@($sppStatuses | Where-Object { $_ -eq 1 }).Count -gt 0)
             }
         }
     }
