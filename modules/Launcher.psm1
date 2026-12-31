@@ -253,6 +253,8 @@ function New-WinForgeAppShortcut {
         [switch]$PassThru
     )
 
+    $embeddedRequested = [bool]$Embedded
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("shortcut")
     $title = (Get-WinForgeText 'Criar atalho do WinForge')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -319,7 +321,13 @@ function New-WinForgeAppShortcut {
     if ($ready) {
         # @($null) teria um item; por isso "sem -Location" é testado pelos parâmetros recebidos.
         if ($PSBoundParameters.ContainsKey("Location")) {
-            $chosen = @($Location)
+            # Com o lugar já dado e -Embedded fora de plano aprovado, criar o atalho pede confirmação.
+            if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Criar o atalho do WinForge agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Criar atalho') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+                $chosen = @()
+            }
+            else {
+                $chosen = @($Location)
+            }
         }
         else {
             $chosen = @(Select-WinForgeShortcutLocation -Places $places)

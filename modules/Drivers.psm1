@@ -146,12 +146,12 @@ function Install-WinForgeDriverUpdates {
             return
         }
 
-        # Um ponto de restauração antes, quando o Windows deixa (ele limita a um por dia): é a volta mais simples se um
-        # driver deixar o PC instável.
+        # Um ponto de restauração antes das mudanças: é a volta mais simples se um driver deixar o PC instável. Se ele
+        # não for criado, o fluxo para e pergunta (Cancelar como padrão): nunca segue sem ponto em silêncio.
         Write-Progress -Activity $title -Status (Get-WinForgeText 'criando um ponto de restauração')
 
-        # Um erro inesperado ao criar o ponto (o serviço de cópias de sombra, por exemplo) não impede os drivers: a tela diz
-        # que segue sem ponto novo, como quando o Windows não o cria.
+        # Um erro inesperado ao criar o ponto (o serviço de cópias de sombra, por exemplo) conta como ponto não criado:
+        # a pergunta abaixo decide se os drivers seguem sem ele.
         try {
             $point = New-WinForgeRestorePoint -Description (Get-WinForgeText 'WinForge - antes dos drivers')
         }
@@ -162,7 +162,19 @@ function Install-WinForgeDriverUpdates {
             Write-Progress -Activity $title -Completed
         }
 
-        if ($null -eq $point -or [string]$point.Kind -notin @("Ok", "Skipped")) { Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Seguindo sem ponto de restauração novo.') }
+        if ($null -eq $point -or [string]$point.Kind -notin @("Ok", "Skipped")) {
+            Write-Host ""
+            Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Não foi possível criar o ponto de restauração antes dos drivers: se um driver deixar o PC instável, não há esse ponto para voltar.')
+
+            if (-not (Confirm-WinForgeAction (Get-WinForgeText 'Continuar sem o ponto de restauração?') -DefaultKey N -YesLabel (Get-WinForgeText 'Continuar sem o ponto') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+                Write-WinForgePlanLog -Message "CANCELADO-SEM-PONTO perfil=$(Get-WinForgeProfile) plano=drivers motivo=ponto-nao-criado"
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+                Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado sem o ponto de restauração') -Title $title)
+                return
+            }
+
+            Write-WinForgePlanLog -Message "SEM-PONTO-CONFIRMADO perfil=$(Get-WinForgeProfile) plano=drivers motivo=ponto-nao-criado"
+        }
 
         $keepAwake = Set-WinForgeKeepAwake -Enabled $true
 

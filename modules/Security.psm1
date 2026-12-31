@@ -2077,6 +2077,7 @@ function Invoke-WinForgeUpdatedScan {
         [switch]$SkipIntro
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("security", "signatures")
     $update = Invoke-WinForgeSignatureUpdate -AssumeReady -Current $Ready.Antivirus
     $scan = Invoke-WinForgeDefenderScan -Type $Type -Path $Path -AssumeReady -Current $Ready.Antivirus -SkipIntro:$SkipIntro
     $result = Join-WinForgeSecurityCheckResult -Update $update -Scan $scan
@@ -2114,12 +2115,20 @@ function Update-WinForgeDefenderSignatures {
         [switch]$PassThru
     )
 
+    $embeddedRequested = [bool]$Embedded
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("signatures", "security")
     Enter-WinForgeAction -Title (Get-WinForgeText 'Atualizar o antivírus') -Embedded:$Embedded
 
     $result = $null
 
     try {
-        $result = Invoke-WinForgeSignatureUpdate
+        if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Atualizar o antivírus agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Atualizar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+            $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário')
+        }
+        else {
+            $result = Invoke-WinForgeSignatureUpdate
+        }
     }
     catch {
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Ocorreu um erro ao atualizar as assinaturas: {0}' "$($_.Exception.Message)")
@@ -2141,6 +2150,7 @@ function Start-WinForgeFullScan {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("security")
     Enter-WinForgeAction -Title (Get-WinForgeText 'Verificação completa de vírus') -Embedded:$Embedded
 
     $result = $null
@@ -2316,6 +2326,7 @@ function Start-WinForgeFolderScan {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("security")
     Enter-WinForgeAction -Title (Get-WinForgeText 'Verificar uma pasta') -Embedded:$Embedded
 
     $result = $null
@@ -2426,6 +2437,8 @@ function Invoke-WinForgeSecurityCheck {
         [switch]$PassThru
     )
 
+    $embeddedRequested = [bool]$Embedded
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("security")
     Enter-WinForgeAction -Title (Get-WinForgeText 'Verificar vírus') -Embedded:$Embedded
 
     $result = $null
@@ -2436,6 +2449,10 @@ function Invoke-WinForgeSecurityCheck {
         if (-not $ready.Ready) {
             # Nada a verificar: o motivo já está na tela.
             $result = $ready.Result
+        }
+        elseif ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Atualizar o antivírus e verificar vírus agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Verificar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+            $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário')
         }
         else {
             # No Otimizar, a pergunta de reiniciar não aparece no meio (ele tem o próprio fim).
@@ -3332,6 +3349,8 @@ function Show-WinForgeSecurityAudit {
         [switch]$PassThru
     )
 
+    # Somente leitura: o -Embedded só muda o cabeçalho, e mesmo assim só dentro de plano aprovado.
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("security")
     $title = (Get-WinForgeText 'Auditoria de segurança')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded

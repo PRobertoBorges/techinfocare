@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Guilherme Henn
 
 # Reparo: DISM, SFC, CHKDSK, a otimização da unidade do sistema, a busca de dispositivos e a fila de impressão.
-# As que entram no Otimizar (DISM, SFC, CHKDSK, otimização e dispositivos) aceitam -Embedded (sem cabeçalho, pergunta nem
+# As que entram no Otimizar (DISM, SFC, CHKDSK, otimização e dispositivos) aceitam -Embedded dentro do plano aprovado
+# (sem cabeçalho, pergunta nem
 # pausa) e -PassThru (devolvem um WinForge.Result em vez de não devolver nada).
 
 $script:WinForgeChkdskRepairPending = $false
@@ -457,6 +458,8 @@ function Invoke-WinForgeTool {
         [switch]$PassThru
     )
 
+    # A ferramenta embutida só pula a pergunta dentro de plano aprovado para a etapa dela; fora, pergunta como sempre.
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("repair", "components", "optimize", "trim", "drivers", "dism", "sfc")
     Enter-WinForgeAction -Title $Title -Embedded:$Embedded
 
     $result = $null
@@ -607,6 +610,8 @@ function Invoke-WinForgeDism {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("repair", "dism")
+
     $parser = {
         param ($ExitCode, $Text)
         Get-WinForgeDismResult -ExitCode $ExitCode -OutputText $Text
@@ -654,6 +659,8 @@ function Invoke-WinForgeSfc {
         [switch]$Embedded,
         [switch]$PassThru
     )
+
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("repair", "sfc")
 
     # O CBS.log confirma o que o texto do SFC diz (e cobre o que o texto não deixar claro em outro idioma). Vale o que
     # foi registrado a partir da hora em que o SFC começou.
@@ -878,6 +885,7 @@ function Invoke-WinForgeDismAndSfc {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("repair")
     $title = (Get-WinForgeText 'Reparar o Windows')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -920,8 +928,15 @@ function Invoke-WinForgeDismAndSfc {
             # fechado no finally, no fim da função).
             $keepAwake = Set-WinForgeKeepAwake -Enabled $true
 
-            $dism = Invoke-WinForgeTimedRepairStep -Tool Dism
-            $sfc = Invoke-WinForgeTimedRepairStep -Tool Sfc
+            # A confirmação acima (ou o plano aprovado) autoriza DISM e SFC embutidos, sem pergunta de cada um.
+            $planToken = Start-WinForgeApprovedPlan -Name "Reparar o Windows" -ItemIds @("repair", "dism", "sfc")
+            try {
+                $dism = Invoke-WinForgeTimedRepairStep -Tool Dism
+                $sfc = Invoke-WinForgeTimedRepairStep -Tool Sfc
+            }
+            finally {
+                Stop-WinForgeApprovedPlan -Token $planToken
+            }
             $rows = @($dism, $sfc)
 
             Write-WinForgeSection -Title (Get-WinForgeText 'Resumo do reparo')
@@ -1187,6 +1202,8 @@ function Start-WinForgeChkdsk {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("chkdsk")
+    if (-not $Embedded) { $DeferRepairPrompt = $false }
     $script:WinForgeChkdskRepairPending = $false
     $title = (Get-WinForgeText 'Procurar erros no disco')
 
@@ -1397,6 +1414,8 @@ function Start-WinForgeDriveOptimization {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("optimize", "trim")
+
     $drive = Get-WinForgeSystemDrive
 
     # Ler o tipo do disco pode levar alguns segundos na primeira consulta: dentro da Manutenção, onde a explicação nem
@@ -1458,6 +1477,8 @@ function Invoke-WinForgeDeviceScan {
         [switch]$Embedded,
         [switch]$PassThru
     )
+
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("drivers")
 
     # Depois da busca, o que ainda está com problema: a busca terminar bem não quer dizer que o dispositivo que levou a
     # pessoa até aqui (a câmera, o som) voltou a funcionar.

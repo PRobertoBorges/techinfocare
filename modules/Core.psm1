@@ -769,6 +769,7 @@ function Initialize-WinForgeProfile {
 
     $script:WinForgeProfile = $chosen
     $script:WinForgeProfileFlowConfirmed = $false
+    $script:WinForgeApprovedPlans = @()
     $env:WINFORGE_PROFILE = $chosen
 
     # A escolha explícita fica guardada para a próxima abertura; a forçada pelo servidor, não.
@@ -878,6 +879,115 @@ function Assert-WinForgeMutationAllowed {
     param ([AllowEmptyString()][string]$Name = "")
     return (Assert-WinForgeProfileAllows -Access "Mutation" -Name $Name -Confirmed:$script:WinForgeProfileFlowConfirmed)
 }
+
+
+# ---------------------------------------------------------------------------
+# Plano aprovado (TechInfoCare 4, Fase 2, lote 3): o contexto que autoriza o -Embedded
+# ---------------------------------------------------------------------------
+# Uma etapa embutida (-Embedded) só roda sem a pergunta própria dentro de um plano aprovado: o plano do Otimizar
+# (item a item, na tela) ou uma seleção/confirmação equivalente de um fluxo pai (as correções escolhidas na
+# Verificação do PC, a limpeza confirmada, o reparo confirmado). Quem aprova abre o contexto com os Ids dos itens
+# aprovados (Start-WinForgeApprovedPlan) e fecha no fim (Stop-WinForgeApprovedPlan, pelo token). Sem contexto
+# válido para o item, -Embedded sozinho não pula pergunta nenhuma: a função se comporta como chamada normal
+# (Resolve-WinForgeEmbedded devolve falso) e a confirmação própria dela continua valendo. Item desmarcado no plano
+# não está no contexto: a etapa dele nem é chamada pelo Otimizar, e um -Embedded direto para ele pergunta.
+# No perfil Servidor o contexto nem abre: plano de mutação não existe neste perfil (a trava do lote 2 continua).
+
+$script:WinForgeApprovedPlans = @()
+
+
+function Write-WinForgePlanLog {
+    # O registro legível do plano (aprovado, desmarcado, executado, pulado, falho) em logs\plano.log, além do
+    # Histórico de mudanças: é a prova do que foi aprovado e do que rodou. Falha em silêncio: log não derruba a ação.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "plano.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Plano: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Start-WinForgeApprovedPlan {
+    <#
+    Abre o contexto de um plano aprovado com os itens marcados (-ItemIds) e devolve o token para fechar
+    (Stop-WinForgeApprovedPlan). Contextos aninham (um fluxo pai aprovado chamando outro). -Record grava a
+    aprovação no plano.log com o perfil (o plano do Otimizar); sem ele, é uma delegação interna de um fluxo já
+    aprovado/confirmado e não vira uma segunda aprovação no registro. No Servidor, recusa antes de abrir.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Name,
+        [AllowEmptyCollection()][string[]]$ItemIds = @(),
+        [switch]$Record
+    )
+
+    [void](Assert-WinForgeProfileAllows -Access "Mutation" -Name $Name -Confirmed:$true)
+
+    $token = [guid]::NewGuid().ToString("N")
+    $items = @($ItemIds | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    $script:WinForgeApprovedPlans = @($script:WinForgeApprovedPlans) + @([PSCustomObject]@{
+            Token = $token; Name = $Name; ItemIds = $items; Profile = (Get-WinForgeProfile); ApprovedAt = (Get-Date)
+        })
+
+    if ($Record) {
+        Write-WinForgePlanLog -Message "APROVADO perfil=$(Get-WinForgeProfile) plano=$Name itens=$($items -join ',')"
+    }
+
+    return $token
+}
+
+
+function Stop-WinForgeApprovedPlan {
+    # Fecha o contexto do token. Token desconhecido ou já fechado não faz nada (o finally de quem abriu pode repetir).
+    param ([AllowEmptyString()][string]$Token = "")
+
+    if ([string]::IsNullOrWhiteSpace($Token)) { return }
+    $script:WinForgeApprovedPlans = @($script:WinForgeApprovedPlans | Where-Object { $_.Token -ne $Token })
+}
+
+
+function Test-WinForgePlanApproved {
+    # Verdadeiro quando algum contexto aberto aprovou um dos itens pedidos (qualquer um deles: a Lixeira dentro da
+    # limpeza aprovada, o DISM dentro do reparo aprovado). Sem item, pergunta se há algum plano aberto.
+    param ([AllowEmptyCollection()][string[]]$ItemId = @())
+
+    $plans = @($script:WinForgeApprovedPlans)
+    if ($plans.Count -eq 0) { return $false }
+    if (@($ItemId).Count -eq 0) { return $true }
+
+    foreach ($plan in $plans) {
+        foreach ($id in @($ItemId)) {
+            if (@($plan.ItemIds) -contains $id) { return $true }
+        }
+    }
+
+    return $false
+}
+
+
+function Resolve-WinForgeEmbedded {
+    <#
+    O -Embedded que vale: pedido E dentro de um plano aprovado para um dos itens. Fora de plano devolve falso, e a
+    função segue como chamada normal, com a pergunta própria dela: -Embedded sozinho não pula confirmação. O pedido
+    recusado fica no plano.log, para a prova de que a trava agiu.
+    #>
+    param (
+        [switch]$Embedded,
+        [AllowEmptyCollection()][string[]]$ItemId = @()
+    )
+
+    if (-not $Embedded) { return $false }
+    if (Test-WinForgePlanApproved -ItemId $ItemId) { return $true }
+
+    Write-WinForgePlanLog -Message "EMBEDDED-SEM-PLANO perfil=$(Get-WinForgeProfile) itens=$(@($ItemId) -join ',')"
+    return $false
+}
+
 
 
 # ---------------------------------------------------------------------------

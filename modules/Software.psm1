@@ -2730,16 +2730,26 @@ function Update-WinForgeBrowsers {
     <#
     A etapa dos navegadores do Otimizar: Edge, Chrome e Firefox, os que estiverem instalados, cada um pelo caminho que
     atualiza de verdade sem abrir o navegador. Uma linha por navegador instalado; os que não estão no PC não aparecem.
-    Não pergunta nada.
+    Dentro do plano aprovado não pergunta; -Embedded fora de plano pede confirmação antes.
     #>
     param (
         [switch]$Embedded,
         [switch]$PassThru
     )
 
+    $embeddedRequested = [bool]$Embedded
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("browsers")
     $title = (Get-WinForgeText 'Atualizar os navegadores')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
+
+    if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Atualizar os navegadores agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Atualizar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+        $cancelled = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+        if ($PassThru) { $cancelled }
+        Exit-WinForgeAction -Embedded:$Embedded -Result $cancelled
+        return
+    }
 
     $browsers = @()
 
@@ -2801,9 +2811,19 @@ function Update-WinForgeStoreApps {
         [switch]$PassThru
     )
 
+    $embeddedRequested = [bool]$Embedded
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("store")
     $title = (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
+
+    if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Pedir à Microsoft Store as atualizações dos aplicativos agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Pedir atualizações') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+        $cancelled = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+        if ($PassThru) { $cancelled }
+        Exit-WinForgeAction -Embedded:$Embedded -Result $cancelled
+        return
+    }
 
     $final = $null
 

@@ -831,25 +831,42 @@ function Invoke-WinForgeCheckup {
             $chosen = @($fixable | Where-Object { $null -ne $picked -and @($picked) -contains $_.Id })
             $position = 0
 
+            # A lista marcada é o plano aprovado destas correções: a etapa embutida (assinaturas, Lixeira da limpeza)
+            # roda sem uma segunda pergunta, só para o que foi escolhido.
+            $planItems = @()
             foreach ($finding in $chosen) {
-                Write-Progress -Activity (Get-WinForgeText 'Corrigindo') -Status (Get-WinForgeText '{0} de {1}: {2}' "$($position + 1)" "$($chosen.Count)" "$($finding.FixLabel)") -PercentComplete ([int]($position * 100 / $chosen.Count))
-                $position++
-
-                try {
-                    $result = Invoke-WinForgeCheckupFix -Finding $finding
+                switch ([string]$finding.Fix) {
+                    "signatures" { $planItems += "signatures" }
+                    { $_ -in "junk", "browser" } { $planItems += @("cleanup", "recycle-bin") }
+                    "shortcuts" { $planItems += "shortcuts" }
                 }
-                catch {
-                    $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_)
-                    $result.Etapa = $finding.FixLabel
+            }
+            $planToken = Start-WinForgeApprovedPlan -Name "Verificação do PC" -ItemIds $planItems
+
+            try {
+                foreach ($finding in $chosen) {
+                    Write-Progress -Activity (Get-WinForgeText 'Corrigindo') -Status (Get-WinForgeText '{0} de {1}: {2}' "$($position + 1)" "$($chosen.Count)" "$($finding.FixLabel)") -PercentComplete ([int]($position * 100 / $chosen.Count))
+                    $position++
+
+                    try {
+                        $result = Invoke-WinForgeCheckupFix -Finding $finding
+                    }
+                    catch {
+                        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_)
+                        $result.Etapa = $finding.FixLabel
+                    }
+
+                    $bytes = Get-WinForgeResultData -Result $result -Name "FreedBytes"
+                    if ($null -ne $bytes) { $freed += [int64]$bytes }
+                    # Remaining: a correção rodou, mas o ponto continua pedindo atenção (a memória ainda alta, por exemplo).
+                    if ($result.Kind -ne "Failed" -and -not [bool](Get-WinForgeResultData -Result $result -Name "Remaining")) { $fixedIds += $finding.Id }
+
+                    $results += $result
+                    $pairs += [PSCustomObject]@{ Finding = $finding; Result = $result }
                 }
-
-                $bytes = Get-WinForgeResultData -Result $result -Name "FreedBytes"
-                if ($null -ne $bytes) { $freed += [int64]$bytes }
-                # Remaining: a correção rodou, mas o ponto continua pedindo atenção (a memória ainda alta, por exemplo).
-                if ($result.Kind -ne "Failed" -and -not [bool](Get-WinForgeResultData -Result $result -Name "Remaining")) { $fixedIds += $finding.Id }
-
-                $results += $result
-                $pairs += [PSCustomObject]@{ Finding = $finding; Result = $result }
+            }
+            finally {
+                Stop-WinForgeApprovedPlan -Token $planToken
             }
 
             if ($chosen.Count -gt 0) {

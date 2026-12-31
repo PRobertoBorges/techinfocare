@@ -1058,7 +1058,7 @@ function Wait-WinForgeInternet {
 
 
 function Invoke-WinForgeNetworkRepair {
-    # -Embedded (dentro de um fluxo): não pergunta nada e só repara quando a rede não funciona. -Force (o Otimizar), junto
+    # -Embedded dentro do plano aprovado: não pergunta de novo e só repara quando a rede não funciona. -Force (o Otimizar), junto
     # com -Embedded: com a rede funcionando, limpa o DNS, como manutenção; o resto do reparo (renovar o IP, redefinir o
     # Winsock e o TCP/IP) é para quando a internet falha, como a Microsoft indica: num PC que funciona ele não melhora
     # nada, pede reinício e pode desfazer uma VPN, um antivírus que filtra a rede ou configurações postas à mão. Sem
@@ -1071,6 +1071,9 @@ function Invoke-WinForgeNetworkRepair {
         [switch]$Force
     )
 
+    # -Embedded/-Force só valem dentro do plano aprovado; fora dele, o reparo pergunta como chamada normal.
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("network")
+    if (-not $Embedded) { $Force = $false }
     $title = (Get-WinForgeText 'Reparar a rede')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded

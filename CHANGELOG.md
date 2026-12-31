@@ -4,7 +4,7 @@ O que mudou em cada versão do WinForge. O detalhe de cada build está no [hist�
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 e 2. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1, 2 e 3. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
 
 ### Desligado o autor original
 
@@ -29,6 +29,13 @@ Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn),
 - **Perfil Técnico:** mutação só com confirmação explícita na tela/console (padrão Não), registrada; o modo embutido (`-Embedded`) não pula a confirmação.
 - **Escolha do perfil:** `-Profile Casa|Tecnico|Servidor` na janela e no console, guardada nas preferências; sem escolha, Casa, como sempre. Num Windows Server a sessão é Servidor mesmo com outra escolha guardada.
 - **Servidor sem persistência nem elevação automática:** monitor na bandeja e tarefa mensal desligados/recusados, sem pedido de Administrador ao abrir; leitura que faltar é reportada como parcial. Senha de Wi-Fi e chave do BitLocker não saem neste perfil; o Histórico de mudanças é só para leitura.
+
+### Plano aprovável do Otimizar (lote 3)
+
+- **Plano item a item antes de executar:** os três níveis do Otimizar mostram o plano na tela (janela e console), com o que cada etapa vai fazer, o risco e se dá para desfazer. Tudo vem marcado; desmarcar tira a etapa da execução. Sem aprovação, nada roda. A **Rápida** também tem plano (resumido) e **ponto de restauração**, como os outros níveis.
+- **Sem ponto, nunca em silêncio:** se o ponto de restauração for desmarcado no plano ou a criação falhar, o Otimizar avisa e pergunta antes de seguir, com Cancelar como padrão. O mesmo vale na instalação de **drivers**, que antes seguia sem ponto.
+- **Modo embutido só dentro de plano aprovado:** as etapas internas (`-Embedded` — reparo, limpeza, Windows Update, rede, segurança, navegadores, Store, ajustes e afins) só rodam sem a pergunta própria dentro do plano aprovado (ou da seleção/confirmação equivalente de um fluxo pai). Fora de plano, a confirmação própria continua valendo; `-Embedded` sozinho não pula pergunta.
+- **Resultado registrado:** o plano aprovado (marcados e desmarcados) e o resultado (executados, pulados e falhos) ficam em `logs\plano.log` e no Histórico de mudanças, com o caminho do desfazer quando a etapa permite. No perfil **Técnico**, a aprovação do plano é a confirmação registrada; no **Servidor**, o plano nem abre.
 
 ## 6.0.1 — 26/12/2026
 

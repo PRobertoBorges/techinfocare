@@ -366,7 +366,10 @@ try {
             $shortcut = $null
         }
         else {
-            $shortcut = New-WinForgeAppShortcut -Location Desktop -Embedded -PassThru
+            # O comando explícito de criar o atalho é a aprovação: o contexto autoriza o -Embedded sem nova pergunta.
+            $planToken = Start-WinForgeApprovedPlan -Name "Atalho" -ItemIds @("shortcut")
+            try { $shortcut = New-WinForgeAppShortcut -Location Desktop -Embedded -PassThru }
+            finally { Stop-WinForgeApprovedPlan -Token $planToken }
         }
 
         if ($null -ne $shortcut -and $shortcut.Kind -eq "Failed") {

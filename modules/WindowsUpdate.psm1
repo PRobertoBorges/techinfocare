@@ -1772,8 +1772,8 @@ function Get-WinForgeAllUpdatesCriteria {
 
 function Install-WinForgePendingUpdates {
     <#
-    A etapa do Windows Update do Otimizar: procura e instala, sem perguntar, as atualizações que o Windows Update instalaria
-    sozinho (as de segurança, as do mês e os drivers que ele traz por conta própria). Ficam de fora uma versão nova do
+    A etapa do Windows Update do Otimizar: dentro do plano aprovado, procura e instala sem perguntar de novo as
+    atualizações que o Windows Update instalaria sozinho (as de segurança, as do mês e os drivers que ele traz por conta própria). Ficam de fora uma versão nova do
     Windows (troca o Windows inteiro e leva horas) e as opcionais: os drivers opcionais (a Microsoft só os indica para
     resolver um problema específico; num PC que funciona, um deles pode trazer um driver pior que o do fabricante), um
     firmware opcional (como a BIOS: só com o Windows pedindo) e as prévias (as atualizações antes da hora, que o Otimizar
@@ -1789,6 +1789,7 @@ function Install-WinForgePendingUpdates {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("windows-update")
     $title = (Get-WinForgeText 'Atualizar o Windows')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -1892,10 +1893,17 @@ function Install-WinForgePendingUpdates {
                 if ($download.Metered) { Write-WinForgeMeteredWarning -Bytes $download.Bytes }
                 Write-Host ""
 
+                # Fora do plano aprovado, instalar não é silencioso: a quantidade achada é mostrada e a pessoa confirma.
+                if (-not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Instalar {0} agora?' "$countText") -DefaultKey N -YesLabel (Get-WinForgeText 'Instalar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+                }
+                else {
                 $run = Invoke-WinForgeUpdateInstall -Ids @($chosen | ForEach-Object { $_.Id }) -Chosen $chosen -Criteria (Get-WinForgeAllUpdatesCriteria)
 
                 Write-Host ""
                 $final = Get-WinForgeUpdateRunResult -Run $run -Chosen $chosen -Title $title -SectionTitle (Get-WinForgeText 'Atualizações instaladas')
+                }
             }
         }
     }

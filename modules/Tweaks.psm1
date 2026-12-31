@@ -3342,10 +3342,12 @@ function Invoke-WinForgeRestorePoint {
         [string]$Description = (Get-WinForgeText 'WinForge - ponto criado manualmente'),
 
         # Dentro de um fluxo com a pessoa presente (o começo do Otimizar): sem a Proteção do Sistema, oferece ligá-la,
-        # com Não como padrão, como antes de aplicar ajustes. Sem ele, dentro de um fluxo, não pergunta nada.
+        # com Não como padrão, como antes de aplicar ajustes. Dentro do plano aprovado, não pergunta de novo.
         [switch]$OfferProtection
     )
 
+    # -Embedded só dentro do plano aprovado; fora dele, o ponto é pedido sozinho, com as perguntas dele.
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("restore-point")
     $title = (Get-WinForgeText 'Criar ponto de restauração')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -3778,6 +3780,7 @@ function Invoke-WinForgeTweakReview {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("tweaks")
     $title = (Get-WinForgeText 'Revisar os ajustes do Windows')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -4512,7 +4515,8 @@ function Import-WinForgeTweaks {
 
 function Invoke-WinForgeTweakToggle {
     # Ativa ou desativa o recurso que a chave mostra, lido do Windows agora: aplica o ajuste se ele não está aplicado e
-    # desfaz se está. -AlreadyConfirmed: na janela, ligar ou desligar a chave já é a confirmação. Pedem confirmação mesmo
+    # desfaz se está. -AlreadyConfirmed: na janela, ligar ou desligar a chave já é a confirmação (só vale vindo da
+    # janela ou de plano aprovado; fora disso, a pergunta aparece). Pedem confirmação mesmo
     # assim o que gasta bateria num notebook e o que tem o estado não identificado (a chave não diz o que vai acontecer).
     # -Want: o estado que a pessoa pediu na chave ("On" ou "Off"). Se o Windows já está assim (a página estava velha: a
     # pessoa mudou nas Configurações depois de abrir), nada muda; sem isso, o clique faria o contrário do pedido.
@@ -4603,7 +4607,8 @@ function Invoke-WinForgeTweakToggle {
 
     $needsExtraConfirmation = ((-not $reverting) -and $session.IsLaptop -and $Tweak.LaptopRisk)
     $foreignPolicy = Test-WinForgeTweakForeignPolicy -Tweak $Tweak
-    $skipQuestion = ($AlreadyConfirmed -and -not $needsExtraConfirmation -and -not $unknown -and -not $foreignPolicy)
+    $alreadyConfirmed = ($AlreadyConfirmed -and ((Test-WinForgeGuiMode) -or (Test-WinForgePlanApproved -ItemId @("tweaks"))))
+    $skipQuestion = ($alreadyConfirmed -and -not $needsExtraConfirmation -and -not $unknown -and -not $foreignPolicy)
 
     # Pedem uma confirmação própria, com Não como padrão: no notebook, o ajuste que gasta bateria; e a política que alguém
     # gravou neste PC.

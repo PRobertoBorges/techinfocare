@@ -2,18 +2,20 @@
 # Copyright (C) 2026 Guilherme Henn
 
 # Otimizar: a manutenção do PC em três níveis (Get-WinForgeMaintenanceLevels), escolhidos no começo: a Rápida (alguns
-# minutos, sem perguntas), a Recomendada (a rotina do mês: proteção, atualizações e limpeza) e a Completa (tudo, com o
-# reparo do Windows e do disco e as revisões com você). Um fluxo guiado em que as perguntas vêm antes da parte demorada.
+# minutos), a Recomendada (a rotina do mês: proteção, atualizações e limpeza) e a Completa (tudo, com o reparo do
+# Windows e do disco e as revisões com você). Um fluxo guiado em que as perguntas vêm antes da parte demorada.
 #
 #   0. Nível               Rápida, Recomendada (o padrão) ou Completa (Read-WinForgeMaintenanceLevel)
-#   1. Preparação          os avisos que importam e a sugestão forte de fechar os programas (com a lista dos abertos);
+#   1. Plano               as etapas do nível, item a item (o que faz, o risco e se dá para desfazer), aprovadas na
+#                          tela antes de qualquer mudança, podendo desmarcar itens (Read-WinForgeMaintenancePlanApproval);
+#                          sem aprovação, nada roda. A Rápida também tem plano (resumido) e ponto de restauração
+#   2. Preparação          os avisos que importam e a sugestão forte de fechar os programas (com a lista dos abertos);
 #                          a Rápida só avisa da outra conta: nada do que ela faz pede o resto
-#   2. Plano               as etapas do nível, na ordem da lista abaixo, sem perguntar o que fazer
 #   3. Com você, no começo ponto de restauração, programas, o que abre com o Windows e as pastas pessoais (telas do WinForge);
 #                          depois dos programas, a lista do winget começa em segundo plano, para a pergunta dela não esperar
 #   4. Perguntas           o que a parte automática precisa saber (numa conexão limitada, se baixa os programas; o que
 #                          atualizar no winget, que restos apagar, a Lixeira)
-#   5. Automática          sem perguntas: antivírus, reparo do Windows, atualizações, navegadores, limpeza, rede e disco;
+#   5. Automática          dentro do plano aprovado, sem repetir pergunta: antivírus, reparo, atualizações, limpeza, rede e disco;
 #                          no fim dela, o resultado já fica gravado (se a janela fechar na revisão dos ajustes, não se perde)
 #   6. Com você, no fim    a revisão dos ajustes do Windows, já marcados conforme o Windows está agora
 #   7. Encerramento        resumo, CHKDSK offline e a sugestão de reiniciar: sempre, na Completa; na Recomendada (e com
@@ -21,7 +23,8 @@
 #
 # Na tela, o mínimo de texto: uma linha por aviso, perguntas curtas; o porquê de cada coisa fica nestes comentários. Na
 # janela, o alto da tela diz a etapa ("Etapa 3 de 20") e, nas perguntas e no encerramento, a parte (Write-WinForgePhase).
-# As fases 3 e 6 só existem na Completa, e as perguntas (4), na Recomendada e na Completa.
+# As fases 3 e 6 só existem na Completa, e as perguntas (4), na Recomendada e na Completa. As etapas embutidas
+# (-Embedded) só rodam sem pergunta própria dentro do plano aprovado (o contexto do Core, lote 3).
 
 # A lista das janelas abertas (Get-WinForgeTopLevelWindows): as que a barra de tarefas mostra, como ela decide (visível,
 # sem dono, que não é janela de ferramenta) e sem as encobertas pelo Windows (aplicativos suspensos, outras áreas de
@@ -125,8 +128,8 @@ $script:WinForgeWindowNativeFailed = $false
 function New-WinForgePlanItem {
     # Uma etapa do Otimizar. Phase: Before (antes da parte automática), Auto ou After (depois dela). -WithYou: a etapa
     # mostra uma tela do WinForge e espera a pessoa escolher; sem ele, roda sozinha. Title é o nome na tela, no resumo e no
-    # histórico. Levels: os níveis em que ela entra (Quick, Recommended, Full). O plano não aparece como lista: o que cada
-    # etapa faz fica no comentário dela, em Get-WinForgeMaintenancePlanItems.
+    # histórico. Levels: os níveis em que ela entra (Quick, Recommended, Full). Description, Risk e Undo são o que o plano
+    # aprovável mostra antes de executar: o que a etapa vai fazer, o risco dela e se dá para desfazer (e como).
     param (
         [string]$Id,
         [ValidateSet("Before", "Auto", "After")]
@@ -134,15 +137,21 @@ function New-WinForgePlanItem {
         [string]$Title,
         [switch]$WithYou,
         [ValidateSet("Quick", "Recommended", "Full")]
-        [string[]]$Levels = @("Full")
+        [string[]]$Levels = @("Full"),
+        [string]$Description = "",
+        [string]$Risk = "",
+        [string]$Undo = ""
     )
 
     return [PSCustomObject]@{
-        Id      = $Id
-        Phase   = $Phase
-        WithYou = [bool]$WithYou
-        Title   = $Title
-        Levels  = @($Levels)
+        Id          = $Id
+        Phase       = $Phase
+        WithYou     = [bool]$WithYou
+        Title       = $Title
+        Levels      = @($Levels)
+        Description = $Description
+        Risk        = $Risk
+        Undo        = $Undo
     }
 }
 
@@ -156,7 +165,7 @@ function Get-WinForgeMaintenanceLevels {
     atualizações. Ela vai só para o histórico, como uma limpeza.
     #>
     return @(
-        [PSCustomObject]@{ Id = "Quick"; Key = "1"; ProfileId = "optimize-quick"; Monthly = $false; Label = (Get-WinForgeText 'Rápida'); Description = (Get-WinForgeText 'Antivírus em dia, temporários e atalhos quebrados. Alguns minutos, sem perguntas.') },
+        [PSCustomObject]@{ Id = "Quick"; Key = "1"; ProfileId = "optimize-quick"; Monthly = $false; Label = (Get-WinForgeText 'Rápida'); Description = (Get-WinForgeText 'Antivírus em dia, temporários e atalhos quebrados. Alguns minutos, com um plano curto para aprovar.') },
         [PSCustomObject]@{ Id = "Recommended"; Key = "2"; ProfileId = "optimize-recommended"; Monthly = $true; Label = (Get-WinForgeText 'Recomendada'); Description = (Get-WinForgeText 'Para todo mês: atualizações, vírus e limpeza. O tempo depende das atualizações.') },
         [PSCustomObject]@{ Id = "Full"; Key = "3"; ProfileId = "optimize"; Monthly = $true; Label = (Get-WinForgeText 'Completa'); Description = (Get-WinForgeText 'Também repara o Windows e o disco e revisa com você programas, inicialização e ajustes. Pode passar de uma hora.') }
     )
@@ -195,8 +204,9 @@ function Get-WinForgeMaintenancePlanItems {
     # As etapas de um nível (-Level; All: todas, de todos os níveis, para quem procura uma etapa pelo Id). Sem -Level, as
     # da Completa, que eram o Otimizar inteiro antes dos níveis.
     #
-    # Os níveis: a Rápida faz o que leva segundos e não muda nada que precise de volta (as assinaturas do antivírus, os
-    # temporários, os atalhos quebrados, que vão para a Lixeira, e o TRIM de um SSD); a Recomendada, a rotina do mês
+    # Os níveis: a Rápida faz o que leva segundos (o ponto de restauração, as assinaturas do antivírus, os temporários,
+    # os atalhos quebrados, que vão para a Lixeira, e o TRIM de um SSD), com um plano resumido para aprovar; a
+    # Recomendada, a rotina do mês
     # (o ponto de restauração, a verificação de vírus, as atualizações, a limpeza e o TRIM); a Completa, tudo. O reparo
     # (DISM, SFC, WinSxS, CHKDSK, a rede), os drivers, a desfragmentação e as telas com você ficam só na Completa: a
     # Microsoft indica o reparo quando há sinal de problema, e ele e as revisões levam a maior parte da hora.
@@ -218,58 +228,158 @@ function Get-WinForgeMaintenancePlanItems {
     param ([ValidateSet("Quick", "Recommended", "Full", "All")][string]$Level = "Full")
 
     $items = @(
-        # Antes de qualquer mudança, para poder voltar atrás. A Rápida não tem o que voltar (os temporários e os atalhos
-        # quebrados não estão num ponto de restauração).
-        (New-WinForgePlanItem -Id "restore-point" -Phase Before -Title (Get-WinForgeText 'Criar ponto de restauração') -Levels Recommended, Full),
+        # Antes de qualquer mudança, para poder voltar atrás, nos três níveis: sem o ponto (desmarcado no plano ou
+        # falhando a criação), o Otimizar avisa e pergunta antes de seguir, nunca em silêncio.
+        (New-WinForgePlanItem -Id "restore-point" -Phase Before -Title (Get-WinForgeText 'Criar ponto de restauração') -Levels Quick, Recommended, Full -Description (Get-WinForgeText 'Guarda o estado do Windows de agora, antes de qualquer mudança') -Risk (Get-WinForgeText 'baixo; usa espaço em disco') -Undo (Get-WinForgeText 'é a volta: Restauração do Sistema')),
         # A lista do winget; a pessoa marca o que não usa.
-        (New-WinForgePlanItem -Id "uninstall" -Phase Before -WithYou -Title (Get-WinForgeText 'Desinstalar programas')),
+        (New-WinForgePlanItem -Id "uninstall" -Phase Before -WithYou -Title (Get-WinForgeText 'Desinstalar programas') -Description (Get-WinForgeText 'Mostra os programas instalados; você marca o que desinstalar') -Risk (Get-WinForgeText 'médio; desinstalar pode levar dados do programa') -Undo (Get-WinForgeText 'reinstalar o programa')),
         # Os que vêm com o PC; a pessoa marca o que remover.
-        (New-WinForgePlanItem -Id "windows-apps" -Phase Before -WithYou -Title (Get-WinForgeText 'Remover aplicativos do Windows')),
+        (New-WinForgePlanItem -Id "windows-apps" -Phase Before -WithYou -Title (Get-WinForgeText 'Remover aplicativos do Windows') -Description (Get-WinForgeText 'Mostra os aplicativos que vêm com o Windows; você marca o que remover') -Risk (Get-WinForgeText 'médio; aplicativo aposentado removido não volta') -Undo (Get-WinForgeText 'pela Microsoft Store, quando existir')),
         # Uma lista só: marcado abre com o Windows.
-        (New-WinForgePlanItem -Id "startup" -Phase Before -WithYou -Title (Get-WinForgeText 'Revisar o que abre com o Windows')),
+        (New-WinForgePlanItem -Id "startup" -Phase Before -WithYou -Title (Get-WinForgeText 'Revisar o que abre com o Windows') -Description (Get-WinForgeText 'Mostra o que abre com o Windows; marcado continua abrindo') -Risk (Get-WinForgeText 'baixo; desligar algo pode atrasar um programa') -Undo (Get-WinForgeText 'pelo Histórico de mudanças')),
         # Uma pasta por vez: limpar, abrir no Explorador ou procurar duplicados.
-        (New-WinForgePlanItem -Id "folders" -Phase Before -WithYou -Title (Get-WinForgeText 'Organizar Downloads, Documentos e Imagens')),
+        (New-WinForgePlanItem -Id "folders" -Phase Before -WithYou -Title (Get-WinForgeText 'Organizar Downloads, Documentos e Imagens') -Description (Get-WinForgeText 'Uma pasta por vez: limpar, abrir no Explorador ou procurar duplicados') -Risk (Get-WinForgeText 'baixo; nada sai sem você escolher') -Undo (Get-WinForgeText 'o que sair vai para a Lixeira')),
 
         # Só as assinaturas do antivírus (segundos), na Rápida: a verificação, que leva minutos, fica para as outras.
-        (New-WinForgePlanItem -Id "signatures" -Phase Auto -Title (Get-WinForgeText 'Atualizar o antivírus') -Levels Quick),
+        (New-WinForgePlanItem -Id "signatures" -Phase Auto -Title (Get-WinForgeText 'Atualizar o antivírus') -Levels Quick -Description (Get-WinForgeText 'Baixa a lista mais nova de vírus do Windows Defender') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'não precisa desfazer')),
         # Atualiza o antivírus e faz a verificação rápida do Windows Defender.
-        (New-WinForgePlanItem -Id "security" -Phase Auto -Title (Get-WinForgeText 'Verificar vírus') -Levels Recommended, Full),
+        (New-WinForgePlanItem -Id "security" -Phase Auto -Title (Get-WinForgeText 'Verificar vírus') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza o antivírus e faz a verificação rápida do Defender') -Risk (Get-WinForgeText 'baixo; uma ameaça achada pode ser posta em quarentena') -Undo (Get-WinForgeText 'pela quarentena do Defender')),
         # Só sem reinício pendente; com ele, fica para a próxima vez.
-        (New-WinForgePlanItem -Id "components" -Phase Auto -Title (Get-WinForgeText 'Limpar componentes do Windows')),
+        (New-WinForgePlanItem -Id "components" -Phase Auto -Title (Get-WinForgeText 'Limpar componentes do Windows') -Description (Get-WinForgeText 'Remove versões antigas de componentes do Windows (DISM)') -Risk (Get-WinForgeText 'médio; atualizações recentes continuam desinstaláveis') -Undo (Get-WinForgeText 'não dá para desfazer')),
         # O reparo completo, mesmo sem sinal de dano, antes das atualizações; não mexe nos arquivos da pessoa.
-        (New-WinForgePlanItem -Id "repair" -Phase Auto -Title (Get-WinForgeText 'Reparar o Windows')),
+        (New-WinForgePlanItem -Id "repair" -Phase Auto -Title (Get-WinForgeText 'Reparar o Windows') -Description (Get-WinForgeText 'Repara os componentes (DISM) e os arquivos do Windows (SFC)') -Risk (Get-WinForgeText 'médio; leva de 20 a 60 minutos e pode pedir reinício') -Undo (Get-WinForgeText 'pelo ponto de restauração')),
         # As atualizações do Windows; drivers opcionais, prévias e uma versão nova ficam de fora.
-        (New-WinForgePlanItem -Id "windows-update" -Phase Auto -Title (Get-WinForgeText 'Atualizar o Windows') -Levels Recommended, Full),
+        (New-WinForgePlanItem -Id "windows-update" -Phase Auto -Title (Get-WinForgeText 'Atualizar o Windows') -Levels Recommended, Full -Description (Get-WinForgeText 'Instala as atualizações pendentes do Windows, sem as opcionais') -Risk (Get-WinForgeText 'médio; pode pedir reinício') -Undo (Get-WinForgeText 'desinstalar a atualização ou pelo ponto de restauração')),
         # Procura hardware novo; o Windows instala o driver que já tiver para ele.
-        (New-WinForgePlanItem -Id "drivers" -Phase Auto -Title (Get-WinForgeText 'Detectar dispositivos e drivers')),
+        (New-WinForgePlanItem -Id "drivers" -Phase Auto -Title (Get-WinForgeText 'Detectar dispositivos e drivers') -Description (Get-WinForgeText 'Procura hardware novo; o Windows instala o driver que já tiver') -Risk (Get-WinForgeText 'médio; um driver novo pode dar problema') -Undo (Get-WinForgeText 'reverter o driver no Gerenciador de Dispositivos')),
         # A pessoa escolhe o que atualizar antes da parte automática.
-        (New-WinForgePlanItem -Id "winget" -Phase Auto -Title (Get-WinForgeText 'Atualizar programas') -Levels Recommended, Full),
+        (New-WinForgePlanItem -Id "winget" -Phase Auto -Title (Get-WinForgeText 'Atualizar programas') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza os programas que você escolher antes da parte automática') -Risk (Get-WinForgeText 'médio; versão nova pode mudar o programa') -Undo (Get-WinForgeText 'reinstalar a versão anterior, quando existir')),
         # Edge, Chrome e Firefox, os que estiverem instalados.
-        (New-WinForgePlanItem -Id "browsers" -Phase Auto -Title (Get-WinForgeText 'Atualizar os navegadores') -Levels Recommended, Full),
+        (New-WinForgePlanItem -Id "browsers" -Phase Auto -Title (Get-WinForgeText 'Atualizar os navegadores') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza Edge, Chrome e Firefox, os que estiverem instalados') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'não dá para desfazer pelo WinForge')),
         # O mesmo pedido do botão Obter atualizações; a Store instala em segundo plano.
-        (New-WinForgePlanItem -Id "store" -Phase Auto -Title (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store') -Levels Recommended, Full),
-        # Temporários do usuário e do Windows; a Lixeira, só se a pessoa confirmar (na Rápida, que não pergunta, ela fica).
-        (New-WinForgePlanItem -Id "cleanup" -Phase Auto -Title (Get-WinForgeText 'Limpeza rápida') -Levels Quick, Recommended, Full),
+        (New-WinForgePlanItem -Id "store" -Phase Auto -Title (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store') -Levels Recommended, Full -Description (Get-WinForgeText 'Pede à Microsoft Store as atualizações dos aplicativos') -Risk (Get-WinForgeText 'baixo; a Store instala em segundo plano') -Undo (Get-WinForgeText 'não dá para desfazer pelo WinForge')),
+        # Temporários do usuário e do Windows; a Lixeira, só se a pessoa confirmar na pergunta dela (na Rápida, ela fica).
+        (New-WinForgePlanItem -Id "cleanup" -Phase Auto -Title (Get-WinForgeText 'Limpeza rápida') -Levels Quick, Recommended, Full -Description (Get-WinForgeText 'Apaga os temporários do usuário e do Windows; a Lixeira, só se você confirmar depois') -Risk (Get-WinForgeText 'médio; temporário apagado não volta') -Undo (Get-WinForgeText 'não dá para desfazer')),
         # Vão para a Lixeira; os de pastas do OneDrive ficam.
-        (New-WinForgePlanItem -Id "shortcuts" -Phase Auto -Title (Get-WinForgeText 'Remover atalhos quebrados') -Levels Quick, Recommended, Full),
+        (New-WinForgePlanItem -Id "shortcuts" -Phase Auto -Title (Get-WinForgeText 'Remover atalhos quebrados') -Levels Quick, Recommended, Full -Description (Get-WinForgeText 'Atalhos que apontam para o que não existe vão para a Lixeira') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'restaurar da Lixeira')),
         # Pastas de programas desinstalados pelo WinForge; a pessoa escolhe antes da parte automática.
-        (New-WinForgePlanItem -Id "leftovers" -Phase Auto -Title (Get-WinForgeText 'Restos de programas desinstalados')),
+        (New-WinForgePlanItem -Id "leftovers" -Phase Auto -Title (Get-WinForgeText 'Restos de programas desinstalados') -Description (Get-WinForgeText 'Pastas de programas já desinstalados, as que você escolher, vão para a Lixeira') -Risk (Get-WinForgeText 'médio; uma pasta pode ter dados seus') -Undo (Get-WinForgeText 'restaurar da Lixeira')),
         # Limpa o DNS; refaz as configurações de rede só se a internet estiver falhando.
-        (New-WinForgePlanItem -Id "network" -Phase Auto -Title (Get-WinForgeText 'Reparar a rede')),
+        (New-WinForgePlanItem -Id "network" -Phase Auto -Title (Get-WinForgeText 'Reparar a rede') -Description (Get-WinForgeText 'Limpa o DNS; refaz a rede (Winsock e TCP/IP) só se a internet estiver falhando') -Risk (Get-WinForgeText 'alto se refizer a rede: pode afetar VPN e pedir reinício') -Undo (Get-WinForgeText 'pelo ponto de restauração')),
         # Confere o disco com o Windows aberto; se precisar de reparo ao reiniciar, o Otimizar pergunta no fim.
-        (New-WinForgePlanItem -Id "chkdsk" -Phase Auto -Title (Get-WinForgeText 'Procurar erros no disco')),
+        (New-WinForgePlanItem -Id "chkdsk" -Phase Auto -Title (Get-WinForgeText 'Procurar erros no disco') -Description (Get-WinForgeText 'Procura erros no disco com o Windows aberto; reparo ao reiniciar só com a sua confirmação no fim') -Risk (Get-WinForgeText 'médio; a verificação pode levar minutos') -Undo (Get-WinForgeText 'não dá para desfazer a verificação')),
         # Só num SSD (o TRIM, segundos), na Rápida e na Recomendada: num HD, desfragmentar pode levar horas.
-        (New-WinForgePlanItem -Id "trim" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema') -Levels Quick, Recommended),
+        (New-WinForgePlanItem -Id "trim" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema') -Levels Quick, Recommended -Description (Get-WinForgeText 'Num SSD, a manutenção que mantém o SSD rápido (TRIM)') -Risk (Get-WinForgeText 'baixo; num HD, fica para a Completa') -Undo (Get-WinForgeText 'não precisa desfazer')),
         # Deixa o disco em ordem (TRIM no SSD, desfragmentação no HD).
-        (New-WinForgePlanItem -Id "optimize" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema')),
+        (New-WinForgePlanItem -Id "optimize" -Phase Auto -Title (Get-WinForgeText 'Otimizar o disco do sistema') -Description (Get-WinForgeText 'TRIM no SSD ou desfragmentação no HD, como o Windows decidir') -Risk (Get-WinForgeText 'médio; num HD pode levar horas') -Undo (Get-WinForgeText 'não dá para desfazer')),
 
         # Cada ajuste vem marcado se já está em uso; a pessoa marca o que aplicar.
-        (New-WinForgePlanItem -Id "tweaks" -Phase After -WithYou -Title (Get-WinForgeText 'Revisar os ajustes do Windows'))
+        (New-WinForgePlanItem -Id "tweaks" -Phase After -WithYou -Title (Get-WinForgeText 'Revisar os ajustes do Windows') -Description (Get-WinForgeText 'Cada ajuste vem marcado se já está em uso; você marca o que aplicar ou desfazer') -Risk (Get-WinForgeText 'médio; alguns ajustes pedem reinício') -Undo (Get-WinForgeText 'pelo Histórico de mudanças'))
     )
 
     if ($Level -eq "All") { return $items }
 
     return @($items | Where-Object { $_.Levels -contains $Level })
+}
+
+
+function Format-WinForgeMaintenancePlanItemText {
+    # A linha de um item do plano na lista de aprovação: o que vai fazer, o risco e se dá para desfazer.
+    param ([Parameter(Mandatory)]$Item)
+
+    return (Get-WinForgeText '{0} · Risco: {1} · Desfazer: {2}' "$($Item.Description)" "$($Item.Risk)" "$($Item.Undo)")
+}
+
+
+function Read-WinForgeMaintenancePlanApproval {
+    <#
+    O plano aprovável do Otimizar (lote 3): as etapas do nível, item a item, com o que cada uma vai fazer, o risco e se
+    dá para desfazer, na lista de marcação de sempre (janela e console). Tudo vem marcado; desmarcar tira a etapa da
+    execução. Devolve os Ids aprovados, ou $null quando a pessoa cancela ou desmarca tudo: sem aprovação, nada roda.
+    Gerar e mostrar o plano não executa nada. No perfil Servidor o plano nem abre (a trava recusa antes); no Tecnico, a
+    aprovação fica registrada (plano.log e Histórico de mudanças); na Casa, aprova na tela, do mesmo jeito.
+    #>
+    param (
+        [Parameter(Mandatory)][ValidateSet("Quick", "Recommended", "Full")][string]$Level,
+        [Parameter(Mandatory)][string]$LevelLabel
+    )
+
+    # Servidor: recusa antes de abrir o plano (lança a mensagem do perfil). Tecnico/Casa: a aprovação é esta tela.
+    [void](Assert-WinForgeProfileAllows -Access "Mutation" -Name "Invoke-WinForgeRecommendedMaintenance" -Confirmed:$true)
+
+    $items = @(Get-WinForgeMaintenancePlanItems -Level $Level)
+
+    Write-WinForgeSection -Title (Get-WinForgeText 'Plano da otimização {0}' "$LevelLabel")
+    Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Confira o plano antes de executar: desmarque o que você não quer fazer. Nada roda sem a sua aprovação.')
+    Write-Host ""
+
+    $options = @(
+        foreach ($item in $items) {
+            @{ Key = [string]$item.Id; Label = [string]$item.Title; Description = (Format-WinForgeMaintenancePlanItemText -Item $item); Selected = $true }
+        }
+    )
+
+    try {
+        $picked = Read-WinForgeMultiSelect -Message (Get-WinForgeText 'Plano da otimização {0}: marcado entra na execução' "$LevelLabel") -Options $options -AllowNone `
+            -ConfirmLabel (Get-WinForgeText 'Aprovar o plano') -CancelLabel (Get-WinForgeText 'Cancelar')
+    }
+    catch {
+        # Entrada encerrada ou sem resposta válida: conta como não aprovar, sem derrubar o Otimizar.
+        Write-Verbose "Plano do Otimizar sem resposta: $($_.Exception.Message)"
+        $picked = $null
+    }
+
+    if ($null -eq $picked -or @($picked).Count -eq 0) {
+        Write-WinForgePlanLog -Message "NAO-APROVADO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level"
+        return $null
+    }
+
+    $approved = @($items | Where-Object { @($picked) -contains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+    $unchecked = @($items | Where-Object { $approved -notcontains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+
+    Write-WinForgePlanLog -Message "APROVADO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level itens=$($approved -join ',') desmarcados=$(if ($unchecked.Count -gt 0) { $unchecked -join ',' } else { '-' })"
+    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Plano do Otimizar') -Text (Get-WinForgeText 'otimização {0} aprovada no perfil {1}: {2}; desmarcado: {3}' "$LevelLabel" "$(Get-WinForgeProfile)" "$(Join-WinForgeList -Items @($items | Where-Object { $approved -contains [string]$_.Id } | ForEach-Object { [string]$_.Title }))" "$(if ($unchecked.Count -gt 0) { Join-WinForgeList -Items @($items | Where-Object { $unchecked -contains [string]$_.Id } | ForEach-Object { [string]$_.Title }) } else { (Get-WinForgeText 'nada') })"))
+
+    # A aprovação do plano é a confirmação do fluxo: no Tecnico, as etapas internas não perguntam de novo.
+    Set-WinForgeProfileFlowConfirmed -Confirmed $true
+
+    return $approved
+}
+
+
+function Write-WinForgeMaintenancePlanOutcome {
+    <#
+    O resultado registrado do plano aprovado: executados, pulados (desmarcados e ignorados) e falhos, no plano.log e no
+    Histórico de mudanças. O desfazer de cada etapa continua onde ela anotou (Histórico de mudanças, Lixeira, ponto de
+    restauração); aqui fica o mapa do que rodou, para achar o desfazer depois.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Level,
+        [AllowEmptyCollection()][string[]]$ApprovedIds = @(),
+        [AllowEmptyCollection()][string[]]$UncheckedIds = @(),
+        [AllowEmptyCollection()][object[]]$Results = @()
+    )
+
+    $ran = @()
+    $skipped = @($UncheckedIds | ForEach-Object { "$_ (desmarcado no plano)" })
+    $failed = @()
+
+    foreach ($result in @($Results | Where-Object { $null -ne $_ })) {
+        $id = [string](Get-WinForgeJsonValue -Object $result -Name "StepId" -Default "")
+        if ([string]::IsNullOrWhiteSpace($id)) { $id = [string](Get-WinForgeJsonValue -Object $result -Name "Etapa" -Default "?") }
+        switch ([string]$result.Kind) {
+            "Failed" { $failed += $id }
+            "Skipped" { $skipped += $id }
+            default { $ran += $id }
+        }
+    }
+
+    $ranText = $(if ($ran.Count -gt 0) { $ran -join "," } else { "-" })
+    $skippedText = $(if ($skipped.Count -gt 0) { $skipped -join "," } else { "-" })
+    $failedText = $(if ($failed.Count -gt 0) { $failed -join "," } else { "-" })
+
+    Write-WinForgePlanLog -Message "RESULTADO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level executados=$ranText pulados=$skippedText falhos=$failedText"
+    [void](Add-WinForgeChange -Action (Get-WinForgeText 'Plano do Otimizar') -Text (Get-WinForgeText 'resultado da otimização {0}: executado: {1}; pulado: {2}; falhou: {3}. Desfazer, quando a etapa permite, pelo Histórico de mudanças, pela Lixeira ou pelo ponto de restauração.' "$Level" "$ranText" "$skippedText" "$failedText"))
 }
 
 
@@ -617,7 +727,7 @@ function New-WinForgeMaintenanceDetails {
     # As respostas que a parte automática usa, ainda sem nenhuma (Read-WinForgeMaintenanceDetails as preenche): o que
     # atualizar no winget, se a Lixeira é esvaziada, os restos escolhidos (e o resultado da busca deles) e se as etapas
     # que baixam programas ficam para depois (numa conexão limitada).
-    return [PSCustomObject]@{ WingetPlan = $null; EmptyRecycleBin = $false; Leftovers = @(); LeftoversResult = $null; SkipDownloads = $false }
+    return [PSCustomObject]@{ WingetPlan = $null; EmptyRecycleBin = $false; Leftovers = @(); LeftoversResult = $null; SkipDownloads = $false; PlanItemIds = @() }
 }
 
 
@@ -1049,6 +1159,10 @@ function Invoke-WinForgeMaintenancePhase {
 
     if ($KeepAwake) { [void](Set-WinForgeKeepAwake -Enabled $true) }
 
+    # O contexto do plano aprovado vale durante a fase: é ele que autoriza as etapas embutidas (-Embedded) a rodar sem
+    # a pergunta própria. Fecha no finally, mesmo com falha no meio: contexto vazado autorizaria um -Embedded depois.
+    $planToken = Start-WinForgeApprovedPlan -Name "Otimizar" -ItemIds @($Details.PlanItemIds)
+
     try {
         $position = $Start - 1
 
@@ -1058,6 +1172,7 @@ function Invoke-WinForgeMaintenancePhase {
         }
     }
     finally {
+        Stop-WinForgeApprovedPlan -Token $planToken
         if ($KeepAwake) { [void](Set-WinForgeKeepAwake -Enabled $false) }
     }
 
@@ -1684,6 +1799,16 @@ function Invoke-WinForgeRecommendedMaintenance {
 
     Enter-WinForgeAction -Title (Get-WinForgeText 'Otimizar')
 
+    # Perfil Servidor: o Otimizar é mutação e o plano nem abre, mesmo chamado direto, fora do despacho.
+    try {
+        [void](Assert-WinForgeProfileAllows -Access "Mutation" -Name "Invoke-WinForgeRecommendedMaintenance" -Confirmed:$true)
+    }
+    catch {
+        Write-WinForgeStatus -Type Error -Message $_.Exception.Message
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
+        return
+    }
+
     if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'O Otimizar exige privilégios de Administrador.'))) {
         Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador'))
         return
@@ -1705,7 +1830,34 @@ function Invoke-WinForgeRecommendedMaintenance {
 
     $levelInfo = @(Get-WinForgeMaintenanceLevels | Where-Object { $_.Id -eq $Level })[0]
 
-    # Fase 1: preparação. "Restarting": a pessoa escolheu reiniciar antes (havia um reinício pendente) e o Windows já
+    # Fase 1: o plano aprovável, antes de qualquer mudança (e da preparação): item desmarcado não executa; sem
+    # aprovação, nada roda. A Rápida tem o plano resumido dela, com o ponto de restauração.
+    $approvedIds = Read-WinForgeMaintenancePlanApproval -Level $Level -LevelLabel ([string]$levelInfo.Label)
+
+    if ($null -eq $approvedIds) {
+        & $cancelled
+        return
+    }
+
+    $approvedIds = @($approvedIds)
+    $uncheckedIds = @(Get-WinForgeMaintenancePlanItems -Level $Level | Where-Object { $approvedIds -notcontains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+
+    # Sem o ponto de restauração no plano aprovado, o aviso é explícito e a pergunta vem antes de qualquer mudança,
+    # com Cancelar como padrão: nunca seguir sem ponto em silêncio.
+    if ($approvedIds -notcontains "restore-point") {
+        Write-Host ""
+        Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O plano aprovado não tem ponto de restauração: se algo der errado, não há como voltar o Windows ao estado de agora.')
+
+        if (-not (Confirm-WinForgeAction (Get-WinForgeText 'Continuar sem o ponto de restauração?') -DefaultKey N -YesLabel (Get-WinForgeText 'Continuar sem o ponto') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgePlanLog -Message "CANCELADO-SEM-PONTO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level"
+            & $cancelled
+            return
+        }
+
+        Write-WinForgePlanLog -Message "SEM-PONTO-CONFIRMADO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level motivo=desmarcado-no-plano"
+    }
+
+    # Fase 2: preparação. "Restarting": a pessoa escolheu reiniciar antes (havia um reinício pendente) e o Windows já
     # está reiniciando; o Otimizar fica para depois.
     $preflight = Confirm-WinForgeMaintenancePreflight -Level $Level
 
@@ -1719,9 +1871,8 @@ function Invoke-WinForgeRecommendedMaintenance {
         return
     }
 
-    # Fase 2: as etapas do nível, sem lista para escolher: cada etapa decide sozinha se tem o que fazer (e as telas com
-    # você deixam escolher o que entra nelas).
-    $items = @(Get-WinForgeMaintenancePlanItems -Level $Level)
+    # As etapas aprovadas do nível, na ordem do plano: a desmarcada não entra em fase nenhuma.
+    $items = @(Get-WinForgeMaintenancePlanItems -Level $Level | Where-Object { $approvedIds -contains [string]$_.Id })
     $beforeIds = @($items | Where-Object { $_.Phase -eq "Before" } | ForEach-Object { $_.Id })
     $autoIds = @($items | Where-Object { $_.Phase -eq "Auto" } | ForEach-Object { $_.Id })
     $afterIds = @($items | Where-Object { $_.Phase -eq "After" } | ForEach-Object { $_.Id })
@@ -1734,6 +1885,7 @@ function Invoke-WinForgeRecommendedMaintenance {
     $runId = [guid]::NewGuid().ToString("N")
 
     $details = New-WinForgeMaintenanceDetails
+    $details.PlanItemIds = $approvedIds
     $results = @()
     $position = 0
 
@@ -1749,9 +1901,13 @@ function Invoke-WinForgeRecommendedMaintenance {
             Write-Host ""
 
             if (-not (Confirm-WinForgeAction (Get-WinForgeText 'Continuar sem o ponto de restauração?') -DefaultKey N -YesLabel (Get-WinForgeText 'Continuar sem o ponto') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+                Write-WinForgePlanLog -Message "CANCELADO-SEM-PONTO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level motivo=ponto-nao-criado"
+                Write-WinForgeMaintenancePlanOutcome -Level $Level -ApprovedIds $approvedIds -UncheckedIds $uncheckedIds -Results $results
                 & $cancelled
                 return
             }
+
+            Write-WinForgePlanLog -Message "SEM-PONTO-CONFIRMADO perfil=$(Get-WinForgeProfile) plano=Otimizar-$Level motivo=ponto-nao-criado"
         }
     }
 
@@ -1786,10 +1942,11 @@ function Invoke-WinForgeRecommendedMaintenance {
         }
 
         # Fase 4: as perguntas da parte automática. Não são uma etapa: na janela, o destaque do alto deixa de dizer a
-        # última etapa com você e diz em que parte o Otimizar está. A Rápida não pergunta nada: a Lixeira fica como está.
+        # última etapa com você e diz em que parte o Otimizar está. A Rápida não faz estas perguntas: a Lixeira fica como está.
         if ($Level -ne "Quick") {
             Write-WinForgePhase -Title (Get-WinForgeText 'Antes da parte automática')
             $details = Read-WinForgeMaintenanceDetails -AutoIds $autoIds -WingetRead $wingetRead
+            $details.PlanItemIds = $approvedIds
         }
     }
     finally {
@@ -1818,6 +1975,7 @@ function Invoke-WinForgeRecommendedMaintenance {
             $partial = Get-WinForgeMaintenanceResult -Results $results -Before $before -After $after
             $verdict = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'a parte automática foi cancelada; {0}' "$($partial.Detail)") -Data $partial.Data
 
+            Write-WinForgeMaintenancePlanOutcome -Level $Level -ApprovedIds $approvedIds -UncheckedIds $uncheckedIds -Results $results
             Show-WinForgeMaintenanceSummary -Results $results -StartedAt $startedAt -Before $before -After $after -Verdict $verdict -NoRecord
             $restartPending = [bool](@(Invoke-WinForgeMaintenanceClosing -Results $results -StepIds @() -OnlyWhenNeeded) | Select-Object -Last 1)
 
@@ -1853,6 +2011,7 @@ function Invoke-WinForgeRecommendedMaintenance {
     # Fase 7: resumo e encerramento
     Write-WinForgePhase -Title (Get-WinForgeText 'Para terminar')
     $after = Get-WinForgeMaintenanceSnapshot
+    Write-WinForgeMaintenancePlanOutcome -Level $Level -ApprovedIds $approvedIds -UncheckedIds $uncheckedIds -Results $results
     Show-WinForgeMaintenanceSummary -Results $results -StartedAt $startedAt -Before $before -After $after -ProfileId $levelInfo.ProfileId -RunId $runId -HistoryOnly:(-not $levelInfo.Monthly) `
         -StartupOnlyWhenChanged:($beforeIds -notcontains "startup")
 

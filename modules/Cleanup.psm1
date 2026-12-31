@@ -1363,6 +1363,8 @@ function Clear-WinForgeRecycleBin {
         $Contents = $null
     )
 
+    # -Embedded só pula a pergunta dentro de plano aprovado (limpeza aprovada); fora dele, pergunta como sempre.
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("cleanup", "recycle-bin")
     $title = (Get-WinForgeText 'Esvaziar a Lixeira')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -1517,6 +1519,7 @@ function Invoke-WinForgeQuickCleanup {
         [switch]$SkipRecycleBin
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("cleanup")
     $title = (Get-WinForgeText 'Limpeza rápida')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -1594,6 +1597,10 @@ function Invoke-WinForgeQuickCleanup {
             $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário')
         }
         else {
+            # A escolha/confirmação acima (ou o plano aprovado) autoriza a Lixeira embutida sem uma segunda pergunta.
+            $planToken = Start-WinForgeApprovedPlan -Name "Limpeza rápida" -ItemIds @("cleanup", "recycle-bin")
+
+            try {
             # Cada parte com o nome que a frase do total usa.
             $steps = @(
                 @{ Name = (Get-WinForgeText 'os temporários do usuário'); Result = (Clear-WinForgeUserTemp) },
@@ -1604,6 +1611,10 @@ function Invoke-WinForgeQuickCleanup {
             # pergunta foi só dos temporários, e uma seção "Esvaziar a Lixeira" no resumo pareceria algo que não foi pedido.
             if (-not $SkipRecycleBin -and -not ($null -ne $binContents -and [int]$binContents.Count -eq 0)) {
                 $steps += @{ Name = (Get-WinForgeText 'a Lixeira'); Result = (Clear-WinForgeRecycleBin -Embedded -PassThru -Contents $binContents) }
+            }
+            }
+            finally {
+                Stop-WinForgeApprovedPlan -Token $planToken
             }
             $parts = @($steps | ForEach-Object { $_.Result })
 
@@ -2288,6 +2299,7 @@ function Invoke-WinForgeFolderReview {
         [switch]$PassThru
     )
 
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("folders")
     $title = (Get-WinForgeText 'Organizar Downloads, Documentos e Imagens')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
@@ -2424,6 +2436,8 @@ function Invoke-WinForgeComponentCleanup {
         [switch]$Embedded,
         [switch]$PassThru
     )
+
+    $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("components")
 
     # O DISM não diz quanto liberou: o espaço livre do disco do Windows antes e depois diz (outro programa gravando ao
     # mesmo tempo mexe na conta, por isso "cerca de"). Sem uma das leituras, fica o resultado do DISM.
@@ -3145,7 +3159,10 @@ function Invoke-WinForgeCustomCleanup {
                 $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário')
             }
             else {
-                $result = Invoke-WinForgeCleanupTargets -Targets $chosen
+                # A seleção + confirmação acima é o plano aprovado desta limpeza: a Lixeira embutida não pergunta de novo.
+                $planToken = Start-WinForgeApprovedPlan -Name "Limpeza personalizada" -ItemIds @("cleanup", "recycle-bin")
+                try { $result = Invoke-WinForgeCleanupTargets -Targets $chosen }
+                finally { Stop-WinForgeApprovedPlan -Token $planToken }
 
                 # A faixa diz quanto voltou ao disco e de onde, como a Limpeza rápida. Sem nada liberado, diz por quê: o que
                 # saiu estava vazio, ou não pôde ser medido.
