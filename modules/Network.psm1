@@ -78,7 +78,7 @@ function New-WinForgeSpeedHttpClient {
 function Get-WinForgeSpeedProblem {
     <#
     O motivo de uma medição ter falhado, numa frase no idioma da tela e sem o ponto final: o .NET escreve o dele em inglês,
-    embrulhado em várias exceções. Uma frase do próprio WinForge (Assert-WinForgeSpeedResponse, Wait-WinForgeTask) passa como
+    embrulhado em várias exceções. Uma frase do próprio TechInfoCare (Assert-WinForgeSpeedResponse, Wait-WinForgeTask) passa como
     está; uma falha de outro tipo fica com a mensagem mais interna.
     #>
     param (
@@ -847,7 +847,7 @@ function Get-WinForgeStaticIpConfiguration {
 function Get-WinForgeManualDnsAdapters {
     <#
     Os adaptadores (Ethernet e Wi-Fi ativos, como em Trocar o servidor DNS) com DNS posto à mão, mesmo com o DHCP ligado:
-    um Pi-hole, um DNS de filtro para a família, o da empresa ou o que o próprio WinForge gravou. O "netsh int ip reset"
+    um Pi-hole, um DNS de filtro para a família, o da empresa ou o que o próprio TechInfoCare gravou. O "netsh int ip reset"
     refaz as chaves do TCP/IP em que esses servidores ficam, e eles se perderiam. Devolve Alias e Unknown (o DNS não pôde
     ser lido: conta junto, pelo lado seguro). Sem a lista dos adaptadores (o Windows sem responder no prazo, um erro do
     WMI), uma entrada só, com Unread: não dá para saber se há DNS posto à mão, e o reparo fica do lado seguro.
@@ -1385,7 +1385,7 @@ function Invoke-WinForgeNetworkRepair {
                 # O Winsock e o TCP/IP refeitos só terminam de valer depois de reiniciar, como a Microsoft indica: a tela
                 # oferece ali mesmo (Depois como padrão), como o Corrigir o Windows Update.
                 Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Reiniciar agora termina o reparo da rede.') `
-                    -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge após o reparo de rede.') `
+                    -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare após o reparo de rede.') `
                     -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. O reparo termina de valer quando você reiniciar.') `
                     -Fallback (Get-WinForgeText 'Reinicie o PC para o reparo terminar de valer.')
             }
@@ -1777,7 +1777,7 @@ function Test-WinForgeInternetSpeed {
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Latência') -Value $latencyText
             }
 
-            # Vírgula decimal, como no resto do WinForge ("94 Mbps", "8,5 Mbps"). Quanto foi baixado e em quanto tempo fica
+            # Vírgula decimal, como no resto do TechInfoCare ("94 Mbps", "8,5 Mbps"). Quanto foi baixado e em quanto tempo fica
             # numa linha à parte, que a janela deixa só nos detalhes técnicos.
             if ($null -ne $download) {
                 $downloadText = Format-WinForgeSpeedMbps -Mbps $download.Mbps
@@ -2007,7 +2007,7 @@ function Show-WinForgeNetworkInfo {
             Write-WinForgeSection -Title $name
 
             Write-WinForgeKeyValue -Label (Get-WinForgeText 'Adaptador') -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "InterfaceDescription" -Default "")) -LabelWidth 20
-            # O Windows escreve "866.7 Mbps"; no WinForge, a vírgula decimal ("866,7 Mbps").
+            # O Windows escreve "866.7 Mbps"; no TechInfoCare, a vírgula decimal ("866,7 Mbps").
             $linkSpeed = ([string](Get-WinForgeJsonValue -Object $adapter -Name "LinkSpeed" -Default "")) -replace '^([0-9]+)\.([0-9]+)(?= )', '$1,$2'
             Write-WinForgeKeyValue -Label (Get-WinForgeText 'Velocidade do link') -Value $linkSpeed -LabelWidth 20
             Write-WinForgeKeyValue -Label "MAC" -Value ([string](Get-WinForgeJsonValue -Object $adapter -Name "MacAddress" -Default "")) -LabelWidth 20
@@ -2120,7 +2120,7 @@ function Write-WinForgeNetworkConfig {
     if ($null -eq $index) { return }
 
     # Cada família só com os endereços dela (um IPv4 nunca na linha do IPv6), e o provedor quando é um conhecido ("1.1.1.1,
-    # 1.0.0.1 (Cloudflare)"): depois de uma troca pelo WinForge, a pessoa reconhece o que escolheu.
+    # 1.0.0.1 (Cloudflare)"): depois de uma troca pelo TechInfoCare, a pessoa reconhece o que escolheu.
     foreach ($family in @(@{ Name = "IPv4"; Label = (Get-WinForgeText 'DNS IPv4') }, @{ Name = "IPv6"; Label = (Get-WinForgeText 'DNS IPv6') })) {
         try { $read = @(Invoke-WinForgeNetQuery -Name "Get-DnsClientServerAddress" -Parameters @{ InterfaceIndex = $index; AddressFamily = $family.Name }) } catch { $read = @() }
 

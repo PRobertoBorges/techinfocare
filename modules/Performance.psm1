@@ -3,7 +3,7 @@
 
 # Desempenho: ver o que está pesando agora e "Acelerar agora" (os temporários e o que mais pesa, num clique).
 #
-# Sobre a memória, o WinForge é honesto: quando falta memória, o próprio Windows tira dos programas o que eles não estão
+# Sobre a memória, o TechInfoCare é honesto: quando falta memória, o próprio Windows tira dos programas o que eles não estão
 # usando. Esvaziá-la à força (o Liberar memória, que saiu na 6.0) não deixava o PC mais rápido: cada programa buscava de
 # novo no disco o que perdeu, e o efeito sumia em minutos. O que resolve é fechar o que pesa, e a tela mostra o que é.
 
@@ -15,11 +15,11 @@
 function Get-WinForgeSystemReading {
     <#
     A memória do PC e a hora em que o Windows ligou, com os nomes do Win32_OperatingSystem (TotalVisibleMemorySize e
-    FreePhysicalMemory, em KB, e LastBootUpTime). Na janela, direto do Windows (WinForge.WindowsReading, em GuiHost.psm1):
+    FreePhysicalMemory, em KB, e LastBootUpTime). Na janela, direto do Windows (TechInfoCare.WindowsReading, em GuiHost.psm1):
     a página Desempenho as lê no fio da janela, e com o WMI travado ela ficaria parada. Sem essa leitura, o
     Win32_OperatingSystem; um erro quando nem ele responde.
     #>
-    $windows = "WinForge.WindowsReading" -as [type]
+    $windows = "TechInfoCare.WindowsReading" -as [type]
 
     if ($null -ne $windows) {
         try {
@@ -201,7 +201,7 @@ function Set-WinForgeBoostView {
         if ($names.Count -gt 0) { (Get-WinForgeText 'O que mais pesa agora: {0}.' "$(Join-WinForgeList -Items $names)") }
         if ($high) { "$temps." }
         if ($TempState -eq "Failed" -and $TempReason) { (Format-WinForgeReasonNote -Text $TempReason) }
-        if ($OtherAccount) { (Get-WinForgeText 'Os temporários apagados foram os da conta com que o WinForge está aberto.') }
+        if ($OtherAccount) { (Get-WinForgeText 'Os temporários apagados foram os da conta com que o TechInfoCare está aberto.') }
     )
 
     $view = @{ Result = $Result; Headline = $(if ($high) { (Get-WinForgeText 'A memória está alta ({0}%)' "$($Memory.Percent)") } else { $temps }); Note = ($parts -join " ") }
@@ -290,7 +290,7 @@ function Invoke-WinForgeBoost {
             default { (Get-WinForgeText 'nenhum temporário para apagar') }
         }
         if ($heavy.Count -eq 0) { $detail += (Get-WinForgeText '; não foi possível ler os programas abertos') }
-        if ($otherAccount) { $detail += (Get-WinForgeText '; os temporários apagados foram os da conta com que o WinForge está aberto') }
+        if ($otherAccount) { $detail += (Get-WinForgeText '; os temporários apagados foram os da conta com que o TechInfoCare está aberto') }
 
         # As duas partes falhando é falha; uma só, ressalva.
         $tempFailed = ($tempState -eq "Failed")
@@ -316,9 +316,9 @@ function Invoke-WinForgeBoost {
 # para a lista dos nomes (Get-WinForgeProtectedProcessNames) e a dos motivos (Get-WinForgeProtectedProcessReason): duas
 # listas sairiam do passo uma da outra.
 $script:WinForgeProtectedProcessGroups = [ordered]@{
-    # A janela aberta do próprio WinForge.
-    WinForge = @("WinForge")
-    # O PowerShell e o terminal: podem ser o monitor da bandeja, a janela de texto do WinForge ou um script seu.
+    # A janela aberta do próprio TechInfoCare.
+    TechInfoCare = @("TechInfoCare")
+    # O PowerShell e o terminal: podem ser o monitor da bandeja, a janela de texto do TechInfoCare ou um script seu.
     Host     = @("powershell", "pwsh", "WindowsTerminal", "OpenConsole")
     # Instalação e atualização: fechá-los no meio estraga a instalação.
     Install  = @("msiexec", "TiWorker", "TrustedInstaller", "MoUsoCoreWorker", "wuauclt", "UsoClient")
@@ -377,7 +377,7 @@ function Get-WinForgeProcessSample {
     <#
     Lê os processos duas vezes (com $IntervalMilliseconds entre as leituras) e devolve, por programa (processos com o
     mesmo nome somados): Name, Description, Company, Count, Cpu (% do PC no intervalo), CpuUnread (quantos processos o
-    Windows não deixou medir: abertos como Administrador, com o WinForge sem), Memory (bytes, o conjunto de trabalho
+    Windows não deixou medir: abertos como Administrador, com o TechInfoCare sem), Memory (bytes, o conjunto de trabalho
     privado, como no Gerenciador de Tarefas), Ids, Processes, Protected e Service. Description e Company começam com o nome
     do processo; Add-WinForgeProcessDetails as preenche só para os que vão aparecer. Entram os processos desta sessão do
     Windows e os dos serviços (a sessão 0, onde o Windows os isola dos programas), estes num grupo à parte por nome, com
@@ -506,7 +506,7 @@ function Add-WinForgeProcessDetails {
     <#
     O nome amigável e o fabricante (lidos do arquivo do programa) dos programas que vão aparecer. Ler o módulo de um
     processo custa, e numa sessão há centenas deles: a medição deixa isso para cá, só para a dúzia que aparece. Sem
-    leitura (aberto como Administrador, com o WinForge sem), fica o nome do processo. Nomes amigáveis repetidos levam o
+    leitura (aberto como Administrador, com o TechInfoCare sem), fica o nome do processo. Nomes amigáveis repetidos levam o
     nome do processo entre parênteses.
     #>
     param ([object[]]$Groups = @())
@@ -569,7 +569,7 @@ function Get-WinForgeHeavyProcesses {
 
 function Format-WinForgeProcessUsage {
     # "18% do processador · 2,1 GB de memória". Sem nenhum processo do programa medido (aberto como Administrador, com o
-    # WinForge sem), o processador fica "sem leitura": "quase parado" seria um palpite. Com parte sem leitura e o resto
+    # TechInfoCare sem), o processador fica "sem leitura": "quase parado" seria um palpite. Com parte sem leitura e o resto
     # parado, "sem leitura em parte": o processo que não deu para medir pode ser o ocupado.
     param ([Parameter(Mandatory)]$Process)
 
@@ -605,8 +605,8 @@ function Get-WinForgeProtectedProcessReason {
     }
 
     switch ($group) {
-        "WinForge" { return (Get-WinForgeText 'usado pelo WinForge') }
-        "Host" { return (Get-WinForgeText 'pode ser o WinForge') }
+        "TechInfoCare" { return (Get-WinForgeText 'usado pelo TechInfoCare') }
+        "Host" { return (Get-WinForgeText 'pode ser o TechInfoCare') }
         "Install" { return (Get-WinForgeText 'instalação ou atualização') }
         "Shared" { return (Get-WinForgeText 'usado por vários programas') }
         "Windows" { return (Get-WinForgeText 'do Windows') }
@@ -832,7 +832,7 @@ function Close-WinForgeAppFrameWindow {
 function Test-WinForgeProcessGroupWindowless {
     <#
     Verdadeiro quando o programa continua aberto e nenhum processo dele tem janela: fechar como no X não tem onde
-    clicar, só encerrando à força. Um processo que não dá para conferir (aberto como Administrador, com o WinForge sem)
+    clicar, só encerrando à força. Um processo que não dá para conferir (aberto como Administrador, com o TechInfoCare sem)
     não conta como sem janela: ele nem seria encerrado, e perguntar sobre "encerrar à força" seria enganoso.
     #>
     param ([Parameter(Mandatory)]$Process)
@@ -905,7 +905,7 @@ function Stop-WinForgeProcessGroup {
 
         if ($null -eq $running) {
             # Saiu, ou o número agora é de outro programa: não há o que fechar. Mas o mesmo programa ainda aberto sem a
-            # hora de início legível (aberto como Administrador, com o WinForge sem) não pode ser dado como fechado.
+            # hora de início legível (aberto como Administrador, com o TechInfoCare sem) não pode ser dado como fechado.
             if (Test-WinForgeSampledProcessUnconfirmed -Name $name -Entry $entry) { $unconfirmed++ }
             continue
         }
@@ -1070,7 +1070,7 @@ function Show-WinForgeHeavyProcesses {
         # Só olhar não tem veredito: sem desfecho registrado, a janela termina sem a faixa "Tudo certo", e a lista é o
         # conteúdo da tela.
         if ($closable.Count -eq 0) {
-            # O que mais pesa é do Windows, um serviço, uma instalação em andamento ou o próprio WinForge.
+            # O que mais pesa é do Windows, um serviço, uma instalação em andamento ou o próprio TechInfoCare.
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada do que mais pesa agora pode ser fechado por aqui.')
             Exit-WinForgeAction
             return

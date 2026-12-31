@@ -5,7 +5,7 @@
 # relógio (Acertar a data e a hora).
 #
 # A troca de DNS guarda, antes de mexer, o DNS original de cada adaptador no registro do computador (a chave do
-# WinForge, que só os Administradores alteram). "Desfazer a troca de DNS" devolve exatamente o que havia (automático ou
+# TechInfoCare, que só os Administradores alteram). "Desfazer a troca de DNS" devolve exatamente o que havia (automático ou
 # os endereços fixos que a pessoa já usava), separado por família: o IPv4 e o IPv6 de um adaptador podem ser um fixo e o
 # outro automático. Se depois da troca o PC deixar de resolver nomes, a própria ação desfaz sozinha.
 
@@ -183,26 +183,34 @@ function Format-WinForgeDnsModeLatency {
 }
 
 
-# Onde o backup do DNS de antes fica: no registro do computador, na chave do WinForge (a mesma do limite dos pontos de
+# Onde o backup do DNS de antes fica: no registro do computador, na chave do TechInfoCare (a mesma do limite dos pontos de
 # restauração, em Tweaks.psm1), que só os Administradores alteram. Desfazer a troca, como Administrador, põe o que está
 # no backup como o DNS do PC inteiro; na pasta de dados (%LOCALAPPDATA%), qualquer programa da conta o
 # trocaria pelos servidores que quisesse, sem pedir Administrador.
-$script:WinForgeDnsBackupKey = "HKLM:\SOFTWARE\WinForge"
+$script:WinForgeDnsBackupKey = "HKLM:\SOFTWARE\TechInfoCare"
 $script:WinForgeDnsBackupValue = "DnsBackup"
+$script:WinForgeLegacyMachineKey = "HKLM:\SOFTWARE\WinForge"
 
 
 function Get-WinForgeDnsBackupLocation {
     # Onde o backup fica, para as mensagens.
-    return "HKLM\SOFTWARE\WinForge ($script:WinForgeDnsBackupValue)"
+    return "HKLM\SOFTWARE\TechInfoCare ($script:WinForgeDnsBackupValue)"
 }
 
 
 function Read-WinForgeDnsBackupText {
     # O texto do backup no registro: Status (Missing, Ok ou Unreadable: existe, mas não deu para ler agora) e Text.
     try {
-        if (-not (Test-Path -LiteralPath $script:WinForgeDnsBackupKey)) { return [PSCustomObject]@{ Status = "Missing"; Text = "" } }
+        $text = $null
 
-        $text = (Get-Item -LiteralPath $script:WinForgeDnsBackupKey -ErrorAction Stop).GetValue($script:WinForgeDnsBackupValue, $null)
+        if (Test-Path -LiteralPath $script:WinForgeDnsBackupKey) {
+            $text = (Get-Item -LiteralPath $script:WinForgeDnsBackupKey -ErrorAction Stop).GetValue($script:WinForgeDnsBackupValue, $null)
+        }
+
+        # Legado do WinForge original: lê o backup dele para o Desfazer continuar possível; gravar é sempre na chave nova.
+        if ($null -eq $text -and (Test-Path -LiteralPath $script:WinForgeLegacyMachineKey)) {
+            $text = (Get-Item -LiteralPath $script:WinForgeLegacyMachineKey -ErrorAction Stop).GetValue($script:WinForgeDnsBackupValue, $null)
+        }
 
         if ($null -eq $text) { return [PSCustomObject]@{ Status = "Missing"; Text = "" } }
 
@@ -226,7 +234,7 @@ function Write-WinForgeDnsBackupText {
 
 
 function Remove-WinForgeDnsBackupText {
-    # Tira o backup do registro e, vazia, a chave do WinForge. Não falha.
+    # Tira o backup do registro e, vazia, a chave do TechInfoCare. Não falha.
     try {
         if (-not (Test-Path -LiteralPath $script:WinForgeDnsBackupKey)) { return }
 
@@ -350,7 +358,7 @@ function Get-WinForgeDnsModeText {
 
     $servers = if (@($Adapter.Servers).Count -gt 0) { @($Adapter.Servers) -join ", " } else { (Get-WinForgeText 'nenhum') }
 
-    # Um fixo de um provedor conhecido diz qual ("Fixo (Cloudflare): 1.1.1.1, ..."): depois de uma troca pelo WinForge, a
+    # Um fixo de um provedor conhecido diz qual ("Fixo (Cloudflare): 1.1.1.1, ..."): depois de uma troca pelo TechInfoCare, a
     # pessoa reconhece o que escolheu.
     $provider = $(if ($Adapter.Mode -eq "Static") { Get-WinForgeDnsProviderName -Servers @($Adapter.Servers) } else { "" })
 
@@ -735,7 +743,7 @@ function Set-WinForgeDnsProvider {
         }
 
         if ($adapters.Count -eq 0) {
-            # Como no teste de conectividade: sem Wi-Fi nem cabo, não é um erro do WinForge, é ligar um deles.
+            # Como no teste de conectividade: sem Wi-Fi nem cabo, não é um erro do TechInfoCare, é ligar um deles.
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nenhum adaptador de rede ativo (Ethernet ou Wi-Fi) foi encontrado.')
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'sem adaptador ativo') -Title $title) `
                     -Headline (Get-WinForgeText 'Nenhum Wi-Fi ou cabo conectado') -Note (Get-WinForgeText 'Ligue o Wi-Fi ou conecte o cabo; confira também o modo avião.') `
@@ -892,7 +900,7 @@ function Set-WinForgeDnsProvider {
 
         # O backup de uma versão anterior não é usado (Get-WinForgeLegacyDnsBackupPath): o de agora o substitui.
         if (Remove-WinForgeLegacyDnsBackup) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O DNS de antes guardado por uma versão anterior do WinForge não é usado, por segurança: o Desfazer a troca de DNS volta ao DNS em uso até agora.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O DNS de antes guardado por uma versão anterior do TechInfoCare não é usado, por segurança: o Desfazer a troca de DNS volta ao DNS em uso até agora.')
         }
 
         Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Para voltar ao DNS de antes, use Rede > Desfazer a troca de DNS.')
@@ -1039,15 +1047,15 @@ function Undo-WinForgeDnsChange {
             # O backup de uma versão anterior ficava na pasta de dados, onde qualquer programa da conta escreve: os
             # servidores dele virariam o DNS do PC inteiro. Não é usado; o Automático volta ao DNS do roteador, o caso
             # mais comum.
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O DNS de antes foi guardado por uma versão anterior do WinForge, num arquivo que outros programas do PC podem alterar, e por segurança não é usado. Para voltar ao DNS do roteador, escolha Automático em Rede > Trocar o servidor DNS.')
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O DNS de antes foi guardado por uma versão anterior do TechInfoCare, num arquivo que outros programas do PC podem alterar, e por segurança não é usado. Para voltar ao DNS do roteador, escolha Automático em Rede > Trocar o servidor DNS.')
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'backup de uma versão anterior, não usado') -Title $title) `
-                    -Headline (Get-WinForgeText 'O backup do DNS não é usado') -Note (Get-WinForgeText 'Ele é de uma versão anterior do WinForge. Para voltar ao DNS do roteador, escolha Automático.') `
+                    -Headline (Get-WinForgeText 'O backup do DNS não é usado') -Note (Get-WinForgeText 'Ele é de uma versão anterior do TechInfoCare. Para voltar ao DNS do roteador, escolha Automático.') `
                     -Next "network.dns" -NextLabel (Get-WinForgeText 'Trocar o servidor DNS'))
             return
         }
 
         if ($backup.Count -eq 0) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge não trocou o DNS neste PC: não há o que desfazer.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare não trocou o DNS neste PC: não há o que desfazer.')
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhuma troca para desfazer') -Title $title)
             return
         }
@@ -1143,7 +1151,7 @@ function Undo-WinForgeDnsChange {
 
 function Get-WinForgeWifiReportSource {
     # Onde o Windows grava o relatório mais recente do Wi-Fi, na pasta ProgramData do Windows (Get-WinForgeProgramDataFolder,
-    # sem a variável da conta): o WinForge, como Administrador, copia este arquivo para a pasta dos relatórios.
+    # sem a variável da conta): o TechInfoCare, como Administrador, copia este arquivo para a pasta dos relatórios.
     return (Join-Path (Get-WinForgeProgramDataFolder) "Microsoft\Windows\WlanReport\wlan-report-latest.html")
 }
 
@@ -1177,7 +1185,7 @@ function Show-WinForgeWifiReport {
             return
         }
 
-        # Na pasta dos outros relatórios, a que Sobre o WinForge > Pasta de logs e relatórios abre.
+        # Na pasta dos outros relatórios, a que Sobre o TechInfoCare > Pasta de logs e relatórios abre.
         $folder = Join-Path (Get-WinForgeDataPath) "reports"
         [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop)
         $target = Join-Path $folder "Relatorio-WiFi-$((Get-Date).ToString('yyyy-MM-dd-HHmm', [System.Globalization.CultureInfo]::InvariantCulture)).html"
@@ -1238,7 +1246,7 @@ function Read-WinForgeWifiProfiles {
     Na Temp da conta, qualquer programa dela, mesmo sem Administrador, poderia ler as senhas nesse instante.
     Pede Administrador (sem ele, o Windows não entrega as senhas). Lança erro quando o Windows não exporta.
     #>
-    $folder = New-WinForgePrivateFolder -Prefix "WinForge-wifi"
+    $folder = New-WinForgePrivateFolder -Prefix "TechInfoCare-wifi"
     $profiles = @()
 
     try {
@@ -1395,10 +1403,10 @@ function Show-WinForgeWifiPassword {
                     if ($chosen.Kind -eq "Personal") {
                         Write-WinForgeSecret -Label (Get-WinForgeText 'Senha') -Value $chosen.Key
                         Write-Host ""
-                        Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'A senha aparece só na tela: ela não vai para o log do WinForge.')
+                        Write-WinForgeStatus -Type Info -Passing -Notice -Message (Get-WinForgeText 'A senha aparece só na tela: ela não vai para o log do TechInfoCare.')
 
                         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'senha mostrada na tela') -Title $title) `
-                            -Headline (Get-WinForgeText 'Senha de {0}' "$($chosen.Ssid)") -Note (Get-WinForgeText 'A senha está no resumo, abaixo; ela não vai para o log do WinForge.')
+                            -Headline (Get-WinForgeText 'Senha de {0}' "$($chosen.Ssid)") -Note (Get-WinForgeText 'A senha está no resumo, abaixo; ela não vai para o log do TechInfoCare.')
                     }
                     elseif ($chosen.Kind -eq "Unreadable") {
                         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O Windows não entregou a senha desta rede em texto: ela não pode ser mostrada daqui.')
@@ -1550,7 +1558,7 @@ function Sync-WinForgeTime {
     O Windows não acerta sozinho um relógio muito errado: num PC fora de domínio, o padrão é corrigir no máximo 15 horas
     para mais ou para menos (MaxPosPhaseCorrection e MaxNegPhaseCorrection); acima disso, ele só registra um evento. Com
     o relógio ainda errado depois de sincronizar, e a pessoa concordando, o relógio vai para a hora do servidor e o
-    Windows sincroniza de novo. Num PC de domínio, a hora vem do domínio, e o WinForge não a muda por fora. Um serviço
+    Windows sincroniza de novo. Num PC de domínio, a hora vem do domínio, e o TechInfoCare não a muda por fora. Um serviço
     desativado não é ligado, e o Windows configurado para não sincronizar (Type = NoSync, nos parâmetros do Horário do
     Windows) fica como está: nos dois casos, a tela diz isso e só oferece pôr o relógio na hora do servidor.
     #>
@@ -1593,7 +1601,7 @@ function Sync-WinForgeTime {
 
         try {
             if ($disabled) {
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Horário do Windows está desativado: o relógio não se acerta sozinho. O WinForge não liga um serviço desativado.')
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Horário do Windows está desativado: o relógio não se acerta sozinho. O TechInfoCare não liga um serviço desativado.')
             }
             elseif ($noSource) {
                 Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O Windows está configurado para não sincronizar o relógio. A sincronização automática fica em Configurações > Hora e idioma > Data e hora.')

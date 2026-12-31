@@ -162,7 +162,7 @@ function Show-WinForgeTweaksMenu {
         # Elevado com outra conta, os do perfil do usuário mostrariam o perfil dessa conta: ficam com um traço, e a linha diz
         # por quê (a página da janela diz o mesmo no alto).
         if (@($overview | Where-Object { [bool](Get-WinForgeJsonValue -Object $_ -Name "OtherAccount" -Default $false) }).Count -gt 0) {
-            Write-WinForgeWrappedLine -Text (Get-WinForgeText 'O WinForge está elevado com outra conta: os ajustes do perfil do usuário (com -) ficam de fora.') -Color Yellow
+            Write-WinForgeWrappedLine -Text (Get-WinForgeText 'O TechInfoCare está elevado com outra conta: os ajustes do perfil do usuário (com -) ficam de fora.') -Color Yellow
         }
 
         foreach ($tweak in $overview) {
@@ -276,10 +276,10 @@ function Show-WinForgeTweaksMenu {
 
 function Show-WinForgeMainMenu {
     while ($true) {
-        Show-WinForgeHeader "WinForge"
+        Show-WinForgeHeader "TechInfoCare"
 
         # As páginas nos grupos e na ordem da barra lateral da janela (Get-WinForgeNavOrder), e no fim a do rodapé dela (Sobre
-        # o WinForge), separada das outras.
+        # o TechInfoCare), separada das outras.
         $all = @(Get-WinForgeNavigation)
         $order = @(Get-WinForgeNavOrder -Pages @($all | Where-Object { [string]$_.Placement -ne "Footer" } | ForEach-Object { [string]$_.Id }))
         $order += @($all | Where-Object { [string]$_.Placement -eq "Footer" } | ForEach-Object { [PSCustomObject]@{ Id = [string]$_.Id; Heading = "" } })
@@ -305,11 +305,11 @@ function Show-WinForgeMainMenu {
 
         $options += @{ Key = "0"; Label = (Get-WinForgeText 'Sair'); Exit = $true }
 
-        $choice = Read-WinForgeMenuKey -Options $options -Hint (Get-WinForgeText 'Digite o número e tecle Enter. 0 sai do WinForge.')
+        $choice = Read-WinForgeMenuKey -Options $options -Hint (Get-WinForgeText 'Digite o número e tecle Enter. 0 sai do TechInfoCare.')
 
         if ($null -eq $choice -or $choice -eq "0") {
             Write-Host ""
-            Write-Host (Get-WinForgeText '  Saindo do WinForge...') -ForegroundColor Yellow
+            Write-Host (Get-WinForgeText '  Saindo do TechInfoCare...') -ForegroundColor Yellow
             return
         }
 

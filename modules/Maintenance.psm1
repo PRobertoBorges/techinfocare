@@ -11,7 +11,7 @@
 #                          sem aprovação, nada roda. A Rápida também tem plano (resumido) e ponto de restauração
 #   2. Preparação          os avisos que importam e a sugestão forte de fechar os programas (com a lista dos abertos);
 #                          a Rápida só avisa da outra conta: nada do que ela faz pede o resto
-#   3. Com você, no começo ponto de restauração, programas, o que abre com o Windows e as pastas pessoais (telas do WinForge);
+#   3. Com você, no começo ponto de restauração, programas, o que abre com o Windows e as pastas pessoais (telas do TechInfoCare);
 #                          depois dos programas, a lista do winget começa em segundo plano, para a pergunta dela não esperar
 #   4. Perguntas           o que a parte automática precisa saber (numa conexão limitada, se baixa os programas; o que
 #                          atualizar no winget, que restos apagar, a Lixeira)
@@ -35,7 +35,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace WinForge
+namespace TechInfoCare
 {
     public static class OpenWindows
     {
@@ -127,7 +127,7 @@ $script:WinForgeWindowNativeFailed = $false
 
 function New-WinForgePlanItem {
     # Uma etapa do Otimizar. Phase: Before (antes da parte automática), Auto ou After (depois dela). -WithYou: a etapa
-    # mostra uma tela do WinForge e espera a pessoa escolher; sem ele, roda sozinha. Title é o nome na tela, no resumo e no
+    # mostra uma tela do TechInfoCare e espera a pessoa escolher; sem ele, roda sozinha. Title é o nome na tela, no resumo e no
     # histórico. Levels: os níveis em que ela entra (Quick, Recommended, Full). Description, Risk e Undo são o que o plano
     # aprovável mostra antes de executar: o que a etapa vai fazer, o risco dela e se dá para desfazer (e como).
     param (
@@ -175,7 +175,7 @@ function Get-WinForgeMaintenanceLevels {
 function Read-WinForgeMaintenanceLevel {
     <#
     A primeira pergunta do Otimizar: qual nível. A Recomendada vem em destaque e é a resposta do Enter, na janela e no
-    console: é a que o WinForge recomenda todo mês. Devolve o Id do nível, ou "" para cancelar. Uma entrada que terminou
+    console: é a que o TechInfoCare recomenda todo mês. Devolve o Id do nível, ou "" para cancelar. Uma entrada que terminou
     (Ctrl+Z, entrada redirecionada) conta como cancelar, como nas outras perguntas do começo. No console, o pedido começa
     por "Otimização": com o -TextPrompt, a pergunta não aparece em linha própria.
     #>
@@ -255,14 +255,14 @@ function Get-WinForgeMaintenancePlanItems {
         # A pessoa escolhe o que atualizar antes da parte automática.
         (New-WinForgePlanItem -Id "winget" -Phase Auto -Title (Get-WinForgeText 'Atualizar programas') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza os programas que você escolher antes da parte automática') -Risk (Get-WinForgeText 'médio; versão nova pode mudar o programa') -Undo (Get-WinForgeText 'reinstalar a versão anterior, quando existir')),
         # Edge, Chrome e Firefox, os que estiverem instalados.
-        (New-WinForgePlanItem -Id "browsers" -Phase Auto -Title (Get-WinForgeText 'Atualizar os navegadores') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza Edge, Chrome e Firefox, os que estiverem instalados') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'não dá para desfazer pelo WinForge')),
+        (New-WinForgePlanItem -Id "browsers" -Phase Auto -Title (Get-WinForgeText 'Atualizar os navegadores') -Levels Recommended, Full -Description (Get-WinForgeText 'Atualiza Edge, Chrome e Firefox, os que estiverem instalados') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'não dá para desfazer pelo TechInfoCare')),
         # O mesmo pedido do botão Obter atualizações; a Store instala em segundo plano.
-        (New-WinForgePlanItem -Id "store" -Phase Auto -Title (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store') -Levels Recommended, Full -Description (Get-WinForgeText 'Pede à Microsoft Store as atualizações dos aplicativos') -Risk (Get-WinForgeText 'baixo; a Store instala em segundo plano') -Undo (Get-WinForgeText 'não dá para desfazer pelo WinForge')),
+        (New-WinForgePlanItem -Id "store" -Phase Auto -Title (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store') -Levels Recommended, Full -Description (Get-WinForgeText 'Pede à Microsoft Store as atualizações dos aplicativos') -Risk (Get-WinForgeText 'baixo; a Store instala em segundo plano') -Undo (Get-WinForgeText 'não dá para desfazer pelo TechInfoCare')),
         # Temporários do usuário e do Windows; a Lixeira, só se a pessoa confirmar na pergunta dela (na Rápida, ela fica).
         (New-WinForgePlanItem -Id "cleanup" -Phase Auto -Title (Get-WinForgeText 'Limpeza rápida') -Levels Quick, Recommended, Full -Description (Get-WinForgeText 'Apaga os temporários do usuário e do Windows; a Lixeira, só se você confirmar depois') -Risk (Get-WinForgeText 'médio; temporário apagado não volta') -Undo (Get-WinForgeText 'não dá para desfazer')),
         # Vão para a Lixeira; os de pastas do OneDrive ficam.
         (New-WinForgePlanItem -Id "shortcuts" -Phase Auto -Title (Get-WinForgeText 'Remover atalhos quebrados') -Levels Quick, Recommended, Full -Description (Get-WinForgeText 'Atalhos que apontam para o que não existe vão para a Lixeira') -Risk (Get-WinForgeText 'baixo') -Undo (Get-WinForgeText 'restaurar da Lixeira')),
-        # Pastas de programas desinstalados pelo WinForge; a pessoa escolhe antes da parte automática.
+        # Pastas de programas desinstalados pelo TechInfoCare; a pessoa escolhe antes da parte automática.
         (New-WinForgePlanItem -Id "leftovers" -Phase Auto -Title (Get-WinForgeText 'Restos de programas desinstalados') -Description (Get-WinForgeText 'Pastas de programas já desinstalados, as que você escolher, vão para a Lixeira') -Risk (Get-WinForgeText 'médio; uma pasta pode ter dados seus') -Undo (Get-WinForgeText 'restaurar da Lixeira')),
         # Limpa o DNS; refaz as configurações de rede só se a internet estiver falhando.
         (New-WinForgePlanItem -Id "network" -Phase Auto -Title (Get-WinForgeText 'Reparar a rede') -Description (Get-WinForgeText 'Limpa o DNS; refaz a rede (Winsock e TCP/IP) só se a internet estiver falhando') -Risk (Get-WinForgeText 'alto se refizer a rede: pode afetar VPN e pedir reinício') -Undo (Get-WinForgeText 'pelo ponto de restauração')),
@@ -421,7 +421,7 @@ function Test-WinForgeWindowCloaked {
 
     try {
         if (-not ("WinForge.WindowNative" -as [type])) {
-            Add-Type -Namespace WinForge -Name WindowNative -MemberDefinition @'
+            Add-Type -Namespace TechInfoCare -Name WindowNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
 public static extern int DwmGetWindowAttribute(System.IntPtr hwnd, int attribute, out int value, int size);
 [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -488,7 +488,7 @@ function Get-WinForgeFrameAppName {
 
 function Get-WinForgeOwnProcessIds {
     <#
-    O próprio WinForge e a cadeia de quem o abriu (o PowerShell, o cmd). Um pai só conta se foi criado antes do filho: o
+    O próprio TechInfoCare e a cadeia de quem o abriu (o PowerShell, o cmd). Um pai só conta se foi criado antes do filho: o
     número de um processo que já fechou (o PowerShell que pediu o Administrador e saiu) pode ter sido reaproveitado por
     um programa de verdade, que não pode sumir da lista.
     #>
@@ -524,8 +524,8 @@ function Get-WinForgeOpenPrograms {
     <#
     Os programas com janela aberta na sessão de quem usa o PC, pelo nome que o Windows mostra (a descrição do arquivo,
     como "Google Chrome"; sem ela, o nome do processo), sem repetir e em ordem alfabética. Ficam de fora o próprio
-    WinForge e quem o abriu, os terminais (no Windows 11, o Terminal que mostra o WinForge não é pai dele: fechá-lo
-    fecharia o WinForge), as janelas encobertas (aplicativos da Store suspensos) e as partes do Windows e de drivers que
+    TechInfoCare e quem o abriu, os terminais (no Windows 11, o Terminal que mostra o TechInfoCare não é pai dele: fechá-lo
+    fecharia o TechInfoCare), as janelas encobertas (aplicativos da Store suspensos) e as partes do Windows e de drivers que
     sempre têm janela (Explorador, Iniciar, busca, teclado virtual, Configurações, Gerenciador de Tarefas, a sobreposição
     da NVIDIA). Sem poder ler os processos, devolve uma lista vazia.
     #>
@@ -554,7 +554,7 @@ function Get-WinForgeOpenPrograms {
         return $text.Trim()
     }
 
-    # O caminho principal: as janelas da barra de tarefas, numa passada só. Os filtros baratos (sessão, o próprio WinForge,
+    # O caminho principal: as janelas da barra de tarefas, numa passada só. Os filtros baratos (sessão, o próprio TechInfoCare,
     # as partes do Windows) vêm antes de ler a descrição do arquivo.
     $windows = Get-WinForgeTopLevelWindows
 
@@ -676,7 +676,7 @@ function Confirm-WinForgeMaintenancePreflight {
 
     if ($session.UserMismatch) {
         $protection = Get-WinForgeAdministratorProtectionText
-        Write-WinForgeStatus -Type Warning -Notice -Message $(if ($protection) { "$protection $(Get-WinForgeText 'Pastas, inicialização e ajustes vão valer para aquela conta.')" } else { (Get-WinForgeText 'O WinForge foi aberto com a senha de outra conta: pastas, inicialização e ajustes vão valer para aquela conta.') })
+        Write-WinForgeStatus -Type Warning -Notice -Message $(if ($protection) { "$protection $(Get-WinForgeText 'Pastas, inicialização e ajustes vão valer para aquela conta.')" } else { (Get-WinForgeText 'O TechInfoCare foi aberto com a senha de outra conta: pastas, inicialização e ajustes vão valer para aquela conta.') })
 
         if (-not (Confirm-WinForgeAction (Get-WinForgeText 'Continuar mesmo assim?') -DefaultKey N -YesLabel (Get-WinForgeText 'Continuar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
             return $false
@@ -689,7 +689,7 @@ function Confirm-WinForgeMaintenancePreflight {
         Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O Windows está esperando um reinício.')
 
         $answer = Read-WinForgePendingRebootChoice -Question (Get-WinForgeText 'Reiniciar antes de otimizar?') -Then (Get-WinForgeText 'Depois, clique em Otimizar de novo') `
-            -Reason (Get-WinForgeText 'Depois de reiniciar, clique em Otimizar de novo.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes do Otimizar.') `
+            -Reason (Get-WinForgeText 'Depois de reiniciar, clique em Otimizar de novo.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare antes do Otimizar.') `
             -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado; o Otimizar não começou.')
 
         if ($answer -eq "Restarting") {
@@ -912,7 +912,7 @@ function Repair-WinForgeMaintenanceWinget {
     Elevado com outra conta, não oferece: o registro valeria para ela, e não para quem usa o PC. Devolve verdadeiro quando
     ele passou a responder; sem ele, diz uma vez que as etapas dele ficam de fora e onde repará-lo depois.
     #>
-    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Falta o Instalador de Aplicativo (winget), que o WinForge usa para desinstalar e atualizar os programas.')
+    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Falta o Instalador de Aplicativo (winget), que o TechInfoCare usa para desinstalar e atualizar os programas.')
 
     if (-not (Test-WinForgeUserContextMismatch) -and (Confirm-WinForgeAction -Message (Get-WinForgeText 'Reparar o Instalador de Aplicativo agora?') -DefaultKey S -YesLabel (Get-WinForgeText 'Reparar') -NoLabel (Get-WinForgeText 'Agora não'))) {
         $registration = Register-WinForgeWinget
@@ -954,7 +954,7 @@ function Invoke-WinForgeMaintenanceStepAction {
 
     switch ($Id) {
         # A pessoa está presente no começo: sem a Proteção do Sistema, o ponto oferece ligá-la (Não como padrão).
-        "restore-point" { Invoke-WinForgeRestorePoint -Embedded -PassThru -OfferProtection -Description (Get-WinForgeText 'WinForge - antes do Otimizar') }
+        "restore-point" { Invoke-WinForgeRestorePoint -Embedded -PassThru -OfferProtection -Description (Get-WinForgeText 'TechInfoCare - antes do Otimizar') }
         "uninstall" {
             # Sem o winget, o reparo vem antes (Repair-WinForgeMaintenanceWinget): a tela de desinstalar, sem ele, diria em
             # vermelho que ele falta e perguntaria se abre a Microsoft Store, no meio do Otimizar.
@@ -1114,7 +1114,7 @@ function Invoke-WinForgeMaintenanceStep {
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Falha nesta etapa ({0}): {1}' "$($Step.Title)" "$($_.Exception.Message)")
 
         # Na última etapa não há "próxima": a frase prometeria uma etapa que não vem.
-        if ($Position -lt $Total) { Write-Host (Get-WinForgeText '      O WinForge continuará para a próxima etapa.') -ForegroundColor DarkGray }
+        if ($Position -lt $Total) { Write-Host (Get-WinForgeText '      O TechInfoCare continuará para a próxima etapa.') -ForegroundColor DarkGray }
 
         $result = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message
     }
@@ -1412,7 +1412,7 @@ function Request-WinForgeRestart {
     param (
         [switch]$ChkdskScheduled,
         [string]$Reason = (Get-WinForgeText 'Reinicie para concluir a otimização.'),
-        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge após o Otimizar.'),
+        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare após o Otimizar.'),
         [string]$DeclinedMessage = (Get-WinForgeText 'O PC não foi reiniciado. Reinicie quando puder.')
     )
 
@@ -1862,7 +1862,7 @@ function Invoke-WinForgeRecommendedMaintenance {
     $preflight = Confirm-WinForgeMaintenancePreflight -Level $Level
 
     if ($preflight -is [string] -and $preflight -eq "Restarting") {
-        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o PC está reiniciando; depois, abra o WinForge e clique em Otimizar de novo'))
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o PC está reiniciando; depois, abra o TechInfoCare e clique em Otimizar de novo'))
         return
     }
 
@@ -2401,7 +2401,7 @@ function Show-WinForgeMaintenanceHistory {
         }
 
         Write-Host ""
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge guarda as últimas {0} manutenções neste computador (pasta de dados do WinForge).' "$(Get-WinForgeMaintenanceHistoryLimit)")
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare guarda as últimas {0} manutenções neste computador (pasta de dados do TechInfoCare).' "$(Get-WinForgeMaintenanceHistoryLimit)")
     }
     catch {
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler o histórico: {0}' "$($_.Exception.Message)")
@@ -2416,7 +2416,7 @@ function Show-WinForgeMaintenanceHistory {
 function Get-WinForgeMaintenancePageStatus {
     <#
     O resumo no alto da página Manutenção, como o das outras páginas (New-GuiPageStatus): a última manutenção, com a mesma
-    leitura do Início (Read-WinForgeHomeMaintenance, só arquivos pequenos do WinForge). A linha leva ao Histórico de
+    leitura do Início (Read-WinForgeHomeMaintenance, só arquivos pequenos do TechInfoCare). A linha leva ao Histórico de
     manutenções (Opens, o mesmo destino do Início), onde está o que pediu atenção nela. Cada linha tem Label, Text,
     Level (Normal | Warn | Muted) e Opens.
     #>

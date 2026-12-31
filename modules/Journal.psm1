@@ -1,11 +1,11 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Histórico de mudanças: o diário do que o WinForge mudou no PC, com o desfazer de cada mudança que dá para desfazer.
+# Histórico de mudanças: o diário do que o TechInfoCare mudou no PC, com o desfazer de cada mudança que dá para desfazer.
 #
 # Cada ação que muda o Windows anota uma linha (o que foi feito, quando e, quando existe, como desfazer) com
 # Add-WinForgeChange, que fica no Core: assim qualquer módulo anota sem depender deste. Aqui ficam o desfazer de cada
-# tipo de mudança e a tela do histórico. O diário fica em %LOCALAPPDATA%\WinForge\changes.json (as 200 mais recentes).
+# tipo de mudança e a tela do histórico. O diário fica em %LOCALAPPDATA%\TechInfoCare\changes.json (as 200 mais recentes).
 #
 # O desfazer das limpezas do registro que versões anteriores fizeram fica aqui também (o módulo RegistryCleaner saiu no
 # TechInfoCare 4, Fase 2, lote 1): o Histórico continua devolvendo o que foi removido, do backup (.reg das chaves
@@ -44,7 +44,7 @@ function Get-WinForgeRegistryBackupRoots {
 
 function Test-WinForgeRegistryBackupFile {
     <#
-    Um arquivo de backup só é usado pelo desfazer se estiver direto na pasta de backups do registro do WinForge, com a
+    Um arquivo de backup só é usado pelo desfazer se estiver direto na pasta de backups do registro do TechInfoCare, com a
     extensão esperada (.reg para chaves inteiras, .json para valores) e sem ser um atalho para outro arquivo. O caminho
     vem do Histórico de mudanças, que fica em %LOCALAPPDATA% e pode ser alterado por qualquer programa da conta.
     #>
@@ -186,7 +186,7 @@ function Restore-WinForgeRegistryValues {
     <#
     Desfaz a remoção de valores a partir do JSON do backup: recria só os que não existem hoje. Um valor que voltou a
     existir (o programa foi reinstalado e o gravou de novo) fica como está; devolver o dado antigo desfaria uma mudança
-    que não foi do WinForge. Só valores das chaves da limpeza são recriados. Devolve Restored, Kept e Failed (os nomes
+    que não foi do TechInfoCare. Só valores das chaves da limpeza são recriados. Devolve Restored, Kept e Failed (os nomes
     que não voltaram); lança erro se o arquivo não puder ser lido.
     #>
     param (
@@ -239,14 +239,14 @@ function Import-WinForgeRegistryBackup {
     Devolve ao registro um .reg de backup da limpeza (reg import) e devolve o resultado do reg. Como Administrador, o que é
     conferido e importado é uma cópia numa pasta que só os Administradores alteram: o arquivo original fica em
     %LOCALAPPDATA%, e outro programa da conta poderia trocá-lo entre a conferência das chaves e a leitura do reg, para gravar
-    qualquer chave com os direitos do WinForge. Lança erro quando a cópia não pode ser feita ou mexe em outras chaves.
+    qualquer chave com os direitos do TechInfoCare. Lança erro quando a cópia não pode ser feita ou mexe em outras chaves.
     #>
     param ([Parameter(Mandatory)][string]$Path)
 
     # Sem Administrador, o reg só alcança o que qualquer programa da conta já alcança.
     if (-not (Test-WinForgeAdministrator)) { return (Invoke-WinForgeCapture -FilePath "reg" -Arguments @("import", $Path)) }
 
-    $folder = New-WinForgePrivateFolder -Prefix "WinForge-registro"
+    $folder = New-WinForgePrivateFolder -Prefix "TechInfoCare-registro"
 
     try {
         $copy = Join-Path $folder "backup.reg"
@@ -322,11 +322,11 @@ function Undo-WinForgeChange {
 
     # O diário fica em %LOCALAPPDATA%, onde qualquer programa da conta grava sem Administrador, e o desfazer pode rodar
     # como Administrador: o que vem dele é conferido antes de virar uma mudança no Windows (só os backups da pasta do
-    # WinForge, só os itens de inicialização que o WinForge gerencia, só os recursos do catálogo).
+    # TechInfoCare, só os itens de inicialização que o TechInfoCare gerencia, só os recursos do catálogo).
     # Recursos do Windows e o DNS dos adaptadores só voltam com Administrador: sem ele, o motivo é dito com as palavras do
-    # WinForge (e não com o texto cru do Windows), e a mudança continua na lista para depois.
+    # TechInfoCare (e não com o texto cru do Windows), e a mudança continua na lista para depois.
     if ($kind -in @("feature", "dns") -and -not (Test-WinForgeAdministrator)) {
-        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pede Administrador: abra o WinForge como Administrador e desfaça de novo'))
+        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pede Administrador: abra o TechInfoCare como Administrador e desfaça de novo'))
     }
 
     switch ($kind) {
@@ -342,9 +342,9 @@ function Undo-WinForgeChange {
                 # Um arquivo que não existe mais não é lido (vira um problema logo abaixo, só na parte dele).
                 if ([string]::IsNullOrWhiteSpace($backup.Path) -or -not (Test-Path -LiteralPath $backup.Path)) { continue }
 
-                # Um caminho fora da pasta de backups do WinForge recusa o desfazer inteiro: o diário pode ter sido mexido.
+                # Um caminho fora da pasta de backups do TechInfoCare recusa o desfazer inteiro: o diário pode ter sido mexido.
                 if (-not (Test-WinForgeRegistryBackupFile -Path $backup.Path -Extension $backup.Extension)) {
-                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o backup do registro não está na pasta de backups do WinForge e não foi usado'))
+                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o backup do registro não está na pasta de backups do TechInfoCare e não foi usado'))
                 }
             }
 
@@ -414,7 +414,7 @@ function Undo-WinForgeChange {
 
             if ($problems.Count -gt 0 -or $done -eq 0) {
                 $all = @($problems) + @($(if ($goneText) { $goneText }))
-                $detail = (Join-WinForgeList -Items $all) + $(if ($problems.Count -gt 0 -and -not $admin) { (Get-WinForgeText '; abra o WinForge como Administrador e tente de novo') } else { "" })
+                $detail = (Join-WinForgeList -Items $all) + $(if ($problems.Count -gt 0 -and -not $admin) { (Get-WinForgeText '; abra o TechInfoCare como Administrador e tente de novo') } else { "" })
                 return (New-WinForgeResult -Kind $(if ($done -gt 0) { "Warning" } else { "Failed" }) -Detail $detail)
             }
 
@@ -472,7 +472,7 @@ function Undo-WinForgeChange {
             }
 
             # Com os valores originais guardados, o desfazer sempre os devolve: "não aplicado" pode ser parcial (uma atualização
-            # do Windows voltou só um dos valores do ajuste), e "já estava desfeito" deixaria o resto como o WinForge pôs.
+            # do Windows voltou só um dos valores do ajuste), e "já estava desfeito" deixaria o resto como o TechInfoCare pôs.
             $backup = Read-WinForgeTweakBackup -Status
             $saved = ($backup.Status -ne "Unreadable" -and $backup.Backup.Contains([string]$tweak.Id))
 
@@ -489,7 +489,7 @@ function Undo-WinForgeChange {
 
                 if ($null -ne $help -and (Test-WinForgeAccessDenied -Exception $_.Exception)) {
                     Write-WinForgeStatus -Type Warning -Message (Get-WinForgeTweakProtectedText -Help $help)
-                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o WinForge desfazê-la'))
+                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o TechInfoCare desfazê-la'))
                 }
 
                 throw
@@ -506,7 +506,7 @@ function Undo-WinForgeChange {
             return (New-WinForgeResult -Kind Ok -Detail $(if ($report.HadBackup) { (Get-WinForgeText 'ajuste desfeito') } else { (Get-WinForgeText 'ajuste desfeito com os padrões do Windows (os valores de antes não estavam guardados)') }) -Data $data)
         }
         "tweak-off" {
-            # A chave retirou um ajuste que não era do WinForge: ele volta ao que era. Só os valores do catálogo voltam, e o
+            # A chave retirou um ajuste que não era do TechInfoCare: ele volta ao que era. Só os valores do catálogo voltam, e o
             # estado anotado é conferido (Restore-WinForgeTweakState).
             $tweak = Get-WinForgeTweakById -Id ([string](Get-WinForgeJsonValue -Object $undo -Name "Id" -Default ""))
 
@@ -526,7 +526,7 @@ function Undo-WinForgeChange {
 
                 if ($null -ne $help -and (Test-WinForgeAccessDenied -Exception $_.Exception)) {
                     Write-WinForgeStatus -Type Warning -Message (Get-WinForgeTweakProtectedText -Help $help)
-                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o WinForge mudá-la'))
+                    return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o TechInfoCare mudá-la'))
                 }
 
                 throw
@@ -549,7 +549,7 @@ function Undo-WinForgeChange {
             # O backup de uma versão anterior (na pasta de dados, onde qualquer programa da conta escreve) não é usado,
             # como em Rede > Desfazer a troca de DNS: a mudança fica na lista, e a frase diz o que fazer.
             if ($backup.Count -eq 0 -and (Test-WinForgeLegacyDnsBackup)) {
-                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o DNS de antes foi guardado por uma versão anterior do WinForge e, por segurança, não é usado; para voltar ao DNS do roteador, escolha Automático em Rede > Trocar o servidor DNS'))
+                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o DNS de antes foi guardado por uma versão anterior do TechInfoCare e, por segurança, não é usado; para voltar ao DNS do roteador, escolha Automático em Rede > Trocar o servidor DNS'))
             }
 
             if ($backup.Count -eq 0) {
@@ -599,7 +599,7 @@ function Undo-WinForgeChange {
         }
         "keyboard-hotkeys" {
             # As teclas do idioma (Ajustes do Windows): os valores de antes voltam, se a escolha de agora ainda é a que o
-            # WinForge gravou.
+            # TechInfoCare gravou.
             return (Undo-WinForgeChoiceChange -Kind $kind -Undo $undo)
         }
         "winget-pin" {
@@ -609,7 +609,7 @@ function Undo-WinForgeChange {
             }
 
             if (Test-WinForgeUserContextMismatch) {
-                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta; desfaça com a conta de quem usa o PC'))
+                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o TechInfoCare está elevado com outra conta; desfaça com a conta de quem usa o PC'))
             }
 
             $items = @(Get-WinForgeJsonValue -Object $undo -Name "Items" -Default @() | Where-Object { $null -ne $_ })
@@ -682,7 +682,7 @@ function Show-WinForgeChangeHistory {
         # Só olhar o histórico não tem veredito: a tela termina sem a faixa de resultado (sem "Tudo certo" nem "Nada a
         # fazer"); a faixa fica para o que foi desfeito.
         if ($changes.Count -eq 0) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge ainda não mudou nada neste PC (ou o histórico foi apagado).')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare ainda não mudou nada neste PC (ou o histórico foi apagado).')
             Exit-WinForgeAction
             return
         }
@@ -720,7 +720,7 @@ function Show-WinForgeChangeHistory {
 
         if ($undoable.Count -eq 0) {
             # Limpezas e desinstalações não têm volta.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhuma das mudanças anotadas pode ser desfeita por aqui; os ajustes saem em Ajustes do Windows > Desfazer ajustes do WinForge.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhuma das mudanças anotadas pode ser desfeita por aqui; os ajustes saem em Ajustes do Windows > Desfazer ajustes do TechInfoCare.')
             Exit-WinForgeAction
             return
         }

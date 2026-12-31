@@ -1,12 +1,12 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Navegação: a única tabela com as páginas e ações do WinForge. A barra lateral da janela e os menus do console
+# Navegação: a única tabela com as páginas e ações do TechInfoCare. A barra lateral da janela e os menus do console
 # leem daqui, então a ordem e os nomes nunca ficam diferentes entre as duas interfaces.
 #
 # Ordem das páginas: as interfaces mostram as páginas em grupos (Get-WinForgeNavGroups, no fim da tabela). A ordem desta
 # tabela vale para os empates da busca: primeiro o caminho guiado (Manutenção), depois olhar o estado, limpar, consertar,
-# atualizar, instalar programas, conferir a rede e, por fim, personalizar. A página do próprio WinForge fica no rodapé da
+# atualizar, instalar programas, conferir a rede e, por fim, personalizar. A página do próprio TechInfoCare fica no rodapé da
 # barra lateral (Placement = Footer).
 #
 # Nomes: o rótulo de uma ação é o mesmo texto do título que ela mostra ao abrir (os dois mudam juntos), para que o botão
@@ -22,7 +22,7 @@ $script:WinForgeNavigation = $null
 # ("Mutation") para a trava de perfil do Core. A tabela é esta, única: o despacho da janela, o IPC, os menus do
 # console e o filtro das telas leem daqui. Item fora da tabela conta como mutação (fail-closed): item novo nasce
 # travado no perfil Servidor até ser classificado. "Read" inclui gerar relatório, pacote de suporte e backup de
-# inventário (grava arquivo do próprio WinForge, não altera o sistema) e telas de leitura com uma ação interna
+# inventário (grava arquivo do próprio TechInfoCare, não altera o sistema) e telas de leitura com uma ação interna
 # travada à parte (o desfazer do Histórico de mudanças). Atalho para painel do Windows que muda o sistema é
 # mutação: abrir a porta não é mais leitura do que girar a chave.
 $script:WinForgeNavAccess = @{
@@ -208,7 +208,7 @@ function Test-WinForgeNavItemAllowed {
 
 
 function New-WinForgeNavItem {
-    # Kind = Action (executa uma função do WinForge) ou Shortcut (abre uma janela do Windows).
+    # Kind = Action (executa uma função do TechInfoCare) ou Shortcut (abre uma janela do Windows).
     # RequiresAdmin: a ação só funciona elevada (a janela aberta sem Administrador, quando o aviso do Windows foi recusado,
     # pede de novo antes).
     # Keywords: palavras extras que a busca reconhece (sinônimos, nomes de ferramentas, sintomas).
@@ -300,19 +300,19 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Confere o PC e corrige num clique o que é seguro') -Detail (Get-WinForgeText 'Confere o PC em uma passada e corrige, num clique, o que é seguro') -Command "Invoke-WinForgeCheckup"),
         (New-WinForgeNavItem -Id "maintenance.schedule" -Label (Get-WinForgeText 'Manutenção agendada') -Group (Get-WinForgeText 'Cuidar do PC') -Admin `
             -Keywords (Get-WinForgeText 'automática mensal tarefa sozinha agendar') `
-            -Description (Get-WinForgeText 'Limpeza leve e relatório todo mês, sem abrir o WinForge') -Detail (Get-WinForgeText 'Uma limpeza leve e um relatório todo mês, sem você abrir o WinForge') -Command "Show-WinForgeScheduledMaintenance"),
+            -Description (Get-WinForgeText 'Limpeza leve e relatório todo mês, sem abrir o TechInfoCare') -Detail (Get-WinForgeText 'Uma limpeza leve e um relatório todo mês, sem você abrir o TechInfoCare') -Command "Show-WinForgeScheduledMaintenance"),
         (New-WinForgeNavItem -Id "maintenance.history" -Label (Get-WinForgeText 'Histórico de manutenções') -Group (Get-WinForgeText 'Cuidar do PC') -Unlisted `
             -Keywords (Get-WinForgeText 'última manutenção tendência espaço duração falhas atenção') `
             -Description (Get-WinForgeText 'A última manutenção e a variação de espaço das anteriores') -Detail (Get-WinForgeText 'A última manutenção, o que pediu atenção nela e a variação de espaço das anteriores') -Command "Show-WinForgeMaintenanceHistory"),
         (New-WinForgeNavItem -Id "maintenance.task-scheduler" -Label (Get-WinForgeText 'Agendador de Tarefas') -Group (Get-WinForgeText 'Cuidar do PC') -Unlisted `
             -Keywords (Get-WinForgeText 'taskschd agendar tarefas') `
-            -Description (Get-WinForgeText 'Abre o Agendador de Tarefas, onde fica a tarefa do WinForge') -Detail (Get-WinForgeText 'Abre o Agendador de Tarefas do Windows, onde a tarefa do WinForge aparece') -Shortcut "TaskScheduler"),
+            -Description (Get-WinForgeText 'Abre o Agendador de Tarefas, onde fica a tarefa do TechInfoCare') -Detail (Get-WinForgeText 'Abre o Agendador de Tarefas do Windows, onde a tarefa do TechInfoCare aparece') -Shortcut "TaskScheduler"),
         (New-WinForgeNavItem -Id "maintenance.restore-point" -Label (Get-WinForgeText 'Criar ponto de restauração') -Group (Get-WinForgeText 'Se algo der errado') -Admin `
             -Keywords (Get-WinForgeText 'backup segurança voltar atrás proteção do sistema') `
             -Description (Get-WinForgeText 'Guarda o Windows de agora, para voltar a ele depois') -Detail (Get-WinForgeText 'Guarda o estado do Windows de agora, para voltar a ele depois') -Command "Invoke-WinForgeRestorePoint"),
         (New-WinForgeNavItem -Id "maintenance.changes" -Label (Get-WinForgeText 'Histórico de mudanças') -Group (Get-WinForgeText 'Se algo der errado') `
             -Keywords (Get-WinForgeText 'desfazer voltar atrás reverter restaurar registro backup central de resgate mudanças feitas') `
-            -Description (Get-WinForgeText 'O que o WinForge mudou no PC; desfaça o que tiver volta') -Command "Show-WinForgeChangeHistory"),
+            -Description (Get-WinForgeText 'O que o TechInfoCare mudou no PC; desfaça o que tiver volta') -Command "Show-WinForgeChangeHistory"),
         (New-WinForgeNavItem -Id "maintenance.restore" -Label (Get-WinForgeText 'Restauração do Sistema') -Group (Get-WinForgeText 'Se algo der errado') `
             -Keywords (Get-WinForgeText 'voltar desfazer rstrui restore') `
             -Description (Get-WinForgeText 'Abre a janela que volta o PC a um ponto de restauração') -Detail (Get-WinForgeText 'Abre a janela do Windows que volta o PC a um ponto de restauração') -Shortcut "SystemRestore")
@@ -417,7 +417,7 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Arquivos iguais numa pasta; você escolhe o que sai') -Detail (Get-WinForgeText 'Arquivos iguais (mesmo conteúdo) numa pasta; você escolhe o que vai para a Lixeira') -Command "Find-WinForgeDuplicateFiles"),
         (New-WinForgeNavItem -Id "cleanup.leftovers" -Label (Get-WinForgeText 'Restos de programas desinstalados') -Group (Get-WinForgeText 'Arrumar o que sobrou') `
             -Keywords (Get-WinForgeText 'sobras resíduos desinstalado pastas vazias appdata program files revo') `
-            -Description (Get-WinForgeText 'Pastas de programas que o WinForge desinstalou') -Detail (Get-WinForgeText 'Pastas que sobraram de programas desinstalados pelo WinForge; você escolhe o que vai para a Lixeira') -Command "Find-WinForgeProgramLeftovers"),
+            -Description (Get-WinForgeText 'Pastas de programas que o TechInfoCare desinstalou') -Detail (Get-WinForgeText 'Pastas que sobraram de programas desinstalados pelo TechInfoCare; você escolhe o que vai para a Lixeira') -Command "Find-WinForgeProgramLeftovers"),
         (New-WinForgeNavItem -Id "cleanup.components" -Label (Get-WinForgeText 'Limpar componentes do Windows') -Group (Get-WinForgeText 'Avançado') -Admin `
             -Keywords (Get-WinForgeText 'winsxs dism component store atualizações antigas espaço') `
             -Description (Get-WinForgeText 'Versões antigas que as atualizações deixaram') -Detail (Get-WinForgeText 'Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram') -Command "Invoke-WinForgeComponentCleanup"),
@@ -489,7 +489,7 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Os que têm versão nova; você escolhe quais') -Detail (Get-WinForgeText 'Mostra os programas com versão nova no winget e atualiza os que você escolher') -Command "Update-WinForgeSoftware"),
         (New-WinForgeNavItem -Id "updates.winget-hold" -Label (Get-WinForgeText 'Manter programas na versão atual') -Group (Get-WinForgeText 'Programas e aplicativos') `
             -Keywords (Get-WinForgeText 'não atualizar segurar bloquear travar fixar congelar versão antiga pin winget pausar atualização de programa') `
-            -Description (Get-WinForgeText 'Marque os programas que o WinForge não deve atualizar') -Detail (Get-WinForgeText 'Marque os programas que devem ficar na versão de agora: eles saem das atualizações do WinForge') -Command "Set-WinForgeWingetPins"),
+            -Description (Get-WinForgeText 'Marque os programas que o TechInfoCare não deve atualizar') -Detail (Get-WinForgeText 'Marque os programas que devem ficar na versão de agora: eles saem das atualizações do TechInfoCare') -Command "Set-WinForgeWingetPins"),
         (New-WinForgeNavItem -Id "updates.store" -Label (Get-WinForgeText 'Atualizar aplicativos da Microsoft Store') -Group (Get-WinForgeText 'Programas e aplicativos') `
             -Keywords (Get-WinForgeText 'loja aplicativos apps') `
             -Description (Get-WinForgeText 'Pede à Microsoft Store as atualizações dos aplicativos') -Detail (Get-WinForgeText 'Pede à Microsoft Store as atualizações dos aplicativos e abre a lista para acompanhar') -Command "Update-WinForgeStoreApps"),
@@ -533,7 +533,7 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Programas, drivers e ajustes; fotos e documentos à parte') -Detail (Get-WinForgeText 'Guarda a lista de programas, os drivers e os ajustes; fotos e documentos você copia à parte') -Command "Invoke-WinForgeBackupBeforeFormat"),
         (New-WinForgeNavItem -Id "software.restore" -Label (Get-WinForgeText 'Restaurar a partir de um backup') -Group (Get-WinForgeText 'Backup e formatação') -Admin `
             -Keywords (Get-WinForgeText 'formatar reinstalar windows drivers wifi importar') `
-            -Description (Get-WinForgeText 'Reinstala programas e drivers e reaplica os ajustes') -Detail (Get-WinForgeText 'Reinstala os programas e os drivers e reaplica os ajustes de um backup do WinForge') -Command "Restore-WinForgeFromBackup"),
+            -Description (Get-WinForgeText 'Reinstala programas e drivers e reaplica os ajustes') -Detail (Get-WinForgeText 'Reinstala os programas e os drivers e reaplica os ajustes de um backup do TechInfoCare') -Command "Restore-WinForgeFromBackup"),
         (New-WinForgeNavItem -Id "software.installed-apps" -Label (Get-WinForgeText 'Aplicativos instalados') -Group (Get-WinForgeText 'Ferramentas do Windows') `
             -Keywords (Get-WinForgeText 'remover desinstalar lista apps') `
             -Description (Get-WinForgeText 'Abre a lista completa nas Configurações, para desinstalar') -Detail (Get-WinForgeText 'Abre nas Configurações do Windows, em Aplicativos, a lista completa, com a opção de desinstalar') -Shortcut "InstalledApps"),
@@ -572,7 +572,7 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Mede o DNS e troca por Cloudflare, Google ou Quad9') -Detail (Get-WinForgeText 'Mede o tempo de resposta e troca para Cloudflare, Google, Quad9 ou o filtro para famílias') -Command "Set-WinForgeDnsProvider"),
         (New-WinForgeNavItem -Id "network.dns-undo" -Label (Get-WinForgeText 'Desfazer a troca de DNS') -Group (Get-WinForgeText 'Consertar e configurar') -Admin `
             -Keywords (Get-WinForgeText 'voltar restaurar dns original automatico') `
-            -Description (Get-WinForgeText 'Devolve o DNS de antes da troca feita pelo WinForge') -Detail (Get-WinForgeText 'Devolve o DNS que o PC usava antes da troca feita pelo WinForge') -Command "Undo-WinForgeDnsChange")
+            -Description (Get-WinForgeText 'Devolve o DNS de antes da troca feita pelo TechInfoCare') -Detail (Get-WinForgeText 'Devolve o DNS que o PC usava antes da troca feita pelo TechInfoCare') -Command "Undo-WinForgeDnsChange")
     )
 
     $pages += New-WinForgeNavPage -Id "tweaks" -Title (Get-WinForgeText 'Ajustes do Windows') -Kind Tweaks `
@@ -598,13 +598,13 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "tweaks.import" -Label (Get-WinForgeText 'Importar ajustes') -Admin `
             -Keywords (Get-WinForgeText 'restaurar carregar arquivo outro pc') `
             -Description (Get-WinForgeText 'Aplica ajustes de um arquivo exportado; você escolhe quais') -Detail (Get-WinForgeText 'Aplica ajustes de um arquivo exportado antes, depois de você escolher quais') -Command "Import-WinForgeTweaks"),
-        (New-WinForgeNavItem -Id "tweaks.revert-all" -Label (Get-WinForgeText 'Desfazer ajustes do WinForge') -Admin `
+        (New-WinForgeNavItem -Id "tweaks.revert-all" -Label (Get-WinForgeText 'Desfazer ajustes do TechInfoCare') -Admin `
             -Keywords (Get-WinForgeText 'reverter voltar padrão original normal tudo') `
-            -Description (Get-WinForgeText 'Desfaz tudo o que o WinForge aplicou, usando o backup') -Detail (Get-WinForgeText 'Desfaz tudo o que o WinForge aplicou aqui e na Personalização, usando o backup') -Command "Invoke-WinForgeRevertAllTweaks")
+            -Description (Get-WinForgeText 'Desfaz tudo o que o TechInfoCare aplicou, usando o backup') -Detail (Get-WinForgeText 'Desfaz tudo o que o TechInfoCare aplicou aqui e na Personalização, usando o backup') -Command "Invoke-WinForgeRevertAllTweaks")
     )
 
     # O visual do Windows: os ajustes das categorias da Personalização (Get-WinForgeTweakPages) e os atalhos para as telas
-    # do Windows que o WinForge não faz. A cor de destaque se escolhe nas Configurações: o Windows não tem um jeito
+    # do Windows que o TechInfoCare não faz. A cor de destaque se escolhe nas Configurações: o Windows não tem um jeito
     # documentado de um programa trocá-la (os valores do registro não são documentados e nem sempre pegam na hora).
     $pages += New-WinForgeNavPage -Id "personalize" -Title (Get-WinForgeText 'Personalização') -Kind Tweaks `
         -Summary (Get-WinForgeText 'Barra de tarefas, área de trabalho, cores, tela de bloqueio.') -Items @(
@@ -619,10 +619,10 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Abre a tela de fundo, os temas, as cores e as fontes') -Detail (Get-WinForgeText 'Abre nas Configurações do Windows a tela de fundo, os temas, as cores e as fontes') -Shortcut "Personalization")
     )
 
-    $pages += New-WinForgeNavPage -Id "app" -Title (Get-WinForgeText 'Sobre o WinForge') -Placement Footer `
-        -Summary (Get-WinForgeText 'A versão, o suporte e as preferências do WinForge.') -Items @(
+    $pages += New-WinForgeNavPage -Id "app" -Title (Get-WinForgeText 'Sobre o TechInfoCare') -Placement Footer `
+        -Summary (Get-WinForgeText 'A versão, o suporte e as preferências do TechInfoCare.') -Items @(
         (New-WinForgeNavItem -Id "app.about" -Label (Get-WinForgeText 'Versão e pastas') -Group (Get-WinForgeText 'Versão e dados') `
-            -Keywords (Get-WinForgeText 'build powershell instalar winforge desinstalar winforge instalação') `
+            -Keywords (Get-WinForgeText 'build powershell instalar techinfocare desinstalar techinfocare instalação') `
             -Description (Get-WinForgeText 'A versão aberta, a pasta dela e onde ficam os logs') -Detail (Get-WinForgeText 'Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios') -Command "Show-WinForgeAbout"),
         (New-WinForgeNavItem -Id "app.logs" -Label (Get-WinForgeText 'Pasta de logs e relatórios') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'log arquivo txt html') `
@@ -630,11 +630,11 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "app.support" -Label (Get-WinForgeText 'Pacote de suporte') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'suporte ajuda log logs zip problema erro bug enviar mandar técnico') `
             -Description (Get-WinForgeText 'Logs, verificação e versões num zip, para quem vai ajudar') -Detail (Get-WinForgeText 'Junta logs, verificação e versões num zip para mandar a quem vai ajudar') -Command "New-WinForgeSupportPackage"),
-        (New-WinForgeNavItem -Id "app.shortcut" -Label (Get-WinForgeText 'Criar atalho do WinForge') -ButtonText (Get-WinForgeText 'Criar atalho') -Group (Get-WinForgeText 'Integração com o Windows') -Accent `
+        (New-WinForgeNavItem -Id "app.shortcut" -Label (Get-WinForgeText 'Criar atalho do TechInfoCare') -ButtonText (Get-WinForgeText 'Criar atalho') -Group (Get-WinForgeText 'Integração com o Windows') -Accent `
             -Keywords (Get-WinForgeText 'fixar barra tarefas') `
-            -Description (Get-WinForgeText 'Põe o WinForge na Área de Trabalho ou no Menu Iniciar') -Detail (Get-WinForgeText 'Coloca o WinForge, com o ícone dele, na Área de Trabalho ou no Menu Iniciar') -Command "New-WinForgeAppShortcut"),
+            -Description (Get-WinForgeText 'Põe o TechInfoCare na Área de Trabalho ou no Menu Iniciar') -Detail (Get-WinForgeText 'Coloca o TechInfoCare, com o ícone dele, na Área de Trabalho ou no Menu Iniciar') -Command "New-WinForgeAppShortcut"),
         (New-WinForgeNavItem -Id "app.monitor" -Label (Get-WinForgeText 'Monitor na bandeja') -Group (Get-WinForgeText 'Integração com o Windows') `
-            -Keywords (Get-WinForgeText 'bandeja ícone relógio alertas avisos notificação notificações winforge segundo plano vigiar') `
+            -Keywords (Get-WinForgeText 'bandeja ícone relógio alertas avisos notificação notificações techinfocare segundo plano vigiar') `
             -Description (Get-WinForgeText 'Avisa perto do relógio quando algo no PC pede atenção') -Detail (Get-WinForgeText 'Avisa, perto do relógio, quando o disco enche ou falha, a proteção desliga ou falta manutenção') -Command "Set-WinForgeMonitor"),
         # Na janela, o cartão Idioma da página faz o mesmo (por isso fica fora dos cartões): o menu de texto chega aqui, e a
         # busca da janela leva ao cartão (Get-WinForgeSearchCardItem).
@@ -1130,7 +1130,7 @@ function New-WinForgeSearchEntry {
         [string]$Section = "",
         [int]$Order = 0,
 
-        # Desempate entre resultados de mesma pontuação: 1 para as ações do WinForge e as partes de página, 2 para os atalhos
+        # Desempate entre resultados de mesma pontuação: 1 para as ações do TechInfoCare e as partes de página, 2 para os atalhos
         # que só abrem uma janela do Windows, 3 para os ajustes (as páginas, que vêm pelo título, têm 0).
         [int]$Rank = 1,
 
@@ -1179,14 +1179,14 @@ function New-WinForgeSearchEntry {
 
 
 function Get-WinForgeSearchSections {
-    # Partes de uma página que a busca acha pelo nome, além das ações: a Aparência de Sobre o WinForge é um quadro da
+    # Partes de uma página que a busca acha pelo nome, além das ações: a Aparência de Sobre o TechInfoCare é um quadro da
     # página, e não uma ação, mas é o que a pessoa procura com "tema" ou "modo escuro"; a Saúde do PC é o cartão do alto do
     # Início, com a nota de saúde, o que a pessoa procura com "nota de saúde" ou "estado do pc".
     return @(
         [PSCustomObject]@{
             Id          = "appearance"
             PageId      = "app"
-            Label       = (Get-WinForgeText 'Aparência do WinForge')
+            Label       = (Get-WinForgeText 'Aparência do TechInfoCare')
             Description = (Get-WinForgeText 'Claro, escuro ou automático, acompanhando o tema do Windows')
             Keywords    = (Get-WinForgeText 'tema modo escuro claro noturno cores automatico')
         }
@@ -1838,8 +1838,8 @@ function Find-WinForgeSearchHits {
     if (-not $Partial -and $words.Length -ge 2) {
         # Uma busca de uma palavra só (fora "pc") acha também a página por qualquer palavra do título, pelo singular ou pelo
         # radical: "redes" acha Rede, "limpar" acha Limpeza, "atualizar" acha Atualizações, "tweaks" acha Windows tweaks e
-        # "winforge" acha Sobre o WinForge. O Início fica de fora ("iniciar" é de inicialização). Uma palavra de ligação já
-        # faz mais de uma: "about this pc" é o nome de Sobre este PC, e não o começo de About WinForge.
+        # "techinfocare" acha Sobre o TechInfoCare. O Início fica de fora ("iniciar" é de inicialização). Uma palavra de ligação já
+        # faz mais de uma: "about this pc" é o nome de Sobre este PC, e não o começo de About TechInfoCare.
         $softWords = @(Get-WinForgeSearchTable -Name "SoftWords")
         $plainWords = @($Query.All | Where-Object { $_ -notin $softWords })
         $single = $(if ($Query.Hard -eq 1 -and $plainWords.Count -eq 1) { @($Specs | Where-Object { -not $_.Soft })[0] } else { $null })
@@ -2076,7 +2076,7 @@ function Test-WinForgeSearchTooShort {
 }
 
 
-# Os itens que, na janela, são um cartão da página (o Idioma de Sobre o WinForge): a busca leva ao cartão, com o foco na
+# Os itens que, na janela, são um cartão da página (o Idioma de Sobre o TechInfoCare): a busca leva ao cartão, com o foco na
 # escolha marcada, e não à pergunta do menu de texto.
 $script:WinForgeSearchCardSections = @{ "app.language" = "language" }
 

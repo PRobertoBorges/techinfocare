@@ -1,23 +1,23 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# O próprio WinForge no Windows: ícone, identidade na barra de tarefas e os atalhos (.lnk) que abrem a janela.
+# O próprio TechInfoCare no Windows: ícone, identidade na barra de tarefas e os atalhos (.lnk) que abrem a janela.
 # O trabalho de baixo nível (COM e API do shell) fica em Shell.psm1; aqui estão as decisões: o que o atalho executa,
 # qual ícone usa e onde é criado.
 
-# O começo do identificador da barra de tarefas; cada pasta do WinForge completa com o dela (Get-WinForgeAppId).
-$script:WinForgeAppIdPrefix = "WinForge.App"
+# O começo do identificador da barra de tarefas; cada pasta do TechInfoCare completa com o dela (Get-WinForgeAppId).
+$script:WinForgeAppIdPrefix = "TechInfoCare.App"
 $script:WinForgeAppIds = @{}
 # O que foi lido de cada atalho (o destino e o identificador), com a data e o tamanho do arquivo (Read-WinForgeShortcutCached).
 $script:WinForgeShortcutReads = @{}
 $script:WinForgeAppRoot = Split-Path -Parent $PSScriptRoot
-$script:WinForgeShortcutFileName = "WinForge.lnk"
-# Quem, além das contas de confiança, pode alterar os arquivos do WinForge (lido uma vez: Get-WinForgeAppFolderWriters).
+$script:WinForgeShortcutFileName = "TechInfoCare.lnk"
+# Quem, além das contas de confiança, pode alterar os arquivos do TechInfoCare (lido uma vez: Get-WinForgeAppFolderWriters).
 $script:WinForgeAppFolderWriters = $null
 
 
 function Get-WinForgeAppRoot {
-    # Pasta onde o WinForge está instalado (a que contém WinForge.Gui.ps1, modules, assets...).
+    # Pasta onde o TechInfoCare está instalado (a que contém TechInfoCare.Gui.ps1, modules, assets...).
     return $script:WinForgeAppRoot
 }
 
@@ -53,12 +53,12 @@ function Test-WinForgeIconFile {
 
 
 function Get-WinForgeIconPath {
-    # Caminho do ícone (assets\WinForge.ico) ou $null se o arquivo não estiver na pasta ou não for um ícone válido.
+    # Caminho do ícone (assets\TechInfoCare.ico) ou $null se o arquivo não estiver na pasta ou não for um ícone válido.
     param (
         [string]$Root = (Get-WinForgeAppRoot)
     )
 
-    $path = Join-Path (Join-Path $Root "assets") "WinForge.ico"
+    $path = Join-Path (Join-Path $Root "assets") "TechInfoCare.ico"
 
     if ((Test-Path -LiteralPath $path -PathType Leaf) -and (Test-WinForgeIconFile -Path $path)) {
         return $path
@@ -72,7 +72,7 @@ function Get-WinForgePowerShellPath {
     <#
     O Windows PowerShell 5.1: o mesmo que os arquivos .cmd usam e que existe em todo Windows 10/11. Pela System32 que o
     próprio Windows informa (Get-WinForgeSystemDirectory), e não pela variável SystemRoot: uma variável da conta
-    (HKCU\Environment, que qualquer programa dela grava sem pedir Administrador) troca a SystemRoot também no WinForge
+    (HKCU\Environment, que qualquer programa dela grava sem pedir Administrador) troca a SystemRoot também no TechInfoCare
     elevado, e este caminho é o do que roda como Administrador (o instalador da atualização, a desinstalação gravada em
     Aplicativos instalados), o do atalho e o do monitor. Só sem a resposta do Windows (fora dele), a variável;
     sem o arquivo, o PowerShell que está rodando ($PSHOME) e, por último, o nome.
@@ -95,17 +95,17 @@ function Get-WinForgePowerShellPath {
 
 function Get-WinForgeLaunchDefinition {
     <#
-    Descreve como abrir a janela do WinForge: programa, argumentos, pasta de trabalho e ícone. É a mesma linha que o
-    WinForge.cmd usa; a janela se reabre sozinha como Administrador, então o atalho não precisa pedir isso.
+    Descreve como abrir a janela do TechInfoCare: programa, argumentos, pasta de trabalho e ícone. É a mesma linha que o
+    TechInfoCare.cmd usa; a janela se reabre sozinha como Administrador, então o atalho não precisa pedir isso.
     #>
     param (
         [string]$Root = (Get-WinForgeAppRoot)
     )
 
-    $guiScript = Join-Path $Root "WinForge.Gui.ps1"
+    $guiScript = Join-Path $Root "TechInfoCare.Gui.ps1"
 
     if (-not (Test-Path -LiteralPath $guiScript -PathType Leaf)) {
-        throw (Get-WinForgeText 'O arquivo WinForge.Gui.ps1 não foi encontrado em ''{0}''. Extraia a pasta inteira do WinForge antes de criar o atalho.' "$Root")
+        throw (Get-WinForgeText 'O arquivo TechInfoCare.Gui.ps1 não foi encontrado em ''{0}''. Extraia a pasta inteira do TechInfoCare antes de criar o atalho.' "$Root")
     }
 
     $executable = Get-WinForgePowerShellPath
@@ -124,7 +124,7 @@ function Get-WinForgeLaunchDefinition {
         WorkingDirectory = $Root
         IconLocation     = $iconLocation
         HasIcon          = ($null -ne $icon)
-        Description      = (Get-WinForgeText 'WinForge - manutenção, reparo e diagnóstico do Windows')
+        Description      = (Get-WinForgeText 'TechInfoCare - manutenção, reparo e diagnóstico do Windows')
         AppId            = (Get-WinForgeAppId -Root $Root)
     }
 }
@@ -132,7 +132,7 @@ function Get-WinForgeLaunchDefinition {
 
 function Get-WinForgeAppId {
     <#
-    O identificador do WinForge na barra de tarefas (AppUserModelID) da pasta Root: "WinForge.App." e 16 letras do
+    O identificador do TechInfoCare na barra de tarefas (AppUserModelID) da pasta Root: "TechInfoCare.App." e 16 letras do
     SHA-256 do caminho da pasta. A janela, o processo e os atalhos desta pasta usam o mesmo.
 
     Um por pasta, e não um só para todas as cópias: o Windows junta as janelas de mesmo identificador e guarda, para ele,
@@ -212,14 +212,14 @@ function Get-WinForgeShortcutPlaceText {
 
 
 function Initialize-WinForgeAppIdentity {
-    # Chamado pela janela antes de aparecer: o processo passa a se chamar WinForge (o desta pasta) para o Windows, e o
+    # Chamado pela janela antes de aparecer: o processo passa a se chamar TechInfoCare (o desta pasta) para o Windows, e o
     # botão da barra de tarefas deixa de ser agrupado com o PowerShell. Devolve $true se o Windows aceitou.
     return (Set-WinForgeProcessAppId -AppId (Get-WinForgeAppId))
 }
 
 
 function Set-WinForgeWindowIdentity {
-    # Chamado pela janela depois de criada: o "Fixar na barra de tarefas" passa a abrir o WinForge, com o ícone dele.
+    # Chamado pela janela depois de criada: o "Fixar na barra de tarefas" passa a abrir o TechInfoCare, com o ícone dele.
     param (
         [Parameter(Mandatory)]
         [IntPtr]$Handle,
@@ -236,14 +236,14 @@ function Set-WinForgeWindowIdentity {
 
     $command = "$(ConvertTo-WinForgeCommandLineArgument -Value $launch.Executable) $($launch.Arguments)"
 
-    return (Set-WinForgeWindowRelaunch -Handle $Handle -AppId $launch.AppId -Command $command -IconResource $launch.IconLocation -DisplayName "WinForge")
+    return (Set-WinForgeWindowRelaunch -Handle $Handle -AppId $launch.AppId -Command $command -IconResource $launch.IconLocation -DisplayName "TechInfoCare")
 }
 
 
 function New-WinForgeAppShortcut {
     <#
-    Cria o atalho do WinForge, com o ícone, na Área de Trabalho e/ou no Menu Iniciar. Sem -Location, pergunta onde.
-    Se o atalho já existir, é atualizado (por exemplo, depois de mover a pasta do WinForge).
+    Cria o atalho do TechInfoCare, com o ícone, na Área de Trabalho e/ou no Menu Iniciar. Sem -Location, pergunta onde.
+    Se o atalho já existir, é atualizado (por exemplo, depois de mover a pasta do TechInfoCare).
     #>
     param (
         [ValidateSet("Desktop", "StartMenu")]
@@ -255,7 +255,7 @@ function New-WinForgeAppShortcut {
 
     $embeddedRequested = [bool]$Embedded
     $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("shortcut")
-    $title = (Get-WinForgeText 'Criar atalho do WinForge')
+    $title = (Get-WinForgeText 'Criar atalho do TechInfoCare')
 
     Enter-WinForgeAction -Title $title -Embedded:$Embedded
 
@@ -281,14 +281,14 @@ function New-WinForgeAppShortcut {
     # Elevado com a conta de outro Administrador, a Área de Trabalho e o Menu Iniciar seriam os dessa conta.
     if ($ready -and (Test-WinForgeUserContextMismatch)) {
         $ready = $false
-        $why = (Get-WinForgeText 'O WinForge está aberto com a conta de outro Administrador: o atalho iria para a Área de Trabalho dessa conta. Para criar o atalho na sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")
+        $why = (Get-WinForgeText 'O TechInfoCare está aberto com a conta de outro Administrador: o atalho iria para a Área de Trabalho dessa conta. Para criar o atalho na sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")
         Write-WinForgeStatus -Type Warning -Message $why
         $result = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'com a conta de outro Administrador, o atalho não foi criado') -Title $title) `
             -Headline (Get-WinForgeText 'O atalho não foi criado') -Note $why
     }
 
-    # Com o WinForge instalado, o atalho do instalador (para todos os usuários) já abre esta pasta: um desta conta no mesmo
-    # lugar apareceria repetido. Esses lugares saem da escolha, e um atalho repetido desta conta que abria o WinForge sai.
+    # Com o TechInfoCare instalado, o atalho do instalador (para todos os usuários) já abre esta pasta: um desta conta no mesmo
+    # lugar apareceria repetido. Esses lugares saem da escolha, e um atalho repetido desta conta que abria o TechInfoCare sai.
     if ($ready) {
         $covered = @($places | Where-Object { $place = $_; try { [bool](Test-WinForgeInstallerShortcut -Id $place.Id) } catch { $false } })
 
@@ -301,14 +301,14 @@ function New-WinForgeAppShortcut {
                 }
             }
 
-            $coveredText = (Get-WinForgeText 'O atalho do WinForge instalado já está {0}, para todos os usuários.' "$(Join-WinForgeList -Items @($covered | ForEach-Object { Get-WinForgeShortcutPlaceText -Place $_ }))")
+            $coveredText = (Get-WinForgeText 'O atalho do TechInfoCare instalado já está {0}, para todos os usuários.' "$(Join-WinForgeList -Items @($covered | ForEach-Object { Get-WinForgeShortcutPlaceText -Place $_ }))")
             Write-WinForgeStatus -Type Info -Message $coveredText
             $places = @($places | Where-Object { $coveredIds -notcontains [string]$_.Id })
             if ($PSBoundParameters.ContainsKey("Location")) { $Location = @($Location | Where-Object { $coveredIds -notcontains $_ }) }
 
             if ($places.Count -eq 0 -or ($PSBoundParameters.ContainsKey("Location") -and @($Location).Count -eq 0)) {
                 $ready = $false
-                $result = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o atalho do WinForge instalado já existe') -Title $title) `
+                $result = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o atalho do TechInfoCare instalado já existe') -Title $title) `
                     -Headline (Get-WinForgeText 'O atalho já existe') -Note $coveredText
             }
         }
@@ -322,7 +322,7 @@ function New-WinForgeAppShortcut {
         # @($null) teria um item; por isso "sem -Location" é testado pelos parâmetros recebidos.
         if ($PSBoundParameters.ContainsKey("Location")) {
             # Com o lugar já dado e -Embedded fora de plano aprovado, criar o atalho pede confirmação.
-            if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Criar o atalho do WinForge agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Criar atalho') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            if ($embeddedRequested -and -not $Embedded -and -not (Confirm-WinForgeAction (Get-WinForgeText 'Criar o atalho do TechInfoCare agora?') -DefaultKey N -YesLabel (Get-WinForgeText 'Criar atalho') -NoLabel (Get-WinForgeText 'Cancelar'))) {
                 $chosen = @()
             }
             else {
@@ -359,14 +359,14 @@ function New-WinForgeAppShortcut {
 
 
 function Test-WinForgeShortcutIsWinForge {
-    # Se o atalho abre o WinForge (de qualquer pasta): só um atalho assim é tirado quando repete o do instalador.
+    # Se o atalho abre o TechInfoCare (de qualquer pasta): só um atalho assim é tirado quando repete o do instalador.
     param ([Parameter(Mandatory)][string]$Path)
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
 
     try {
         $target = Get-WinForgeShortcutTarget -Path $Path
-        return ($null -ne $target -and [string]$target.Arguments -match '(?i)WinForge\.Gui\.ps1')
+        return ($null -ne $target -and [string]$target.Arguments -match '(?i)TechInfoCare\.Gui\.ps1')
     }
     catch {
         return $false
@@ -389,7 +389,7 @@ function Select-WinForgeShortcutLocation {
     $position = 0
 
     # O que cada lugar é, e não a pasta (C:\Users\...\Start Menu\Programs não diz nada a quem não a conhece).
-    $about = @{ Desktop = (Get-WinForgeText 'O ícone fica na tela, junto dos seus arquivos'); StartMenu = (Get-WinForgeText 'O WinForge entra na lista de programas do botão Iniciar') }
+    $about = @{ Desktop = (Get-WinForgeText 'O ícone fica na tela, junto dos seus arquivos'); StartMenu = (Get-WinForgeText 'O TechInfoCare entra na lista de programas do botão Iniciar') }
 
     foreach ($place in $Places) {
         $position++
@@ -400,7 +400,7 @@ function Select-WinForgeShortcutLocation {
     $options += @{ Key = "A"; Label = (Get-WinForgeText 'Os dois'); Description = (Join-WinForgeList -Items @($Places | ForEach-Object { [string]$_.Label })) }
     $options += @{ Key = "0"; Label = (Get-WinForgeText 'Cancelar'); Exit = $true }
 
-    $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Onde você quer o atalho do WinForge?') -Options $options -ShowMenu
+    $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Onde você quer o atalho do TechInfoCare?') -Options $options -ShowMenu
 
     if ($answer -eq "0") {
         return @()
@@ -483,7 +483,7 @@ function New-WinForgeShortcutFiles {
         }
 
         if (-not $Launch.HasIcon) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O arquivo assets\WinForge.ico não foi encontrado; o atalho usa o ícone do PowerShell.')
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O arquivo assets\TechInfoCare.ico não foi encontrado; o atalho usa o ícone do PowerShell.')
         }
 
         if ($appIdMissing) {
@@ -491,13 +491,13 @@ function New-WinForgeShortcutFiles {
         }
 
         # No Windows 11, a opção fica em 'Mostrar mais opções' (Área de Trabalho) ou em 'Mais' (Menu Iniciar). Mover a
-        # pasta do WinForge quebra o atalho: é criar de novo.
+        # pasta do TechInfoCare quebra o atalho: é criar de novo.
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para fixar na barra de tarefas: botão direito no atalho, ''Fixar na barra de tarefas'' (no Windows 11, dentro de ''Mostrar mais opções'' ou de ''Mais'').')
     }
 
     if ($created -eq 0) {
         # A faixa diz que nada foi criado e, de cada lugar, o porquê.
-        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'nenhum atalho criado') -Title (Get-WinForgeText 'Criar atalho do WinForge')) `
+        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'nenhum atalho criado') -Title (Get-WinForgeText 'Criar atalho do TechInfoCare')) `
                 -Headline (Get-WinForgeText 'O atalho não foi criado') -Note ($failures -join ' '))
     }
 
@@ -513,7 +513,7 @@ function New-WinForgeShortcutFiles {
 
     if ($failed -gt 0) {
         # O título diz onde o atalho ficou; a frase, onde não ficou e por quê.
-        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText '{0}, {1} com erro' "$(Format-WinForgeCount -Count $created -One (Get-WinForgeText 'atalho criado') -Many (Get-WinForgeText 'atalhos criados'))" "$failed") -Title (Get-WinForgeText 'Criar atalho do WinForge')) `
+        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText '{0}, {1} com erro' "$(Format-WinForgeCount -Count $created -One (Get-WinForgeText 'atalho criado') -Many (Get-WinForgeText 'atalhos criados'))" "$failed") -Title (Get-WinForgeText 'Criar atalho do TechInfoCare')) `
                 -Headline $doneText.Only -Note ($failures -join ' '))
     }
 
@@ -524,7 +524,7 @@ function New-WinForgeShortcutFiles {
 
     if (-not $Launch.HasIcon) {
         $caveats += (Get-WinForgeText 'está com o ícone do PowerShell')
-        $caveatNotes += (Get-WinForgeText 'O arquivo assets\WinForge.ico não foi encontrado; o atalho usa o ícone do PowerShell.')
+        $caveatNotes += (Get-WinForgeText 'O arquivo assets\TechInfoCare.ico não foi encontrado; o atalho usa o ícone do PowerShell.')
     }
 
     if ($appIdMissing) {
@@ -538,20 +538,20 @@ function New-WinForgeShortcutFiles {
     $whereText = $where.Substring(0, 1).ToUpperInvariant() + $where.Substring(1)
 
     if ($caveats.Count -gt 0) {
-        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail ($doneText.But.Replace("{0}", ($caveats -join '; '))) -Title (Get-WinForgeText 'Criar atalho do WinForge')) `
+        return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail ($doneText.But.Replace("{0}", ($caveats -join '; '))) -Title (Get-WinForgeText 'Criar atalho do TechInfoCare')) `
                 -Headline $headline -Note "$whereText. $($caveatNotes -join ' ')")
     }
 
-    return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail $doneText.Where -Title (Get-WinForgeText 'Criar atalho do WinForge')) `
+    return (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail $doneText.Where -Title (Get-WinForgeText 'Criar atalho do TechInfoCare')) `
             -Headline $headline -Note (Get-WinForgeText '{0}. Para fixar na barra de tarefas, {1}.' "$whereText" "$pinHint"))
 }
 
 
 function Get-WinForgeAppFolderWriters {
     <#
-    As contas, além da sua, dos Administradores e do sistema, que podem alterar os arquivos do WinForge (a mesma conta do
+    As contas, além da sua, dos Administradores e do sistema, que podem alterar os arquivos do TechInfoCare (a mesma conta do
     agendamento: Get-WinForgeScheduleUntrustedWriters). A janela roda esses arquivos como Administrador: numa pasta que
-    outras contas do PC alteram (C:\WinForge criada direto no disco, onde os "Usuários autenticados" podem modificar),
+    outras contas do PC alteram (C:\TechInfoCare criada direto no disco, onde os "Usuários autenticados" podem modificar),
     qualquer uma delas passaria a rodar código como Administrador. Lido uma vez por processo; permissões que não puderam
     ser lidas não entram (não é um alarme).
     #>
@@ -565,7 +565,7 @@ function Get-WinForgeAppFolderWriters {
         }
     }
     catch {
-        Write-Verbose "Permissões da pasta do WinForge: $($_.Exception.Message)"
+        Write-Verbose "Permissões da pasta do TechInfoCare: $($_.Exception.Message)"
         $writers = @()
     }
 
@@ -575,30 +575,35 @@ function Get-WinForgeAppFolderWriters {
 
 
 function Show-WinForgeFolderWritersNotice {
-    # O aviso de Criar atalho quando outras contas podem alterar os arquivos do WinForge (Get-WinForgeAppFolderWriters).
+    # O aviso de Criar atalho quando outras contas podem alterar os arquivos do TechInfoCare (Get-WinForgeAppFolderWriters).
+    $legacy = @(Get-WinForgeLegacyPresence)
+    if ($legacy.Count -gt 0) {
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'WinForge original'); Text = (Get-WinForgeText 'Também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem.' "$(Join-WinForgeList -Items $legacy)"); Level = "Muted" }
+    }
+
     $writers = @(Get-WinForgeAppFolderWriters)
 
     if ($writers.Count -eq 0) { return }
 
-    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Outras contas deste PC ({0}) podem alterar os arquivos do WinForge, que roda como Administrador: se mais alguém usa este PC, extraia o WinForge de novo em Arquivos de Programas e crie o atalho de lá.' "$($writers -join ', ')")
+    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Outras contas deste PC ({0}) podem alterar os arquivos do TechInfoCare, que roda como Administrador: se mais alguém usa este PC, extraia o TechInfoCare de novo em Arquivos de Programas e crie o atalho de lá.' "$($writers -join ', ')")
     Write-Host ""
 }
 
 
 function Get-WinForgeShortcutState {
     <#
-    Cada lugar do atalho (Área de Trabalho, Menu Iniciar) com Exists e Current (o atalho abre esta pasta do WinForge;
+    Cada lugar do atalho (Área de Trabalho, Menu Iniciar) com Exists e Current (o atalho abre esta pasta do TechInfoCare;
     um atalho que não pôde ser lido conta como desta pasta, para não acusar à toa). Sem um atalho desta conta, o do
     instalador (para todos os usuários) no mesmo lugar conta como atalho desta pasta, com Common.
 
     Com -Identity, Outdated diz se o atalho desta conta que abre esta pasta tem outro identificador da barra de tarefas
-    (Get-WinForgeAppId): um atalho de antes do identificador por pasta, ou sem nenhum. Ele abre o WinForge, mas, fixado na
+    (Get-WinForgeAppId): um atalho de antes do identificador por pasta, ou sem nenhum. Ele abre o TechInfoCare, mas, fixado na
     barra, ficaria ao lado da janela, e não junto. Um identificador que não pôde ser lido não acusa. Sem -Identity (o
     Início, que não espera por isso), Outdated é sempre $false.
     #>
     param ([switch]$Identity)
 
-    $script = Join-Path (Get-WinForgeAppRoot) "WinForge.Gui.ps1"
+    $script = Join-Path (Get-WinForgeAppRoot) "TechInfoCare.Gui.ps1"
     $appId = $(if ($Identity) { Get-WinForgeAppId } else { "" })
 
     foreach ($place in @(Get-WinForgeShortcutLocation)) {
@@ -634,9 +639,9 @@ function Get-WinForgeShortcutState {
 function Read-WinForgeShortcutCached {
     <#
     O destino (Target: Get-WinForgeShortcutTarget) ou o identificador da barra de tarefas (AppId: Get-WinForgeShortcutAppId)
-    de um atalho, lido uma vez enquanto o arquivo não muda. Cada leitura abre o atalho pelo COM, e a página Sobre o WinForge
+    de um atalho, lido uma vez enquanto o arquivo não muda. Cada leitura abre o atalho pelo COM, e a página Sobre o TechInfoCare
     pergunta duas vezes a cada vez que é desenhada (o resumo e o destaque), o Início também, e a troca de tema a desenha de
-    novo. Um atalho regravado (Criar atalho do WinForge) muda a data e o tamanho, e é lido de novo. $null se não foi
+    novo. Um atalho regravado (Criar atalho do TechInfoCare) muda a data e o tamanho, e é lido de novo. $null se não foi
     possível ler; o que não pôde ser lido não fica guardado, e a próxima vez tenta de novo.
     #>
     param (
@@ -675,8 +680,8 @@ function Read-WinForgeShortcutCached {
 
 function Test-WinForgeAccountMismatch {
     <#
-    Se o WinForge está aberto com a conta de outro Administrador, pelos dados da sessão (Get-WinForgeSessionInfo), lidos uma
-    vez: a conta da janela não muda enquanto ela está aberta. O resumo de Sobre o WinForge, o destaque de Criar atalho e
+    Se o TechInfoCare está aberto com a conta de outro Administrador, pelos dados da sessão (Get-WinForgeSessionInfo), lidos uma
+    vez: a conta da janela não muda enquanto ela está aberta. O resumo de Sobre o TechInfoCare, o destaque de Criar atalho e
     Versão e pastas fazem a mesma pergunta.
     #>
     return [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)
@@ -685,8 +690,8 @@ function Test-WinForgeAccountMismatch {
 
 function Test-WinForgeAppShortcutNeeded {
     <#
-    Se a página Sobre o WinForge põe Criar atalho em destaque: falta o atalho desta pasta (desta conta ou do instalador),
-    um deles abre outra pasta do WinForge ou o desta conta precisa ser atualizado (o identificador da barra de tarefas de
+    Se a página Sobre o TechInfoCare põe Criar atalho em destaque: falta o atalho desta pasta (desta conta ou do instalador),
+    um deles abre outra pasta do TechInfoCare ou o desta conta precisa ser atualizado (o identificador da barra de tarefas de
     antes). Com o atalho pronto, ele é uma linha como as outras. Com a conta de outro Administrador (o atalho iria para
     essa conta) ou sem as pastas do atalho, criar não daria certo: sem destaque. Sem conseguir ler, fica em destaque, como
     antes.
@@ -710,9 +715,9 @@ function Test-WinForgeAppShortcutNeeded {
 
 function Set-WinForgeInterfaceLanguage {
     <#
-    Sobre o WinForge > Idioma, pelo menu de texto (na janela, o cartão Idioma da página faz o mesmo): como o Windows,
-    português, inglês ou espanhol. A escolha fica guardada e vale na próxima vez que o WinForge abrir; o -Language do
-    WinForge-Console.cmd, quando usado, passa na frente dela só naquela execução.
+    Sobre o TechInfoCare > Idioma, pelo menu de texto (na janela, o cartão Idioma da página faz o mesmo): como o Windows,
+    português, inglês ou espanhol. A escolha fica guardada e vale na próxima vez que o TechInfoCare abrir; o -Language do
+    TechInfoCare-Console.cmd, quando usado, passa na frente dela só naquela execução.
     #>
     $title = (Get-WinForgeText 'Idioma')
 
@@ -737,7 +742,7 @@ function Set-WinForgeInterfaceLanguage {
 
     $options += @{ Key = "0"; Label = (Get-WinForgeText 'Voltar'); Exit = $true }
 
-    $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Em que idioma o WinForge deve abrir?') -Options $options -DefaultKey "0" -ShowMenu
+    $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Em que idioma o TechInfoCare deve abrir?') -Options $options -DefaultKey "0" -ShowMenu
 
     $index = 0
     if (-not [int]::TryParse([string]$answer, [ref]$index) -or $index -lt 1 -or $index -gt $choices.Count) {
@@ -758,8 +763,33 @@ function Set-WinForgeInterfaceLanguage {
         return
     }
 
-    $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'idioma escolhido: {0}; vale quando o WinForge abrir de novo' "$($chosen.Label)") -Title $title
-    Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Idioma escolhido: {0}' "$($chosen.Label)") -Note (Get-WinForgeText 'Vale quando o WinForge abrir de novo.'))
+    $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'idioma escolhido: {0}; vale quando o TechInfoCare abrir de novo' "$($chosen.Label)") -Title $title
+    Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'Idioma escolhido: {0}' "$($chosen.Label)") -Note (Get-WinForgeText 'Vale quando o TechInfoCare abrir de novo.'))
+}
+
+
+function Get-WinForgeLegacyPresence {
+    # O que do WinForge original ainda existe neste PC (pasta de dados, monitor na inicialização, tarefa mensal).
+    # Só detecta para avisar na tela: nada é removido nem desativado automaticamente, e os dois coexistem.
+    $found = @()
+
+    try { if (Test-Path -LiteralPath (Get-WinForgeLegacyDataPath) -PathType Container) { $found += (Get-WinForgeText 'pasta de dados') } } catch { Write-Verbose "Legado: $($_.Exception.Message)" }
+
+    try {
+        $run = [string](Get-WinForgeRegistryValueOrNull -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "WinForge Monitor")
+        if (-not [string]::IsNullOrWhiteSpace($run)) { $found += (Get-WinForgeText 'monitor na inicialização') }
+    }
+    catch { Write-Verbose "Legado: $($_.Exception.Message)" }
+
+    try {
+        if (Get-Command Get-ScheduledTask -ErrorAction SilentlyContinue) {
+            $task = Get-ScheduledTask -TaskPath "\WinForge\" -TaskName "Manutencao-Mensal" -ErrorAction SilentlyContinue
+            if ($null -ne $task) { $found += (Get-WinForgeText 'tarefa de manutenção mensal') }
+        }
+    }
+    catch { Write-Verbose "Legado: $($_.Exception.Message)" }
+
+    return @($found)
 }
 
 
@@ -770,13 +800,20 @@ function Show-WinForgeAbout {
 
     $dataPath = Get-WinForgeDataPath
 
-    Write-WinForgeSection -Title "WinForge"
-    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Versão') -Value "$(Get-WinForgeBuild)"
-    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta do WinForge') -Value (Get-WinForgeAppRoot)
+    Write-WinForgeSection -Title (Get-WinForgeText 'TechInfoCare, da 2HBorges')
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Versão') -Value (Get-WinForgeVersionText)
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Licença') -Value (Get-WinForgeText 'GNU GPL v3; baseado no WinForge, de Guilherme Henn')
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Projeto') -Value 'github.com/PRobertoBorges/techinfocare · 2hborges.uk'
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta do TechInfoCare') -Value (Get-WinForgeAppRoot)
 
     try { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Instalação') -Value (Get-WinForgeInstallStateText).Text } catch { Write-Verbose "Instalação: $($_.Exception.Message)" }
     Write-WinForgeKeyValue -Label "PowerShell" -Value "$($PSVersionTable.PSVersion) ($($PSVersionTable.PSEdition))"
     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Administrador') -Value $(if (Test-WinForgeAdministrator) { (Get-WinForgeText 'Sim') } else { (Get-WinForgeText 'Não') })
+
+    $legacy = @(Get-WinForgeLegacyPresence)
+    if ($legacy.Count -gt 0) {
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge original também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem. Para desligar o monitor ou a tarefa antigos, use o próprio WinForge.' "$(Join-WinForgeList -Items $legacy)")
+    }
 
     Write-WinForgeSection -Title (Get-WinForgeText 'Pastas')
     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Logs e relatórios') -Value $dataPath
@@ -792,7 +829,7 @@ function Show-WinForgeAbout {
     $iconMissing = ($null -eq (Get-WinForgeIconPath))
 
     if ($iconMissing) {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O arquivo assets\WinForge.ico não foi encontrado; os atalhos usam o ícone do PowerShell.')
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O arquivo assets\TechInfoCare.ico não foi encontrado; os atalhos usam o ícone do PowerShell.')
     }
 
     # Com a conta de outro Administrador, a Área de Trabalho e o Menu Iniciar seriam os dessa conta, onde Criar atalho não
@@ -802,22 +839,22 @@ function Show-WinForgeAbout {
     try { $mismatch = Test-WinForgeAccountMismatch } catch { Write-Verbose "Conta: $($_.Exception.Message)" }
 
     if ($mismatch) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge está aberto com a conta de outro Administrador: a Área de Trabalho e o Menu Iniciar seriam os dessa conta.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare está aberto com a conta de outro Administrador: a Área de Trabalho e o Menu Iniciar seriam os dessa conta.')
     }
     else {
         $places = @(Get-WinForgeShortcutState -Identity)
     }
 
     foreach ($place in $places) {
-        $text = $(if (-not $place.Exists) { (Get-WinForgeText 'Sem atalho') } elseif ($place.Common) { (Get-WinForgeText 'Atalho do instalador, para todos os usuários') } elseif (-not $place.Current) { (Get-WinForgeText 'Atalho de outra pasta do WinForge; crie de novo') } elseif ($place.Outdated) { (Get-WinForgeText 'Atalho precisa ser atualizado; crie de novo') } else { (Get-WinForgeText 'Atalho criado') })
+        $text = $(if (-not $place.Exists) { (Get-WinForgeText 'Sem atalho') } elseif ($place.Common) { (Get-WinForgeText 'Atalho do instalador, para todos os usuários') } elseif (-not $place.Current) { (Get-WinForgeText 'Atalho de outra pasta do TechInfoCare; crie de novo') } elseif ($place.Outdated) { (Get-WinForgeText 'Atalho precisa ser atualizado; crie de novo') } else { (Get-WinForgeText 'Atalho criado') })
         Write-WinForgeKeyValue -Label $place.Label -Value $text
     }
 
     # É uma tela de leitura: sem problema, não há faixa de resultado; com o ícone faltando, a faixa diz exatamente isso.
     if ($iconMissing) {
-        $missing = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o ícone assets\WinForge.ico não foi encontrado') -Title (Get-WinForgeText 'Versão e pastas')
-        Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $missing -Headline (Get-WinForgeText 'O ícone do WinForge não foi encontrado') `
-                -Note (Get-WinForgeText 'Os atalhos usam o ícone do PowerShell até você extrair a pasta inteira do WinForge de novo.'))
+        $missing = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o ícone assets\TechInfoCare.ico não foi encontrado') -Title (Get-WinForgeText 'Versão e pastas')
+        Exit-WinForgeAction -Result (Set-WinForgeResultView -Result $missing -Headline (Get-WinForgeText 'O ícone do TechInfoCare não foi encontrado') `
+                -Note (Get-WinForgeText 'Os atalhos usam o ícone do PowerShell até você extrair a pasta inteira do TechInfoCare de novo.'))
     }
     else {
         Exit-WinForgeAction
@@ -826,7 +863,7 @@ function Show-WinForgeAbout {
 
 
 function Get-WinForgeAboutShortcutRow {
-    # A linha Atalho do resumo de Sobre o WinForge: onde o atalho desta pasta já existe, ou o que falta nele.
+    # A linha Atalho do resumo de Sobre o TechInfoCare: onde o atalho desta pasta já existe, ou o que falta nele.
     try {
         $places = @(Get-WinForgeShortcutState -Identity)
         $with = @($places | Where-Object { $_.Exists -and $_.Current } | ForEach-Object { [string]$_.Label })
@@ -839,16 +876,16 @@ function Get-WinForgeAboutShortcutRow {
 
         if ($stale.Count -gt 0) {
             # O atalho de uma cópia antiga (outra pasta) abriria a versão velha.
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} abre outra pasta do WinForge; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $stale)"); Level = "Warn" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} abre outra pasta do TechInfoCare; use Criar atalho do TechInfoCare' "$(Join-WinForgeList -Items $stale)"); Level = "Warn" }
         }
 
         if ($outdated.Count -gt 0) {
             # Abre esta pasta, com o identificador da barra de tarefas de antes: fixado, ficaria ao lado da janela.
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} precisa ser atualizado; use Criar atalho do WinForge' "$(Join-WinForgeList -Items $outdated)"); Level = "Warn" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'O de {0} precisa ser atualizado; use Criar atalho do TechInfoCare' "$(Join-WinForgeList -Items $outdated)"); Level = "Warn" }
         }
 
         if ($with.Count -eq 0) {
-            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'Ainda não criado; use Criar atalho do WinForge'); Level = "Muted" }
+            return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Get-WinForgeText 'Ainda não criado; use Criar atalho do TechInfoCare'); Level = "Muted" }
         }
 
         return [PSCustomObject]@{ Label = (Get-WinForgeText 'Atalho'); Text = (Join-WinForgeList -Items $with); Level = "Normal" }
@@ -862,7 +899,7 @@ function Get-WinForgeAboutShortcutRow {
 
 function Get-WinForgeAboutPageStatus {
     <#
-    O resumo no alto da página Sobre o WinForge: a versão, onde o atalho já existe (e se ele abre esta pasta), a
+    O resumo no alto da página Sobre o TechInfoCare: a versão, onde o atalho já existe (e se ele abre esta pasta), a
     instalação, o ícone e, quando é o caso, a falta de Administrador, a conta e as permissões da pasta. Cada linha tem
     Label, Text e Level (Normal | Warn | Muted). Só lê o que é local, sem consultar a internet (sem checagem de versão
     nova: TechInfoCare 4, Fase 2, lote 1). Cada linha que não puder ser lida vira "não foi possível ler" sozinha, em vez
@@ -871,7 +908,10 @@ function Get-WinForgeAboutPageStatus {
     $rows = @()
 
     try {
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = "$(Get-WinForgeBuild)"; Level = "Normal" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = (Get-WinForgeVersionText); Level = "Normal" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Marca'); Text = "2HBorges"; Level = "Normal" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Licença'); Text = (Get-WinForgeText 'GNU GPL v3; baseado no WinForge, de Guilherme Henn'); Level = "Normal" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Projeto'); Text = 'github.com/PRobertoBorges/techinfocare · 2hborges.uk'; Level = "Normal" }
     }
     catch {
         Write-Verbose "Linha da versão: $($_.Exception.Message)"
@@ -890,7 +930,7 @@ function Get-WinForgeAboutPageStatus {
     # grava: a linha Conta diz isso, e o atalho não aparece como "ainda não criado".
     if (-not $mismatch) { $rows += Get-WinForgeAboutShortcutRow }
 
-    # Instalado (desinstala por Configurações > Aplicativos) ou aberto da pasta extraída (instala pelo WinForge-Setup.cmd).
+    # Instalado (desinstala por Configurações > Aplicativos) ou aberto da pasta extraída (instala pelo TechInfoCare-Setup.cmd).
     try {
         $install = Get-WinForgeInstallStateText
         $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Instalação'); Text = $install.Text; Level = $install.Level }
@@ -903,7 +943,7 @@ function Get-WinForgeAboutPageStatus {
     # O ícone na sua própria linha: uma falha ao conferi-lo não vira uma segunda linha "Atalho".
     try {
         if ($null -eq (Get-WinForgeIconPath)) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Ícone'); Text = (Get-WinForgeText 'O arquivo do ícone (assets\WinForge.ico) não foi encontrado; extraia a pasta inteira do WinForge de novo'); Level = "Warn" }
+            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Ícone'); Text = (Get-WinForgeText 'O arquivo do ícone (assets\TechInfoCare.ico) não foi encontrado; extraia a pasta inteira do TechInfoCare de novo'); Level = "Warn" }
         }
     }
     catch {
@@ -911,7 +951,7 @@ function Get-WinForgeAboutPageStatus {
     }
 
     try {
-        # O WinForge abre sempre como Administrador, e a barra lateral já diz isso: a linha só aparece sem ele (a pessoa
+        # O TechInfoCare abre sempre como Administrador, e a barra lateral já diz isso: a linha só aparece sem ele (a pessoa
         # recusou o aviso do Windows ao abrir), com o que muda.
         if (-not (Test-WinForgeAdministrator)) {
             $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Administrador'); Text = (Get-WinForgeText 'Não nesta janela; as ações que alteram o sistema pedem a permissão de novo'); Level = "Warn" }
@@ -923,13 +963,18 @@ function Get-WinForgeAboutPageStatus {
     }
 
     if ($mismatch) {
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Conta'); Text = (Get-WinForgeText 'O WinForge está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta'); Level = "Warn" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Conta'); Text = (Get-WinForgeText 'O TechInfoCare está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta'); Level = "Warn" }
+    }
+
+    $legacy = @(Get-WinForgeLegacyPresence)
+    if ($legacy.Count -gt 0) {
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'WinForge original'); Text = (Get-WinForgeText 'Também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem.' "$(Join-WinForgeList -Items $legacy)"); Level = "Muted" }
     }
 
     $writers = @(Get-WinForgeAppFolderWriters)
 
     if ($writers.Count -gt 0) {
-        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Pasta'); Text = (Get-WinForgeText 'Outras contas deste PC podem alterar os arquivos do WinForge; se mais alguém usa o PC, extraia o WinForge de novo em Arquivos de Programas'); Level = "Warn" }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Pasta'); Text = (Get-WinForgeText 'Outras contas deste PC podem alterar os arquivos do TechInfoCare; se mais alguém usa o PC, extraia o TechInfoCare de novo em Arquivos de Programas'); Level = "Warn" }
     }
 
     return $rows
