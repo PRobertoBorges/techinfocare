@@ -37,6 +37,10 @@
 .PARAMETER TimestampServer
     O servidor público de carimbo de tempo. Padrão: http://timestamp.digicert.com
 
+.PARAMETER ExePath
+    O instalador .exe único (tools\New-TechInfoCareExe.ps1) para assinar junto, com a mesma conferência.
+    Sem ele, assina só os scripts. Com ele e sem scripts na pasta, assina só o .exe.
+
 .PARAMETER Yes
     Não pede a confirmação final. Use só depois de conferir o certificado mostrado numa rodada anterior.
 
@@ -53,6 +57,8 @@ param (
     [string]$CertificateThumbprint = "",
 
     [string]$TimestampServer = "http://timestamp.digicert.com",
+
+    [string]$ExePath = "",
 
     [switch]$Yes
 )
@@ -113,6 +119,14 @@ $files += @(Get-ChildItem -LiteralPath $Root -Filter "TechInfoCare.*.ps1" -File 
 $files += @(Get-ChildItem -LiteralPath (Join-Path $Root "modules") -File | Where-Object { $_.Extension -in @(".psm1", ".psd1") } | Sort-Object Name)
 $files += @(Get-ChildItem -LiteralPath (Join-Path $Root "gui") -Filter "*.ps1" -File | Sort-Object Name)
 
+$exeFull = ""
+if (-not [string]::IsNullOrWhiteSpace($ExePath)) {
+    $exeFull = [System.IO.Path]::GetFullPath($ExePath)
+    if (-not (Test-Path -LiteralPath $exeFull -PathType Leaf)) { throw "Instalador .exe não encontrado: $exeFull" }
+    if ([System.IO.Path]::GetExtension($exeFull) -ine ".exe") { throw "ExePath precisa ser um arquivo .exe: $exeFull" }
+    $files += Get-Item -LiteralPath $exeFull
+}
+
 if ($files.Count -eq 0) { throw "Nenhum script do produto encontrado em $Root." }
 
 Write-Host ""
@@ -120,7 +134,7 @@ Write-Host "Certificado: $($certificate.Subject)"
 Write-Host "Thumbprint : $($certificate.Thumbprint)"
 Write-Host "Vence em   : $($certificate.NotAfter.ToString('dd/MM/yyyy'))"
 Write-Host "Pasta      : $Root"
-Write-Host "Arquivos   : $($files.Count) scripts (raiz, modules e gui)"
+Write-Host "Arquivos   : $($files.Count) (scripts da raiz, modules e gui$(if ($exeFull) { ' + instalador .exe' }))"
 Write-Host "Carimbo    : $TimestampServer"
 Write-Host ""
 
@@ -132,7 +146,7 @@ if (-not $Yes -and -not $WhatIfPreference) {
 $failures = New-Object System.Collections.Generic.List[string]
 
 foreach ($file in $files) {
-    $relative = $file.FullName.Substring($Root.Length + 1)
+    $relative = if ($file.FullName.StartsWith($Root + [System.IO.Path]::DirectorySeparatorChar)) { $file.FullName.Substring($Root.Length + 1) } else { $file.FullName }
 
     if (-not $PSCmdlet.ShouldProcess($relative, "Assinar (Authenticode SHA-256 com carimbo de tempo)")) { continue }
 
@@ -181,4 +195,4 @@ Write-Host "Assinados e conferidos: $($files.Count) arquivos." -ForegroundColor 
 Write-Host "Certificado público exportado: $cerPath (só a parte pública; a chave privada não sai deste PC)."
 Write-Host "Agora monte o pacote: .\tools\New-TechInfoCarePackage.ps1 (ele gera o MANIFEST.sha256 sobre os scripts assinados e o SHA256SUMS.txt)." -ForegroundColor Cyan
 
-[PSCustomObject]@{ Root = $Root; Files = $files.Count; Thumbprint = $certificate.Thumbprint; Subject = $certificate.Subject; CerPath = $cerPath }
+[PSCustomObject]@{ Root = $Root; Files = $files.Count; ExePath = $exeFull; Thumbprint = $certificate.Thumbprint; Subject = $certificate.Subject; CerPath = $cerPath }
