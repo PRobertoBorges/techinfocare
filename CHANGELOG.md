@@ -1,7 +1,8 @@
-﻿# Changelog
+# Changelog
 
 O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
 
+- Correção do teste no BRGS (31/12/2026): referências a tipos nativos `[WinForge.*]` viraram `[TechInfoCare.*]`, o namespace em que são compilados; sem isso qualquer ação na janela falhava com "Não é possível localizar o tipo [WinForge.GuiText]". Teste de regressão novo.
 ## Não lançado — TechInfoCare 4
 
 Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, na Fase 3, lotes 10 e 11, e no fechamento da Fase 4, lote 12. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. A versão segue **4.0.0 em desenvolvimento**: o número final (e um eventual 4.0.0-rc1) só entra depois do teste em Windows real e em VM limpa, para o nome não prometer o que ainda não foi provado.

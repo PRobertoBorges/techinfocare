@@ -420,7 +420,7 @@ function Test-WinForgeWindowCloaked {
     if ($script:WinForgeWindowNativeFailed) { return $false }
 
     try {
-        if (-not ("WinForge.WindowNative" -as [type])) {
+        if (-not ("TechInfoCare.WindowNative" -as [type])) {
             Add-Type -Namespace TechInfoCare -Name WindowNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
 public static extern int DwmGetWindowAttribute(System.IntPtr hwnd, int attribute, out int value, int size);
@@ -429,11 +429,11 @@ public static extern bool IsWindowVisible(System.IntPtr hwnd);
 '@ -ErrorAction Stop
         }
 
-        if (-not [WinForge.WindowNative]::IsWindowVisible($Handle)) { return $true }
+        if (-not [TechInfoCare.WindowNative]::IsWindowVisible($Handle)) { return $true }
 
         $cloaked = 0
         # DWMWA_CLOAKED = 14
-        if ([WinForge.WindowNative]::DwmGetWindowAttribute($Handle, 14, [ref]$cloaked, 4) -eq 0 -and $cloaked -ne 0) { return $true }
+        if ([TechInfoCare.WindowNative]::DwmGetWindowAttribute($Handle, 14, [ref]$cloaked, 4) -eq 0 -and $cloaked -ne 0) { return $true }
     }
     catch {
         $script:WinForgeWindowNativeFailed = $true
@@ -455,11 +455,11 @@ function Get-WinForgeTopLevelWindows {
     if ($script:WinForgeWindowListFailed) { return $null }
 
     try {
-        if (-not ("WinForge.OpenWindows" -as [type])) {
+        if (-not ("TechInfoCare.OpenWindows" -as [type])) {
             Add-Type -TypeDefinition $script:WinForgeOpenWindowsSource -ErrorAction Stop
         }
 
-        return , @([WinForge.OpenWindows]::List())
+        return , @([TechInfoCare.OpenWindows]::List())
     }
     catch {
         $script:WinForgeWindowListFailed = $true

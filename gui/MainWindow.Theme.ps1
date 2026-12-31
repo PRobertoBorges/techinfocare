@@ -18,8 +18,8 @@ function Set-GuiTitleBarTheme {
         $dark = $(if ($script:ThemeName -eq "Dark" -or ($script:ThemeName -eq "Contrast" -and (Test-GuiDarkColor -Hex $script:Theme.Window))) { 1 } else { 0 })
 
         # 20 = modo escuro (Windows 10 20H1+ e 11); 19 = valor usado por builds anteriores do Windows 10.
-        if ([WinForge.NativeWindow]::DwmSetWindowAttribute($handle, 20, [ref]$dark, 4) -ne 0) {
-            [void][WinForge.NativeWindow]::DwmSetWindowAttribute($handle, 19, [ref]$dark, 4)
+        if ([TechInfoCare.NativeWindow]::DwmSetWindowAttribute($handle, 20, [ref]$dark, 4) -ne 0) {
+            [void][TechInfoCare.NativeWindow]::DwmSetWindowAttribute($handle, 19, [ref]$dark, 4)
         }
 
         # Windows 11 (build 22000+): cor exata da barra, do texto e da borda. COLORREF = 0x00BBGGRR. Com o contraste alto,
@@ -35,9 +35,9 @@ function Set-GuiTitleBarTheme {
             # O contorno é translúcido: a borda da janela usa o cinza que ele dá sobre o cartão.
             $border = ConvertTo-WinForgeColorRef -Hex (ConvertTo-WinForgeOpaqueColor -Hex $script:Theme.Line -Background $script:Theme.Card)
         }
-        [void][WinForge.NativeWindow]::DwmSetWindowAttribute($handle, 35, [ref]$caption, 4)
-        [void][WinForge.NativeWindow]::DwmSetWindowAttribute($handle, 36, [ref]$text, 4)
-        [void][WinForge.NativeWindow]::DwmSetWindowAttribute($handle, 34, [ref]$border, 4)
+        [void][TechInfoCare.NativeWindow]::DwmSetWindowAttribute($handle, 35, [ref]$caption, 4)
+        [void][TechInfoCare.NativeWindow]::DwmSetWindowAttribute($handle, 36, [ref]$text, 4)
+        [void][TechInfoCare.NativeWindow]::DwmSetWindowAttribute($handle, 34, [ref]$border, 4)
     }
     catch {
         # Cosmético: em versões sem suporte a barra continua com o tema padrão do Windows.
@@ -461,8 +461,8 @@ function Set-GuiTaskbarFlash {
     param ([bool]$On)
 
     try {
-        $info = New-Object WinForge.NativeWindow+FlashInfo
-        $info.cbSize = [uint32][System.Runtime.InteropServices.Marshal]::SizeOf([type][WinForge.NativeWindow+FlashInfo])
+        $info = New-Object TechInfoCare.NativeWindow+FlashInfo
+        $info.cbSize = [uint32][System.Runtime.InteropServices.Marshal]::SizeOf([type][TechInfoCare.NativeWindow+FlashInfo])
         $info.hwnd = (New-Object System.Windows.Interop.WindowInteropHelper $window).Handle
         $info.uCount = [uint32]0
         $info.dwTimeout = [uint32]0
@@ -470,7 +470,7 @@ function Set-GuiTaskbarFlash {
         # 2 = botão da barra de tarefas; 12 = pisca até a janela ir para o primeiro plano. 0 = parar.
         $info.dwFlags = $(if ($On) { [uint32]14 } else { [uint32]0 })
 
-        [void][WinForge.NativeWindow]::FlashWindowEx([ref]$info)
+        [void][TechInfoCare.NativeWindow]::FlashWindowEx([ref]$info)
     }
     catch {
         # Cosmético.

@@ -482,7 +482,7 @@ function New-WinForgeShortcutFiles {
 
         # O Explorador guarda o ícone de cada atalho: sem este aviso, um atalho regravado continuaria com o ícone antigo.
         if (Initialize-WinForgeShellInterop) {
-            try { [WinForge.ShellIdentity]::RefreshIcons() } catch { Write-Verbose "Ícones: $($_.Exception.Message)" }
+            try { [TechInfoCare.ShellIdentity]::RefreshIcons() } catch { Write-Verbose "Ícones: $($_.Exception.Message)" }
         }
 
         if (-not $Launch.HasIcon) {

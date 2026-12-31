@@ -41,7 +41,7 @@ function Send-WinForgeSettingChange {
     )
 
     try {
-        if (-not ("WinForge.SettingsNative" -as [type])) {
+        if (-not ("TechInfoCare.SettingsNative" -as [type])) {
             Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -67,7 +67,7 @@ namespace TechInfoCare
         $result = [UIntPtr]::Zero
 
         $area = $(if ($Section) { $Section } else { [NullString]::Value })
-        [void][WinForge.SettingsNative]::SendMessageTimeout([IntPtr]0xffff, 0x001A, (New-Object UIntPtr $Action), $area, 0x0002, 5000, [ref]$result)
+        [void][TechInfoCare.SettingsNative]::SendMessageTimeout([IntPtr]0xffff, 0x001A, (New-Object UIntPtr $Action), $area, 0x0002, 5000, [ref]$result)
     }
     catch {
         # Alguns aplicativos só adotam o novo estado quando são reabertos; o valor já foi gravado (o motivo no log).
@@ -80,7 +80,7 @@ function Initialize-WinForgeUserPreferenceNative {
     # SystemParametersInfo, para as opções do teclado e do mouse valerem na hora (e não só depois de sair e entrar de
     # novo no Windows). Lança exceção onde não existe (fora do Windows); quem chama trata. O aviso aos programas vai à parte
     # (Send-WinForgeSettingChange): o do próprio SystemParametersInfo espera cada janela responder, e uma travada o prenderia.
-    if (-not ("WinForge.UserPreferenceNative" -as [type])) {
+    if (-not ("TechInfoCare.UserPreferenceNative" -as [type])) {
         Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -120,10 +120,10 @@ function Sync-WinForgeAccessibilityKeys {
             $data = New-Object int[] $entry.Size
             $data[0] = 4 * $entry.Size
 
-            if (-not [WinForge.UserPreferenceNative]::SystemParametersInfo([uint32]$entry.Get, [uint32]$data[0], $data, [uint32]0)) { continue }
+            if (-not [TechInfoCare.UserPreferenceNative]::SystemParametersInfo([uint32]$entry.Get, [uint32]$data[0], $data, [uint32]0)) { continue }
 
             $data[1] = [int]$flags
-            if ([WinForge.UserPreferenceNative]::SystemParametersInfo([uint32]$entry.Set, [uint32]$data[0], $data, [uint32]0)) { Send-WinForgeSettingChange -Action $entry.Set }
+            if ([TechInfoCare.UserPreferenceNative]::SystemParametersInfo([uint32]$entry.Set, [uint32]$data[0], $data, [uint32]0)) { Send-WinForgeSettingChange -Action $entry.Set }
         }
     }
     catch {
@@ -169,7 +169,7 @@ function Sync-WinForgeMouseSettings {
 
         $data = New-Object int[] 3
         for ($i = 0; $i -lt 3; $i++) { $data[$i] = [int]$values[$i] }
-        if ([WinForge.UserPreferenceNative]::SystemParametersInfo([uint32]0x0004, [uint32]0, $data, [uint32]0)) { Send-WinForgeSettingChange -Action 0x0004 }
+        if ([TechInfoCare.UserPreferenceNative]::SystemParametersInfo([uint32]0x0004, [uint32]0, $data, [uint32]0)) { Send-WinForgeSettingChange -Action 0x0004 }
     }
     catch {
         Write-Verbose "Mouse: vale depois de sair e entrar de novo no Windows ($($_.Exception.Message))."
@@ -181,7 +181,7 @@ function Sync-WinForgeLanguageHotkey {
     # O Windows relê do registro as teclas de troca do idioma do teclado (SPI_SETLANGTOGGLE).
     try {
         Initialize-WinForgeUserPreferenceNative
-        if ([WinForge.UserPreferenceNative]::SystemParametersInfo([uint32]0x005B, [uint32]0, [IntPtr]::Zero, [uint32]0)) { Send-WinForgeSettingChange -Action 0x005B }
+        if ([TechInfoCare.UserPreferenceNative]::SystemParametersInfo([uint32]0x005B, [uint32]0, [IntPtr]::Zero, [uint32]0)) { Send-WinForgeSettingChange -Action 0x005B }
     }
     catch {
         Write-Verbose "Idioma do teclado: vale depois de sair e entrar de novo no Windows ($($_.Exception.Message))."

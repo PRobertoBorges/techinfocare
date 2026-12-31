@@ -1213,7 +1213,7 @@ $script:WarmupTimer.Add_Tick({
             # Primeiro o host da janela (código C#) é compilado num runspace à parte: o Add-Type leva até um segundo, que
             # travaria a janela recém-aberta. O tipo compilado vale para o processo inteiro; depois a sessão abre sem
             # compilar nada. Uma compilação que não termina em 60 segundos é deixada de lado e a sessão compila aqui.
-            if ($null -eq $script:WarmupReader -and -not ('WinForge.GuiHost' -as [type])) {
+            if ($null -eq $script:WarmupReader -and -not ('TechInfoCare.GuiHost' -as [type])) {
                 $script:WarmupReader = New-WinForgeGuiReader -ModuleRoot $moduleRoot -Modules @("GuiHost")
                 [void](Start-WinForgeGuiRead -Reader $script:WarmupReader -Command "Initialize-WinForgeGuiHost")
                 $script:WarmupTimer.Interval = [TimeSpan]::FromMilliseconds(150)

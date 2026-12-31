@@ -1827,7 +1827,7 @@ function Get-WinForgeTokenElevationType {
     $identity = $null
 
     try {
-        if (-not ("WinForge.TokenNative" -as [type])) {
+        if (-not ("TechInfoCare.TokenNative" -as [type])) {
             Add-Type -Namespace TechInfoCare -Name TokenNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError = true)]
 public static extern bool GetTokenInformation(System.IntPtr token, int informationClass, out int information, int length, out int returnLength);
@@ -1839,7 +1839,7 @@ public static extern bool GetTokenInformation(System.IntPtr token, int informati
         $length = 0
 
         # 18 = TokenElevationType; a resposta é um TOKEN_ELEVATION_TYPE (1, 2 ou 3), de 4 bytes.
-        if (-not [WinForge.TokenNative]::GetTokenInformation($identity.Token, 18, [ref]$type, 4, [ref]$length)) { return "" }
+        if (-not [TechInfoCare.TokenNative]::GetTokenInformation($identity.Token, 18, [ref]$type, 4, [ref]$length)) { return "" }
 
         switch ($type) {
             1 { return "Default" }
@@ -1870,7 +1870,7 @@ function Test-WinForgeModernStandby {
     $result = $false
 
     try {
-        if (-not ("WinForge.PowerCapabilitiesNative" -as [type])) {
+        if (-not ("TechInfoCare.PowerCapabilitiesNative" -as [type])) {
             Add-Type -Namespace TechInfoCare -Name PowerCapabilitiesNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("powrprof.dll", SetLastError = true)]
 [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.U1)]
@@ -1882,7 +1882,7 @@ public static extern bool GetPwrCapabilities([System.Runtime.InteropServices.Out
         # o byte 20.
         $buffer = New-Object byte[] 128
 
-        if ([WinForge.PowerCapabilitiesNative]::GetPwrCapabilities($buffer)) { $result = ($buffer[20] -ne 0) }
+        if ([TechInfoCare.PowerCapabilitiesNative]::GetPwrCapabilities($buffer)) { $result = ($buffer[20] -ne 0) }
     }
     catch {
         Write-Verbose "Modern Standby: $($_.Exception.Message)"
@@ -3055,7 +3055,7 @@ function Get-WinForgeNewestFirst {
 
 
 function Get-WinForgeGuiHostUI {
-    # A interface do host da janela (WinForge.GuiHostUI), que grava o log das ações; $null fora da janela.
+    # A interface do host da janela (TechInfoCare.GuiHostUI), que grava o log das ações; $null fora da janela.
     if (-not (Test-WinForgeGuiMode)) { return $null }
 
     $variable = Get-Variable -Name WinForgeGuiHost -Scope Global -ErrorAction SilentlyContinue
@@ -3066,7 +3066,7 @@ function Get-WinForgeGuiHostUI {
 
 
 function Get-WinForgeStopGate {
-    # Quem guarda o Parar da janela (HoldStop, na WinForge.GuiHostUI); $null fora dela e numa janela aberta antes de os
+    # Quem guarda o Parar da janela (HoldStop, na TechInfoCare.GuiHostUI); $null fora dela e numa janela aberta antes de os
     # arquivos do TechInfoCare serem trocados, que ainda não sabe esperar.
     $ui = Get-WinForgeGuiHostUI
 
@@ -5039,7 +5039,7 @@ function Set-WinForgeThreadExecutionState {
     )
 
     try {
-        if (-not ("WinForge.PowerNative" -as [type])) {
+        if (-not ("TechInfoCare.PowerNative" -as [type])) {
             Add-Type -Namespace TechInfoCare -Name PowerNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("kernel32.dll")]
 public static extern uint SetThreadExecutionState(uint flags);
@@ -5056,7 +5056,7 @@ public static extern uint SetThreadExecutionState(uint flags);
             $flags = $continuous
         }
 
-        return ([WinForge.PowerNative]::SetThreadExecutionState($flags) -ne 0)
+        return ([TechInfoCare.PowerNative]::SetThreadExecutionState($flags) -ne 0)
     }
     catch {
         return $false

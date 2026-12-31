@@ -1137,7 +1137,7 @@ function Receive-WinForgeWindowRequest {
 
 
 function Initialize-WinForgeGuiHost {
-    if (-not ('WinForge.GuiHost' -as [type])) {
+    if (-not ('TechInfoCare.GuiHost' -as [type])) {
         # Windows PowerShell 5.1 já referencia System.Management.Automation por padrão; no PowerShell 7 informar
         # -ReferencedAssemblies substituiria as referências padrão, então nada extra é passado.
         if ($PSVersionTable.PSEdition -eq "Core") {
@@ -1149,7 +1149,7 @@ function Initialize-WinForgeGuiHost {
     }
 
     # Os textos que o host escreve sozinho (GuiText), no idioma da interface.
-    $table = [WinForge.GuiText]::Table
+    $table = [TechInfoCare.GuiText]::Table
     $table["Pressione Continuar para prosseguir."] = (Get-WinForgeText 'Pressione Continuar para prosseguir.')
     $table["AVISO: "] = (Get-WinForgeText 'AVISO: ')
     $table["DETALHE: "] = (Get-WinForgeText 'DETALHE: ')
@@ -1175,7 +1175,7 @@ function New-WinForgeGuiSession {
 
     Initialize-WinForgeGuiHost
 
-    $guiHost = New-Object WinForge.GuiHost
+    $guiHost = New-Object TechInfoCare.GuiHost
     $runspace = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace($guiHost)
     $runspace.Open()
 

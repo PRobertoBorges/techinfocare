@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Guilherme Henn
 
 # Integração com o shell do Windows: atalhos (.lnk), pastas especiais e a identidade do TechInfoCare na barra de tarefas
-# (AppUserModelID), com as poucas chamadas do Windows que a janela faz além do WPF (WinForge.NativeWindow). É a única parte
+# (AppUserModelID), com as poucas chamadas do Windows que a janela faz além do WPF (TechInfoCare.NativeWindow). É a única parte
 # do projeto que usa COM e a API do shell; Launcher.psm1 decide o que criar e onde.
 # Tudo aqui é opcional: se o Windows recusar, o TechInfoCare continua funcionando (só perde o acabamento).
 
@@ -329,8 +329,8 @@ namespace TechInfoCare
 
 
 function Initialize-WinForgeShellInterop {
-    # Compila a ponte com o shell e a WinForge.NativeWindow uma vez por processo. Devolve $false se não foi possível.
-    if ("WinForge.ShellIdentity" -as [type]) {
+    # Compila a ponte com o shell e a TechInfoCare.NativeWindow uma vez por processo. Devolve $false se não foi possível.
+    if ("TechInfoCare.ShellIdentity" -as [type]) {
         return $true
     }
 
@@ -379,7 +379,7 @@ function Set-WinForgeProcessAppId {
     }
 
     try {
-        return ([WinForge.ShellIdentity]::SetProcessAppId($AppId) -eq 0)
+        return ([TechInfoCare.ShellIdentity]::SetProcessAppId($AppId) -eq 0)
     }
     catch {
         return $false
@@ -410,7 +410,7 @@ function Set-WinForgeWindowRelaunch {
     }
 
     try {
-        return [string]::IsNullOrEmpty([WinForge.ShellIdentity]::SetWindowRelaunch($Handle, $AppId, $Command, $IconResource, $DisplayName))
+        return [string]::IsNullOrEmpty([TechInfoCare.ShellIdentity]::SetWindowRelaunch($Handle, $AppId, $Command, $IconResource, $DisplayName))
     }
     catch {
         return $false
@@ -467,7 +467,7 @@ function Save-WinForgeShortcutFile {
 
     if (-not [string]::IsNullOrEmpty($AppId) -and (Initialize-WinForgeShellInterop)) {
         try {
-            $appIdSet = [string]::IsNullOrEmpty([WinForge.ShellIdentity]::SetShortcutAppId($Path, $AppId))
+            $appIdSet = [string]::IsNullOrEmpty([TechInfoCare.ShellIdentity]::SetShortcutAppId($Path, $AppId))
         }
         catch {
             $appIdSet = $false
@@ -493,7 +493,7 @@ function Get-WinForgeShortcutAppId {
     if (-not (Initialize-WinForgeShellInterop)) { return $null }
 
     try {
-        return [WinForge.ShellIdentity]::GetShortcutAppId($Path)
+        return [TechInfoCare.ShellIdentity]::GetShortcutAppId($Path)
     }
     catch {
         return $null

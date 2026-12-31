@@ -1590,7 +1590,7 @@ function Read-WinForgeChoice {
     if (Test-WinForgeGuiPrompts) {
         $converted = @(
             foreach ($option in $items) {
-                $guiOption = New-Object WinForge.GuiOption
+                $guiOption = New-Object TechInfoCare.GuiOption
                 $guiOption.Key = $option.Key
                 $guiOption.Label = $option.Label
                 $guiOption.Description = $option.Description
@@ -1707,7 +1707,7 @@ function Read-WinForgeMultiSelect {
     if (Test-WinForgeGuiPrompts) {
         $converted = @(
             foreach ($option in $items) {
-                $guiOption = New-Object WinForge.GuiOption
+                $guiOption = New-Object TechInfoCare.GuiOption
                 $guiOption.Key = $option.Key
                 $guiOption.Label = $option.Label
                 $guiOption.Description = $option.Description

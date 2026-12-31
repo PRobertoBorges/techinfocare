@@ -11,7 +11,7 @@ function Get-GuiMonitorWorkArea {
     # Windows, o retângulo de todas as telas, como antes.
     try {
         $monitors = @(
-            foreach ($monitor in [WinForge.NativeWindow]::GetMonitors()) {
+            foreach ($monitor in [TechInfoCare.NativeWindow]::GetMonitors()) {
                 [PSCustomObject]@{
                     Left = $monitor[0]; Top = $monitor[1]; Right = $monitor[2]; Bottom = $monitor[3]
                     WorkLeft = $monitor[4]; WorkTop = $monitor[5]; WorkRight = $monitor[6]; WorkBottom = $monitor[7]

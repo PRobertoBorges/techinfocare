@@ -102,3 +102,24 @@ Describe 'Visible brand allowlist' {
         $bad | Should -BeNullOrEmpty -Because ($bad -join "`n")
     }
 }
+
+Describe 'Native type namespace (regressao BRGS 31/12/2026)' {
+    It 'references Add-Type types in the TechInfoCare namespace, never WinForge' {
+        # Os tipos C# sao compilados em namespace TechInfoCare (lote 4); referencia [WinForge.X]
+        # quebra qualquer acao na janela ("Nao e possivel localizar o tipo [WinForge.GuiText]").
+        $types = 'GuiText|GuiHost|GuiHostUI|GuiOption|NativeWindow|OpenWindows|ShellIdentity|SettingsNative|UserPreferenceNative|TokenNative|PowerNative|PowerCapabilitiesNative|WindowNative|WindowsReading|WindowsProcess|GuiOutputItem|GuiProgressInfo|GuiPromptRequest|GuiRawUI'
+        $files = @()
+        foreach ($pattern in @('modules/*.psm1', 'gui/*.ps1', '*.ps1')) {
+            $files += @(Get-ChildItem -Path (Join-Path $script:Root $pattern) -File -ErrorAction SilentlyContinue)
+        }
+        $bad = @()
+        foreach ($file in $files) {
+            $lineNumber = 0
+            foreach ($line in (Get-Content -LiteralPath $file.FullName -Encoding UTF8)) {
+                $lineNumber++
+                if ($line -match "WinForge\.($types)\b") { $bad += "$($file.Name):$lineNumber $line" }
+            }
+        }
+        $bad | Should -BeNullOrEmpty -Because ($bad -join "`n")
+    }
+}
