@@ -2396,8 +2396,12 @@ function Get-WinForgeTweakOverview {
                 $short = [string](Get-WinForgeTweakField -Entry $tweak -Name "Short" -Default "")
                 if ([string]::IsNullOrWhiteSpace($short)) { $short = $detail }
 
+                $policy = Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$tweak.Id)
+
                 [PSCustomObject]@{
                     Id            = $tweak.Id
+                    Class         = $policy.Class
+                    CatalogWarning = $policy.Warning
                     Category      = $tweak.Category
 
                     # O que a lista mostra: o recurso do Windows (Feature) e a frase curta (Short); a inteira (About,
@@ -2432,8 +2436,14 @@ function Invoke-WinForgeTweakApply {
 
         # O estado que quem chama acabou de ler (Get-WinForgeTweakStatus): evita ler de novo, o que nos ajustes de energia
         # é mais uma consulta ao powercfg.
-        [string]$Status = ""
+        [string]$Status = "",
+
+        # A confirmação reforçada já feita (a pergunta da chave, padrão Não): sem ela e sem plano
+        # aprovado para o item, ajuste de energia/GPU/estabilidade pergunta no núcleo (lote 8).
+        [switch]$CatalogConfirmed
     )
+
+    [void](Assert-WinForgeCatalogItemAllowed -Kind Tweak -Id ([string]$Tweak.Id) -Label ([string]$Tweak.Name) -Action "Apply" -Confirmed:$CatalogConfirmed)
 
     if (-not (Test-WinForgeTweakAvailable -Tweak $Tweak)) {
         throw (Get-WinForgeText 'O ajuste ''{0}'' não está disponível nesta versão do Windows.' "$($Tweak.Name)")
@@ -3428,19 +3438,33 @@ function Read-WinForgeTweakSelection {
         Write-Host ""
     }
 
+    $hasCatalogRisk = $false
     $options = @(
         foreach ($tweak in $candidates) {
             $risky = ($session.IsLaptop -and $tweak.LaptopRisk)
             $note = $tweak.Description
+            $policy = Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$tweak.Id)
 
             # O aviso já diz que é do notebook ("Em notebook, consome mais bateria..."): vem logo depois da descrição.
             if ($risky) { $note = "$($tweak.Description) $($tweak.Warning)" }
 
-            @{ Key = $tweak.Id; Label = $tweak.Name; Description = $note; Selected = (-not $risky) }
+            # Catálogos por perfil (lote 8): energia/GPU/estabilidade vem desmarcado e com o aviso
+            # reforçado na descrição, em qualquer perfil; nada perigoso nasce pré-marcado.
+            if ($policy.Class -ne "Normal") {
+                $hasCatalogRisk = $true
+                $note = "$note $($policy.Warning)"
+            }
+
+            @{ Key = $tweak.Id; Label = $tweak.Name; Description = $note; Selected = (-not $risky -and $policy.Class -eq "Normal") }
         }
     )
 
-    $picked = Read-WinForgeMultiSelect -Message $Message -Options $options -ConfirmLabel (Get-WinForgeText 'Aplicar')
+    if ($hasCatalogRisk) {
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Os ajustes de energia, hibernação, GPU e estabilidade vêm desmarcados, com o aviso de cada um na descrição. Marque só os que você quer mesmo.')
+        Write-Host ""
+    }
+
+    $picked = Read-WinForgeMultiSelect -Message $Message -Options $options -ConfirmLabel (Get-WinForgeText 'Aplicar') -NoSelectAll:$hasCatalogRisk
 
     if ($null -eq $picked) {
         return $null
@@ -3587,7 +3611,14 @@ function Invoke-WinForgeTweakBatch {
         [string[]]$Ids,
 
         [Parameter(Mandatory)]
-        [string]$Title
+        [string]$Title,
+
+        # O plano aprovado de onde os Ids vieram (preset/importação, lote 8): com ele, o resultado de
+        # cada item (aplicado, pulado, falho, desmarcado, recusado) fica em logs\plano.log e no
+        # Histórico de mudanças, e os itens rodam dentro do contexto do plano aprovado.
+        [string]$PlanName = "",
+        [AllowEmptyCollection()][string[]]$PlanUnselected = @(),
+        [AllowEmptyCollection()][object[]]$PlanRefused = @()
     )
 
     $final = New-WinForgeResult -Kind Ok -Title $Title
@@ -3612,7 +3643,32 @@ function Invoke-WinForgeTweakBatch {
         }
     }
 
-    $summary = Invoke-WinForgeTweakSet -Ids @($Ids)
+    $planToken = ""
+    if ($PlanName) {
+        $planToken = Start-WinForgeApprovedPlan -Name $PlanName -ItemIds @($Ids | ForEach-Object { "tweak:$_" })
+    }
+
+    try {
+        $summary = Invoke-WinForgeTweakSet -Ids @($Ids)
+    }
+    finally {
+        if ($planToken) { Stop-WinForgeApprovedPlan -Token $planToken }
+    }
+
+    if ($PlanName) {
+        $position = 0
+        foreach ($result in @($summary.Results)) {
+            $position++
+            $itemId = $(if ($position -le @($Ids).Count) { [string]$Ids[$position - 1] } else { [string]$result.Etapa })
+            Write-WinForgePlanLog -Message "RESULTADO perfil=$(Get-WinForgeProfile) plano=$PlanName item=$itemId resultado=$($result.Kind)"
+        }
+        foreach ($itemId in @($PlanUnselected)) {
+            Write-WinForgePlanLog -Message "RESULTADO perfil=$(Get-WinForgeProfile) plano=$PlanName item=$itemId resultado=Desmarcado"
+        }
+        foreach ($refused in @($PlanRefused)) {
+            Write-WinForgePlanLog -Message "RESULTADO perfil=$(Get-WinForgeProfile) plano=$PlanName item=$($refused.Id) resultado=Recusado motivo=$($refused.Reason)"
+        }
+    }
     $failed = @($summary.Results | Where-Object { $_.Kind -in @("Failed", "Warning") })
     $applied = @($summary.Results | Where-Object { $_.Kind -eq "Ok" })
 
@@ -3625,6 +3681,11 @@ function Invoke-WinForgeTweakBatch {
 
     if ($applied.Count -gt 0) {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Todos podem ser desfeitos em Ajustes do Windows > Desfazer ajustes do TechInfoCare.')
+    }
+
+    if ($PlanName) {
+        $planText = (Get-WinForgeText '{0}: {1} de {2} ajustes do plano aplicados; desmarcados e recusados ficam no registro do plano (logs\plano.log). Desfazer: pela chave de cada ajuste ou em Desfazer ajustes do TechInfoCare.' "$Title" "$($applied.Count)" "$(@($Ids).Count)")
+        [void](Add-WinForgeChange -Action (Get-WinForgeText 'Plano de ajustes') -Text $planText)
     }
 
     if ($failed.Count -gt 0 -and $applied.Count -eq 0) {
@@ -3769,6 +3830,9 @@ function Get-WinForgeTweakReviewText {
 
     if ($Tweak.Advanced) { $parts += (Get-WinForgeText 'avançado') }
 
+    $policy = Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$Tweak.Id)
+    if ($policy.Class -ne "Normal" -and $Status -ne "Aplicado") { $parts += ([string]$policy.Warning).Trim().TrimEnd(".") }
+
     return ($parts -join " · ")
 }
 
@@ -3861,7 +3925,9 @@ function Invoke-WinForgeTweakReview {
             $verb = $(if ($toRevert.Count -eq 0) { (Get-WinForgeText 'Aplicar') } elseif ($toApply.Count -eq 0) { (Get-WinForgeText 'Desfazer') } else { (Get-WinForgeText 'Aplicar e desfazer') })
 
             # Com algo a desfazer, a resposta padrão é Não: um número trocado no menu de texto não desfaz a lista.
-            if (-not (Confirm-WinForgeAction $question -DefaultKey $(if ($toRevert.Count -gt 0) { "N" } else { "S" }) -YesLabel $verb -NoLabel (Get-WinForgeText 'Deixar como está'))) {
+            # Aplicar item de energia/GPU/estabilidade também: padrão seguro é Não (lote 8).
+            $applyingRisk = @($toApply | Where-Object { (Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$_.Tweak.Id)).Class -ne "Normal" }).Count -gt 0
+            if (-not (Confirm-WinForgeAction $question -DefaultKey $(if ($toRevert.Count -gt 0 -or $applyingRisk) { "N" } else { "S" }) -YesLabel $verb -NoLabel (Get-WinForgeText 'Deixar como está'))) {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada foi mudado: os ajustes ficaram como estavam.')
                 $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'você não mudou nada') -Title $title
             }
@@ -3895,7 +3961,13 @@ function Invoke-WinForgeTweakReviewChanges {
     $reboot = $false
 
     if (@($Apply).Count -gt 0) {
-        $summary = Invoke-WinForgeTweakSet -Ids @($Apply | ForEach-Object { [string]$_.Id })
+        $planToken = Start-WinForgeApprovedPlan -Name "tweaks-review" -ItemIds @($Apply | ForEach-Object { "tweak:$([string]$_.Id)" })
+        try {
+            $summary = Invoke-WinForgeTweakSet -Ids @($Apply | ForEach-Object { [string]$_.Id })
+        }
+        finally {
+            Stop-WinForgeApprovedPlan -Token $planToken
+        }
         $applied = @($summary.Results | Where-Object { $_.Kind -eq "Ok" }).Count
         $problems += @($summary.Results | Where-Object { $_.Kind -in @("Failed", "Warning") }).Count
         if ($summary.NeedsExplorerRestart) { $explorer = $true }
@@ -3994,6 +4066,129 @@ function Get-WinForgeTweakProfiles {
 }
 
 
+function New-WinForgeTweakPlan {
+    <#
+    O plano aprovável de um preset ou de um arquivo importado (TechInfoCare 4, Fase 2, lote 8, na
+    regra do plano do Otimizar do lote 3): cada item com o que faz, a classe do catálogo, o aviso
+    reforçado quando há e se nasce marcado. Item de energia/GPU/estabilidade e o que gasta bateria
+    em notebook nascem desmarcados; item recusado (desconhecido, fora do perfil, já aplicado, de
+    política) entra em Refused, com o motivo, e nunca é aplicado em silêncio. Montar o plano não
+    aplica nada.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Source,
+        [AllowEmptyCollection()][object[]]$Tweaks = @(),
+        [AllowEmptyCollection()][object[]]$Refused = @()
+    )
+
+    $session = Get-WinForgeSessionInfo
+    $items = @(
+        foreach ($tweak in @($Tweaks | Where-Object { $null -ne $_ })) {
+            $policy = Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$tweak.Id)
+            $laptopRisk = ([bool](Get-WinForgeTweakField -Entry $session -Name "IsLaptop" -Default $false) -and [bool]$tweak.LaptopRisk)
+
+            [PSCustomObject]@{
+                Id          = [string]$tweak.Id
+                Name        = [string]$tweak.Name
+                Description = [string]$tweak.Description
+                Class       = $policy.Class
+                Warning     = $policy.Warning
+                Selected    = ($policy.Class -eq "Normal" -and -not $laptopRisk)
+            }
+        }
+    )
+
+    return [PSCustomObject]@{
+        Source  = $Source
+        Items   = $items
+        Refused = @($Refused | Where-Object { $null -ne $_ })
+    }
+}
+
+
+function Get-WinForgeTweakPlanRefused {
+    # Os Ids pedidos que não entraram no plano, cada um com o motivo em pt-BR: desconhecido, não vale
+    # neste Windows, já aplicado, controlado por política ou de outra conta. Nada some em silêncio.
+    param (
+        [AllowEmptyCollection()][string[]]$Ids = @(),
+        [AllowEmptyCollection()][string[]]$PendingIds = @()
+    )
+
+    $session = Get-WinForgeSessionInfo
+    $otherAccount = [bool](Get-WinForgeTweakField -Entry $session -Name "UserMismatch" -Default $false)
+
+    return @(
+        foreach ($id in @($Ids | Select-Object -Unique)) {
+            if (@($PendingIds) -contains $id) { continue }
+
+            $tweak = Get-WinForgeTweakById -Id $id
+            if ($null -eq $tweak) {
+                [PSCustomObject]@{ Id = $id; Name = $id; Reason = (Get-WinForgeText 'ajuste desconhecido nesta versão do TechInfoCare') }
+                continue
+            }
+
+            $reason = (Get-WinForgeText 'fora do plano neste perfil')
+            if (-not (Test-WinForgeTweakAvailable -Tweak $tweak)) { $reason = (Get-WinForgeText 'não vale para este Windows') }
+            elseif ($otherAccount -and $tweak.UserScope) { $reason = (Get-WinForgeText 'vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta') }
+            elseif ((Get-WinForgeTweakEffectiveStatus -Tweak $tweak) -eq "Aplicado") { $reason = (Get-WinForgeText 'já está aplicado') }
+            elseif ((Get-WinForgeTweakPolicyState -Tweak $tweak) -or (Test-WinForgeTweakForeignPolicy -Tweak $tweak)) { $reason = (Get-WinForgeText 'uma política deste PC o controla') }
+
+            [PSCustomObject]@{ Id = $id; Name = [string]$tweak.Name; Reason = $reason }
+        }
+    )
+}
+
+
+function Read-WinForgeTweakPlanApproval {
+    <#
+    Mostra o plano item a item (o que faz, risco e desfazer, como no Otimizar) e devolve os Ids
+    aprovados, ou $null sem aprovação: sem aprovar, nada roda. Os recusados aparecem com o motivo e
+    não têm caixa para marcar. A aprovação (marcados, desmarcados e recusados) fica em
+    logs\plano.log com o perfil; no Tecnico, aprovar o plano é a confirmação registrada.
+    #>
+    param (
+        [Parameter(Mandatory)]$Plan,
+        [Parameter(Mandatory)][string]$Message
+    )
+
+    foreach ($refused in @($Plan.Refused)) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Fora do plano: {0} ({1}).' "$($refused.Name)" "$($refused.Reason)")
+    }
+    if (@($Plan.Refused).Count -gt 0) { Write-Host "" }
+
+    $hasRisk = @($Plan.Items | Where-Object { $_.Class -ne "Normal" }).Count -gt 0
+    if ($hasRisk) {
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Confira o plano antes de executar: desmarque o que você não quer fazer. Os itens de energia, hibernação, GPU e estabilidade vêm desmarcados, com o aviso de cada um. Nada roda sem a sua aprovação.')
+        Write-Host ""
+    }
+
+    $options = @(
+        foreach ($item in @($Plan.Items)) {
+            $risk = $(if ($item.Warning) { [string]$item.Warning } else { (Get-WinForgeText 'baixo; muda só esta opção') })
+            @{
+                Key         = [string]$item.Id
+                Label       = [string]$item.Name
+                Description = (Get-WinForgeText '{0} · Risco: {1} · Desfazer: pela chave do ajuste ou em Desfazer ajustes do TechInfoCare' "$($item.Description)" "$risk")
+                Selected    = [bool]$item.Selected
+            }
+        }
+    )
+
+    $picked = Read-WinForgeMultiSelect -Message $Message -Options $options -ConfirmLabel (Get-WinForgeText 'Aprovar o plano') -NoSelectAll:$hasRisk
+
+    if ($null -eq $picked -or @($picked).Count -eq 0) {
+        Write-WinForgePlanLog -Message "NAO-APROVADO perfil=$(Get-WinForgeProfile) plano=$($Plan.Source) recusados=$(@($Plan.Refused | ForEach-Object { [string]$_.Id }) -join ',')"
+        return $null
+    }
+
+    $approved = @($picked | ForEach-Object { [string]$_ })
+    $unselected = @($Plan.Items | Where-Object { $approved -notcontains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+    Write-WinForgePlanLog -Message "APROVADO perfil=$(Get-WinForgeProfile) plano=$($Plan.Source) itens=$($approved -join ',') desmarcados=$($unselected -join ',') recusados=$(@($Plan.Refused | ForEach-Object { [string]$_.Id }) -join ',')"
+
+    return $approved
+}
+
+
 function Invoke-WinForgeTweakProfile {
     $title = (Get-WinForgeText 'Perfis de ajustes')
 
@@ -4048,14 +4243,19 @@ function Invoke-WinForgeTweakProfile {
                     -Headline (Get-WinForgeText 'O perfil {0} já está aplicado' "$($chosen.Label)")
             }
             else {
-                $picked = Read-WinForgeTweakSelection -Tweaks $pending -Message (Get-WinForgeText 'Perfil {0}: escolha os ajustes que deseja aplicar' "$($chosen.Label)")
+                # Preset vira plano aprovável item a item (lote 8): nada aplica sem aprovar o plano, o
+                # item de energia/GPU vem desmarcado e o que ficou fora aparece com o motivo.
+                $refused = @(Get-WinForgeTweakPlanRefused -Ids @($chosen.Ids) -PendingIds @($pending | ForEach-Object { [string]$_.Id }))
+                $plan = New-WinForgeTweakPlan -Source "preset:$($chosen.Id)" -Tweaks $pending -Refused $refused
+                $picked = Read-WinForgeTweakPlanApproval -Plan $plan -Message (Get-WinForgeText 'Perfil {0}: confira o plano e aprove o que deseja aplicar' "$($chosen.Label)")
 
                 if ($null -eq $picked -or @($picked).Count -eq 0) {
-                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
-                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada. Nada foi aplicado.')
+                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'plano não aprovado; nada foi aplicado') -Title $title
                 }
                 else {
-                    $final = Invoke-WinForgeTweakBatch -Ids @($picked) -Title $title
+                    $unselected = @($plan.Items | Where-Object { @($picked) -notcontains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+                    $final = Invoke-WinForgeTweakBatch -Ids @($picked) -Title $title -PlanName $plan.Source -PlanUnselected $unselected -PlanRefused $refused
                 }
             }
         }
@@ -4188,8 +4388,14 @@ function New-WinForgeTweakExport {
 
 
 function Read-WinForgeTweakExport {
-    # Lê e valida um arquivo exportado. Devolve Ids (os que este TechInfoCare conhece), Unknown, ExportedAt e Computer;
-    # arquivo inválido gera um erro com mensagem clara.
+    <#
+    Lê e valida um arquivo exportado. Devolve Ids (os que este TechInfoCare conhece), Unknown,
+    ExportedAt e Computer; arquivo inválido gera um erro com mensagem clara e nada é importado.
+    O arquivo é dado, não instrução (lote 8): esquema, tamanho, tipos e valores são conferidos
+    antes de qualquer plano — formato e versão exatos, Applied como lista de textos no formato de
+    Id de ajuste, no máximo 200 itens, e os campos de exibição curtos e sem caracteres de controle
+    (que desenhariam linhas falsas no console).
+    #>
     param (
         [Parameter(Mandatory)]
         [string]$Path
@@ -4200,27 +4406,65 @@ function Read-WinForgeTweakExport {
     }
 
     # Uma exportação tem poucos KB: um arquivo grande (escolhido por engano) não é lido inteiro para a memória.
-    if ((Get-Item -LiteralPath $Path -ErrorAction Stop).Length -gt 1MB) {
-        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais).')
+    if ((Get-Item -LiteralPath $Path -ErrorAction Stop).Length -gt 256KB) {
+        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais). Nada foi importado.')
     }
 
     try {
         $document = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
     }
     catch {
-        throw (Get-WinForgeText 'O arquivo não é um JSON válido.')
+        throw (Get-WinForgeText 'O arquivo não é um JSON válido. Nada foi importado.')
     }
 
-    if ($null -eq $document -or [string](Get-WinForgeJsonValue -Object $document -Name "Format") -ne "WinForge.Tweaks") {
-        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare.')
+    if ($null -eq $document -or $document -is [array] -or $document -is [string] -or $document -is [ValueType]) {
+        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare. Nada foi importado.')
     }
 
-    $applied = @(Get-WinForgeJsonValue -Object $document -Name "Applied" -Default @() | ForEach-Object { [string]$_ } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    if ([string](Get-WinForgeJsonValue -Object $document -Name "Format" -Default "") -ne "WinForge.Tweaks") {
+        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare. Nada foi importado.')
+    }
+
+    $version = Get-WinForgeJsonValue -Object $document -Name "Version" -Default $null
+    if ($null -eq $version -or [string]$version -ne "1") {
+        throw (Get-WinForgeText 'A versão do arquivo de ajustes não é a que esta versão do TechInfoCare importa. Nada foi importado.')
+    }
+
+    $appliedRaw = Get-WinForgeJsonValue -Object $document -Name "Applied" -Default $null
+    if ($null -eq $appliedRaw -or $appliedRaw -is [string] -or $appliedRaw -isnot [System.Collections.IEnumerable]) {
+        throw (Get-WinForgeText 'O arquivo de ajustes está fora do formato (a lista de ajustes não é uma lista). Nada foi importado.')
+    }
+
+    $appliedList = @($appliedRaw)
+    if ($appliedList.Count -gt 200) {
+        throw (Get-WinForgeText 'O arquivo de ajustes traz itens demais para ser uma exportação do TechInfoCare. Nada foi importado.')
+    }
+
+    foreach ($entry in $appliedList) {
+        if ($entry -isnot [string] -or $entry -notmatch '^[a-z0-9][a-z0-9-]{0,63}$') {
+            throw (Get-WinForgeText 'O arquivo de ajustes traz um item fora do formato de ajuste do TechInfoCare. Nada foi importado.')
+        }
+    }
+
+    foreach ($field in @("Computer", "Build")) {
+        $value = Get-WinForgeJsonValue -Object $document -Name $field -Default ""
+        if ($null -ne $value -and $value -isnot [string] -and $value -isnot [ValueType]) {
+            throw (Get-WinForgeText 'O arquivo de ajustes está fora do formato. Nada foi importado.')
+        }
+        if ([string]$value -match '[\x00-\x1f\x7f]' -or ([string]$value).Length -gt 120) {
+            throw (Get-WinForgeText 'O arquivo de ajustes está fora do formato. Nada foi importado.')
+        }
+    }
+
+    $applied = @($appliedList | Select-Object -Unique)
     $known = @($applied | Where-Object { $null -ne (Get-WinForgeTweakById -Id $_) })
 
     # A data vem no formato ISO ("2026-11-01T14:30:00.0000000-03:00"); na tela, "01/11/2026 14:30", no horário daqui. O
     # PowerShell 7 já a lê como data.
     $exportedAt = Get-WinForgeJsonValue -Object $document -Name "ExportedAt" -Default ""
+    if ($exportedAt -isnot [datetime] -and ([string]$exportedAt -match '[\x00-\x1f\x7f]' -or ([string]$exportedAt).Length -gt 64)) {
+        throw (Get-WinForgeText 'O arquivo de ajustes está fora do formato. Nada foi importado.')
+    }
     $parsed = [DateTimeOffset]::MinValue
 
     if ($exportedAt -is [datetime]) {
@@ -4408,14 +4652,20 @@ function Invoke-WinForgeTweakImportFile {
         $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nada a aplicar') -Title $Title
     }
     else {
-        $picked = Read-WinForgeTweakSelection -Tweaks $pending -Message (Get-WinForgeText 'Escolha os ajustes do arquivo que deseja aplicar')
+        # Importar nunca aplica direto (lote 8): o arquivo vira plano aprovável item a item, o item
+        # desconhecido ou fora do plano é recusado com aviso e o de energia/GPU vem desmarcado.
+        $refused = @(Get-WinForgeTweakPlanRefused -Ids @($export.Ids) -PendingIds @($pending | ForEach-Object { [string]$_.Id }))
+        $refused += @($export.Unknown | ForEach-Object { [PSCustomObject]@{ Id = [string]$_; Name = [string]$_; Reason = (Get-WinForgeText 'ajuste desconhecido nesta versão do TechInfoCare') } })
+        $plan = New-WinForgeTweakPlan -Source "importacao" -Tweaks $pending -Refused $refused
+        $picked = Read-WinForgeTweakPlanApproval -Plan $plan -Message (Get-WinForgeText 'Confira o plano do arquivo importado e aprove o que deseja aplicar')
 
         if ($null -eq $picked -or @($picked).Count -eq 0) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
-            $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $Title
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada. Nada foi importado.')
+            $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'plano não aprovado; nada foi importado') -Title $Title
         }
         else {
-            $final = Invoke-WinForgeTweakBatch -Ids @($picked) -Title $Title
+            $unselected = @($plan.Items | Where-Object { @($picked) -notcontains [string]$_.Id } | ForEach-Object { [string]$_.Id })
+            $final = Invoke-WinForgeTweakBatch -Ids @($picked) -Title $Title -PlanName $plan.Source -PlanUnselected $unselected -PlanRefused $refused
         }
     }
 
@@ -4564,6 +4814,13 @@ function Invoke-WinForgeTweakToggle {
         Write-WinForgeStatus -Type Warning -Message $Tweak.Warning
     }
 
+    # Aviso reforçado do catálogo (lote 8): energia, hibernação, GPU e estabilidade, em qualquer perfil.
+    $catalogPolicy = Get-WinForgeCatalogItemPolicy -Kind Tweak -Id ([string]$Tweak.Id)
+    if ($catalogPolicy.Class -ne "Normal") {
+        Write-Host ""
+        Write-WinForgeStatus -Type Warning -Message $catalogPolicy.Warning
+    }
+
     if ($ruled -or ($Tweak.UserScope -and $session.UserMismatch)) { Write-Host "" }
 
     if ($Tweak.UserScope -and $session.UserMismatch) {
@@ -4619,7 +4876,11 @@ function Invoke-WinForgeTweakToggle {
     $needsExtraConfirmation = ((-not $reverting) -and $session.IsLaptop -and $Tweak.LaptopRisk)
     $foreignPolicy = Test-WinForgeTweakForeignPolicy -Tweak $Tweak
     $alreadyConfirmed = ($AlreadyConfirmed -and ((Test-WinForgeGuiMode) -or (Test-WinForgePlanApproved -ItemId @("tweaks"))))
-    $skipQuestion = ($alreadyConfirmed -and -not $needsExtraConfirmation -and -not $unknown -and -not $foreignPolicy)
+
+    # Item reforçado nunca pula a pergunta pelo clique na chave: a confirmação é própria, padrão Não,
+    # com o aviso acima (lote 8). Desfazer também pergunta, como já perguntava.
+    $catalogRisk = ($catalogPolicy.Class -ne "Normal")
+    $skipQuestion = ($alreadyConfirmed -and -not $needsExtraConfirmation -and -not $unknown -and -not $foreignPolicy -and -not $catalogRisk)
 
     # Pedem uma confirmação própria, com Não como padrão: no notebook, o ajuste que gasta bateria; e a política que alguém
     # gravou neste PC.
@@ -4698,7 +4959,7 @@ function Invoke-WinForgeTweakToggle {
         }
         else {
             # Só um estado lido com certeza poupa a nova leitura: "Desconhecido" pede que a aplicação leia de novo.
-            Invoke-WinForgeTweakApply -Tweak $Tweak -Status $(if ($status -in @("Aplicado", "Padrão")) { $status } else { "" })
+            Invoke-WinForgeTweakApply -Tweak $Tweak -Status $(if ($status -in @("Aplicado", "Padrão")) { $status } else { "" }) -CatalogConfirmed
 
             if ((Get-WinForgeTweakStatus -Tweak $Tweak) -eq "Aplicado") {
                 Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0}: {1}. O valor de antes foi guardado; para voltar, {2}.' "$($feature)" "$done" "$howToUndo")

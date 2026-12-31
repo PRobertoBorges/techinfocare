@@ -87,6 +87,14 @@ function Get-WinForgeFeatureChoices {
             if ($state -match 'Pending') { continue }
 
             $enabled = ($state -eq "Enabled")
+            $action = $(if ($enabled) { "Disable" } else { "Enable" })
+
+            # Catálogos por perfil (lote 8): no Casa, recurso antigo/inseguro desligado nem é oferecido
+            # para ligar; ligado, continua oferecido para desligar (o caminho seguro). Quem recusa de
+            # verdade é Set-WinForgeOptionalFeature, chamado direto ou por IPC.
+            if (-not (Test-WinForgeCatalogItemOffered -Kind Feature -Id $feature.Name -Action $action)) { continue }
+
+            $policy = Get-WinForgeCatalogItemPolicy -Kind Feature -Id $feature.Name
 
             [PSCustomObject]@{
                 Name         = $feature.Name
@@ -96,23 +104,57 @@ function Get-WinForgeFeatureChoices {
                 RiskOnDisable = $feature.RiskOnDisable
                 Hypervisor   = [bool](Get-WinForgeJsonValue -Object $feature -Name "Hypervisor" -Default $false)
                 Enabled      = $enabled
-                Action       = $(if ($enabled) { "Disable" } else { "Enable" })
+                Action       = $action
+                Class        = $policy.Class
+                Warning      = $policy.Warning
             }
         }
     )
 }
 
 
+function Get-WinForgeFeatureHiddenLabels {
+    # Os recursos desligados que o perfil Casa não oferece para ligar (SomenteTecnico no núcleo): a tela
+    # diz que eles existem e por que não estão na lista, sem oferecer ligá-los.
+    param (
+        [Parameter(Mandatory)]
+        [hashtable]$States
+    )
+
+    return @(
+        foreach ($feature in @(Get-WinForgeFeatureCatalog)) {
+            if (-not $States.ContainsKey($feature.Name)) { continue }
+            if ([string]$States[$feature.Name] -ne "Disabled") { continue }
+            if (-not (Test-WinForgeCatalogItemOffered -Kind Feature -Id $feature.Name -Action "Enable")) { $feature.Label }
+        }
+    )
+}
+
+
 function Set-WinForgeOptionalFeature {
-    # Liga ou desliga um recurso sem reiniciar. Devolve RestartNeeded.
+    # Liga ou desliga um recurso sem reiniciar. Devolve RestartNeeded. Só recurso do catálogo fechado
+    # (um nome de fora, como um servidor web, é recusado) e só dentro da classe do perfil
+    # (Assert-WinForgeCatalogItemAllowed, lote 8): no Casa, ligar SMB 1.0, PowerShell 2.0 ou Telnet
+    # recusa mesmo chamado direto, no console ou por IPC; desligar continua permitido. -Confirmed é a
+    # confirmação reforçada já feita na tela (padrão Não); sem ela, a pergunta é feita no núcleo.
     param (
         [Parameter(Mandatory)]
         [string]$Name,
 
         [Parameter(Mandatory)]
         [ValidateSet("Enable", "Disable")]
-        [string]$Action
+        [string]$Action,
+
+        [switch]$Confirmed
     )
+
+    $known = @(Get-WinForgeFeatureCatalog | Where-Object { [string]$_.Name -eq $Name }) | Select-Object -First 1
+    if ($null -eq $known) {
+        Write-WinForgeProfileLog -Message "RECUSADO-CATALOGO perfil=$(Get-WinForgeProfile) tipo=Feature item=$Name acao=$Action motivo=fora-do-catalogo"
+        throw (Get-WinForgeText 'Recurso fora do catálogo do TechInfoCare: ''{0}'' não é ligado nem desligado por aqui. Nada foi alterado.' "$Name")
+    }
+
+    [void](Assert-WinForgeCatalogItemAllowed -Kind Feature -Id $Name -Label ([string]$known.Label) -Action $Action -Confirmed:$Confirmed)
 
     if ($Action -eq "Enable") {
         $result = Enable-WindowsOptionalFeature -Online -FeatureName $Name -NoRestart -All -ErrorAction Stop
@@ -257,11 +299,23 @@ function Set-WinForgeWindowsFeatures {
             return
         }
 
+        $hidden = @(Get-WinForgeFeatureHiddenLabels -States $states)
+        if ($hidden.Count -gt 0) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'No perfil Casa, estes recursos antigos ou inseguros não são oferecidos para ligar: {0}. Se um equipamento antigo exigir, use o perfil Técnico.' "$(Join-WinForgeList -Items $hidden)")
+            Write-Host ""
+        }
+
         $options = @(
             foreach ($choice in $choices) {
                 $verb = if ($choice.Enabled) { (Get-WinForgeText 'Desligar') } else { (Get-WinForgeText 'Ligar') }
+                $description = [string]$choice.Description
 
-                @{ Key = $choice.Name; Label = "${verb}: $($choice.Label)"; Description = $choice.Description }
+                # Aviso reforçado na própria opção (lote 8): o risco aparece antes de marcar, em qualquer perfil.
+                if ($choice.Action -eq "Enable" -and -not [string]::IsNullOrWhiteSpace([string](Get-WinForgeJsonValue -Object $choice -Name "Warning" -Default ""))) {
+                    $description = "$description $($choice.Warning)"
+                }
+
+                @{ Key = $choice.Name; Label = "${verb}: $($choice.Label)"; Description = $description }
             }
         )
 
@@ -284,7 +338,7 @@ function Set-WinForgeWindowsFeatures {
             $addedPlatform = $true
         }
 
-        $risky = @($changes | Where-Object { ($_.Action -eq "Enable" -and $_.RiskOnEnable) -or ($_.Action -eq "Disable" -and $_.RiskOnDisable) })
+        $risky = @($changes | Where-Object { ($_.Action -eq "Enable" -and ($_.RiskOnEnable -or [string](Get-WinForgeJsonValue -Object $_ -Name "Class" -Default "Normal") -ne "Normal")) -or ($_.Action -eq "Disable" -and $_.RiskOnDisable) })
 
         # O que vai mudar fica no resumo, junto com o alerta de cada recurso arriscado: a pergunta só confirma.
         Write-WinForgeSection -Title (Get-WinForgeText 'O que vai mudar')
@@ -307,7 +361,14 @@ function Set-WinForgeWindowsFeatures {
         }
 
         foreach ($change in $risky) {
-            Write-WinForgeStatus -Type Warning -Message $(if ($change.Action -eq "Enable") { $change.RiskOnEnable } else { $change.RiskOnDisable })
+            if ($change.Action -eq "Enable") {
+                $catalogWarning = [string](Get-WinForgeJsonValue -Object $change -Name "Warning" -Default "")
+                if ($catalogWarning) { Write-WinForgeStatus -Type Warning -Message "$($change.Label): $catalogWarning" }
+                elseif ($change.RiskOnEnable) { Write-WinForgeStatus -Type Warning -Message $change.RiskOnEnable }
+            }
+            else {
+                Write-WinForgeStatus -Type Warning -Message $change.RiskOnDisable
+            }
         }
 
         # A pergunta inteira por idioma: "Ligar {0}?" muda de ordem e de palavra em cada um.
@@ -339,7 +400,7 @@ function Set-WinForgeWindowsFeatures {
                 $entry = @{ Action = (Get-WinForgeText 'Recurso do Windows'); Text = "$($change.Label) $done"; Undo = @{ Kind = "feature"; Name = [string]$change.Name; Action = $(if ($change.Action -eq "Enable") { "Disable" } else { "Enable" }) } }
 
                 try {
-                    $applied = Set-WinForgeOptionalFeature -Name $change.Name -Action $change.Action
+                    $applied = Set-WinForgeOptionalFeature -Name $change.Name -Action $change.Action -Confirmed
                     $restart = $restart -or $applied.RestartNeeded
                     $result = New-WinForgeResult -Kind Ok -Detail $done -Data @{ RebootRequired = [bool]$applied.RestartNeeded }
                     Write-WinForgeStatus -Type Success -Message $(if ($applied.RestartNeeded) { (Get-WinForgeText '{0}: {1}; termina ao reiniciar o PC.' "$($change.Label)" "$done") } else { "$($change.Label): $done." })
