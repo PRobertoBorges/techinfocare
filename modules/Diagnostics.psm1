@@ -3299,4 +3299,215 @@ function Start-WinForgeMemoryTest {
 }
 
 
+# ---------------------------------------------------------------------------
+# Velocidade do disco (lote 22)
+# ---------------------------------------------------------------------------
+
+function Get-WinForgeDiskSpeedMBps {
+    param ([int64]$Bytes, [double]$Seconds)
+    if ($Seconds -le 0) { return 0.0 }
+    return [Math]::Round(($Bytes / 1MB) / $Seconds, 1)
+}
+
+
+function Get-WinForgeDiskSpeedVerdict {
+    <# Veredito por faixas largas de referencia (nao e promessa do fabricante): compara a leitura
+       sequencial com o esperado do tipo. Devolve Level (Ok/Warn/Bad) e Message. #>
+    param (
+        [string]$Type = "",
+        [double]$SeqReadMBps = 0,
+        [double]$SeqWriteMBps = 0
+    )
+
+    $bands = switch ($Type) {
+        "NVMe" { @{ Good = 1500; Fair = 700; Label = "NVMe" } }
+        "SSD"  { @{ Good = 400;  Fair = 250; Label = "SSD SATA" } }
+        "HDD"  { @{ Good = 100;  Fair = 60;  Label = "HDD" } }
+        default { @{ Good = 400; Fair = 100; Label = (Get-WinForgeText 'disco') } }
+    }
+
+    if ($SeqReadMBps -ge $bands.Good) {
+        return [PSCustomObject]@{ Level = "Ok"; Message = (Get-WinForgeText 'Velocidade dentro do esperado para um {0}.' "$($bands.Label)") }
+    }
+    if ($SeqReadMBps -ge $bands.Fair) {
+        return [PSCustomObject]@{ Level = "Warn"; Message = (Get-WinForgeText 'Abaixo do típico de um {0}, mas ainda utilizável; confira cabo, porta e espaço livre.' "$($bands.Label)") }
+    }
+    return [PSCustomObject]@{ Level = "Bad"; Message = (Get-WinForgeText 'Muito abaixo do esperado para um {0}: pode ser disco morrendo, porta lenta ou cache cheio. Faça backup e confira a saúde do disco.' "$($bands.Label)") }
+}
+
+
+function Invoke-WinForgeDiskSpeedTest {
+    <# Mede escrita/leitura sequencial e aleatoria 4K num arquivo temporario proprio, apagado sempre.
+       WriteThrough reduz o efeito do cache de escrita; a leitura ainda pode vir do cache do Windows
+       (arquivo grande e leitura em blocos grandes diminuem, nao eliminam). Progresso via Write-Progress. #>
+    param (
+        [Parameter(Mandatory)][string]$Folder,
+        [int64]$SizeBytes = 1073741824,
+        [int]$RandomOps = 2000,
+        [switch]$Quiet
+    )
+
+    if (-not (Test-Path -LiteralPath $Folder)) { [void](New-Item -ItemType Directory -Path $Folder -Force) }
+    $file = Join-Path $Folder ("teste-velocidade-{0}.tmp" -f [guid]::NewGuid().ToString("N"))
+    $buffer = New-Object byte[] 1048576
+    (New-Object System.Random).NextBytes($buffer)
+    $small = New-Object byte[] 4096
+    (New-Object System.Random).NextBytes($small)
+
+    try {
+        # Escrita sequencial
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
+        $stream = [System.IO.FileStream]::new($file, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None, 1048576, [System.IO.FileOptions]::WriteThrough)
+        try {
+            [int64]$written = 0
+            while ($written -lt $SizeBytes) {
+                $chunk = [int][Math]::Min([int64]$buffer.Length, $SizeBytes - $written)
+                $stream.Write($buffer, 0, $chunk)
+                $written += $chunk
+                if (-not $Quiet -and $watch.Elapsed.TotalSeconds -ge 0.5) {
+                    Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade do disco') -Status (Get-WinForgeText 'escrita sequencial: {0} MB/s' "$(Format-WinForgeNumber -Value (Get-WinForgeDiskSpeedMBps -Bytes $written -Seconds $watch.Elapsed.TotalSeconds) -Decimals 0)") -PercentComplete ([int](40 * $written / $SizeBytes))
+                }
+            }
+            $stream.Flush($true)
+        }
+        finally { $stream.Dispose() }
+        $watch.Stop()
+        $seqWrite = Get-WinForgeDiskSpeedMBps -Bytes $SizeBytes -Seconds $watch.Elapsed.TotalSeconds
+
+        # Leitura sequencial
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
+        $stream = [System.IO.FileStream]::new($file, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read, 1048576, [System.IO.FileOptions]::SequentialScan)
+        try {
+            [int64]$read = 0
+            while (($n = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                $read += $n
+                if (-not $Quiet -and $watch.Elapsed.TotalSeconds -ge 0.5) {
+                    Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade do disco') -Status (Get-WinForgeText 'leitura sequencial: {0} MB/s' "$(Format-WinForgeNumber -Value (Get-WinForgeDiskSpeedMBps -Bytes $read -Seconds $watch.Elapsed.TotalSeconds) -Decimals 0)") -PercentComplete ([int](40 + 40 * $read / $SizeBytes))
+                }
+            }
+        }
+        finally { $stream.Dispose() }
+        $watch.Stop()
+        $seqRead = Get-WinForgeDiskSpeedMBps -Bytes $read -Seconds $watch.Elapsed.TotalSeconds
+
+        # Aleatorio 4K (leitura e escrita), posicoes alinhadas
+        $random = New-Object System.Random
+        $blocks = [int64][Math]::Max(1, $SizeBytes / 4096)
+        $stream = [System.IO.FileStream]::new($file, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::RandomAccess -bor [System.IO.FileOptions]::WriteThrough)
+        try {
+            $watch = [System.Diagnostics.Stopwatch]::StartNew()
+            for ($i = 0; $i -lt $RandomOps; $i++) {
+                [void]$stream.Seek(([int64]$random.Next([int][Math]::Min($blocks, [int]::MaxValue))) * 4096, [System.IO.SeekOrigin]::Begin)
+                [void]$stream.Read($small, 0, 4096)
+            }
+            $watch.Stop()
+            $randReadSeconds = $watch.Elapsed.TotalSeconds
+
+            $watch = [System.Diagnostics.Stopwatch]::StartNew()
+            for ($i = 0; $i -lt $RandomOps; $i++) {
+                [void]$stream.Seek(([int64]$random.Next([int][Math]::Min($blocks, [int]::MaxValue))) * 4096, [System.IO.SeekOrigin]::Begin)
+                $stream.Write($small, 0, 4096)
+            }
+            $stream.Flush($true)
+            $watch.Stop()
+            $randWriteSeconds = $watch.Elapsed.TotalSeconds
+        }
+        finally { $stream.Dispose() }
+
+        if (-not $Quiet) { Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade do disco') -Completed }
+
+        return [PSCustomObject]@{
+            SeqWriteMBps   = $seqWrite
+            SeqReadMBps    = $seqRead
+            RandReadIops   = $(if ($randReadSeconds -gt 0) { [int][Math]::Round($RandomOps / $randReadSeconds) } else { 0 })
+            RandWriteIops  = $(if ($randWriteSeconds -gt 0) { [int][Math]::Round($RandomOps / $randWriteSeconds) } else { 0 })
+            RandReadMs     = $(if ($RandomOps -gt 0) { [Math]::Round(1000 * $randReadSeconds / $RandomOps, 2) } else { 0 })
+            RandWriteMs    = $(if ($RandomOps -gt 0) { [Math]::Round(1000 * $randWriteSeconds / $RandomOps, 2) } else { 0 })
+            SizeBytes      = $SizeBytes
+        }
+    }
+    finally {
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+
+function Measure-WinForgeDiskSpeed {
+    Enter-WinForgeAction -Title (Get-WinForgeText 'Velocidade do disco')
+    [void](Assert-WinForgeProfileAllows -Access "Mutation" -Name "Measure-WinForgeDiskSpeed")
+
+    $drives = @([System.IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady })
+    if ($drives.Count -eq 0) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nenhuma unidade fixa pronta para testar.')
+        Exit-WinForgeAction
+        return
+    }
+
+    $systemRoot = [System.IO.Path]::GetPathRoot($env:SystemRoot)
+    $options = @($drives | ForEach-Object {
+        [PSCustomObject]@{ Key = $_.Name; Label = (Get-WinForgeText 'Unidade {0} ({1} livres)' "$($_.Name.TrimEnd('\'))" "$(Format-WinForgeBytes -Bytes $_.AvailableFreeSpace)") }
+    })
+    $options += [PSCustomObject]@{ Key = "cancel"; Label = (Get-WinForgeText 'Cancelar'); Exit = $true }
+    $choice = Read-WinForgeChoice -Message (Get-WinForgeText 'Qual unidade testar?') -Options $options -DefaultKey $systemRoot
+    if ($choice -eq "cancel" -or [string]::IsNullOrEmpty([string]$choice)) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário'))
+        return
+    }
+
+    $drive = $drives | Where-Object { $_.Name -eq $choice } | Select-Object -First 1
+    [int64]$size = 1073741824
+    if ($drive.AvailableFreeSpace -lt ($size + 2GB)) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Espaço livre apertado nesta unidade ({0}): o teste precisa de 1 GB para o arquivo temporário e folga. Libere espaço antes.' "$(Format-WinForgeBytes -Bytes $drive.AvailableFreeSpace)")
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'espaço livre insuficiente para o teste'))
+        return
+    }
+
+    Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O teste grava um arquivo temporário de 1 GB numa pasta própria do TechInfoCare nesta unidade, mede e apaga no fim. Leva alguns segundos e o PC pode ficar mais lento durante a medição.')
+    if (-not (Confirm-WinForgeHighImpact -Id 'disk-speed' -Message (Get-WinForgeText 'Testar a velocidade da unidade {0} agora?' "$($drive.Name.TrimEnd('\'))"))) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário'))
+        return
+    }
+
+    $folder = Join-Path $drive.Name 'TechInfoCare-teste-velocidade'
+    try {
+        $result = Invoke-WinForgeDiskSpeedTest -Folder $folder -SizeBytes $size
+    }
+    catch {
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O teste falhou: {0}.' "$($_.Exception.Message)")
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'teste de velocidade do disco falhou'))
+        return
+    }
+    finally {
+        if ((Test-Path -LiteralPath $folder) -and @(Get-ChildItem -LiteralPath $folder -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+            Remove-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    $type = ""
+    try {
+        $health = @(Get-WinForgeDiskHealth | Where-Object { @($_.Drives) -contains $drive.Name.TrimEnd('\') } | Select-Object -First 1)
+        if ($health.Count -gt 0) { $type = [string]$health[0].Type }
+    }
+    catch { Write-Verbose "Tipo do disco: $($_.Exception.Message)" }
+
+    Write-WinForgeSection -Title (Get-WinForgeText 'Resultado')
+    if ($type) { Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tipo do disco') -Value $type }
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Leitura sequencial') -Value "$(Format-WinForgeNumber -Value $result.SeqReadMBps -Decimals 0) MB/s"
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Escrita sequencial') -Value "$(Format-WinForgeNumber -Value $result.SeqWriteMBps -Decimals 0) MB/s"
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Leitura aleatória 4K') -Value (Get-WinForgeText '{0} IOPS · {1} ms' "$(Format-WinForgeNumber -Value $result.RandReadIops)" "$(Format-WinForgeNumber -Value $result.RandReadMs -Decimals 2)")
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Escrita aleatória 4K') -Value (Get-WinForgeText '{0} IOPS · {1} ms' "$(Format-WinForgeNumber -Value $result.RandWriteIops)" "$(Format-WinForgeNumber -Value $result.RandWriteMs -Decimals 2)")
+
+    $verdict = Get-WinForgeDiskSpeedVerdict -Type $type -SeqReadMBps $result.SeqReadMBps -SeqWriteMBps $result.SeqWriteMBps
+    Write-Host ""
+    Write-WinForgeStatus -Type $(switch ($verdict.Level) { "Ok" { "Success" } "Warn" { "Warning" } default { "Error" } }) -Message $verdict.Message
+    Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Referência larga, não promessa do fabricante: o cache do Windows pode inflar a leitura, e disco cheio ou quente mede menos. Compare com a Saúde dos discos.')
+
+    $final = New-WinForgeResult -Kind $(if ($verdict.Level -eq "Ok") { "Ok" } else { "Warning" }) -Detail (Get-WinForgeText 'leitura {0} MB/s, escrita {1} MB/s' "$(Format-WinForgeNumber -Value $result.SeqReadMBps -Decimals 0)" "$(Format-WinForgeNumber -Value $result.SeqWriteMBps -Decimals 0)")
+    [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText '{0} MB/s de leitura' "$(Format-WinForgeNumber -Value $result.SeqReadMBps -Decimals 0)") -Tone $(if ($verdict.Level -eq "Ok") { "" } else { "Warn" }) -Note $verdict.Message)
+    Exit-WinForgeAction -Result $final
+}
+
+
 Export-ModuleMember -Function *
