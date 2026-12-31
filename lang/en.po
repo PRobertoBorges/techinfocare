@@ -34,7 +34,7 @@ msgid "o Windows não deixou remover a entrada que faz o monitor abrir com o Win
 msgstr "Windows did not allow removing the entry that makes the monitor open with Windows"
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Agent.psm1:450 modules/Reports.psm1:307 gui/MainWindow.Home.ps1:240
+#: modules/Agent.psm1:450 modules/Reports.psm1:567 gui/MainWindow.Home.ps1:240
 msgid "HH:mm"
 msgstr "h:mm tt"
 
@@ -175,7 +175,7 @@ msgstr "programs have"
 
 #. {0} = "$($disk.Name)" | {1} = "$(Join-WinForgeList -Items $drives)"
 #. {0} = "$(Format-WinForgeDateTime -When $latest.When)" | {1} = "$(if ($latest.Info.Name) { "$code $($latest.Info.Name)" } else { $code })"
-#: modules/Agent.psm1:675 modules/Checkup.psm1:83 modules/Reports.psm1:197
+#: modules/Agent.psm1:675 modules/Checkup.psm1:83 modules/Reports.psm1:457
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
 
@@ -364,7 +364,7 @@ msgstr "Monitor on, but it didn't open now"
 msgid "Ele abre sozinho na próxima vez que você entrar no Windows."
 msgstr "It opens by itself the next time you sign in to Windows."
 
-#: modules/Agent.psm1:907 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:457
+#: modules/Agent.psm1:907 modules/Reports.psm1:530 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:457
 msgid "desligado"
 msgstr "off"
 
@@ -845,7 +845,7 @@ msgstr "The folder doesn't exist"
 msgid "Confira o caminho e tente de novo."
 msgstr "Check the path and try again."
 
-#: modules/Backup.psm1:760 modules/Backup.psm1:1455 modules/Reports.psm1:1107 modules/Security.psm1:1895
+#: modules/Backup.psm1:760 modules/Backup.psm1:1455 modules/Reports.psm1:1470 modules/Security.psm1:1895
 msgid "Tentar de novo"
 msgstr "Try again"
 
@@ -1439,7 +1439,7 @@ msgstr "Disk health"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
-#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:334 modules/Reports.psm1:118
+#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:334 modules/Reports.psm1:378
 msgid "Saúde dos discos"
 msgstr "Disk health"
 
@@ -1664,7 +1664,7 @@ msgstr "see what to do in Diagnostics > Windows support"
 msgid "o firewall"
 msgstr "the firewall"
 
-#: modules/Checkup.psm1:377 modules/Reports.psm1:267 modules/Reports.psm1:270 modules/Security.psm1:708
+#: modules/Checkup.psm1:377 modules/Reports.psm1:527 modules/Reports.psm1:530 modules/Security.psm1:708
 msgid "Firewall"
 msgstr "Firewall"
 
@@ -1731,11 +1731,11 @@ msgstr "no"
 msgid "nenhuma nos últimos 30 dias"
 msgstr "none in the last 30 days"
 
-#: modules/Checkup.psm1:436 modules/Diagnostics.psm1:2605 modules/Diagnostics.psm1:3171 modules/Reports.psm1:194
+#: modules/Checkup.psm1:436 modules/Diagnostics.psm1:2605 modules/Diagnostics.psm1:3171 modules/Reports.psm1:454
 msgid "tela azul"
 msgstr "blue screen"
 
-#: modules/Checkup.psm1:436 modules/Diagnostics.psm1:3171 modules/Reports.psm1:194
+#: modules/Checkup.psm1:436 modules/Diagnostics.psm1:3171 modules/Reports.psm1:454
 msgid "telas azuis"
 msgstr "blue screens"
 
@@ -3167,7 +3167,7 @@ msgstr "Analyze space usage"
 msgid "Disco do sistema"
 msgstr "System disk"
 
-#: modules/Cleanup.psm1:2932
+#: modules/Cleanup.psm1:2932 modules/Reports.psm1:1451
 msgid "Tamanho"
 msgstr "Size"
 
@@ -4662,7 +4662,7 @@ msgstr "Not activated (still within the activation period)"
 msgid "Não ativado"
 msgstr "Not activated"
 
-#: modules/Diagnostics.psm1:454 modules/Reports.psm1:44 modules/Reports.psm1:47
+#: modules/Diagnostics.psm1:454 modules/Reports.psm1:304 modules/Reports.psm1:307
 msgid "Não foi possível conferir"
 msgstr "Could not check"
 
@@ -4690,19 +4690,19 @@ msgstr "logical processors"
 msgid "O Windows não respondeu às consultas de hardware (WMI): os dados abaixo estão incompletos. Reiniciar o serviço Instrumentação de Gerenciamento do Windows pode resolver."
 msgstr "Windows didn't answer the hardware queries (WMI): the data below is incomplete. Restarting the Windows Management Instrumentation service may fix it."
 
-#: modules/Diagnostics.psm1:622 modules/Diagnostics.psm1:880 modules/Home.psm1:25 modules/Reports.psm1:382
+#: modules/Diagnostics.psm1:622 modules/Diagnostics.psm1:880 modules/Home.psm1:25 modules/Reports.psm1:642
 msgid "Sistema"
 msgstr "System"
 
-#: modules/Diagnostics.psm1:623 modules/Reports.psm1:17
+#: modules/Diagnostics.psm1:623 modules/Reports.psm1:277
 msgid "Computador"
 msgstr "Computer"
 
-#: modules/Diagnostics.psm1:624 modules/Reports.psm1:18
+#: modules/Diagnostics.psm1:624 modules/Reports.psm1:278
 msgid "Usuário"
 msgstr "User"
 
-#: modules/Diagnostics.psm1:628 modules/Reports.psm1:23
+#: modules/Diagnostics.psm1:628 modules/Reports.psm1:283
 msgid "Fabricante e modelo"
 msgstr "Manufacturer and model"
 
@@ -4726,7 +4726,7 @@ msgstr "Activation"
 msgid "Para ativar, abra Configurações e procure por Ativação."
 msgstr "To activate, open Settings and search for Activation."
 
-#: modules/Diagnostics.psm1:639 modules/Diagnostics.psm1:1076 modules/Reports.psm1:35
+#: modules/Diagnostics.psm1:639 modules/Diagnostics.psm1:1076 modules/Reports.psm1:295
 msgid "Tempo ligado"
 msgstr "Uptime"
 
@@ -4746,7 +4746,7 @@ msgstr "BIOS and security"
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: modules/Diagnostics.psm1:659 modules/Reports.psm1:85
+#: modules/Diagnostics.psm1:659 modules/Reports.psm1:345
 msgid "Placa-mãe"
 msgstr "Motherboard"
 
@@ -4762,7 +4762,7 @@ msgstr "Model"
 msgid "Versão da BIOS"
 msgstr "BIOS version"
 
-#: modules/Diagnostics.psm1:667 modules/Reports.psm1:74 modules/WindowsSupport.psm1:563
+#: modules/Diagnostics.psm1:667 modules/Reports.psm1:334 modules/WindowsSupport.psm1:563
 msgid "Processador"
 msgstr "Processor"
 
@@ -4794,7 +4794,7 @@ msgstr "Configured speed"
 msgid "XMP/EXPO é deduzido da velocidade em uso; o Windows não informa o perfil escolhido na BIOS."
 msgstr "XMP/EXPO is inferred from the speed in use; Windows doesn't report the profile chosen in the BIOS."
 
-#: modules/Diagnostics.psm1:685 modules/Diagnostics.psm1:877 modules/Reports.psm1:93
+#: modules/Diagnostics.psm1:685 modules/Diagnostics.psm1:877 modules/Reports.psm1:353
 msgid "Vídeo"
 msgstr "Video"
 
@@ -4814,7 +4814,7 @@ msgstr "Video memory"
 msgid "A placa de vídeo está sem o driver do fabricante (o Windows usa o driver básico). Instale-o em Atualizações > Atualizar drivers."
 msgstr "The graphics card has no manufacturer driver (Windows uses the basic driver). Install it in Updates > Update drivers."
 
-#: modules/Diagnostics.psm1:731 modules/Reports.psm1:389
+#: modules/Diagnostics.psm1:731 modules/Reports.psm1:649
 msgid "Discos"
 msgstr "Disks"
 
@@ -5033,7 +5033,7 @@ msgstr "Disk controller"
 msgid "Controladora de armazenamento"
 msgstr "Storage controller"
 
-#: modules/Diagnostics.psm1:880 modules/Home.psm1:28 modules/Reports.psm1:225 modules/Reports.psm1:234
+#: modules/Diagnostics.psm1:880 modules/Home.psm1:28 modules/Reports.psm1:485 modules/Reports.psm1:494
 msgid "Bateria"
 msgstr "Battery"
 
@@ -5174,7 +5174,7 @@ msgstr "Startup: unknown (Windows didn't report when the PC was turned on)."
 msgid "Inicialização Rápida"
 msgstr "Fast Startup"
 
-#: modules/Diagnostics.psm1:1084 modules/Diagnostics.psm1:2460 modules/Reports.psm1:263 modules/Security.psm1:629
+#: modules/Diagnostics.psm1:1084 modules/Diagnostics.psm1:2460 modules/Reports.psm1:523 modules/Security.psm1:629
 msgid "Situação"
 msgstr "Status"
 
@@ -5377,7 +5377,7 @@ msgstr "Disk health could not be read: Windows didn't answer. Try again; if it c
 msgid "não informado"
 msgstr "not reported"
 
-#: modules/Diagnostics.psm1:2034 modules/Reports.psm1:112
+#: modules/Diagnostics.psm1:2034 modules/Reports.psm1:372
 msgid "Unidades"
 msgstr "Drives"
 
@@ -5546,7 +5546,7 @@ msgstr "This PC identifies itself as a desktop: the battery Windows sees is prob
 msgid "Este computador não tem bateria (ou o Windows não consegue enxergá-la)."
 msgstr "This computer has no battery (or Windows can't see it)."
 
-#: modules/Diagnostics.psm1:2458 modules/NetworkTools.psm1:1652 modules/Reports.psm1:231
+#: modules/Diagnostics.psm1:2458 modules/NetworkTools.psm1:1652 modules/Reports.psm1:491
 msgid "Agora"
 msgstr "Now"
 
@@ -5558,7 +5558,7 @@ msgstr "Charge"
 msgid "O Windows não informou a capacidade da bateria. Alguns notebooks não expõem esses dados."
 msgstr "Windows didn't report the battery capacity. Some laptops don't expose this data."
 
-#: modules/Diagnostics.psm1:2472 modules/Reports.psm1:248
+#: modules/Diagnostics.psm1:2472 modules/Reports.psm1:508
 msgid "Capacidade"
 msgstr "Capacity"
 
@@ -5717,7 +5717,7 @@ msgstr "{0}, on {1}"
 msgid "{0}, a última em {1}"
 msgstr "{0}, the last on {1}"
 
-#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:346 modules/Reports.psm1:391
+#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:346 modules/Reports.psm1:651
 msgid "Eventos críticos (7 dias)"
 msgstr "Critical events (7 days)"
 
@@ -5841,7 +5841,7 @@ msgstr "{0} {1} ({2}, ID {3}); {4}."
 
 #. {0} = "$provider" | {1} = "$($item.Id)"
 #. {0} = "$(Get-WinForgeEventProviderText -Provider $entry.Provider)" | {1} = "$($entry.Id)"
-#: modules/Diagnostics.psm1:2949 modules/Reports.psm1:172
+#: modules/Diagnostics.psm1:2949 modules/Reports.psm1:432
 msgid "{0} (ID {1})"
 msgstr "{0} (ID {1})"
 
@@ -5975,7 +5975,7 @@ msgstr "Windows Memory Diagnostic tests the memory (RAM) during a restart: it ta
 msgid "Último teste"
 msgstr "Last test"
 
-#: modules/Diagnostics.psm1:3247 modules/Network.psm1:754 modules/Network.psm1:1768 modules/Reports.psm1:912
+#: modules/Diagnostics.psm1:3247 modules/Network.psm1:754 modules/Network.psm1:1768 modules/Reports.psm1:1205
 msgid "Resultado"
 msgstr "Result"
 
@@ -6004,7 +6004,7 @@ msgstr "The test was requested on {0} and hasn't run yet: it runs on the next re
 msgid "Abrir o Diagnóstico de Memória do Windows?"
 msgstr "Open Windows Memory Diagnostic?"
 
-#: modules/Diagnostics.psm1:3273 modules/NetworkTools.psm1:1202 modules/Reports.psm1:575 modules/Software.psm1:72
+#: modules/Diagnostics.psm1:3273 modules/NetworkTools.psm1:1202 modules/Reports.psm1:852 modules/Software.psm1:72
 msgid "Abrir"
 msgstr "Open"
 
@@ -6644,7 +6644,7 @@ msgstr "Below what the module advertises ({0} MT/s; {1} MT/s in use): XMP/EXPO p
 msgid "Velocidade padrão ({0} MT/s)"
 msgstr "Standard speed ({0} MT/s)"
 
-#: modules/Home.psm1:27 modules/Maintenance.psm1:2423 modules/Reports.psm1:397
+#: modules/Home.psm1:27 modules/Maintenance.psm1:2423 modules/Reports.psm1:657
 msgid "Última manutenção"
 msgstr "Last maintenance"
 
@@ -6729,7 +6729,7 @@ msgid "sem dados"
 msgstr "no data"
 
 #. {0} = "$build"
-#: modules/Home.psm1:462 modules/Reports.psm1:32
+#: modules/Home.psm1:462 modules/Reports.psm1:292
 msgid " (build {0})"
 msgstr " (build {0})"
 
@@ -8975,7 +8975,7 @@ msgstr "1 (on {0})"
 msgid "{0}, de {1} a {2}"
 msgstr "{0}, from {1} to {2}"
 
-#: modules/Maintenance.psm1:2107 modules/Maintenance.psm1:2118 modules/Reports.psm1:307
+#: modules/Maintenance.psm1:2107 modules/Maintenance.psm1:2118 modules/Reports.psm1:567
 msgid "Duração"
 msgstr "Duration"
 
@@ -9391,7 +9391,7 @@ msgstr "How long updates last and whether it can move to Windows 11"
 msgid "Até quando este Windows recebe atualizações de segurança e se o PC pode ir para o Windows 11"
 msgstr "Until when this Windows gets security updates and whether the PC can move to Windows 11"
 
-#: modules/Navigation.psm1:328 modules/Reports.psm1:599
+#: modules/Navigation.psm1:328 modules/Reports.psm1:876
 msgid "Exportar relatório"
 msgstr "Export report"
 
@@ -9535,7 +9535,7 @@ msgstr "devmgmt drivers"
 msgid "Abre o Gerenciador de Dispositivos do Windows"
 msgstr "Opens the Windows Device Manager"
 
-#: modules/Navigation.psm1:366 modules/Reports.psm1:390 modules/Reports.psm1:891 modules/Reports.psm1:894
+#: modules/Navigation.psm1:366 modules/Reports.psm1:650 modules/Reports.psm1:1184 modules/Reports.psm1:1187
 msgid "Segurança"
 msgstr "Security"
 
@@ -10735,7 +10735,7 @@ msgstr "log file txt html"
 msgid "Abre a pasta com os logs e os relatórios gerados"
 msgstr "Opens the folder with the logs and the generated reports"
 
-#: modules/Navigation.psm1:630 modules/Reports.psm1:984
+#: modules/Navigation.psm1:630 modules/Reports.psm1:1355
 msgid "Pacote de suporte"
 msgstr "Support package"
 
@@ -11027,7 +11027,7 @@ msgstr "Light, dark or automatic, following the Windows theme"
 msgid "tema modo escuro claro noturno cores automatico"
 msgstr "theme dark mode light night colors automatic"
 
-#: modules/Navigation.psm1:1196 modules/Reports.psm1:347 modules/Reports.psm1:350 modules/Reports.psm1:486
+#: modules/Navigation.psm1:1196 modules/Reports.psm1:607 modules/Reports.psm1:610 modules/Reports.psm1:752
 msgid "Saúde do PC"
 msgstr "PC health"
 
@@ -11998,7 +11998,7 @@ msgstr "To see the Wi-Fi network and signal, turn on Location in Settings, Priva
 msgid "Internet"
 msgstr "Internet"
 
-#: modules/Network.psm1:2066 modules/Reports.psm1:360
+#: modules/Network.psm1:2066 modules/Reports.psm1:620
 msgid "Nenhum"
 msgstr "None"
 
@@ -14760,451 +14760,594 @@ msgstr "Try printing again."
 msgid "Fila de impressão esvaziada"
 msgstr "Print queue cleared"
 
-#: modules/Reports.psm1:34 modules/Reports.psm1:38
+#: modules/Reports.psm1:19
+msgid "Nome do usuário e do PC"
+msgstr "User and PC name"
+
+#: modules/Reports.psm1:19
+msgid "Quem usa e como o computador se chama"
+msgstr "Who uses it and what the computer is called"
+
+#: modules/Reports.psm1:20
+msgid "Caminhos de pastas"
+msgstr "Folder paths"
+
+#: modules/Reports.psm1:20
+msgid "Pastas do usuário e de rede, como aparecem nos logs"
+msgstr "User and network folders, as they appear in the logs"
+
+#: modules/Reports.psm1:21
+msgid "Rede (IP, MAC e nome do Wi-Fi)"
+msgstr "Network (IP, MAC and Wi-Fi name)"
+
+#: modules/Reports.psm1:21
+msgid "Endereços da rede e o nome da rede Wi-Fi"
+msgstr "Network addresses and the Wi-Fi network name"
+
+#: modules/Reports.psm1:22
+msgid "Números de série"
+msgstr "Serial numbers"
+
+#: modules/Reports.psm1:22
+msgid "Serial do equipamento e dos discos, quando aparece"
+msgstr "Equipment and disk serials, when they appear"
+
+#: modules/Reports.psm1:23
+msgid "E-mails"
+msgstr "Emails"
+
+#: modules/Reports.psm1:23
+msgid "Endereços de e-mail que apareçam no texto"
+msgstr "Email addresses that appear in the text"
+
+#: modules/Reports.psm1:117 modules/Reports.psm1:174 modules/Reports.psm1:175 modules/Reports.psm1:184
+msgid "oculto"
+msgstr "hidden"
+
+#: modules/Reports.psm1:129
+msgid "e-mail oculto"
+msgstr "hidden email"
+
+#: modules/Reports.psm1:134
+msgid "MAC oculto"
+msgstr "hidden MAC"
+
+#: modules/Reports.psm1:135
+msgid "IP oculto"
+msgstr "hidden IP"
+
+#: modules/Reports.psm1:144 modules/Reports.psm1:145 modules/Reports.psm1:146
+msgid "rede oculta"
+msgstr "hidden network"
+
+#: modules/Reports.psm1:151 modules/Reports.psm1:152
+msgid "serial oculto"
+msgstr "hidden serial"
+
+#: modules/Reports.psm1:157
+msgid "caminho"
+msgstr "path"
+
+#: modules/Reports.psm1:168
+msgid "usuário"
+msgstr "user"
+
+#: modules/Reports.psm1:232 TechInfoCare.Console.ps1:359
+msgid "Relatório local completo: traz nome do usuário e do PC, caminhos, rede, seriais e e-mails. Confira antes de enviar a alguém. Senhas e chaves nunca entram."
+msgstr "Complete local report: it includes the user and PC name, paths, network, serials and emails. Check it before sending it to anyone. Passwords and keys are never included."
+
+#: modules/Reports.psm1:235
+msgid "Dados pessoais ocultos: nome do usuário e do PC, caminhos, rede, seriais e e-mails não vão neste arquivo. Senhas e chaves nunca entram."
+msgstr "Personal data hidden: user and PC name, paths, network, serials and emails are not in this file. Passwords and keys are never included."
+
+#. {0} = "$($labels -join ', ')"
+#: modules/Reports.psm1:238
+msgid "Incluído por escolha sua: {0}. O resto dos dados pessoais foi ocultado. Senhas e chaves nunca entram."
+msgstr "Included by your choice: {0}. The rest of the personal data was hidden. Passwords and keys are never included."
+
+#. {0} = "$What"
+#: modules/Reports.psm1:251
+msgid "Perfil Servidor: {0} sai com os dados pessoais ocultos, sem escolha de incluir."
+msgstr "Server profile: {0} comes out with personal data hidden, with no choice to include it."
+
+#. {0} = "$What"
+#: modules/Reports.psm1:258
+msgid "O que pode entrar em {0}? Nada marcado = dados pessoais ocultos (recomendado para enviar)."
+msgstr "What may go into {0}? Nothing marked = personal data hidden (recommended for sending)."
+
+#: modules/Reports.psm1:294 modules/Reports.psm1:298
 msgid "Sistema operacional"
 msgstr "Operating system"
 
-#: modules/Reports.psm1:51 modules/Shortcuts.psm1:10
+#: modules/Reports.psm1:311 modules/Shortcuts.psm1:10
 msgid "Ativação do Windows"
 msgstr "Windows activation"
 
-#: modules/Reports.psm1:59
+#: modules/Reports.psm1:319
 msgid "Não (só sinais que aparecem em quase todo PC; reiniciar não é obrigatório)"
 msgstr "No (only signals that show up on almost every PC; restarting is not required)"
 
-#: modules/Reports.psm1:118
+#: modules/Reports.psm1:378
 msgid "Não foi possível ler (em alguns PCs, requer Administrador)"
 msgstr "Could not read (on some PCs, requires Administrator)"
 
-#: modules/Reports.psm1:122
+#: modules/Reports.psm1:382
 msgid "Estado desconhecido"
 msgstr "Unknown state"
 
 #. {0} = "$status" | {1} = "$($health.Notes -join '; ')"
-#: modules/Reports.psm1:124
+#: modules/Reports.psm1:384
 msgid "{0}. Alertas: {1}"
 msgstr "{0}. Alerts: {1}"
 
 #. {0} = "$status"
-#: modules/Reports.psm1:125
+#: modules/Reports.psm1:385
 msgid "{0}, sem alertas"
 msgstr "{0}, no alerts"
 
 #. {0} = "$status"
-#: modules/Reports.psm1:126
+#: modules/Reports.psm1:386
 msgid "{0}; os contadores não vieram (o Windows não respondeu a tempo)"
 msgstr "{0}; the counters didn't come (Windows didn't answer in time)"
 
 #. {0} = "$status"
-#: modules/Reports.psm1:127
+#: modules/Reports.psm1:387
 msgid "{0}, sem contadores de confiabilidade"
 msgstr "{0}, no reliability counters"
 
 #. {0} = "$($health.Name)" | {1} = "$(if ($drives.Count -gt 0) { " ($($drives -join ', '))" })"
-#: modules/Reports.psm1:129
+#: modules/Reports.psm1:389
 msgid "Saúde: {0}{1}"
 msgstr "Health: {0}{1}"
 
-#: modules/Reports.psm1:144 modules/Reports.psm1:150 modules/Tweaks.psm1:5503 gui/MainWindow.Tweaks.ps1:75
+#: modules/Reports.psm1:404 modules/Reports.psm1:410 modules/Tweaks.psm1:5503 gui/MainWindow.Tweaks.ps1:75
 msgid "Outra conta"
 msgstr "Another account"
 
 #. {0} = "$user"
-#: modules/Reports.psm1:144 modules/Tweaks.psm1:5503
+#: modules/Reports.psm1:404 modules/Tweaks.psm1:5503
 msgid "{0}: os ajustes do perfil do usuário ficam de fora"
 msgstr "{0}: the user profile tweaks are left out"
 
-#: modules/Reports.psm1:166
+#: modules/Reports.psm1:426
 msgid "Últimos 7 dias"
 msgstr "Last 7 days"
 
-#: modules/Reports.psm1:166
+#: modules/Reports.psm1:426
 msgid "Nenhum evento crítico ou de erro"
 msgstr "No critical or error event"
 
-#: modules/Reports.psm1:182
+#: modules/Reports.psm1:442
 msgid "Telas azuis (90 dias)"
 msgstr "Blue screens (90 days)"
 
-#: modules/Reports.psm1:188 modules/Security.psm1:653 modules/Security.psm1:739 modules/Security.psm1:2989
+#: modules/Reports.psm1:448 modules/Security.psm1:653 modules/Security.psm1:739 modules/Security.psm1:2989
 msgid "Nenhuma"
 msgstr "None"
 
 #. {0} = "$count" | {1} = "$($about.Cause)"
-#: modules/Reports.psm1:196
+#: modules/Reports.psm1:456
 msgid "{0}; causa mais provável: {1}"
 msgstr "{0}; most likely cause: {1}"
 
-#: modules/Reports.psm1:197
+#: modules/Reports.psm1:457
 msgid "A mais recente"
 msgstr "Most recent"
 
-#: modules/Reports.psm1:206
+#: modules/Reports.psm1:466
 msgid "Nenhum no último ano"
 msgstr "None in the last year"
 
-#: modules/Reports.psm1:207
+#: modules/Reports.psm1:467
 msgid "encontrou erros na memória"
 msgstr "found errors in the memory"
 
-#: modules/Reports.psm1:208
+#: modules/Reports.psm1:468
 msgid "nenhum erro"
 msgstr "no errors"
 
-#: modules/Reports.psm1:210
+#: modules/Reports.psm1:470
 msgid "Último teste de memória"
 msgstr "Last memory test"
 
-#: modules/Reports.psm1:225
+#: modules/Reports.psm1:485
 msgid "Nenhuma bateria encontrada"
 msgstr "No battery found"
 
 #. {0} = "$(Format-WinForgeWattHours -MilliwattHours $reading.FullMwh)" | {1} = "$(Format-WinForgeWattHours -MilliwattHours $reading.DesignMwh)"
-#: modules/Reports.psm1:239
+#: modules/Reports.psm1:499
 msgid "{0} de {1} de fábrica"
 msgstr "{0} of {1} from the factory"
 
-#: modules/Reports.psm1:241
+#: modules/Reports.psm1:501
 msgid "ciclo"
 msgstr "cycle"
 
-#: modules/Reports.psm1:241
+#: modules/Reports.psm1:501
 msgid "ciclos"
 msgstr "cycles"
 
-#: modules/Reports.psm1:248
+#: modules/Reports.psm1:508
 msgid "O Windows não informou a capacidade da bateria"
 msgstr "Windows didn't report the battery capacity"
 
-#: modules/Reports.psm1:263 modules/Security.psm1:696 modules/Security.psm1:2899 modules/Security.psm1:2902
+#: modules/Reports.psm1:523 modules/Security.psm1:696 modules/Security.psm1:2899 modules/Security.psm1:2902
 msgid "Antivírus"
 msgstr "Antivirus"
 
 #. {0} = "$product"
-#: modules/Reports.psm1:270
+#: modules/Reports.psm1:530
 msgid "protegido por {0}"
 msgstr "protected by {0}"
 
-#: modules/Reports.psm1:270 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:456
+#: modules/Reports.psm1:530 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:456
 msgid "ligado"
 msgstr "on"
 
-#: modules/Reports.psm1:270
+#: modules/Reports.psm1:530
 msgid "desligado (não vale para este PC, que não está num domínio)"
 msgstr "off (doesn't apply to this PC, which is not on a domain)"
 
 #. {0} = "$(Format-WinForgeDuration -Span $span)" | {1} = "$(Format-WinForgeDateTime -When $Maintenance.StartedAt -Pattern 'HH:mm')" | {2} = "$(Format-WinForgeDateTime -When $after.At -Pattern 'HH:mm')"
-#: modules/Reports.psm1:307
+#: modules/Reports.psm1:567
 msgid "{0} (das {1} às {2})"
 msgstr "{0} (from {1} to {2})"
 
-#: modules/Reports.psm1:332
+#: modules/Reports.psm1:592
 msgid "Não foi possível ler esta seção"
 msgstr "This section could not be read"
 
 #. {0} = "$($health.Score)" | {1} = "$($health.Label)"
 #. {0} = "$($Report.Health.Score)" | {1} = "$($Report.Health.Label)"
-#: modules/Reports.psm1:347 modules/Reports.psm1:871
+#: modules/Reports.psm1:607 modules/Reports.psm1:1164
 msgid "{0} de 100 ({1})"
 msgstr "{0} out of 100 ({1})"
 
-#: modules/Reports.psm1:350
+#: modules/Reports.psm1:610
 msgid "Não foi possível avaliar"
 msgstr "Could not evaluate"
 
-#: modules/Reports.psm1:356
+#: modules/Reports.psm1:616
 msgid "Grave"
 msgstr "Serious"
 
-#: modules/Reports.psm1:360 modules/Reports.psm1:381
+#: modules/Reports.psm1:620 modules/Reports.psm1:641
 msgid "Pontos de atenção"
 msgstr "Items needing attention"
 
-#: modules/Reports.psm1:370
+#: modules/Reports.psm1:630
 msgid "Aviso"
 msgstr "Alert"
 
-#: modules/Reports.psm1:392
+#: modules/Reports.psm1:652
 msgid "Telas azuis e memória"
 msgstr "Blue screens and memory"
 
-#: modules/Reports.psm1:405
+#: modules/Reports.psm1:665
 msgid "Ajustes do Windows e Personalização"
 msgstr "Windows tweaks and Personalization"
 
 #. {0} = "$Build"
-#: modules/Reports.psm1:424
+#: modules/Reports.psm1:686
 msgid "TechInfoCare, da 2HBorges - Relatório (versão {0})"
 msgstr "TechInfoCare by 2HBorges - Report (version {0})"
 
 #. {0} = "$(Format-WinForgeDateTime -When (Get-Date))"
-#: modules/Reports.psm1:425
+#: modules/Reports.psm1:687
 msgid "Gerado em {0}"
 msgstr "Generated on {0}"
 
-#: modules/Reports.psm1:456
+#: modules/Reports.psm1:721
 msgid "TechInfoCare - Relatório"
 msgstr "TechInfoCare - Report"
 
 #. {0} = "$(Format-WinForgeDateTime -When (Get-Date))" | {1} = "$Build"
-#: modules/Reports.psm1:477
+#: modules/Reports.psm1:742
 msgid "da 2HBorges · Relatório gerado em {0} · versão {1}"
 msgstr "by 2HBorges · Report generated on {0} · version {1}"
 
-#: modules/Reports.psm1:494
+#: modules/Reports.psm1:760
 msgid "TechInfoCare, da 2HBorges. Baseado no WinForge, de Guilherme Henn, sob a licença GNU GPL v3."
 msgstr "TechInfoCare by 2HBorges. Based on WinForge by Guilherme Henn, under the GNU GPL v3 license."
 
 #. {0} = "$Directory" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:520
+#: modules/Reports.psm1:794
 msgid "não foi possível criar a pasta dos relatórios ({0}): {1}"
 msgstr "the reports folder could not be created ({0}): {1}"
 
 #. {0} = "${Directory}" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:549
+#: modules/Reports.psm1:826
 msgid "não foi possível gravar o relatório em {0}: {1}"
 msgstr "the report could not be saved in {0}: {1}"
 
-#: modules/Reports.psm1:574
+#: modules/Reports.psm1:851
 msgid "O que deseja fazer com o relatório?"
 msgstr "What do you want to do with the report?"
 
-#: modules/Reports.psm1:574
+#: modules/Reports.psm1:851
 msgid "Opção (ENTER = abrir)"
 msgstr "Option (ENTER = open)"
 
-#: modules/Reports.psm1:576
+#: modules/Reports.psm1:853
 msgid "Mostrar na pasta"
 msgstr "Show in folder"
 
-#: modules/Reports.psm1:589
+#: modules/Reports.psm1:866
 msgid "mostrar a pasta"
 msgstr "show the folder"
 
-#: modules/Reports.psm1:589
+#: modules/Reports.psm1:866
 msgid "abrir o relatório"
 msgstr "open the report"
 
 #. {0} = "${what}" | {1} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:590
+#: modules/Reports.psm1:867
 msgid "Não foi possível {0}: {1}"
 msgstr "Could not {0}: {1}"
 
-#: modules/Reports.psm1:606
+#: modules/Reports.psm1:884
+msgid "o relatório"
+msgstr "the report"
+
+#: modules/Reports.psm1:887 modules/Reports.psm1:893
+msgid "Relatório cancelado: nenhum arquivo foi gerado."
+msgstr "Report cancelled: no file was created."
+
+#: modules/Reports.psm1:888
+msgid "relatório cancelado na escolha de privacidade"
+msgstr "report cancelled at the privacy choice"
+
+#: modules/Reports.psm1:892
+msgid "Você marcou tudo: o relatório vai trazer nome do usuário e do PC, caminhos, rede, seriais e e-mails. Gerar assim mesmo?"
+msgstr "You marked everything: the report will include the user and PC name, paths, network, serials and emails. Create it anyway?"
+
+#: modules/Reports.psm1:892
+msgid "Gerar completo"
+msgstr "Create complete"
+
+#: modules/Reports.psm1:894
+msgid "relatório completo cancelado"
+msgstr "complete report cancelled"
+
+#: modules/Reports.psm1:899
 msgid "coletando sistema, discos, eventos e segurança"
 msgstr "collecting system, disks, events and security"
 
 #. {0} = "${textProblem}"
-#: modules/Reports.psm1:620
+#: modules/Reports.psm1:913
 msgid "Relatório HTML salvo; a cópia em texto não pôde ser gravada: {0}."
 msgstr "HTML report saved; the text copy could not be saved: {0}."
 
-#: modules/Reports.psm1:622
+#: modules/Reports.psm1:915
 msgid "relatório salvo em HTML; a cópia em texto não pôde ser gravada"
 msgstr "report saved as HTML; the text copy could not be saved"
 
-#: modules/Reports.psm1:625
+#: modules/Reports.psm1:918
 msgid "Relatório salvo."
 msgstr "Report saved."
 
-#: modules/Reports.psm1:627
+#: modules/Reports.psm1:920
 msgid "Texto"
 msgstr "Text"
 
-#: modules/Reports.psm1:628
+#: modules/Reports.psm1:921
 msgid "relatório salvo em HTML e em texto"
 msgstr "report saved as HTML and text"
 
-#: modules/Reports.psm1:632
-msgid "O relatório traz o nome do PC e do usuário, o hardware e a segurança: confira antes de enviar a alguém."
-msgstr "The report includes the PC and user names, the hardware and security: check it before sending it to anyone."
-
 #. {0} = "$problem"
-#: modules/Reports.psm1:637
+#: modules/Reports.psm1:930
 msgid "relatório salvo, mas não foi possível {0}"
 msgstr "report saved, but could not {0}"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:642
+#: modules/Reports.psm1:935
 msgid "O relatório não foi salvo: {0}."
 msgstr "The report was not saved: {0}."
 
-#: modules/Reports.psm1:643
+#: modules/Reports.psm1:936
 msgid "o relatório não foi salvo"
 msgstr "the report was not saved"
 
 #. {0} = "$($unread -join ', ')"
-#: modules/Reports.psm1:736
+#: modules/Reports.psm1:1029
 msgid "A nota de saúde não inclui o que não pôde ser lido: {0}."
 msgstr "The health score doesn't include what could not be read: {0}."
 
-#: modules/Reports.psm1:766
+#: modules/Reports.psm1:1059
 msgid "A consulta ao Windows Update foi pulada para a verificação ser rápida; rode Segurança > Auditoria de segurança para incluí-la."
 msgstr "The Windows Update query was skipped to keep the check quick; run Security > Security audit to include it."
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:769
+#: modules/Reports.psm1:1062
 msgid "Não foi possível fazer a auditoria de segurança: {0}"
 msgstr "The security audit could not be done: {0}"
 
-#: modules/Reports.psm1:773
+#: modules/Reports.psm1:1066
 msgid "Sem Administrador: pontos como a criptografia do disco não são verificados."
 msgstr "Without Administrator: items such as disk encryption are not checked."
 
 #. {0} = "$($unread -join ', ')"
-#: modules/Reports.psm1:783
+#: modules/Reports.psm1:1076
 msgid "nenhuma leitura da nota de saúde respondeu ({0})"
 msgstr "no health score reading responded ({0})"
 
 #. {0} = "$($Report.Build)"
-#: modules/Reports.psm1:863
+#: modules/Reports.psm1:1156
 msgid "Verificação rápida do TechInfoCare (versão {0})"
 msgstr "TechInfoCare quick check (version {0})"
 
 #. {0} = "$($Report.Error)"
-#: modules/Reports.psm1:866
+#: modules/Reports.psm1:1159
 msgid "Não foi possível avaliar o PC: {0}"
 msgstr "The PC could not be evaluated: {0}"
 
-#: modules/Reports.psm1:867
+#: modules/Reports.psm1:1160
 msgid "Código de saída"
 msgstr "Exit code"
 
-#: modules/Reports.psm1:879
+#: modules/Reports.psm1:1172
 msgid "Nenhum ponto de atenção no que foi lido."
 msgstr "Nothing needing attention in what was read."
 
-#: modules/Reports.psm1:879
+#: modules/Reports.psm1:1172
 msgid "Nenhum ponto de atenção na saúde do PC."
 msgstr "Nothing needing attention in the PC's health."
 
-#: modules/Reports.psm1:886
+#: modules/Reports.psm1:1179
 msgid "sem nota: o antivírus não pôde ser verificado"
 msgstr "no score: the antivirus could not be checked"
 
-#: modules/Reports.psm1:887
+#: modules/Reports.psm1:1180
 msgid "sem nota: menos da metade dos pontos pôde ser verificada"
 msgstr "no score: less than half of the items could be checked"
 
-#: modules/Reports.psm1:888
+#: modules/Reports.psm1:1181
 msgid "sem nota: não foi possível calcular"
 msgstr "no score: could not be calculated"
 
 #. {0} = "$($Report.Security.Score)" | {1} = "$($Report.Security.Grade)"
 #. {0} = "$($Grade.Score)" | {1} = "$($Grade.Grade)"
-#: modules/Reports.psm1:894 modules/Security.psm1:3327
+#: modules/Reports.psm1:1187 modules/Security.psm1:3327
 msgid "{0} de 100 · {1}"
 msgstr "{0} out of 100 · {1}"
 
-#: modules/Reports.psm1:907
+#: modules/Reports.psm1:1200
 msgid "Tudo em dia"
 msgstr "All up to date"
 
-#: modules/Reports.psm1:908
+#: modules/Reports.psm1:1201
 msgid "Há pontos de atenção"
 msgstr "There are items needing attention"
 
-#: modules/Reports.psm1:909
+#: modules/Reports.psm1:1202
 msgid "Há algo crítico"
 msgstr "There is something critical"
 
 #. {0} = "$text" | {1} = "$($Report.ExitCode)"
-#: modules/Reports.psm1:912
+#: modules/Reports.psm1:1205
 msgid "{0} (código de saída {1})"
 msgstr "{0} (exit code {1})"
 
-#: modules/Reports.psm1:992
+#: modules/Reports.psm1:1363
 msgid "Junta num zip os logs, a verificação rápida do PC, o último relatório e as versões. Não leva backups, senhas nem arquivos pessoais."
 msgstr "Puts the logs, the quick PC checkup, the last report and the versions in a zip. It doesn't include backups, passwords or personal files."
 
-#: modules/Reports.psm1:1013
+#: modules/Reports.psm1:1368
+msgid "O pacote levaria estes arquivos:"
+msgstr "The package would include these files:"
+
+#: modules/Reports.psm1:1370
+msgid "gerado na hora"
+msgstr "created on the spot"
+
+#: modules/Reports.psm1:1373
+msgid "Total aproximado"
+msgstr "Approximate total"
+
+#: modules/Reports.psm1:1376
+msgid "o pacote de suporte"
+msgstr "the support package"
+
+#: modules/Reports.psm1:1379 modules/Reports.psm1:1386
+msgid "Pacote cancelado: nenhum arquivo foi gerado."
+msgstr "Package cancelled: no file was created."
+
+#: modules/Reports.psm1:1380
+msgid "pacote cancelado na escolha de privacidade"
+msgstr "package cancelled at the privacy choice"
+
+#: modules/Reports.psm1:1385
+msgid "Gerar o pacote com essa lista? Ele fica na pasta Downloads, sem enviar nada."
+msgstr "Create the package with this list? It stays in the Downloads folder, sending nothing."
+
+#: modules/Reports.psm1:1385
+msgid "Gerar pacote"
+msgstr "Create package"
+
+#: modules/Reports.psm1:1387
+msgid "pacote cancelado antes de gerar"
+msgstr "package cancelled before creating"
+
+#: modules/Reports.psm1:1411
 msgid "Lendo as versões e conferindo o PC..."
 msgstr "Reading the versions and checking the PC..."
 
-#: modules/Reports.psm1:1015
+#: modules/Reports.psm1:1413
 msgid "versões"
 msgstr "versions"
 
-#: modules/Reports.psm1:1019
+#: modules/Reports.psm1:1418
 msgid "verificação rápida do PC"
 msgstr "quick PC checkup"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:1022
+#: modules/Reports.psm1:1421
 msgid "A verificação rápida do PC ficou de fora: {0}."
 msgstr "The quick PC checkup was left out: {0}."
 
-#: modules/Reports.psm1:1044
+#: modules/Reports.psm1:1436
 msgid "log"
 msgstr "log"
 
-#: modules/Reports.psm1:1044
+#: modules/Reports.psm1:1436
 msgid "logs"
 msgstr "logs"
 
-#: modules/Reports.psm1:1058
+#: modules/Reports.psm1:1437
 msgid "último relatório"
 msgstr "last report"
 
-#: modules/Reports.psm1:1075
-msgid "históricos"
-msgstr "history"
-
-#: modules/Reports.psm1:1076
-msgid "preferências"
-msgstr "preferences"
+#: modules/Reports.psm1:1438
+msgid "históricos e preferências"
+msgstr "history and preferences"
 
 #. {0} = "$stamp"
-#: modules/Reports.psm1:1079
+#: modules/Reports.psm1:1441
 msgid "TechInfoCare-suporte-{0}.zip"
 msgstr "TechInfoCare-support-{0}.zip"
 
 #. {0} = "$path"
-#: modules/Reports.psm1:1087
+#: modules/Reports.psm1:1449
 msgid "Pacote de suporte salvo: {0}"
 msgstr "Support package saved: {0}"
 
-#: modules/Reports.psm1:1088
+#: modules/Reports.psm1:1450
 msgid "Leva"
 msgstr "Includes"
 
-#: modules/Reports.psm1:1089
-msgid "Os logs mostram o nome do PC e caminhos de pastas; confira o zip antes de mandar."
-msgstr "The logs show the PC name and folder paths; check the zip before sending it."
-
 #. {0} = "$path"
-#: modules/Reports.psm1:1091
+#: modules/Reports.psm1:1454
 msgid "pacote salvo em {0}"
 msgstr "package saved in {0}"
 
-#: modules/Reports.psm1:1092
+#: modules/Reports.psm1:1455
 msgid "Pacote de suporte salvo"
 msgstr "Support package saved"
 
 #. {0} = "$(Split-Path -Leaf $path)" | {1} = "$folder"
-#: modules/Reports.psm1:1092
+#: modules/Reports.psm1:1455
 msgid "{0} está em {1}. Mande esse arquivo a quem vai ajudar."
 msgstr "{0} is in {1}. Send that file to whoever will help."
 
-#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4561
+#: modules/Reports.psm1:1457 modules/Tweaks.psm1:4561
 msgid "Mostrar o arquivo na pasta?"
 msgstr "Show the file in the folder?"
 
-#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4561
+#: modules/Reports.psm1:1457 modules/Tweaks.psm1:4561
 msgid "Mostrar"
 msgstr "Show"
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:1099 modules/Tweaks.psm1:4566
+#: modules/Reports.psm1:1462 modules/Tweaks.psm1:4566
 msgid "Não foi possível abrir a pasta: {0}"
 msgstr "The folder could not be opened: {0}"
 
 #. {0} = "$reason"
-#: modules/Reports.psm1:1105
+#: modules/Reports.psm1:1468
 msgid "Não foi possível criar o pacote de suporte: {0}."
 msgstr "The support package could not be created: {0}."
 
-#: modules/Reports.psm1:1107
+#: modules/Reports.psm1:1470
 msgid "O pacote de suporte não foi criado"
 msgstr "The support package wasn't created"
 
@@ -23887,94 +24030,94 @@ msgid "O TechInfoCare vai avisar aqui quando algo pedir atenção. Clique com o 
 msgstr "TechInfoCare will alert you here when something needs attention. Right-click the icon to see the options."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:169
+#: TechInfoCare.Console.ps1:173
 msgid "Idioma desconhecido: '{0}'. Use -Language pt, en ou es."
 msgstr "Unknown language: '{0}'. Use -Language pt, en or es."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:183
+#: TechInfoCare.Console.ps1:187
 msgid "Ação desconhecida: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance ou Check."
 msgstr "Unknown action: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance or Check."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:190
+#: TechInfoCare.Console.ps1:194
 msgid "Perfil desconhecido: '{0}'. Use -Profile Casa, Tecnico ou Servidor."
 msgstr "Unknown profile: '{0}'. Use -Profile Casa, Tecnico or Servidor."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:198
+#: TechInfoCare.Console.ps1:202
 msgid "O -Json só vale com -Action Check (a verificação rápida)."
 msgstr "-Json only works with -Action Check (the quick check)."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:206
+#: TechInfoCare.Console.ps1:210
 msgid "A pasta de -ReportDirectory não vale: {0}. Tire a barra do fim: -ReportDirectory \"D:\\Relatorios\"."
 msgstr "The -ReportDirectory folder is not valid: {0}. Remove the backslash at the end: -ReportDirectory \"D:\\Reports\"."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:234 TechInfoCare.Gui.ps1:284
+#: TechInfoCare.Console.ps1:238 TechInfoCare.Gui.ps1:284
 msgid "O TechInfoCare está sendo instalado agora. Espere terminar; se ele não abrir sozinho, abra de novo."
 msgstr "TechInfoCare is being installed right now. Wait for it to finish; if it does not open on its own, open it again."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:238 TechInfoCare.Gui.ps1:287
+#: TechInfoCare.Console.ps1:242 TechInfoCare.Gui.ps1:287
 msgid "Uma instalação do TechInfoCare parou no meio, e alguns arquivos podem ser de versões diferentes. Abra o TechInfoCare-Setup.cmd de uma cópia completa do TechInfoCare para terminar."
 msgstr "A TechInfoCare installation stopped midway, and some files may be from different versions. Open TechInfoCare-Setup.cmd from a complete copy of TechInfoCare to finish."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:247
+#: TechInfoCare.Console.ps1:251
 msgid "Arquivo de módulos não encontrado: {0}"
 msgstr "Module list not found: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:248
+#: TechInfoCare.Console.ps1:252
 msgid "Extraia o TechInfoCare por completo antes de executar."
 msgstr "Extract all of TechInfoCare before running it."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:259 TechInfoCare.Gui.ps1:376
+#: TechInfoCare.Console.ps1:263 TechInfoCare.Gui.ps1:376
 msgid "Módulo obrigatório não encontrado: {0}"
 msgstr "Required module not found: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:272
+#: TechInfoCare.Console.ps1:276
 msgid "Não foi possível carregar o TechInfoCare: {0}"
 msgstr "TechInfoCare could not be loaded: {0}"
 
-#: TechInfoCare.Console.ps1:348
+#: TechInfoCare.Console.ps1:356
 msgid "Gerando relatório..."
 msgstr "Generating report..."
 
 #. {0} = "$($report.Html)"
-#: TechInfoCare.Console.ps1:351
+#: TechInfoCare.Console.ps1:363
 msgid "HTML : {0}"
 msgstr "HTML : {0}"
 
 #. {0} = "$($report.Text)"
-#: TechInfoCare.Console.ps1:354
+#: TechInfoCare.Console.ps1:366
 msgid "Texto: {0}"
 msgstr "Text: {0}"
 
 #. {0} = "$($report.TextProblem)"
-#: TechInfoCare.Console.ps1:355
+#: TechInfoCare.Console.ps1:367
 msgid "Texto: não foi gravado ({0})"
 msgstr "Text: not saved ({0})"
 
-#: TechInfoCare.Console.ps1:359 TechInfoCare.Console.ps1:424 TechInfoCare.Setup.ps1:247
+#: TechInfoCare.Console.ps1:371 TechInfoCare.Console.ps1:436 TechInfoCare.Setup.ps1:247
 msgid "Pressione qualquer tecla para fechar..."
 msgstr "Press any key to close..."
 
 #. {0} = "$(Get-WinForgeProfile)"
-#: TechInfoCare.Console.ps1:366
+#: TechInfoCare.Console.ps1:378
 msgid "A manutenção agendada altera o sistema e não roda no perfil {0}."
 msgstr "Scheduled maintenance changes the system and does not run in the {0} profile."
 
-#: TechInfoCare.Console.ps1:390
+#: TechInfoCare.Console.ps1:402
 msgid "Criar o atalho do TechInfoCare"
 msgstr "Create the TechInfoCare shortcut"
 
 #. {0} = "$failure"
-#: TechInfoCare.Console.ps1:420
+#: TechInfoCare.Console.ps1:432
 msgid "O TechInfoCare encontrou um erro e precisa fechar: {0}"
 msgstr "TechInfoCare ran into an error and needs to close: {0}"
 
@@ -25008,6 +25151,18 @@ msgstr "The Python language"
 #: catalog:embutido catalog.json
 msgid "Editor de código da Microsoft"
 msgstr "Microsoft's code editor"
+
+#~ msgid "O relatório traz o nome do PC e do usuário, o hardware e a segurança: confira antes de enviar a alguém."
+#~ msgstr "The report includes the PC and user names, the hardware and security: check it before sending it to anyone."
+
+#~ msgid "históricos"
+#~ msgstr "history"
+
+#~ msgid "preferências"
+#~ msgstr "preferences"
+
+#~ msgid "Os logs mostram o nome do PC e caminhos de pastas; confira o zip antes de mandar."
+#~ msgstr "The logs show the PC name and folder paths; check the zip before sending it."
 
 #~ msgid "Perfil {0}: escolha os ajustes que deseja aplicar"
 #~ msgstr "{0} profile: choose the tweaks you want to apply"
