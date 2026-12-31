@@ -44,6 +44,7 @@ function New-WinForgeSetupScreen {
         [string]$Version = "",
         [object[]]$Details = @(),
         [object[]]$Options = @(),
+        [hashtable]$FolderPicker = $null,
         [hashtable]$Notice = $null,
         [object[]]$Steps = @(),
         [string]$Note = "",
@@ -62,6 +63,7 @@ function New-WinForgeSetupScreen {
         Version       = $Version
         Details       = @($Details | Where-Object { $null -ne $_ })
         Options       = @($Options | Where-Object { $null -ne $_ })
+        FolderPicker  = $FolderPicker
         Notice        = $Notice
         Steps         = @($Steps | Where-Object { $null -ne $_ })
         Note          = $Note
@@ -144,6 +146,7 @@ function Get-WinForgeSetupConfirmScreen {
 
     $details = @(@{ Label = (Get-WinForgeText 'Pasta'); Value = $Root })
     $options = @()
+    $folderPicker = $null
     $notice = $null
     $default = "Primary"
     $style = "Accent"
@@ -173,6 +176,15 @@ function Get-WinForgeSetupConfirmScreen {
             $title = Get-WinForgeText 'Instalar o TechInfoCare'
             $text = Get-WinForgeText 'Ele fica no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala.'
             $button = Get-WinForgeText 'Instalar'
+            # Pasta de instalação escolhível (lote 23): campo editável + Procurar, padrão Arquivos de Programas.
+            # Numa atualização a pasta é a já instalada (trocar orfanaria atalhos e desinstalação), sem seletor.
+            $details = @()
+            $folderPicker = @{
+                Label      = (Get-WinForgeText 'Pasta de instalação')
+                Path       = $Root
+                BrowseText = (Get-WinForgeText 'Procurar...')
+                ErrorText  = (Get-WinForgeText 'Essa pasta não serve: use um caminho completo, como C:\Program Files\TechInfoCare.')
+            }
             if ($OfferDesktop) { $options += @{ Id = "Desktop"; Label = (Get-WinForgeText 'Criar um atalho na Área de Trabalho'); Checked = $true } }
             # Persistência nasce desligada (lote 6): as duas caixas vêm desmarcadas e dizem o que roda e como desligar.
             $options += @{ Id = "Monitor"; Label = (Get-WinForgeText 'Ligar o monitor na bandeja'); Hint = (Get-WinForgeText 'Abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Desligar: Sobre o TechInfoCare > Monitor na bandeja'); Checked = $false }
@@ -181,7 +193,7 @@ function Get-WinForgeSetupConfirmScreen {
     }
 
     return (New-WinForgeSetupScreen -Kind Confirm -Title $title -Text $text -Version (Get-WinForgeSetupVersionLabel -Build $Build) -Details $details `
-            -Options $options -Notice $notice -Primary @{ Text = $button; Style = $style } -Close @{ Text = (Get-WinForgeText 'Cancelar') } -DefaultButton $default)
+            -Options $options -FolderPicker $folderPicker -Notice $notice -Primary @{ Text = $button; Style = $style } -Close @{ Text = (Get-WinForgeText 'Cancelar') } -DefaultButton $default)
 }
 
 
@@ -578,6 +590,7 @@ function ConvertTo-WinForgeSetupView {
         Text        = [string]$Screen.Text
         Details     = @($Screen.Details | ForEach-Object { @{ Label = [string]$_.Label; Value = [string]$_.Value } })
         Options     = @($Screen.Options | ForEach-Object { @{ Id = [string]$_.Id; Label = [string]$_.Label; Hint = [string]$_.Hint; Checked = [bool]$_.Checked } })
+        FolderPicker = $(if ($null -ne $Screen.FolderPicker) { @{ Label = [string]$Screen.FolderPicker.Label; Path = [string]$Screen.FolderPicker.Path; BrowseText = [string]$Screen.FolderPicker.BrowseText; ErrorText = [string]$Screen.FolderPicker.ErrorText } } else { $null })
         Notice      = $notice
         Steps       = $steps
         Progress    = $progress
@@ -676,7 +689,8 @@ $script:WinForgeSetupWindowUi = {
 
         $el = @{}
         foreach ($name in @("HeaderVersion", "StatusIcon", "StatusPath", "TitleText", "BodyText", "DetailsCard", "DetailsRows", "OptionsPanel", "NoticeBorder",
-                "NoticeLine", "NoticePath", "NoticeText", "StepsPanel", "Progress", "NoteText", "Footer", "PrimaryButton", "CloseButton", "BodyScroll")) {
+                "NoticeLine", "NoticePath", "NoticeText", "StepsPanel", "Progress", "NoteText", "Footer", "PrimaryButton", "CloseButton", "BodyScroll",
+                "FolderPanel", "FolderLabel", "FolderPath", "FolderBrowse")) {
             $el[$name] = $window.FindName($name)
             if ($null -eq $el[$name]) { throw "SetupWindow.xaml: $name" }
         }
@@ -785,6 +799,18 @@ $script:WinForgeSetupWindowUi = {
 
             $el.DetailsCard.Visibility = $(if (@($View.Details).Count -gt 0) { "Visible" } else { "Collapsed" })
 
+            if ($null -ne $View.FolderPicker) {
+                $el.FolderLabel.Text = [string]$View.FolderPicker.Label
+                $el.FolderPath.Text = [string]$View.FolderPicker.Path
+                $el.FolderBrowse.Content = [string]$View.FolderPicker.BrowseText
+                $script:FolderError = [string]$View.FolderPicker.ErrorText
+                $el.FolderPanel.Visibility = "Visible"
+            }
+            else {
+                $script:FolderError = ""
+                $el.FolderPanel.Visibility = "Collapsed"
+            }
+
             $el.OptionsPanel.Children.Clear()
             $script:Checks = @{}
 
@@ -884,13 +910,47 @@ $script:WinForgeSetupWindowUi = {
             # o instalador trocar a tela, não vale para a tela nova. Os botões ficam desligados até a próxima tela.
             param ([string]$Value)
 
+            $folder = ""
+            if ($el.FolderPanel.Visibility -eq "Visible") {
+                $folder = ([string]$el.FolderPath.Text).Trim().Trim('"')
+                # Conferência rápida na janela (a completa é Resolve-WinForgeSetupInstallFolder, no instalador):
+                # caminho completo de unidade ou de rede, sem caractere inválido nem raiz sozinha.
+                if ($Value -eq "primary" -and ($folder -notmatch '^[A-Za-z]:\\[^\\]' -and $folder -notmatch '^\\\\[^\\]+\\[^\\]+' -or $folder -match '[<>|?*]' -or $folder -match '^[^\\]{2,}:' -or $folder.TrimEnd('\') -match '^[A-Za-z]:$')) {
+                    [void][System.Windows.MessageBox]::Show($script:FolderError, "TechInfoCare", [System.Windows.MessageBoxButton]::OK, [System.Windows.MessageBoxImage]::Warning)
+                    [void]$el.FolderPath.Focus()
+                    return
+                }
+            }
+
             $options = @{}
             foreach ($id in @($script:Checks.Keys)) { $options[$id] = [bool]$script:Checks[$id].IsChecked }
-            $Sync.Reply = @{ Answer = $Value; Options = $options; For = [int]$script:Seen }
+            $Sync.Reply = @{ Answer = $Value; Options = $options; Folder = $folder; For = [int]$script:Seen }
 
             $el.PrimaryButton.IsEnabled = $false
             $el.CloseButton.IsEnabled = $false
         }
+
+        $el.FolderBrowse.Add_Click({
+                # Seletor de pasta nativo do Windows (FolderBrowserDialog, presente no PowerShell 5.1).
+                try {
+                    Add-Type -AssemblyName System.Windows.Forms
+                    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+                    $dialog.Description = [string]$el.FolderLabel.Text
+                    $dialog.ShowNewFolderButton = $true
+                    $current = ([string]$el.FolderPath.Text).Trim()
+                    if ($current -and (Test-Path -LiteralPath $current -PathType Container)) { $dialog.SelectedPath = $current }
+                    elseif ($current -and (Split-Path -Parent $current) -and (Test-Path -LiteralPath (Split-Path -Parent $current) -PathType Container)) { $dialog.SelectedPath = (Split-Path -Parent $current) }
+
+                    if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) {
+                        $picked = ([string]$dialog.SelectedPath).TrimEnd('\')
+                        if ((Split-Path -Leaf $picked) -ne 'TechInfoCare') { $picked = Join-Path $picked 'TechInfoCare' }
+                        $el.FolderPath.Text = $picked
+                    }
+                }
+                catch {
+                    Write-Verbose "Procurar pasta: $($_.Exception.Message)"
+                }
+            })
 
         $el.PrimaryButton.Add_Click({ & $answer "primary" })
         $el.CloseButton.Add_Click({ & $answer "close" })
@@ -1139,7 +1199,7 @@ function Wait-WinForgeSetupAnswer {
         [double]$PollSeconds = 1.0
     )
 
-    if ($null -eq $Session) { return @{ Answer = "close"; Options = @{} } }
+    if ($null -eq $Session) { return @{ Answer = "close"; Options = @{}; Folder = "" } }
 
     $next = (Get-Date).AddSeconds($PollSeconds)
 
@@ -1149,13 +1209,13 @@ function Wait-WinForgeSetupAnswer {
         if ($null -ne $reply -and [string]$reply.Answer -and [int]$reply.For -eq [int]$Session.Sync.Revision) {
             # Usada uma vez: esperar de novo na mesma tela espera outro botão.
             $Session.Sync.Reply = $null
-            return @{ Answer = [string]$reply.Answer; Options = $(if ($reply.Options -is [hashtable]) { $reply.Options } else { @{} }) }
+            return @{ Answer = [string]$reply.Answer; Options = $(if ($reply.Options -is [hashtable]) { $reply.Options } else { @{} }); Folder = [string]$reply.Folder }
         }
 
-        if (-not (Test-WinForgeSetupWindowOpen -Session $Session)) { return @{ Answer = "close"; Options = @{} } }
+        if (-not (Test-WinForgeSetupWindowOpen -Session $Session)) { return @{ Answer = "close"; Options = @{}; Folder = "" } }
 
         if ($null -ne $Poll -and (Get-Date) -ge $next) {
-            if (& $Poll) { return @{ Answer = "poll"; Options = @{} } }
+            if (& $Poll) { return @{ Answer = "poll"; Options = @{}; Folder = "" } }
             $next = (Get-Date).AddSeconds($PollSeconds)
         }
 

@@ -39,7 +39,27 @@ function Get-WinForgeOfficeOpenApps {
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeOfficeChannelName {
+    <#
+    Nome amigável do canal de atualização (lote 23): o Click-to-Run guarda AudienceId (Production::CC) e/ou o
+    endereço do CDN com o GUID do canal (UpdateChannel/CDNBaseUrl). GUIDs conforme a documentação da Microsoft
+    (Microsoft Learn, canais de atualização do Microsoft 365 Apps): 5440fd1f... é o Beta, não o Current.
+    Desconhecido: mostra o código com explicação, nunca um nome chutado.
+    #>
     param ([AllowEmptyString()][string]$AudienceId = "")
+
+    $guid = [regex]::Match($AudienceId, '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}')
+    if ($guid.Success) {
+        switch ($guid.Value.ToLowerInvariant()) {
+            '492350f6-3a01-4f97-b9c0-c7c6ddf67d60' { return (Get-WinForgeText 'Atual (Current Channel)') }
+            '64256afe-f5d9-4f86-8936-8840a6a4f5be' { return (Get-WinForgeText 'Atual, prévia (Current Channel Preview)') }
+            '55336b82-a18d-4dd6-b5f6-9e5095c314a6' { return (Get-WinForgeText 'Mensal Empresarial (Monthly Enterprise)') }
+            '7ffbc6bf-bc32-4f92-8982-f9dd17fd3114' { return (Get-WinForgeText 'Semestral Empresarial (Semi-Annual Enterprise)') }
+            'b8f9b850-328d-4355-9145-c59439a0c4cf' { return (Get-WinForgeText 'Semestral Empresarial, prévia (Semi-Annual Preview)') }
+            '5440fd1f-7ecb-4221-8110-145efaa6372f' { return (Get-WinForgeText 'Beta (Insider, recebe antes de todo mundo)') }
+            default { return (Get-WinForgeText 'canal não reconhecido (código {0})' "$($guid.Value.ToLowerInvariant())") }
+        }
+    }
+
     switch -Regex ($AudienceId) {
         "Production::CC" { return (Get-WinForgeText 'Atual (Current Channel)') }
         "Production::MEC" { return (Get-WinForgeText 'Mensal Empresarial (Monthly Enterprise)') }
@@ -47,6 +67,31 @@ function Get-WinForgeOfficeChannelName {
         "Production::DC|SemiAnnual" { return (Get-WinForgeText 'Semestral (Semi-Annual)') }
         default { return $AudienceId }
     }
+}
+
+function Get-WinForgeOfficeLicenseState {
+    <#
+    Estado da ativação a partir das evidências (lote 23), sem ler chave nenhuma: Licensed $true só com evidência
+    positiva (SPP licenciado, arquivo de licença de assinatura presente ou registro Licensing), $false só quando o
+    SPP diz explicitamente não licenciado e não há evidência de assinatura, e $null (inconclusivo) no resto —
+    assinatura do Microsoft 365 nem sempre aparece no SPP, então ausência não prova falta de ativação.
+    #>
+    param (
+        [int[]]$SppStatuses = @(),
+        [int]$SubscriptionLicenseCount = 0,
+        [bool]$LicensingRegistryPresent = $false
+    )
+
+    if (@($SppStatuses | Where-Object { $_ -eq 1 }).Count -gt 0) {
+        return [PSCustomObject]@{ Licensed = $true; Source = 'SPP' }
+    }
+    if ($SubscriptionLicenseCount -gt 0 -or $LicensingRegistryPresent) {
+        return [PSCustomObject]@{ Licensed = $true; Source = 'Assinatura' }
+    }
+    if (@($SppStatuses).Count -gt 0 -and @($SppStatuses | Where-Object { $_ -ne 0 }).Count -eq 0) {
+        return [PSCustomObject]@{ Licensed = $false; Source = 'SPP' }
+    }
+    return [PSCustomObject]@{ Licensed = $null; Source = '' }
 }
 
 function Get-WinForgeOfficeAssessment {
@@ -85,8 +130,16 @@ function Get-WinForgeOfficeAssessment {
     }
 
     $licensed = & $get 'Licensed'
-    if ($null -ne $licensed) {
-        $lines += @{ Label = (Get-WinForgeText 'Ativação'); Value = $(if ([bool]$licensed) { (Get-WinForgeText 'ativado') } else { (Get-WinForgeText 'não ativado ou licença não confirmada') }); Level = $(if ([bool]$licensed) { 'Ok' } else { 'Bad' }) }
+    $licenseSource = [string](& $get 'LicenseSource')
+    if ($null -ne $licensed -and [bool]$licensed) {
+        $value = $(if ($licenseSource -eq 'Assinatura') { (Get-WinForgeText 'ativado (assinatura Microsoft 365)') } else { (Get-WinForgeText 'ativado') })
+        $lines += @{ Label = (Get-WinForgeText 'Ativação'); Value = $value; Level = 'Ok' }
+    }
+    elseif ($null -ne $licensed) {
+        $lines += @{ Label = (Get-WinForgeText 'Ativação'); Value = (Get-WinForgeText 'não foi possível confirmar a ativação (confira em Arquivo, Conta, num aplicativo do Office)'); Level = 'Warn' }
+    }
+    else {
+        $lines += @{ Label = (Get-WinForgeText 'Ativação'); Value = (Get-WinForgeText 'não foi possível confirmar a ativação (confira em Arquivo, Conta, num aplicativo do Office)'); Level = 'Warn' }
     }
 
     $apps = @(& $get 'Apps')
@@ -99,7 +152,7 @@ function Get-WinForgeOfficeAssessment {
         (Get-WinForgeText 'Office em ordem: instalado, ativado e recebendo atualizações.')
     }
     else {
-        (Get-WinForgeText 'Office instalado, com {0} ponto(s) de atenção acima. Atualizações desligadas e falta de ativação são os mais importantes.' "$($problems.Count)")
+        (Get-WinForgeText 'Office instalado, com {0} acima. Atualizações desligadas e ativação não confirmada são os mais importantes.' "$(Format-WinForgeCount -Count $problems.Count -One (Get-WinForgeText 'ponto de atenção') -Many (Get-WinForgeText 'pontos de atenção'))")
     }
 
     return [PSCustomObject]@{ Lines = @($lines); Verdict = $verdict }
@@ -119,7 +172,9 @@ function Get-WinForgeOfficeData {
             $data.Version = [string]$configuration.VersionToReport
             $data.Platform = [string]$configuration.Platform
             $data.Culture = [string]$configuration.ClientCulture
-            $data.Channel = Get-WinForgeOfficeChannelName -AudienceId ([string]$configuration.AudienceId)
+            $channelRaw = @([string]$configuration.AudienceId, [string]$configuration.UpdateChannel, [string]$configuration.CDNBaseUrl) |
+                Where-Object { $_ } | Select-Object -First 1
+            $data.Channel = Get-WinForgeOfficeChannelName -AudienceId ([string]$channelRaw)
             $data.InstallationPath = [string]$configuration.InstallationPath
             try {
                 $updates = (Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Updates" -Name "UpdatesEnabled" -ErrorAction Stop).UpdatesEnabled
@@ -143,14 +198,39 @@ function Get-WinForgeOfficeData {
     catch { Write-Verbose "Office, instalação: $($_.Exception.Message)" }
 
     if ($data.Installed) {
+        $sppStatuses = @()
         try {
             $products = @(Get-CimInstance -ClassName SoftwareLicensingProduct -Filter "Name LIKE 'Office%'" -ErrorAction Stop |
                 Where-Object { $null -ne $_.LicenseStatus })
-            if ($products.Count -gt 0) {
-                $data.Licensed = [bool](@($products | Where-Object { [int]$_.LicenseStatus -eq 1 }).Count -gt 0)
-            }
+            $sppStatuses = @($products | ForEach-Object { [int]$_.LicenseStatus })
         }
         catch { Write-Verbose "Office, licença: $($_.Exception.Message)" }
+
+        # Assinatura Microsoft 365 (lote 23): só a presença dos arquivos de licença e do registro, sem abrir
+        # arquivo nenhum nem ler chave — a assinatura nem sempre aparece no SPP.
+        $subscriptionCount = 0
+        try {
+            $licenseFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Microsoft\Office\Licenses'
+            if (Test-Path -LiteralPath $licenseFolder) {
+                $subscriptionCount = @(Get-ChildItem -LiteralPath $licenseFolder -Recurse -File -ErrorAction SilentlyContinue).Count
+            }
+        }
+        catch { Write-Verbose "Office, licença de assinatura: $($_.Exception.Message)" }
+
+        $licensingRegistry = $false
+        try {
+            foreach ($licensingKey in @('HKCU:\Software\Microsoft\Office\16.0\Common\Licensing', 'HKCU:\Software\Microsoft\Office\16.0\Common\Licensing\Next')) {
+                if (Test-Path -LiteralPath $licensingKey) {
+                    $values = Get-ItemProperty -LiteralPath $licensingKey -ErrorAction SilentlyContinue
+                    if (@($values.PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' }).Count -gt 0) { $licensingRegistry = $true }
+                }
+            }
+        }
+        catch { Write-Verbose "Office, registro de licença: $($_.Exception.Message)" }
+
+        $licenseState = Get-WinForgeOfficeLicenseState -SppStatuses $sppStatuses -SubscriptionLicenseCount $subscriptionCount -LicensingRegistryPresent $licensingRegistry
+        $data.Licensed = $licenseState.Licensed
+        $data.LicenseSource = [string]$licenseState.Source
 
         try {
             $appNames = @{ 'WINWORD.EXE' = 'Word'; 'EXCEL.EXE' = 'Excel'; 'POWERPNT.EXE' = 'PowerPoint'; 'OUTLOOK.EXE' = 'Outlook'; 'MSACCESS.EXE' = 'Access'; 'MSPUB.EXE' = 'Publisher'; 'ONENOTE.EXE' = 'OneNote'; 'VISIO.EXE' = 'Visio'; 'WINPROJ.EXE' = 'Project' }
