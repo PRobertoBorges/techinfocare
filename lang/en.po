@@ -469,7 +469,7 @@ msgstr "The monitor didn't open"
 msgid "Não foi possível mudar o monitor"
 msgstr "The monitor could not be changed"
 
-#: modules/Backup.psm1:67 modules/Backup.psm1:800 modules/Software.psm1:3009 modules/Software.psm1:3714
+#: modules/Backup.psm1:67 modules/Backup.psm1:800 modules/Software.psm1:3018 modules/Software.psm1:3723
 msgid "Programas instalados"
 msgstr "Installed programs"
 
@@ -1254,7 +1254,7 @@ msgstr "App Installer works again ({0})."
 
 #. {0} = "$($registration.Problem)"
 #. {0} = "$problem"
-#: modules/Backup.psm1:1500 modules/Maintenance.psm1:925 modules/Software.psm1:1959
+#: modules/Backup.psm1:1500 modules/Maintenance.psm1:925 modules/Software.psm1:1968
 msgid "O registro não resolveu: {0}."
 msgstr "The registration didn't fix it: {0}."
 
@@ -2068,19 +2068,19 @@ msgstr "The folder could not be read: {0}"
 msgid "um dia"
 msgstr "one day"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3787 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3841 modules/NetworkTools.psm1:1498
 msgid "dia"
 msgstr "day"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3787 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3841 modules/NetworkTools.psm1:1498
 msgid "dias"
 msgstr "days"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3783
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3837
 msgid "hora"
 msgstr "hour"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3783
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3837
 msgid "horas"
 msgstr "hours"
 
@@ -3396,7 +3396,7 @@ msgstr "{0} items in use stayed"
 msgid "nada foi liberado; com problema: {0}"
 msgstr "nothing was freed; with problems: {0}"
 
-#: modules/Cleanup.psm1:3375 modules/Drivers.psm1:368 modules/Drivers.psm1:370 modules/Home.psm1:1062
+#: modules/Cleanup.psm1:3375 modules/Drivers.psm1:367 modules/Drivers.psm1:369 modules/Home.psm1:1062
 msgid "Não foi possível ler"
 msgstr "Could not be read"
 
@@ -3906,8 +3906,8 @@ msgstr "A free space wipe that didn't finish left the {0} folder taking up {1}."
 
 #. {0} = "$leftover"
 #: modules/CleanupTools.psm1:1339
-msgid "Apagar a pasta {0} agora?"
-msgstr "Delete the {0} folder now?"
+msgid "Apagar a pasta {0} agora? O conteúdo dela não volta."
+msgstr "Delete the {0} folder now? Its contents will not come back."
 
 #: modules/CleanupTools.psm1:1339
 msgid "Apagar"
@@ -4268,218 +4268,218 @@ msgstr "Technician profile: '{0}' changes the system and needs explicit confirma
 msgid "Perfil Técnico: '{0}' altera o sistema. Executar mesmo assim?"
 msgstr "Technician profile: '{0}' changes the system. Run it anyway?"
 
-#: modules/Core.psm1:1487 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
+#: modules/Core.psm1:1541 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
 msgid "Automático"
 msgstr "Automatic"
 
 #. {0} = "$path"
-#: modules/Core.psm1:1972
+#: modules/Core.psm1:2026
 msgid "{0} (alterado)"
 msgstr "{0} (changed)"
 
 #. {0} = "$path"
-#: modules/Core.psm1:1973
+#: modules/Core.psm1:2027
 msgid "{0} (faltando)"
 msgstr "{0} (missing)"
 
 #. {0} = "$status"
-#: modules/Core.psm1:2002
+#: modules/Core.psm1:2056
 msgid "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida ({0}). Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned."
 msgstr "TechInfoCare was opened with -RequireSigned, but this copy has no valid digital signature ({0}). It will not run. Use the signed copy or open it without -RequireSigned."
 
 #. {0} = "$detail"
-#: modules/Core.psm1:2015
+#: modules/Core.psm1:2069
 msgid "A conferência de integridade do TechInfoCare falhou: {0}. Ele não vai rodar com arquivos alterados ou faltando. Extraia ou instale de novo a partir de uma cópia íntegra."
 msgstr "TechInfoCare's integrity check failed: {0}. It will not run with changed or missing files. Extract or install it again from an intact copy."
 
-#: modules/Core.psm1:2047
+#: modules/Core.psm1:2101
 msgid "Esta cópia do TechInfoCare não tem assinatura digital. Ela funciona para uso próprio, mas o Windows pode mostrar avisos de segurança. A cópia assinada dispensa esses avisos nas máquinas com o certificado instalado. Este aviso aparece uma vez por versão."
 msgstr "This copy of TechInfoCare has no digital signature. It works for your own use, but Windows may show security warnings. The signed copy avoids those warnings on machines with the certificate installed. This notice appears once per version."
 
-#: modules/Core.psm1:2102
+#: modules/Core.psm1:2156
 msgid "  O TechInfoCare precisa da permissão de Administrador para cuidar do PC."
 msgstr "  TechInfoCare needs Administrator permission to take care of the PC."
 
-#: modules/Core.psm1:2103
+#: modules/Core.psm1:2157
 msgid "  Clique em Sim no aviso do Windows: o TechInfoCare continua numa janela nova."
 msgstr "  Click Yes on the Windows prompt: TechInfoCare continues in a new window."
 
-#: modules/Core.psm1:2110
+#: modules/Core.psm1:2164
 msgid "  Não foi possível identificar o caminho do script principal."
 msgstr "  The path of the main script could not be identified."
 
-#: modules/Core.psm1:2111
+#: modules/Core.psm1:2165
 msgid "  Execute o TechInfoCare a partir de um arquivo .ps1 salvo."
 msgstr "  Run TechInfoCare from a saved .ps1 file."
 
-#: modules/Core.psm1:2136
+#: modules/Core.psm1:2190
 msgid "  Sem a permissão de Administrador, o TechInfoCare não pode continuar no terminal."
 msgstr "  Without Administrator permission, TechInfoCare cannot continue in the terminal."
 
-#: modules/Core.psm1:2137
+#: modules/Core.psm1:2191
 msgid "  Abra o TechInfoCare-Console.cmd de novo e clique em Sim no aviso do Windows."
 msgstr "  Open TechInfoCare-Console.cmd again and click Yes on the Windows prompt."
 
 #. {0} = "$($script:WinForgeBuild)" | {1} = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::Invarian | {2} = "$env:COMPUTERNAME" | {3} = "$($PSVersionTable.PSVersion)"
-#: modules/Core.psm1:2875
+#: modules/Core.psm1:2929
 msgid "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 msgstr "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 
-#: modules/Core.psm1:2876
+#: modules/Core.psm1:2930
 msgid "o log não pôde ser aberto"
 msgstr "the log could not be opened"
 
-#: modules/Core.psm1:2935
+#: modules/Core.psm1:2989
 msgid "[fora do log]"
 msgstr "[kept out of the log]"
 
 #. {0} = "$Value"
-#: modules/Core.psm1:3102
+#: modules/Core.psm1:3156
 msgid "o valor {0} não cabe num DWORD do registro"
 msgstr "the value {0} doesn't fit in a registry DWORD"
 
-#: modules/Core.psm1:3499
+#: modules/Core.psm1:3553
 msgid "o TechInfoCare está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do TechInfoCare"
 msgstr "TechInfoCare is open in a 32-bit PowerShell, which sees another part of the registry and system folders; close it and open it again from the TechInfoCare shortcut"
 
 #. {0} = "$head" | {1} = "$last"
-#: modules/Core.psm1:3697
+#: modules/Core.psm1:3751
 msgid "{0} e {1}"
 msgstr "{0} and {1}"
 
 #. {0} = "$($list[0..2] -join ', ')" | {1} = "$(Format-WinForgeNumber -Value ($list.Count - 3))"
 #. {0} = "$(@($list[0..5]) -join ', ')" | {1} = "$($list.Count - 6)"
 #. {0} = "$(@($Names | Select-Object -First 3) -join ', ')" | {1} = "$($Names.Count - 3)"
-#: modules/Core.psm1:3713 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
+#: modules/Core.psm1:3767 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
 msgid "{0} e mais {1}"
 msgstr "{0} and {1} more"
 
 #. {0} = "$Verb" | {1} = "$(Join-WinForgeList -Items $Names)"
-#: modules/Core.psm1:3728
+#: modules/Core.psm1:3782
 msgid "{0} {1}?"
 msgstr "{0} {1}?"
 
 #. {0} = "$Verb" | {1} = "$($Names.Count)" | {2} = "$Many"
-#: modules/Core.psm1:3731
+#: modules/Core.psm1:3785
 msgid "{0} os {1} {2} marcados?"
 msgstr "{0} the {1} selected {2}?"
 
-#: modules/Core.psm1:3773
+#: modules/Core.psm1:3827
 msgid "com data no futuro"
 msgstr "dated in the future"
 
-#: modules/Core.psm1:3775
+#: modules/Core.psm1:3829
 msgid "agora há pouco"
 msgstr "just now"
 
-#: modules/Core.psm1:3779 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3833 modules/WindowsUpdate.psm1:570
 msgid "minuto"
 msgstr "minute"
 
-#: modules/Core.psm1:3779 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3833 modules/WindowsUpdate.psm1:570
 msgid "minutos"
 msgstr "minutes"
 
-#: modules/Core.psm1:3791
+#: modules/Core.psm1:3845
 msgid "mês"
 msgstr "month"
 
-#: modules/Core.psm1:3791
+#: modules/Core.psm1:3845
 msgid "meses"
 msgstr "months"
 
-#: modules/Core.psm1:3795
+#: modules/Core.psm1:3849
 msgid "ano"
 msgstr "year"
 
-#: modules/Core.psm1:3795
+#: modules/Core.psm1:3849
 msgid "anos"
 msgstr "years"
 
 #. {0} = "$amount" | {1} = "$word"
-#: modules/Core.psm1:3800
+#: modules/Core.psm1:3854
 msgid "há {0} {1}"
 msgstr "{0} {1} ago"
 
-#: modules/Core.psm1:3839
+#: modules/Core.psm1:3893
 msgid "Não há itens para escolher."
 msgstr "There are no items to choose from."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3858
+#: modules/Core.psm1:3912
 msgid "O intervalo '{0}' está invertido."
 msgstr "The range '{0}' is reversed."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3869
+#: modules/Core.psm1:3923
 msgid "'{0}' não é um número nem um intervalo válido."
 msgstr "'{0}' is not a number or a valid range."
 
 #. {0} = "$value" | {1} = "$Maximum"
-#: modules/Core.psm1:3874
+#: modules/Core.psm1:3928
 msgid "O número {0} está fora da lista (1 a {1})."
 msgstr "The number {0} is outside the list (1 to {1})."
 
 #. {0} = "$FilePath"
-#: modules/Core.psm1:3923 modules/Core.psm1:4079
+#: modules/Core.psm1:3977 modules/Core.psm1:4133
 msgid "O programa '{0}' não foi encontrado neste PC."
 msgstr "The program '{0}' was not found on this PC."
 
 #. {0} = "$FilePath" | {1} = "$($Arguments -join ' ')" | {2} = "$exitCode"
-#: modules/Core.psm1:3946
+#: modules/Core.psm1:4000
 msgid "Comando '{0} {1}' finalizou com código {2}."
 msgstr "Command '{0} {1}' ended with code {2}."
 
-#: modules/Core.psm1:4070
+#: modules/Core.psm1:4124
 msgid "não feche o TechInfoCare até terminar"
 msgstr "don't close TechInfoCare until it finishes"
 
 #. {0} = "$($item.Name)"
-#: modules/Core.psm1:4159
+#: modules/Core.psm1:4213
 msgid "Há itens em uso em '{0}'."
 msgstr "There are items in use in '{0}'."
 
-#: modules/Core.psm1:4210
+#: modules/Core.psm1:4264
 msgid "não foi possível criar uma pasta temporária protegida"
 msgstr "could not create a protected temporary folder"
 
 #. {0} = "$limit"
 #. {0} = "$TimeoutSeconds"
 #. {0} = "$([int]$limit.TotalSeconds)"
-#: modules/Core.psm1:4488 modules/Core.psm1:4538 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
+#: modules/Core.psm1:4542 modules/Core.psm1:4592 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
 msgid "o Windows não respondeu em {0} segundos"
 msgstr "Windows did not respond within {0} seconds"
 
-#: modules/Core.psm1:4544
+#: modules/Core.psm1:4598
 msgid "o Windows não respondeu"
 msgstr "Windows did not respond"
 
-#: modules/Core.psm1:4912
+#: modules/Core.psm1:4966
 msgid "O Explorer do Windows não pôde ser encerrado."
 msgstr "Windows Explorer could not be closed."
 
 #. {0} = "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"
-#: modules/Core.psm1:4933
+#: modules/Core.psm1:4987
 msgid "o Windows não o abriu de novo sozinho, e aberto pelo TechInfoCare ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer"
 msgstr "Windows did not open it again by itself, and opened by TechInfoCare it would belong to the {0} account; to bring it back, press Ctrl + Shift + Esc and, in Task Manager, use Run new task with explorer"
 
-#: modules/Core.psm1:4954
+#: modules/Core.psm1:5008
 msgid "O Explorer do Windows não reiniciou no tempo esperado."
 msgstr "Windows Explorer did not restart in the expected time."
 
-#: modules/Core.psm1:4980
+#: modules/Core.psm1:5034
 msgid "powercfg.exe não foi encontrado."
 msgstr "powercfg.exe was not found."
 
-#: modules/Core.psm1:5027
+#: modules/Core.psm1:5081
 msgid "Não foi possível definir o plano de energia como Alto desempenho."
 msgstr "The power plan could not be set to High performance."
 
-#: modules/Core.psm1:5165
+#: modules/Core.psm1:5219
 msgid "Não foi possível ler o registro da última manutenção."
 msgstr "The record of the last maintenance could not be read."
 
-#: modules/Core.psm1:5622
+#: modules/Core.psm1:5676
 msgid "A mudança foi feita, mas não entrou no Histórico de mudanças: o arquivo dele está em uso ou não pôde ser gravado."
 msgstr "The change was made, but it could not be added to the Change history: its file is in use or could not be saved."
 
@@ -4671,7 +4671,7 @@ msgstr "Motherboard"
 msgid "Fabricante"
 msgstr "Manufacturer"
 
-#: modules/Diagnostics.psm1:661 modules/Drivers.psm1:369
+#: modules/Diagnostics.psm1:661 modules/Drivers.psm1:368
 msgid "Modelo"
 msgstr "Model"
 
@@ -5620,7 +5620,7 @@ msgid "{0} vezes"
 msgstr "{0} times"
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Diagnostics.psm1:2638 modules/Journal.psm1:702 modules/Journal.psm1:780
+#: modules/Diagnostics.psm1:2638 modules/Journal.psm1:702 modules/Journal.psm1:789
 msgid "dd/MM HH:mm"
 msgstr "MM/dd h:mm tt"
 
@@ -5959,11 +5959,11 @@ msgstr "the driver was not installed"
 msgid "nenhum dos {0} drivers foi instalado"
 msgstr "none of the {0} drivers was installed"
 
-#: modules/Drivers.psm1:36 modules/Drivers.psm1:192
+#: modules/Drivers.psm1:36 modules/Drivers.psm1:191
 msgid "driver instalado"
 msgstr "driver installed"
 
-#: modules/Drivers.psm1:36 modules/Drivers.psm1:192
+#: modules/Drivers.psm1:36 modules/Drivers.psm1:191
 msgid "drivers instalados"
 msgstr "drivers installed"
 
@@ -6075,351 +6075,351 @@ msgstr "optional"
 msgid "Quais drivers instalar?"
 msgstr "Which drivers to install?"
 
-#: modules/Drivers.psm1:132 modules/Drivers.psm1:143 modules/SetupWindow.psm1:175 modules/Software.psm1:3145
+#: modules/Drivers.psm1:132 modules/Drivers.psm1:142 modules/SetupWindow.psm1:175 modules/Software.psm1:3154
 msgid "Instalar"
 msgstr "Install"
 
-#: modules/Drivers.psm1:151
+#: modules/Drivers.psm1:150
 msgid "criando um ponto de restauração"
 msgstr "creating a restore point"
 
-#: modules/Drivers.psm1:156
+#: modules/Drivers.psm1:155
 msgid "TechInfoCare - antes dos drivers"
 msgstr "TechInfoCare - before the drivers"
 
-#: modules/Drivers.psm1:167
+#: modules/Drivers.psm1:166
 msgid "Não foi possível criar o ponto de restauração antes dos drivers: se um driver deixar o PC instável, não há esse ponto para voltar."
 msgstr "The restore point before the drivers could not be created: if a driver makes the PC unstable, there is no such point to go back to."
 
-#: modules/Drivers.psm1:169 modules/Maintenance.psm1:1851 modules/Maintenance.psm1:1903
+#: modules/Drivers.psm1:168 modules/Maintenance.psm1:1851 modules/Maintenance.psm1:1903
 msgid "Continuar sem o ponto de restauração?"
 msgstr "Continue without the restore point?"
 
-#: modules/Drivers.psm1:169 modules/Maintenance.psm1:1851 modules/Maintenance.psm1:1903
+#: modules/Drivers.psm1:168 modules/Maintenance.psm1:1851 modules/Maintenance.psm1:1903
 msgid "Continuar sem o ponto"
 msgstr "Continue without it"
 
-#: modules/Drivers.psm1:172
+#: modules/Drivers.psm1:171
 msgid "cancelado sem o ponto de restauração"
 msgstr "cancelled without the restore point"
 
-#: modules/Drivers.psm1:192
+#: modules/Drivers.psm1:191
 msgid "cada um"
 msgstr "each one"
 
-#: modules/Drivers.psm1:192
+#: modules/Drivers.psm1:191
 msgid "{0} de {1} drivers instalados"
 msgstr "{0} of {1} drivers installed"
 
-#: modules/Drivers.psm1:193
+#: modules/Drivers.psm1:192
 msgid "O driver não foi instalado"
 msgstr "The driver was not installed"
 
-#: modules/Drivers.psm1:193
+#: modules/Drivers.psm1:192
 msgid "Nenhum driver instalado"
 msgstr "No driver installed"
 
-#: modules/Drivers.psm1:194
+#: modules/Drivers.psm1:193
 msgid "Se algum der problema, volte ao driver anterior no Gerenciador de Dispositivos."
 msgstr "If any of them causes problems, go back to the previous driver in Device Manager."
 
-#: modules/Drivers.psm1:199
+#: modules/Drivers.psm1:198
 msgid "os drivers"
 msgstr "the drivers"
 
-#: modules/Drivers.psm1:199
+#: modules/Drivers.psm1:198
 msgid "Os drivers terminam de instalar quando você reiniciar o PC."
 msgstr "The drivers finish installing when you restart the PC."
 
 #. {0} = "$problem"
-#: modules/Drivers.psm1:205
+#: modules/Drivers.psm1:204
 msgid "Não foi possível atualizar os drivers: {0}."
 msgstr "The drivers could not be updated: {0}."
 
-#: modules/Drivers.psm1:228
+#: modules/Drivers.psm1:227
 msgid "PCs Dell Pro, Latitude, OptiPlex, Precision, Vostro e XPS"
 msgstr "Dell Pro, Latitude, OptiPlex, Precision, Vostro and XPS PCs"
 
-#: modules/Drivers.psm1:229
+#: modules/Drivers.psm1:228
 msgid "Dell SupportAssist"
 msgstr "Dell SupportAssist"
 
-#: modules/Drivers.psm1:229
+#: modules/Drivers.psm1:228
 msgid "PCs Dell Inspiron, Alienware e G"
 msgstr "Dell Inspiron, Alienware and G PCs"
 
-#: modules/Drivers.psm1:229
+#: modules/Drivers.psm1:228
 msgid "Abrir a página do Dell SupportAssist"
 msgstr "Open the Dell SupportAssist page"
 
-#: modules/Drivers.psm1:229
+#: modules/Drivers.psm1:228
 msgid "a página do Dell SupportAssist"
 msgstr "the Dell SupportAssist page"
 
-#: modules/Drivers.psm1:230
+#: modules/Drivers.psm1:229
 msgid "PCs Lenovo ThinkPad, ThinkCentre e ThinkStation"
 msgstr "Lenovo ThinkPad, ThinkCentre and ThinkStation PCs"
 
-#: modules/Drivers.psm1:231
+#: modules/Drivers.psm1:230
 msgid "PCs Lenovo IdeaPad, Yoga, Legion, ThinkBook e outros"
 msgstr "Lenovo IdeaPad, Yoga, Legion, ThinkBook and other PCs"
 
-#: modules/Drivers.psm1:231
+#: modules/Drivers.psm1:230
 msgid "Abrir o Lenovo Vantage na Microsoft Store"
 msgstr "Open Lenovo Vantage in the Microsoft Store"
 
-#: modules/Drivers.psm1:232
+#: modules/Drivers.psm1:231
 msgid "Site de drivers da HP"
 msgstr "HP drivers site"
 
-#: modules/Drivers.psm1:232
+#: modules/Drivers.psm1:231
 msgid "PCs HP"
 msgstr "HP PCs"
 
-#: modules/Drivers.psm1:232
+#: modules/Drivers.psm1:231
 msgid "Abrir o site de drivers da HP"
 msgstr "Open the HP drivers site"
 
-#: modules/Drivers.psm1:232
+#: modules/Drivers.psm1:231
 msgid "o site de drivers da HP"
 msgstr "the HP drivers site"
 
-#: modules/Drivers.psm1:233
+#: modules/Drivers.psm1:232
 msgid "processador e vídeo Intel"
 msgstr "Intel processor and graphics"
 
-#: modules/Drivers.psm1:234
+#: modules/Drivers.psm1:233
 msgid "NVIDIA App"
 msgstr "NVIDIA App"
 
-#: modules/Drivers.psm1:234
+#: modules/Drivers.psm1:233
 msgid "placas de vídeo NVIDIA"
 msgstr "NVIDIA graphics cards"
 
-#: modules/Drivers.psm1:234
+#: modules/Drivers.psm1:233
 msgid "Abrir a página do NVIDIA App"
 msgstr "Open the NVIDIA App page"
 
-#: modules/Drivers.psm1:234
+#: modules/Drivers.psm1:233
 msgid "a página do NVIDIA App"
 msgstr "the NVIDIA App page"
 
-#: modules/Drivers.psm1:235
+#: modules/Drivers.psm1:234
 msgid "AMD Adrenalin (detecção automática)"
 msgstr "AMD Adrenalin (auto-detect)"
 
-#: modules/Drivers.psm1:235
+#: modules/Drivers.psm1:234
 msgid "processador e vídeo AMD"
 msgstr "AMD processor and graphics"
 
-#: modules/Drivers.psm1:235
+#: modules/Drivers.psm1:234
 msgid "Abrir a página de drivers da AMD"
 msgstr "Open the AMD drivers page"
 
-#: modules/Drivers.psm1:235
+#: modules/Drivers.psm1:234
 msgid "a página de drivers da AMD"
 msgstr "the AMD drivers page"
 
-#: modules/Drivers.psm1:335 modules/Navigation.psm1:481
+#: modules/Drivers.psm1:334 modules/Navigation.psm1:481
 msgid "Ferramentas do fabricante"
 msgstr "Manufacturer tools"
 
-#: modules/Drivers.psm1:342
+#: modules/Drivers.psm1:341
 msgid "lendo o fabricante do PC e da placa de vídeo"
 msgstr "reading the PC and graphics card makers"
 
-#: modules/Drivers.psm1:356
+#: modules/Drivers.psm1:355
 msgid "o fabricante do PC"
 msgstr "the PC maker"
 
-#: modules/Drivers.psm1:357
+#: modules/Drivers.psm1:356
 msgid "a placa de vídeo"
 msgstr "the graphics card"
 
 #. {0} = "$(Join-WinForgeList -Items $unread)"
-#: modules/Drivers.psm1:358
+#: modules/Drivers.psm1:357
 msgid "não foi possível ler {0}"
 msgstr "{0} could not be read"
 
-#: modules/Drivers.psm1:363
+#: modules/Drivers.psm1:362
 msgid "A indicação pode estar incompleta"
 msgstr "The suggestion may be incomplete"
 
-#: modules/Drivers.psm1:368
+#: modules/Drivers.psm1:367
 msgid "Fabricante do PC"
 msgstr "PC maker"
 
-#: modules/Drivers.psm1:368
+#: modules/Drivers.psm1:367
 msgid "Não informado"
 msgstr "Not reported"
 
-#: modules/Drivers.psm1:370
+#: modules/Drivers.psm1:369
 msgid "Placa de vídeo"
 msgstr "Graphics card"
 
-#: modules/Drivers.psm1:370
+#: modules/Drivers.psm1:369
 msgid "Não informada"
 msgstr "Not reported"
 
 #. {0} = "$unreadText"
-#: modules/Drivers.psm1:374
+#: modules/Drivers.psm1:373
 msgid "O Windows não respondeu: {0}. A indicação abaixo pode estar incompleta."
 msgstr "Windows didn't answer: {0}. The suggestion below may be incomplete."
 
 #. {0} = "$modelText"
-#: modules/Drivers.psm1:380
+#: modules/Drivers.psm1:379
 msgid "pelo modelo {0}"
 msgstr "by the model {0}"
 
-#: modules/Drivers.psm1:380
+#: modules/Drivers.psm1:379
 msgid "pelo modelo do PC"
 msgstr "by the PC model"
 
 #. {0} = "$where"
-#: modules/Drivers.psm1:383
+#: modules/Drivers.psm1:382
 msgid "Procure, no site do fabricante do PC, a página de suporte {0}."
 msgstr "On the PC maker's site, look for the support page {0}."
 
 #. {0} = "$where"
-#: modules/Drivers.psm1:386
+#: modules/Drivers.psm1:385
 msgid "O TechInfoCare não conhece a ferramenta deste fabricante. Procure, no site do fabricante, a página de suporte {0}."
 msgstr "TechInfoCare doesn't know this maker's tool. On the maker's site, look for the support page {0}."
 
-#: modules/Drivers.psm1:389
+#: modules/Drivers.psm1:388
 msgid "Os drivers que o Windows Update oferece estão em Atualizações > Atualizar drivers."
 msgstr "The drivers Windows Update offers are in Updates > Update drivers."
 
 #. {0} = "$unreadText"
-#: modules/Drivers.psm1:392
+#: modules/Drivers.psm1:391
 msgid "{0}; nenhuma ferramenta indicada"
 msgstr "{0}; no tool suggested"
 
-#: modules/Drivers.psm1:397
+#: modules/Drivers.psm1:396
 msgid "Recomendadas para este PC"
 msgstr "Recommended for this PC"
 
 #. {0} = "$($tool.For)" | {1} = "$(if ($tool.WingetId) { (Get-WinForgeText ' · instala pelo winget') } elseif ($tool.Store
-#: modules/Drivers.psm1:400
+#: modules/Drivers.psm1:399
 msgid "Para {0}{1}"
 msgstr "For {0}{1}"
 
-#: modules/Drivers.psm1:400
+#: modules/Drivers.psm1:399
 msgid " · instala pelo winget"
 msgstr " · installs with winget"
 
-#: modules/Drivers.psm1:400
+#: modules/Drivers.psm1:399
 msgid " · na Microsoft Store"
 msgstr " · in the Microsoft Store"
 
-#: modules/Drivers.psm1:400
+#: modules/Drivers.psm1:399
 msgid " · página oficial"
 msgstr " · official page"
 
-#: modules/Drivers.psm1:404
+#: modules/Drivers.psm1:403
 msgid "Essas ferramentas acham drivers de vídeo e de BIOS mais novos que os do Windows Update. Use uma por vez e siga as instruções dela."
 msgstr "These tools find video and BIOS drivers newer than those in Windows Update. Use one at a time and follow its instructions."
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:410
+#: modules/Drivers.psm1:409
 msgid "Instalar {0}"
 msgstr "Install {0}"
 
 #. {0} = "$($tool.For)"
-#: modules/Drivers.psm1:410
+#: modules/Drivers.psm1:409
 msgid "para {0}"
 msgstr "for {0}"
 
-#: modules/Drivers.psm1:413 modules/Performance.psm1:1085 modules/SetupWindow.psm1:278
+#: modules/Drivers.psm1:412 modules/Performance.psm1:1095 modules/SetupWindow.psm1:278
 msgid "Concluir"
 msgstr "Finish"
 
-#: modules/Drivers.psm1:415
+#: modules/Drivers.psm1:414
 msgid "Quer usar alguma agora?"
 msgstr "Want to use one now?"
 
-#: modules/Drivers.psm1:415
+#: modules/Drivers.psm1:414
 msgid "Opção (número ou X; ENTER = concluir)"
 msgstr "Option (number or X; ENTER = finish)"
 
-#: modules/Drivers.psm1:420
+#: modules/Drivers.psm1:419
 msgid "ferramenta indicada"
 msgstr "tool suggested"
 
-#: modules/Drivers.psm1:420
+#: modules/Drivers.psm1:419
 msgid "ferramentas indicadas"
 msgstr "tools suggested"
 
-#: modules/Drivers.psm1:440 modules/Software.psm1:3779
+#: modules/Drivers.psm1:439 modules/Software.psm1:3788
 msgid "a instalação não devolveu resultado"
 msgstr "the installation returned no result"
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:444
+#: modules/Drivers.psm1:443
 msgid "{0} está instalado"
 msgstr "{0} is installed"
 
-#: modules/Drivers.psm1:444
+#: modules/Drivers.psm1:443
 msgid "Abra-o pelo menu Iniciar e siga as instruções dele."
 msgstr "Open it from the Start menu and follow its instructions."
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:461
+#: modules/Drivers.psm1:460
 msgid "Abrindo o {0} na Microsoft Store."
 msgstr "Opening {0} in the Microsoft Store."
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:462
+#: modules/Drivers.psm1:461
 msgid "abrindo o {0} na Microsoft Store"
 msgstr "opening {0} in the Microsoft Store"
 
 #. {0} = "$target"
-#: modules/Drivers.psm1:465
+#: modules/Drivers.psm1:464
 msgid "Abrindo {0} no navegador."
 msgstr "Opening {0} in the browser."
 
 #. {0} = "$target"
-#: modules/Drivers.psm1:466
+#: modules/Drivers.psm1:465
 msgid "abrindo {0} no navegador"
 msgstr "opening {0} in the browser"
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:469
+#: modules/Drivers.psm1:468
 msgid "O Windows não abriu a Microsoft Store. Abra-a e procure por {0}."
 msgstr "Windows didn't open the Microsoft Store. Open it and search for {0}."
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:470
+#: modules/Drivers.psm1:469
 msgid "o Windows não abriu a Microsoft Store; procure por {0} nela"
 msgstr "Windows didn't open the Microsoft Store; search for {0} in it"
 
-#: modules/Drivers.psm1:471 modules/Software.psm1:2839
+#: modules/Drivers.psm1:470 modules/Software.psm1:2848
 msgid "A Microsoft Store não abriu"
 msgstr "The Microsoft Store didn't open"
 
 #. {0} = "$($tool.Name)"
-#: modules/Drivers.psm1:471
+#: modules/Drivers.psm1:470
 msgid "Abra-a e procure por {0}."
 msgstr "Open it and search for {0}."
 
 #. {0} = "$($tool.Url)"
-#: modules/Drivers.psm1:474
+#: modules/Drivers.psm1:473
 msgid "O Windows não abriu o navegador. Copie o endereço e abra-o no navegador: {0}"
 msgstr "Windows didn't open the browser. Copy the address and open it in the browser: {0}"
 
-#: modules/Drivers.psm1:475
+#: modules/Drivers.psm1:474
 msgid "o Windows não abriu o navegador; o endereço está no resumo"
 msgstr "Windows didn't open the browser; the address is in the summary"
 
-#: modules/Drivers.psm1:476
+#: modules/Drivers.psm1:475
 msgid "O navegador não abriu"
 msgstr "The browser didn't open"
 
-#: modules/Drivers.psm1:476
+#: modules/Drivers.psm1:475
 msgid "Copie o endereço que está no resumo e abra-o no navegador."
 msgstr "Copy the address in the summary and open it in the browser."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Drivers.psm1:481
+#: modules/Drivers.psm1:480
 msgid "Não foi possível concluir: {0}."
 msgstr "Could not finish: {0}."
 
@@ -7010,7 +7010,7 @@ msgstr "Could not install ({0}). Nothing changed: TechInfoCare is still on versi
 
 #. {0} = "$($outcome.Error)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:885 modules/Software.psm1:3830
+#: modules/Install.psm1:885 modules/Software.psm1:3839
 msgid "Não foi possível instalar: {0}."
 msgstr "Could not install: {0}."
 
@@ -7394,65 +7394,78 @@ msgstr "None of the recorded changes can be undone here; the tweaks go away in W
 msgid "O que desfazer?"
 msgstr "What to undo?"
 
-#: modules/Journal.psm1:737 modules/Tweaks.psm1:3856 modules/Tweaks.psm1:3861
+#: modules/Journal.psm1:737 modules/Journal.psm1:750 modules/Tweaks.psm1:3856 modules/Tweaks.psm1:3861
 msgid "Desfazer"
 msgstr "Undo"
 
-#: modules/Journal.psm1:740
+#: modules/Journal.psm1:740 modules/Journal.psm1:751
 msgid "Nada foi desfeito."
 msgstr "Nothing was undone."
 
-#: modules/Journal.psm1:754
+#: modules/Journal.psm1:749
+msgid "Desfazer a mudança marcada? O estado atual volta ao de antes dela, e nem todo desfazer pode ser refeito."
+msgstr "Undo the selected change? The current state goes back to what it was before it, and not every undo can be redone."
+
+#. {0} = "$($chosen.Count)"
+#: modules/Journal.psm1:749
+msgid "Desfazer as {0} mudanças marcadas? O estado atual volta ao de antes delas, e nem todo desfazer pode ser refeito."
+msgstr "Undo the {0} selected changes? The current state goes back to what it was before them, and not every undo can be redone."
+
+#: modules/Journal.psm1:750
+msgid "Manter como está"
+msgstr "Keep as is"
+
+#: modules/Journal.psm1:763
 msgid "Desfeito"
 msgstr "Undone"
 
 #. contexto: mudança | {0} = "$(Get-WinForgeText ([string]$change.Action))" | {1} = "$(Format-WinForgeDateTime -When $change.At -Pattern 'dd/MM HH:mm')"
-#: modules/Journal.psm1:780
+#: modules/Journal.psm1:789
 msgctxt "mudança"
 msgid "{0} de {1}"
 msgstr "{0} from {1}"
 
 #. {0} = "$($result.Etapa)" | {1} = "$($result.Detail)"
-#: modules/Journal.psm1:788
+#: modules/Journal.psm1:797
 msgid "{0}: {1}; a mudança continua na lista para tentar de novo."
 msgstr "{0}: {1}; the change stays on the list to try again."
 
-#: modules/Journal.psm1:813
+#: modules/Journal.psm1:822
 msgid "mudança desfeita"
 msgstr "change undone"
 
-#: modules/Journal.psm1:813
+#: modules/Journal.psm1:822
 msgid "mudanças desfeitas"
 msgstr "changes undone"
 
-#: modules/Journal.psm1:816
+#: modules/Journal.psm1:825
 msgid "nenhuma mudança foi desfeita"
 msgstr "no change was undone"
 
 #. {0} = "$($partial[0].Detail)"
-#: modules/Journal.psm1:819
+#: modules/Journal.psm1:828
 msgid "{0}; a mudança continua na lista para tentar de novo"
 msgstr "{0}; the change stays on the list to try again"
 
 #. {0} = "$($failed.Count + $partial.Count)" | {1} = "$($results.Count)"
-#: modules/Journal.psm1:822
+#: modules/Journal.psm1:831
 msgid "{0} de {1} não foram desfeitas por completo"
 msgstr "{0} of {1} were not fully undone"
 
-#: modules/Journal.psm1:831 modules/Tweaks.psm1:4725
+#: modules/Journal.psm1:840 modules/Tweaks.psm1:4725
 msgid "Reiniciar o Explorador de Arquivos agora para ver a mudança?"
 msgstr "Restart File Explorer now to see the change?"
 
-#: modules/Journal.psm1:831 modules/Tweaks.psm1:3649
+#: modules/Journal.psm1:840 modules/Tweaks.psm1:3649
 msgid "Reiniciar o Explorador de Arquivos agora para ver as mudanças?"
 msgstr "Restart File Explorer now to see the changes?"
 
-#: modules/Journal.psm1:835 modules/Tweaks.psm1:3652 modules/Tweaks.psm1:4732 modules/Tweaks.psm1:4952
+#: modules/Journal.psm1:844 modules/Tweaks.psm1:3652 modules/Tweaks.psm1:4732 modules/Tweaks.psm1:4952
 msgid "o Explorador não reiniciou"
 msgstr "File Explorer didn't restart"
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Journal.psm1:840 modules/Maintenance.psm1:2407
+#: modules/Journal.psm1:849 modules/Maintenance.psm1:2407
 msgid "Não foi possível ler o histórico: {0}"
 msgstr "The history could not be read: {0}"
 
@@ -7979,7 +7992,7 @@ msgstr "low; uses disk space"
 msgid "é a volta: Restauração do Sistema"
 msgstr "it is the way back: System Restore"
 
-#: modules/Maintenance.psm1:235 modules/Navigation.psm1:514 modules/Software.psm1:3548 modules/Software.psm1:3560
+#: modules/Maintenance.psm1:235 modules/Navigation.psm1:514 modules/Software.psm1:3557 modules/Software.psm1:3569
 msgid "Desinstalar programas"
 msgstr "Uninstall programs"
 
@@ -8147,7 +8160,7 @@ msgstr "medium; a new version can change the program"
 msgid "reinstalar a versão anterior, quando existir"
 msgstr "reinstall the previous version, when available"
 
-#: modules/Maintenance.psm1:258 modules/Maintenance.psm1:1005 modules/Software.psm1:2742
+#: modules/Maintenance.psm1:258 modules/Maintenance.psm1:1005 modules/Software.psm1:2751
 msgid "Atualizar os navegadores"
 msgstr "Update the browsers"
 
@@ -8159,7 +8172,7 @@ msgstr "Updates Edge, Chrome and Firefox, whichever are installed"
 msgid "não dá para desfazer pelo TechInfoCare"
 msgstr "cannot be undone through TechInfoCare"
 
-#: modules/Maintenance.psm1:260 modules/Maintenance.psm1:1009 modules/Navigation.psm1:493 modules/Software.psm1:2816
+#: modules/Maintenance.psm1:260 modules/Maintenance.psm1:1009 modules/Navigation.psm1:493 modules/Software.psm1:2825
 msgid "Atualizar aplicativos da Microsoft Store"
 msgstr "Update Microsoft Store apps"
 
@@ -8483,7 +8496,7 @@ msgstr "unknown disk type: left for the full optimization"
 msgid "Falta o Instalador de Aplicativo (winget), que o TechInfoCare usa para desinstalar e atualizar os programas."
 msgstr "App Installer (winget) is missing; TechInfoCare uses it to uninstall and update programs."
 
-#: modules/Maintenance.psm1:925 modules/Software.psm1:1959
+#: modules/Maintenance.psm1:925 modules/Software.psm1:1968
 msgid "O registro terminou, mas o winget continua sem responder."
 msgstr "The registration finished, but winget still does not respond."
 
@@ -9751,7 +9764,7 @@ msgstr "Deletes temporary files and shows what is weighing it down"
 msgid "Apaga os seus temporários e mostra os programas que mais pesam agora, num clique"
 msgstr "Deletes your temporary files and shows the programs that weigh the most right now, in one click"
 
-#: modules/Navigation.psm1:433 modules/Performance.psm1:1019
+#: modules/Navigation.psm1:433 modules/Performance.psm1:1029
 msgid "Programas pesando agora"
 msgstr "Programs weighing on it now"
 
@@ -10023,7 +10036,7 @@ msgstr "The ones with a new version; you choose which"
 msgid "Mostra os programas com versão nova no winget e atualiza os que você escolher"
 msgstr "Shows the programs with a new version in winget and updates the ones you choose"
 
-#: modules/Navigation.psm1:490 modules/Software.psm1:2141
+#: modules/Navigation.psm1:490 modules/Software.psm1:2150
 msgid "Manter programas na versão atual"
 msgstr "Keep programs on their current version"
 
@@ -10083,7 +10096,7 @@ msgstr "Programs"
 msgid "Instale, remova e organize o que roda no PC."
 msgstr "Install, remove and organize what runs on the PC."
 
-#: modules/Navigation.psm1:505 modules/Software.psm1:3776 modules/Software.psm1:3792
+#: modules/Navigation.psm1:505 modules/Software.psm1:3785 modules/Software.psm1:3801
 msgid "Instalar programas essenciais"
 msgstr "Install essential programs"
 
@@ -10107,7 +10120,7 @@ msgstr "Browsers, PDF reader, 7-Zip, VLC and other common ones"
 msgid "Escolha numa lista de programas comuns, como navegadores, leitor de PDF, 7-Zip e VLC"
 msgstr "Pick from a list of common programs, such as browsers, a PDF reader, 7-Zip and VLC"
 
-#: modules/Navigation.psm1:508 modules/Software.psm1:3050
+#: modules/Navigation.psm1:508 modules/Software.psm1:3059
 msgid "Buscar e instalar programas"
 msgstr "Search and install programs"
 
@@ -10119,7 +10132,7 @@ msgstr "search look for install download winget app"
 msgid "Procura um programa pelo nome e instala o que você marcar"
 msgstr "Looks up a program by name and installs what you tick"
 
-#: modules/Navigation.psm1:511 modules/Software.psm1:2941
+#: modules/Navigation.psm1:511 modules/Software.psm1:2950
 msgid "Listar programas instalados"
 msgstr "List installed programs"
 
@@ -10155,7 +10168,7 @@ msgstr "Apps that come with the PC; removes only the ones you mark"
 msgid "Mostra os aplicativos que vêm com o PC e remove só os que você marcar"
 msgstr "Shows the apps that come with the PC and removes only the ones you tick"
 
-#: modules/Navigation.psm1:520 modules/Software.psm1:1878 modules/Software.psm1:1906 modules/Software.psm1:1923
+#: modules/Navigation.psm1:520 modules/Software.psm1:1887 modules/Software.psm1:1915 modules/Software.psm1:1932
 msgid "Reparar o Instalador de Aplicativo"
 msgstr "Repair App Installer"
 
@@ -11910,45 +11923,61 @@ msgstr "None"
 msgid "Sem adaptador de rede ativo; a consulta do IP público foi ignorada."
 msgstr "No active network adapter; the public IP lookup was skipped."
 
-#: modules/Network.psm1:2079
+#: modules/Network.psm1:2073
+msgid "Consultar o IP público em api.ipify.org? O serviço externo vê o endereço da sua conexão; o resultado só aparece nesta tela."
+msgstr "Look up the public IP at api.ipify.org? The external service sees your connection address; the result only appears on this screen."
+
+#: modules/Network.psm1:2074
+msgid "Consultar"
+msgstr "Look up"
+
+#: modules/Network.psm1:2074
+msgid "Não consultar"
+msgstr "Don't look up"
+
+#: modules/Network.psm1:2075
+msgid "IP público não consultado."
+msgstr "Public IP not looked up."
+
+#: modules/Network.psm1:2084
 msgid "IP público"
 msgstr "Public IP"
 
 #. {0} = "$publicIp"
-#: modules/Network.psm1:2079
+#: modules/Network.psm1:2084
 msgid "{0} (consultado em api.ipify.org)"
 msgstr "{0} (looked up at api.ipify.org)"
 
-#: modules/Network.psm1:2082
+#: modules/Network.psm1:2087
 msgid "A consulta do IP público devolveu algo que não é um endereço IP (comum em Wi-Fi com página de login, como o de hotel)."
 msgstr "The public IP lookup returned something that is not an IP address (common on Wi-Fi with a login page, like a hotel's)."
 
-#: modules/Network.psm1:2086
+#: modules/Network.psm1:2091
 msgid "Não foi possível consultar o IP público (sem internet ou bloqueio)."
 msgstr "The public IP could not be looked up (no internet or blocked)."
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Network.psm1:2091
+#: modules/Network.psm1:2096
 msgid "Ocorreu um erro ao listar informações de rede: {0}"
 msgstr "An error occurred while listing network information: {0}"
 
-#: modules/Network.psm1:2115
+#: modules/Network.psm1:2120
 msgid "IPv4"
 msgstr "IPv4"
 
-#: modules/Network.psm1:2116
+#: modules/Network.psm1:2121
 msgid "IPv6"
 msgstr "IPv6"
 
-#: modules/Network.psm1:2117
+#: modules/Network.psm1:2122
 msgid "Gateway"
 msgstr "Gateway"
 
-#: modules/Network.psm1:2124
+#: modules/Network.psm1:2129
 msgid "DNS IPv4"
 msgstr "IPv4 DNS"
 
-#: modules/Network.psm1:2124
+#: modules/Network.psm1:2129
 msgid "DNS IPv6"
 msgstr "IPv6 DNS"
 
@@ -12613,8 +12642,8 @@ msgid "O relógio continua errado: {0}."
 msgstr "The clock is still wrong: {0}."
 
 #: modules/NetworkTools.psm1:1632
-msgid "Pôr o relógio na hora do servidor da Microsoft agora?"
-msgstr "Set the clock to the Microsoft server's time now?"
+msgid "Pôr o relógio na hora do servidor da Microsoft agora? A hora atual do PC muda na hora; dá para acertar de novo depois."
+msgstr "Set the clock to the Microsoft server time now? The PC's current time changes right away; it can be set again later."
 
 #: modules/NetworkTools.psm1:1632
 msgid "Acertar"
@@ -12731,12 +12760,12 @@ msgstr "The clock wasn't synced"
 msgid "Não foi possível acertar a data e a hora: {0}."
 msgstr "Could not fix the date and time: {0}."
 
-#: modules/Performance.psm1:103 modules/Performance.psm1:265 modules/Performance.psm1:1044
+#: modules/Performance.psm1:103 modules/Performance.psm1:275 modules/Performance.psm1:1054
 msgid "Memória em uso"
 msgstr "Memory in use"
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $memory.Used)" | {1} = "$(Format-WinForgeBytes -Bytes $memory.Total)" | {2} = "$($memory.Percent)"
-#: modules/Performance.psm1:117 modules/Performance.psm1:265 modules/Performance.psm1:1044
+#: modules/Performance.psm1:117 modules/Performance.psm1:275 modules/Performance.psm1:1054
 msgid "{0} de {1} ({2}%)"
 msgstr "{0} of {1} ({2}%)"
 
@@ -12756,7 +12785,7 @@ msgstr "{0} · restarting makes Windows lighter"
 
 #. {0} = "$TempText"
 #. {0} = "$tempText"
-#: modules/Performance.psm1:192 modules/Performance.psm1:289
+#: modules/Performance.psm1:192 modules/Performance.psm1:299
 msgid "{0} de temporários apagados"
 msgstr "{0} of temporary files deleted"
 
@@ -12790,290 +12819,302 @@ msgstr "Memory use is high ({0}%)"
 msgid "Ver o que está pesando"
 msgstr "See what is weighing it down"
 
-#: modules/Performance.psm1:235
+#: modules/Performance.psm1:231
+msgid "Apagar os temporários do seu usuário agora? Eles não voltam (arquivo em uso fica). Depois o TechInfoCare mostra o que mais pesa."
+msgstr "Delete your user temporary files now? They will not come back (files in use stay). Then TechInfoCare shows what is weighing the most."
+
+#: modules/Performance.psm1:232
+msgid "Apagar temporários"
+msgstr "Delete temporary files"
+
+#: modules/Performance.psm1:233
+msgid "Nada foi apagado."
+msgstr "Nothing was deleted."
+
+#: modules/Performance.psm1:245
 msgid "1 de 2: apagando temporários"
 msgstr "1 of 2: deleting temporary files"
 
-#: modules/Performance.psm1:238
+#: modules/Performance.psm1:248
 msgid "2 de 2: medindo o que está pesando"
 msgstr "2 of 2: measuring what is weighing it down"
 
-#: modules/Performance.psm1:262 modules/Performance.psm1:1048
+#: modules/Performance.psm1:272 modules/Performance.psm1:1058
 msgid "O que mais pesa"
 msgstr "What weighs the most"
 
-#: modules/Performance.psm1:273
+#: modules/Performance.psm1:283
 msgid "Para fechar o que pesa, use Desempenho > Programas pesando agora. Para o PC já ligar leve, Desempenho > Gerenciar inicialização."
 msgstr "To close what weighs, use Performance > Programs weighing on it now. To have the PC start up light, Performance > Manage startup."
 
-#: modules/Performance.psm1:276 modules/Performance.psm1:1074
+#: modules/Performance.psm1:286 modules/Performance.psm1:1084
 msgid "Nada do que mais pesa agora pode ser fechado por aqui."
 msgstr "None of what weighs the most now can be closed from here."
 
-#: modules/Performance.psm1:279 modules/Performance.psm1:1038
+#: modules/Performance.psm1:289 modules/Performance.psm1:1048
 msgid "Não foi possível ler os programas abertos agora."
 msgstr "The open programs could not be read now."
 
 #. começa com o artigo: a frase concorda com ele (gênero e número)
-#: modules/Performance.psm1:284
+#: modules/Performance.psm1:294
 msgid "os temporários apagados"
 msgstr "the deleted temporary files"
 
-#: modules/Performance.psm1:287
+#: modules/Performance.psm1:297
 msgid "os temporários não foram apagados"
 msgstr "the temporary files were not deleted"
 
-#: modules/Performance.psm1:288
+#: modules/Performance.psm1:298
 msgid "os temporários estavam em uso e ficaram"
 msgstr "the temporary files were in use and stayed"
 
-#: modules/Performance.psm1:290
+#: modules/Performance.psm1:300
 msgid "nenhum temporário para apagar"
 msgstr "no temporary files to delete"
 
-#: modules/Performance.psm1:292
+#: modules/Performance.psm1:302
 msgid "; não foi possível ler os programas abertos"
 msgstr "; could not read the open programs"
 
-#: modules/Performance.psm1:293
+#: modules/Performance.psm1:303
 msgid "; os temporários apagados foram os da conta com que o TechInfoCare está aberto"
 msgstr "; the temporary files deleted were those of the account TechInfoCare is open with"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Performance.psm1:303
+#: modules/Performance.psm1:313
 msgid "Não foi possível acelerar: {0}."
 msgstr "Could not speed up: {0}."
 
 #. {0} = "$([int][Math]::Round($Process.Cpu))"
-#: modules/Performance.psm1:580
+#: modules/Performance.psm1:590
 msgid "{0}% do processador"
 msgstr "{0}% of the processor"
 
-#: modules/Performance.psm1:581
+#: modules/Performance.psm1:591
 msgid "processador sem leitura"
 msgstr "processor not read"
 
-#: modules/Performance.psm1:582
+#: modules/Performance.psm1:592
 msgid "processador sem leitura em parte"
 msgstr "processor partly not read"
 
-#: modules/Performance.psm1:583
+#: modules/Performance.psm1:593
 msgid "processador quase parado"
 msgstr "processor almost idle"
 
 #. {0} = "$cpuText" | {1} = "$(Format-WinForgeBytes -Bytes $Process.Memory)"
-#: modules/Performance.psm1:586
+#: modules/Performance.psm1:596
 msgid "{0} · {1} de memória"
 msgstr "{0} · {1} of memory"
 
-#: modules/Performance.psm1:608
+#: modules/Performance.psm1:618
 msgid "usado pelo TechInfoCare"
 msgstr "used by TechInfoCare"
 
-#: modules/Performance.psm1:609
+#: modules/Performance.psm1:619
 msgid "pode ser o TechInfoCare"
 msgstr "may be TechInfoCare"
 
-#: modules/Performance.psm1:610
+#: modules/Performance.psm1:620
 msgid "instalação ou atualização"
 msgstr "installation or update"
 
-#: modules/Performance.psm1:611
+#: modules/Performance.psm1:621
 msgid "usado por vários programas"
 msgstr "used by several programs"
 
-#: modules/Performance.psm1:612 modules/Performance.psm1:617
+#: modules/Performance.psm1:622 modules/Performance.psm1:627
 msgid "do Windows"
 msgstr "from Windows"
 
-#: modules/Performance.psm1:615
+#: modules/Performance.psm1:625
 msgid "serviço em segundo plano"
 msgstr "background service"
 
 #. {0} = "$(Get-WinForgeProtectedProcessReason -Name $name -Service:$service)"
-#: modules/Performance.psm1:892
+#: modules/Performance.psm1:902
 msgid "não pode ser fechado por aqui ({0})"
 msgstr "can't be closed from here ({0})"
 
-#: modules/Performance.psm1:1004
+#: modules/Performance.psm1:1014
 msgid "está com uma caixa de diálogo aberta; responda a ela e feche o programa por ela"
 msgstr "has a dialog box open; answer it and close the program from it"
 
-#: modules/Performance.psm1:1005
+#: modules/Performance.psm1:1015
 msgid "a janela não fechou (pode estar perguntando se quer salvar, ou ter outra janela aberta); feche por ela"
 msgstr "the window didn't close (it may be asking whether to save, or have another window open); close it from there"
 
-#: modules/Performance.psm1:1006
+#: modules/Performance.psm1:1016
 msgid "fechou a janela, mas continua aberto perto do relógio; para sair, use o ícone dele (botão direito, Sair)"
 msgstr "it closed the window, but is still open near the clock; to quit, use its icon (right-click, Exit)"
 
-#: modules/Performance.psm1:1007
+#: modules/Performance.psm1:1017
 msgid "o Windows não deixou conferir que é o mesmo programa medido (talvez aberto como Administrador); feche-o pela janela dele"
 msgstr "Windows didn't allow checking that it is the same program measured (maybe open as Administrator); close it from its window"
 
-#: modules/Performance.psm1:1008
+#: modules/Performance.psm1:1018
 msgid "parte dos processos continuou aberta (o Windows não deixou conferir todos)"
 msgstr "some of the processes stayed open (Windows didn't allow checking all of them)"
 
-#: modules/Performance.psm1:1009
+#: modules/Performance.psm1:1019
 msgid "não tem janela aberta para fechar como no X; ficou aberto"
 msgstr "has no open window to close as with the X; it stayed open"
 
-#: modules/Performance.psm1:1010
+#: modules/Performance.psm1:1020
 msgid "parte dos processos continuou aberta"
 msgstr "some of the processes stayed open"
 
-#: modules/Performance.psm1:1011
+#: modules/Performance.psm1:1021
 msgid "o Windows não deixou fechar (talvez precise de Administrador)"
 msgstr "Windows didn't allow closing it (it may need Administrator)"
 
 #. {0} = "$(Format-WinForgeCount -Count $left -One (Get-WinForgeText 'processo com o mesmo nome con
-#: modules/Performance.psm1:1012
+#: modules/Performance.psm1:1022
 msgid "{0} (pode ser de outro programa)"
 msgstr "{0} (it may belong to another program)"
 
-#: modules/Performance.psm1:1012
+#: modules/Performance.psm1:1022
 msgid "processo com o mesmo nome continua aberto"
 msgstr "process with the same name is still open"
 
-#: modules/Performance.psm1:1012
+#: modules/Performance.psm1:1022
 msgid "processos com o mesmo nome continuam abertos"
 msgstr "processes with the same name are still open"
 
-#: modules/Performance.psm1:1014
+#: modules/Performance.psm1:1024
 msgid "fechado"
 msgstr "closed"
 
-#: modules/Performance.psm1:1026
+#: modules/Performance.psm1:1036
 msgid "medindo o uso do processador e da memória"
 msgstr "measuring processor and memory usage"
 
-#: modules/Performance.psm1:1039
+#: modules/Performance.psm1:1049
 msgid "não foi possível ler os programas abertos"
 msgstr "the open programs could not be read"
 
 #. {0} = "$($memory.Percent)"
-#: modules/Performance.psm1:1065
+#: modules/Performance.psm1:1075
 msgid "A memória em uso está alta ({0}%): fechar programas que você não está usando ajuda."
 msgstr "Memory in use is high ({0}%): closing programs you aren't using helps."
 
-#: modules/Performance.psm1:1080
+#: modules/Performance.psm1:1090
 msgid "Fechar por aqui é como clicar no X: o que não foi salvo pode ser perdido."
 msgstr "Closing from here is like clicking the X: what wasn't saved may be lost."
 
-#: modules/Performance.psm1:1083
+#: modules/Performance.psm1:1093
 msgid "Quer fechar algum programa?"
 msgstr "Want to close a program?"
 
-#: modules/Performance.psm1:1083
+#: modules/Performance.psm1:1093
 msgid "Opção (F ou X; ENTER = concluir)"
 msgstr "Option (F or X; ENTER = finish)"
 
-#: modules/Performance.psm1:1084
+#: modules/Performance.psm1:1094
 msgid "Fechar programas"
 msgstr "Close programs"
 
-#: modules/Performance.psm1:1084
+#: modules/Performance.psm1:1094
 msgid "escolha na lista o que fechar"
 msgstr "choose from the list what to close"
 
 #. {0} = "$($process.Count)"
-#: modules/Performance.psm1:1097
+#: modules/Performance.psm1:1107
 msgid "{0} processos"
 msgstr "{0} processes"
 
-#: modules/Performance.psm1:1102
+#: modules/Performance.psm1:1112
 msgid "Marque os programas que devem ser fechados"
 msgstr "Tick the programs that should be closed"
 
-#: modules/Performance.psm1:1102 modules/Performance.psm1:1111 modules/Performance.psm1:1113 modules/SetupWindow.psm1:255
+#: modules/Performance.psm1:1112 modules/Performance.psm1:1121 modules/Performance.psm1:1123 modules/SetupWindow.psm1:255
 msgid "Fechar"
 msgstr "Close"
 
 #. {0} = "$(Join-WinForgeList -Items @($windowless | ForEach-Object { [string]$_.Description }))" | {1} = "$(if ($windowless.Count -eq 1) { (Get-WinForgeText 'não tem janela aberta') } else { (Get
-#: modules/Performance.psm1:1125
+#: modules/Performance.psm1:1135
 msgid "{0} {1}: fechar é encerrar à força, e o que não foi salvo (uma gravação, uma máquina virtual) pode ser perdido."
 msgstr "{0} {1}: closing means ending it by force, and what wasn't saved (a recording, a virtual machine) may be lost."
 
-#: modules/Performance.psm1:1125
+#: modules/Performance.psm1:1135
 msgid "não tem janela aberta"
 msgstr "has no open window"
 
-#: modules/Performance.psm1:1125
+#: modules/Performance.psm1:1135
 msgid "não têm janela aberta"
 msgstr "have no open window"
 
-#: modules/Performance.psm1:1126 modules/Performance.psm1:1127
+#: modules/Performance.psm1:1136 modules/Performance.psm1:1137
 msgid "Encerrar à força"
 msgstr "End by force"
 
-#: modules/Performance.psm1:1127
+#: modules/Performance.psm1:1137
 msgid "Não encerrar"
 msgstr "Don't end"
 
-#: modules/Performance.psm1:1142
+#: modules/Performance.psm1:1152
 msgid "ficou aberto (sem janela para fechar como no X)"
 msgstr "stayed open (no window to close as with the X)"
 
 #. {0} = "$($process.Description)"
-#: modules/Performance.psm1:1153
+#: modules/Performance.psm1:1163
 msgid "{0}: fechado."
 msgstr "{0}: closed."
 
-#: modules/Performance.psm1:1168
+#: modules/Performance.psm1:1178
 msgid "Memória em uso agora"
 msgstr "Memory in use now"
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $now.Used)" | {1} = "$(Format-WinForgeBytes -Bytes $now.Total)" | {2} = "$($now.Percent)" | {3} = "$($memory.Percent)"
-#: modules/Performance.psm1:1168
+#: modules/Performance.psm1:1178
 msgid "{0} de {1} ({2}%); antes, {3}%"
 msgstr "{0} of {1} ({2}%); before, {3}%"
 
-#: modules/Performance.psm1:1176
+#: modules/Performance.psm1:1186
 msgid "programa fechado"
 msgstr "program closed"
 
-#: modules/Performance.psm1:1176
+#: modules/Performance.psm1:1186
 msgid "programas fechados"
 msgstr "programs closed"
 
 #. {0} = "$($closedNames[0])"
-#: modules/Performance.psm1:1178
+#: modules/Performance.psm1:1188
 msgid "{0} fechado"
 msgstr "{0} closed"
 
 #. {0} = "$($now.Percent)" | {1} = "$($memory.Percent)"
-#: modules/Performance.psm1:1180
+#: modules/Performance.psm1:1190
 msgid "Memória em uso agora: {0}% (antes, {1}%)."
 msgstr "Memory in use now: {0}% (before, {1}%)."
 
 #. {0} = "$(Join-WinForgeList -Items $closedNames)"
-#: modules/Performance.psm1:1181
+#: modules/Performance.psm1:1191
 msgid "Fechados: {0}."
 msgstr "Closed: {0}."
 
 #. {0} = "$names"
-#: modules/Performance.psm1:1187
+#: modules/Performance.psm1:1197
 msgid "não foi possível fechar: {0}"
 msgstr "could not close: {0}"
 
 #. {0} = "$names"
-#: modules/Performance.psm1:1191
+#: modules/Performance.psm1:1201
 msgid "ficou aberto: {0}"
 msgstr "stayed open: {0}"
 
 #. {0} = "$names"
-#: modules/Performance.psm1:1191
+#: modules/Performance.psm1:1201
 msgid "ficaram abertos: {0}"
 msgstr "stayed open: {0}"
 
 #. {0} = "$($failed.Count)" | {1} = "$($results.Count)" | {2} = "$names"
-#: modules/Performance.psm1:1194
+#: modules/Performance.psm1:1204
 msgid "{0} de {1} não fecharam: {2}"
 msgstr "{0} of {1} didn't close: {2}"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Performance.psm1:1198
+#: modules/Performance.psm1:1208
 msgid "Não foi possível medir os programas: {0}."
 msgstr "The programs could not be measured: {0}."
 
@@ -13422,7 +13463,7 @@ msgstr "Windows apps"
 msgid "O TechInfoCare está elevado com outra conta, não a de {0}. Abra-o sem trocar de conta."
 msgstr "TechInfoCare is elevated with another account, not {0}'s. Open it without switching accounts."
 
-#: modules/PreinstalledApps.psm1:253 modules/Software.psm1:1944 modules/Software.psm1:2156 modules/Startup.psm1:1056
+#: modules/PreinstalledApps.psm1:253 modules/Software.psm1:1953 modules/Software.psm1:2165 modules/Startup.psm1:1056
 msgid "o TechInfoCare está elevado com outra conta"
 msgstr "TechInfoCare is elevated with another account"
 
@@ -17492,7 +17533,7 @@ msgstr "Also delete the TechInfoCare data"
 msgid "Históricos, relatórios, logs e backups em {0}"
 msgstr "History, reports, logs and backups in {0}"
 
-#: modules/SetupWindow.psm1:295 modules/SetupWindow.psm1:346 modules/Software.psm1:3622 modules/Software.psm1:3636
+#: modules/SetupWindow.psm1:295 modules/SetupWindow.psm1:346 modules/Software.psm1:3631 modules/Software.psm1:3645
 msgid "Desinstalar"
 msgstr "Uninstall"
 
@@ -17597,7 +17638,7 @@ msgstr "Could not open '{0}': {1}."
 msgid "o Instalador de Aplicativo (winget) não está neste PC"
 msgstr "App Installer (winget) is not on this PC"
 
-#: modules/Software.psm1:48 modules/Software.psm1:1847
+#: modules/Software.psm1:48 modules/Software.psm1:1856
 msgid "Falta o Instalador de Aplicativo"
 msgstr "App Installer is missing"
 
@@ -17617,7 +17658,7 @@ msgstr "On a freshly installed Windows, it arrives when the Microsoft Store upda
 msgid "Se ele já estiver instalado, use Programas > Reparar o Instalador de Aplicativo."
 msgstr "If it's already installed, use Programs > Repair App Installer."
 
-#: modules/Software.psm1:72 modules/Software.psm1:1963
+#: modules/Software.psm1:72 modules/Software.psm1:1972
 msgid "Abrir o Instalador de Aplicativo na Microsoft Store agora?"
 msgstr "Open App Installer in the Microsoft Store now?"
 
@@ -17884,7 +17925,7 @@ msgstr "installed"
 msgid "{0}; busque de novo por um nome mais específico"
 msgstr "{0}; search again with a more specific name"
 
-#: modules/Software.psm1:606 modules/Software.psm1:1764 modules/Software.psm1:1774
+#: modules/Software.psm1:606 modules/Software.psm1:1773 modules/Software.psm1:1783
 msgid "Atualizando programas"
 msgstr "Updating programs"
 
@@ -17915,12 +17956,12 @@ msgid "{0}; desinstale em Programas > Aplicativos instalados"
 msgstr "{0}; uninstall it in Programs > Installed apps"
 
 #. {0} = "$versions"
-#: modules/Software.psm1:655 modules/Software.psm1:3529
+#: modules/Software.psm1:655 modules/Software.psm1:3538
 msgid "{0} versões"
 msgstr "{0} versions"
 
 #. {0} = "$version"
-#: modules/Software.psm1:658 modules/Software.psm1:2243 modules/Software.psm1:3529
+#: modules/Software.psm1:658 modules/Software.psm1:2252 modules/Software.psm1:3538
 msgid "versão {0}"
 msgstr "version {0}"
 
@@ -18073,11 +18114,11 @@ msgstr "program uninstalled"
 msgid "programas desinstalados"
 msgstr "programs uninstalled"
 
-#: modules/Software.psm1:1326 modules/Software.psm1:1343 modules/Software.psm1:3014 modules/Software.psm1:3024
+#: modules/Software.psm1:1326 modules/Software.psm1:1343 modules/Software.psm1:3023 modules/Software.psm1:3033
 msgid "programa instalado"
 msgstr "program installed"
 
-#: modules/Software.psm1:1326 modules/Software.psm1:1343 modules/Software.psm1:3014 modules/Software.psm1:3024
+#: modules/Software.psm1:1326 modules/Software.psm1:1343 modules/Software.psm1:3023 modules/Software.psm1:3033
 msgid "programas instalados"
 msgstr "programs installed"
 
@@ -18161,11 +18202,11 @@ msgstr "Available updates"
 #. {0} = "$($package.Versao)" | {1} = "$($package.Disponivel)"
 #. {0} = "$version" | {1} = "$($item.Disponivel)"
 #. {0} = "$exported" | {1} = "$where"
-#: modules/Software.psm1:1410 modules/Software.psm1:1632 modules/Software.psm1:2248 modules/Tweaks.psm1:4312
+#: modules/Software.psm1:1410 modules/Software.psm1:1632 modules/Software.psm1:2257 modules/Tweaks.psm1:4312
 msgid "{0} para {1}"
 msgstr "{0} to {1}"
 
-#: modules/Software.psm1:1489 modules/Software.psm1:2996 modules/Software.psm1:3603
+#: modules/Software.psm1:1489 modules/Software.psm1:3005 modules/Software.psm1:3612
 msgid "o winget não respondeu"
 msgstr "winget didn't respond"
 
@@ -18173,7 +18214,7 @@ msgstr "winget didn't respond"
 msgid "Procurando atualizações de programas"
 msgstr "Looking for program updates"
 
-#: modules/Software.psm1:1531 modules/Software.psm1:2160 modules/Software.psm1:2956
+#: modules/Software.psm1:1531 modules/Software.psm1:2169 modules/Software.psm1:2965
 msgid "consultando o winget"
 msgstr "querying winget"
 
@@ -18216,7 +18257,7 @@ msgstr "Choose which to update"
 msgid "marque os programas na lista"
 msgstr "tick the programs in the list"
 
-#: modules/Software.psm1:1591 modules/Software.psm1:1600
+#: modules/Software.psm1:1591 modules/Software.psm1:1600 modules/Software.psm1:1763
 msgid "Não atualizar"
 msgstr "Don't update"
 
@@ -18288,748 +18329,760 @@ msgstr "The programs are up to date"
 msgid "Nenhum programa foi atualizado: você escolheu não atualizar."
 msgstr "No program was updated: you chose not to update."
 
-#: modules/Software.psm1:1743 modules/Software.psm1:1777 modules/Software.psm1:3715
+#: modules/Software.psm1:1743 modules/Software.psm1:1786 modules/Software.psm1:3724
 msgid "Programas atualizados"
 msgstr "Programs updated"
 
+#: modules/Software.psm1:1762
+msgid "A lista do winget não pôde ser lida. Atualizar tudo o que ele oferecer, sem escolher item a item? Programa atualizado não volta à versão anterior por aqui."
+msgstr "The winget list could not be read. Update everything it offers, without choosing item by item? An updated program does not go back to the previous version from here."
+
+#: modules/Software.psm1:1763
+msgid "Atualizar tudo"
+msgstr "Update everything"
+
 #: modules/Software.psm1:1764
+msgid "Nenhum programa foi atualizado."
+msgstr "No program was updated."
+
+#: modules/Software.psm1:1773
 msgid "o winget atualiza tudo o que tiver atualização"
 msgstr "winget updates everything that has an update"
 
-#: modules/Software.psm1:1777
+#: modules/Software.psm1:1786
 msgid "o que o winget tinha para atualizar"
 msgstr "what winget had to update"
 
-#: modules/Software.psm1:1787
+#: modules/Software.psm1:1796
 msgid "O winget terminou a atualização."
 msgstr "winget finished the update."
 
-#: modules/Software.psm1:1788
+#: modules/Software.psm1:1797
 msgid "o winget atualizou o que tinha atualização"
 msgstr "winget updated what had an update"
 
 #. {0} = "$($exitResult.Detail)"
-#: modules/Software.psm1:1792
+#: modules/Software.psm1:1801
 msgid "O winget terminou com problemas: {0}. Veja os detalhes técnicos."
 msgstr "winget finished with problems: {0}. See the technical details."
 
 #. {0} = "$($exitResult.Detail)"
-#: modules/Software.psm1:1793
+#: modules/Software.psm1:1802
 msgid "o winget terminou com problemas: {0}"
 msgstr "winget finished with problems: {0}"
 
 #. {0} = "$($Plan.Action)"
-#: modules/Software.psm1:1798
+#: modules/Software.psm1:1807
 msgid "ação desconhecida no plano: {0}"
 msgstr "unknown action in the plan: {0}"
 
-#: modules/Software.psm1:1807
+#: modules/Software.psm1:1816
 msgid "o plano de atualização não devolveu resultado"
 msgstr "the update plan returned no result"
 
 #. {0} = "$($why.TrimEnd('.'))"
-#: modules/Software.psm1:1820
+#: modules/Software.psm1:1829
 msgid "Não foi possível atualizar os programas: {0}."
 msgstr "The programs could not be updated: {0}."
 
-#: modules/Software.psm1:1826 modules/Software.psm1:2183 modules/Software.psm1:2915
+#: modules/Software.psm1:1835 modules/Software.psm1:2192 modules/Software.psm1:2924
 msgid "Não foi possível consultar os programas"
 msgstr "The programs could not be checked"
 
-#: modules/Software.psm1:1881
+#: modules/Software.psm1:1890
 msgid "registrando o Instalador de Aplicativo"
 msgstr "registering App Installer"
 
-#: modules/Software.psm1:1906
+#: modules/Software.psm1:1915
 msgid "Instalador de Aplicativo registrado de novo para esta conta"
 msgstr "App Installer registered again for this account"
 
-#: modules/Software.psm1:1930
+#: modules/Software.psm1:1939
 msgid "conferindo o winget"
 msgstr "checking winget"
 
-#: modules/Software.psm1:1934 modules/Software.psm1:1953
+#: modules/Software.psm1:1943 modules/Software.psm1:1962
 msgid "Versão do winget"
 msgstr "winget version"
 
-#: modules/Software.psm1:1935
+#: modules/Software.psm1:1944
 msgid "O Instalador de Aplicativo já funciona neste PC."
 msgstr "App Installer already works on this PC."
 
-#: modules/Software.psm1:1936
+#: modules/Software.psm1:1945
 msgid "o winget já funcionava"
 msgstr "winget was already working"
 
-#: modules/Software.psm1:1937
+#: modules/Software.psm1:1946
 msgid "O Instalador de Aplicativo já funciona"
 msgstr "App Installer already works"
 
-#: modules/Software.psm1:1937 modules/Software.psm1:2272 modules/Startup.psm1:1114
+#: modules/Software.psm1:1946 modules/Software.psm1:2281 modules/Startup.psm1:1114
 msgid "Nada foi mudado."
 msgstr "Nothing was changed."
 
 #. {0} = "$(Get-WinForgeInteractiveUser)"
-#: modules/Software.psm1:1942
+#: modules/Software.psm1:1951
 msgid "O TechInfoCare está elevado com outra conta: o registro valeria para ela, e não para {0}."
 msgstr "TechInfoCare is elevated with another account: the registration would apply to it, not to {0}."
 
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Software.psm1:1943
+#: modules/Software.psm1:1952
 msgid "Para reparar, {0}."
 msgstr "To repair, {0}."
 
-#: modules/Software.psm1:1954
+#: modules/Software.psm1:1963
 msgid "O Instalador de Aplicativo voltou a funcionar."
 msgstr "App Installer works again."
 
 #. {0} = "$after"
-#: modules/Software.psm1:1955
+#: modules/Software.psm1:1964
 msgid "o winget voltou a funcionar ({0})"
 msgstr "winget works again ({0})"
 
-#: modules/Software.psm1:1956
+#: modules/Software.psm1:1965
 msgid "O Instalador de Aplicativo voltou a funcionar"
 msgstr "App Installer works again"
 
-#: modules/Software.psm1:1956
+#: modules/Software.psm1:1965
 msgid "As telas de Programas e de Atualizações já podem usá-lo."
 msgstr "The Programs and Updates screens can use it now."
 
-#: modules/Software.psm1:1960
+#: modules/Software.psm1:1969
 msgid "Instale ou atualize o Instalador de Aplicativo pela Microsoft Store e use esta ação de novo."
 msgstr "Install or update App Installer from the Microsoft Store and use this action again."
 
 #. {0} = "$problem"
-#: modules/Software.psm1:1967
+#: modules/Software.psm1:1976
 msgid "o registro não resolveu: {0}"
 msgstr "the registration didn't fix it: {0}"
 
-#: modules/Software.psm1:1967
+#: modules/Software.psm1:1976
 msgid "o winget continua sem responder"
 msgstr "winget still does not respond"
 
-#: modules/Software.psm1:1968
+#: modules/Software.psm1:1977
 msgid "O Instalador de Aplicativo continua sem funcionar"
 msgstr "App Installer still does not work"
 
-#: modules/Software.psm1:1968
+#: modules/Software.psm1:1977
 msgid "Instale ou atualize pela Microsoft Store e use esta ação de novo."
 msgstr "Install or update it from the Microsoft Store and use this action again."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:1972
+#: modules/Software.psm1:1981
 msgid "Não foi possível reparar o Instalador de Aplicativo: {0}."
 msgstr "Could not repair App Installer: {0}."
 
-#: modules/Software.psm1:2065
+#: modules/Software.psm1:2074
 msgid "o winget deste PC é antigo e não marca programas"
 msgstr "this PC's winget is old and can't mark programs"
 
-#: modules/Software.psm1:2088
+#: modules/Software.psm1:2097
 msgid "ID do winget inválido"
 msgstr "invalid winget ID"
 
-#: modules/Software.psm1:2089
+#: modules/Software.psm1:2098
 msgid "fonte do winget inválida"
 msgstr "invalid winget source"
 
-#: modules/Software.psm1:2090
+#: modules/Software.psm1:2099
 msgid "faixa de versões inválida"
 msgstr "invalid version range"
 
-#: modules/Software.psm1:2108
+#: modules/Software.psm1:2117
 msgid "já tinha um marcador do winget"
 msgstr "already had a winget pin"
 
-#: modules/Software.psm1:2109
+#: modules/Software.psm1:2118
 msgid "já estava sem marcador"
 msgstr "already had no pin"
 
 #. {0} = "$($Held[0])"
-#: modules/Software.psm1:2123
+#: modules/Software.psm1:2132
 msgid "fica na versão atual: {0}"
 msgstr "stays on the current version: {0}"
 
 #. {0} = "$(Join-WinForgeList -Items $Held)"
-#: modules/Software.psm1:2124
+#: modules/Software.psm1:2133
 msgid "ficam na versão atual: {0}"
 msgstr "stay on the current version: {0}"
 
 #. {0} = "$($Released[0])"
-#: modules/Software.psm1:2125
+#: modules/Software.psm1:2134
 msgid "volta a atualizar: {0}"
 msgstr "updates again: {0}"
 
 #. {0} = "$(Join-WinForgeList -Items $Released)"
-#: modules/Software.psm1:2126
+#: modules/Software.psm1:2135
 msgid "voltam a atualizar: {0}"
 msgstr "update again: {0}"
 
 #. {0} = "$(Get-WinForgeInteractiveUser)"
-#: modules/Software.psm1:2154
+#: modules/Software.psm1:2163
 msgid "O TechInfoCare está elevado com outra conta: os marcadores do winget ficariam nela, e não em {0}."
 msgstr "TechInfoCare is elevated with another account: the winget pins would go to that account, not to {0}."
 
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Software.psm1:2155
+#: modules/Software.psm1:2164
 msgid "Para mudar, {0}."
 msgstr "To change it, {0}."
 
 #. {0} = "$($read.Problem)"
-#: modules/Software.psm1:2172
+#: modules/Software.psm1:2181
 msgid "Não foi possível ler os programas marcados: {0}."
 msgstr "Could not read the marked programs: {0}."
 
-#: modules/Software.psm1:2177
+#: modules/Software.psm1:2186
 msgid "Atualize o Instalador de Aplicativo pela Microsoft Store e use esta ação de novo."
 msgstr "Update App Installer from the Microsoft Store and use this action again."
 
-#: modules/Software.psm1:2178
+#: modules/Software.psm1:2187
 msgid "O Instalador de Aplicativo deste PC é antigo"
 msgstr "This PC's App Installer is old"
 
-#: modules/Software.psm1:2178
+#: modules/Software.psm1:2187
 msgid "Atualize o Instalador de Aplicativo pela Microsoft Store."
 msgstr "Update App Installer from the Microsoft Store."
 
-#: modules/Software.psm1:2178
+#: modules/Software.psm1:2187
 msgid "Atualizar pela Store"
 msgstr "Update from the Store"
 
 #. {0} = "$($upgradeRead.Problem)"
 #. {0} = "$((Get-WinForgeWingetExitResult -ExitCode $upgrade.ExitCode).Detail)"
-#: modules/Software.psm1:2197 modules/Software.psm1:2203
+#: modules/Software.psm1:2206 modules/Software.psm1:2212
 msgid "Não foi possível ler os programas com versão nova ({0}); a lista mostra só os já marcados."
 msgstr "Could not read the programs with a new version ({0}); the list shows only the ones already marked."
 
-#: modules/Software.psm1:2212
+#: modules/Software.psm1:2221
 msgid "Nenhum programa tem versão nova no winget agora, e nenhum está marcado para não atualizar."
 msgstr "No program has a new version in winget right now, and none is marked not to update."
 
-#: modules/Software.psm1:2213
+#: modules/Software.psm1:2222
 msgid "nenhum programa com versão nova no winget"
 msgstr "no program with a new version in winget"
 
-#: modules/Software.psm1:2214
+#: modules/Software.psm1:2223
 msgid "Nada para escolher agora"
 msgstr "Nothing to choose right now"
 
-#: modules/Software.psm1:2214
+#: modules/Software.psm1:2223
 msgid "Quando um programa tiver versão nova, ele aparece aqui."
 msgstr "When a program has a new version, it shows up here."
 
-#: modules/Software.psm1:2219
+#: modules/Software.psm1:2228
 msgid "Marcado fica na versão atual: o TechInfoCare não o atualiza. Programas que se atualizam sozinhos continuam se atualizando."
 msgstr "Checked stays on the current version: TechInfoCare doesn't update it. Programs that update themselves keep updating."
 
-#: modules/Software.psm1:2222
+#: modules/Software.psm1:2231
 msgid "Com * é o que já fica na versão atual. Digite os números de tudo o que deve ficar na versão atual: o que ficar de fora volta a atualizar. P deixa como está."
 msgstr "The ones with * already stay on the current version. Type the numbers of everything that should stay on the current version: whatever is left out updates again. P keeps it as is."
 
-#: modules/Software.psm1:2223 modules/Software.psm1:2228
+#: modules/Software.psm1:2232 modules/Software.psm1:2237
 msgid "Programas que se atualizam sozinhos continuam se atualizando."
 msgstr "Programs that update themselves keep updating."
 
-#: modules/Software.psm1:2227
+#: modules/Software.psm1:2236
 msgid "Digite os números dos programas que devem ficar na versão atual: o TechInfoCare não os atualiza."
 msgstr "Type the numbers of the programs that should stay on the current version: TechInfoCare does not update them."
 
-#: modules/Software.psm1:2244
+#: modules/Software.psm1:2253
 msgid "bloqueado no winget"
 msgstr "blocked in winget"
 
 #. {0} = "$($item.Gated)"
-#: modules/Software.psm1:2245
+#: modules/Software.psm1:2254
 msgid "só versões {0}"
 msgstr "only versions {0}"
 
-#: modules/Software.psm1:2256
+#: modules/Software.psm1:2265
 msgid "O que deve ficar na versão atual"
 msgstr "What should stay on the current version"
 
 #. XAML Content
-#: modules/Software.psm1:2256 gui/MainWindow.Run.ps1:620 MainWindow.xaml:1293
+#: modules/Software.psm1:2265 gui/MainWindow.Run.ps1:620 MainWindow.xaml:1293
 msgid "Salvar"
 msgstr "Save"
 
-#: modules/Software.psm1:2273 modules/Startup.psm1:1115 modules/Tweaks.psm1:3851 modules/Tweaks.psm1:3866
+#: modules/Software.psm1:2282 modules/Startup.psm1:1115 modules/Tweaks.psm1:3851 modules/Tweaks.psm1:3866
 msgid "você não mudou nada"
 msgstr "you didn't change anything"
 
 #. {0} = "$name"
-#: modules/Software.psm1:2311
+#: modules/Software.psm1:2320
 msgid "{0}: fica na versão atual."
 msgstr "{0}: stays on the current version."
 
 #. {0} = "$name"
-#: modules/Software.psm1:2319
+#: modules/Software.psm1:2328
 msgid "{0}: volta a atualizar."
 msgstr "{0}: updates again."
 
-#: modules/Software.psm1:2338
+#: modules/Software.psm1:2347
 msgid "Para desfazer, use Manutenção > Histórico de mudanças."
 msgstr "To undo, use Maintenance > Change history."
 
-#: modules/Software.psm1:2342
+#: modules/Software.psm1:2351
 msgid "programa fica na versão atual"
 msgstr "program stays on its current version"
 
-#: modules/Software.psm1:2342
+#: modules/Software.psm1:2351
 msgid "programas ficam na versão atual"
 msgstr "programs stay on their current version"
 
-#: modules/Software.psm1:2343
+#: modules/Software.psm1:2352
 msgid "programa volta a atualizar"
 msgstr "program updates again"
 
-#: modules/Software.psm1:2343
+#: modules/Software.psm1:2352
 msgid "programas voltam a atualizar"
 msgstr "programs update again"
 
-#: modules/Software.psm1:2344
+#: modules/Software.psm1:2353
 msgid "Lista salva"
 msgstr "List saved"
 
 #. {0} = "$names" | {1} = "$reason"
-#: modules/Software.psm1:2355
+#: modules/Software.psm1:2364
 msgid "não mudou: {0} ({1})"
 msgstr "not changed: {0} ({1})"
 
-#: modules/Software.psm1:2356
+#: modules/Software.psm1:2365
 msgid "Nem tudo foi mudado"
 msgstr "Not everything was changed"
 
-#: modules/Software.psm1:2356
+#: modules/Software.psm1:2365
 msgid "Nada foi mudado"
 msgstr "Nothing was changed"
 
 #. {0} = "$names" | {1} = "$reason"
-#: modules/Software.psm1:2356
+#: modules/Software.psm1:2365
 msgid "Não mudou: {0} ({1})."
 msgstr "Not changed: {0} ({1})."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:2360
+#: modules/Software.psm1:2369
 msgid "Não foi possível mudar os programas marcados: {0}."
 msgstr "Could not change the marked programs: {0}."
 
-#: modules/Software.psm1:2446
+#: modules/Software.psm1:2455
 msgid "; vale ao abrir de novo"
 msgstr "; applies when it opens again"
 
 #. {0} = "$After" | {1} = "$reopen"
-#: modules/Software.psm1:2449
+#: modules/Software.psm1:2458
 msgid "atualizado para {0}{1}"
 msgstr "updated to {0}{1}"
 
 #. {0} = "$(Format-WinForgeExitCode -ExitCode $ExitCode)"
-#: modules/Software.psm1:2453
+#: modules/Software.psm1:2462
 msgid "o atualizador terminou com o código {0}"
 msgstr "the updater ended with code {0}"
 
 #. {0} = "$why"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:2454 modules/Software.psm1:2764
+#: modules/Software.psm1:2463 modules/Software.psm1:2773
 msgid "não atualizou ({0})"
 msgstr "didn't update ({0})"
 
 #. {0} = "$Before" | {1} = "$reopen"
-#: modules/Software.psm1:2457
+#: modules/Software.psm1:2466
 msgid "nenhuma versão nova instalada agora ({0}){1}"
 msgstr "no new version installed now ({0}){1}"
 
 #. {0} = "$Before" | {1} = "$reopen"
-#: modules/Software.psm1:2459
+#: modules/Software.psm1:2468
 msgid "já na versão mais nova ({0}){1}"
 msgstr "already on the newest version ({0}){1}"
 
-#: modules/Software.psm1:2475
+#: modules/Software.psm1:2484
 msgid "atualizador não encontrado; atualize em Configurações, Sobre o Microsoft Edge"
 msgstr "updater not found; update it in Settings, About Microsoft Edge"
 
-#: modules/Software.psm1:2591
+#: modules/Software.psm1:2600
 msgid "instalado só para um usuário; o Chrome se atualiza sozinho"
 msgstr "installed for one user only; Chrome updates itself"
 
-#: modules/Software.psm1:2596
+#: modules/Software.psm1:2605
 msgid "a atualização é controlada por uma política"
 msgstr "updating is controlled by a policy"
 
-#: modules/Software.psm1:2604
+#: modules/Software.psm1:2613
 msgid "atualizador não encontrado; atualize em Configurações, Sobre o Google Chrome"
 msgstr "updater not found; update it in Settings, About Google Chrome"
 
-#: modules/Software.psm1:2684
+#: modules/Software.psm1:2693
 msgid "a atualização está desligada por uma política"
 msgstr "updating is turned off by a policy"
 
-#: modules/Software.psm1:2689
+#: modules/Software.psm1:2698
 msgid "a versão ESR se atualiza sozinha"
 msgstr "the ESR version updates itself"
 
-#: modules/Software.psm1:2694
+#: modules/Software.psm1:2703
 msgid "sem o winget; o Firefox se atualiza sozinho ao abrir"
 msgstr "without winget; Firefox updates itself when opened"
 
-#: modules/Software.psm1:2700
+#: modules/Software.psm1:2709
 msgid "estava aberto; feche o Firefox para atualizar"
 msgstr "it was open; close Firefox to update it"
 
-#: modules/Software.psm1:2716
+#: modules/Software.psm1:2725
 msgid "o winget não reconhece esta instalação; o Firefox se atualiza sozinho ao abrir"
 msgstr "winget doesn't recognize this installation; Firefox updates itself when opened"
 
-#: modules/Software.psm1:2746
+#: modules/Software.psm1:2755
 msgid "Atualizar os navegadores agora?"
 msgstr "Update the browsers now?"
 
-#: modules/Software.psm1:2781
+#: modules/Software.psm1:2790
 msgid "nenhum navegador encontrado"
 msgstr "no browser found"
 
-#: modules/Software.psm1:2820
+#: modules/Software.psm1:2829
 msgid "Pedir à Microsoft Store as atualizações dos aplicativos agora?"
 msgstr "Ask the Microsoft Store for app updates now?"
 
-#: modules/Software.psm1:2820
+#: modules/Software.psm1:2829
 msgid "Pedir atualizações"
 msgstr "Ask for updates"
 
-#: modules/Software.psm1:2832 modules/Software.psm1:2882 modules/Software.psm1:2884
+#: modules/Software.psm1:2841 modules/Software.psm1:2891 modules/Software.psm1:2893
 msgid "Na página da Store que abriu, clique em Obter atualizações."
 msgstr "On the Store page that opened, click Get updates."
 
-#: modules/Software.psm1:2833
+#: modules/Software.psm1:2842
 msgid "a página de atualizações da Store foi aberta"
 msgstr "the Store updates page was opened"
 
-#: modules/Software.psm1:2834
+#: modules/Software.psm1:2843
 msgid "Clique em Obter atualizações"
 msgstr "Click Get updates"
 
-#: modules/Software.psm1:2834
+#: modules/Software.psm1:2843
 msgid "A página de atualizações da Microsoft Store abriu."
 msgstr "The Microsoft Store updates page opened."
 
-#: modules/Software.psm1:2837
+#: modules/Software.psm1:2846
 msgid "O Windows não abriu a Microsoft Store."
 msgstr "Windows didn't open the Microsoft Store."
 
-#: modules/Software.psm1:2838
+#: modules/Software.psm1:2847
 msgid "o Windows não abriu a Microsoft Store"
 msgstr "Windows didn't open the Microsoft Store"
 
-#: modules/Software.psm1:2839 modules/Software.psm1:2888
+#: modules/Software.psm1:2848 modules/Software.psm1:2897
 msgid "Abra a Microsoft Store e clique em Obter atualizações."
 msgstr "Open the Microsoft Store and click Get updates."
 
-#: modules/Software.psm1:2850
+#: modules/Software.psm1:2859
 msgid "o Windows não respondeu ao pedido"
 msgstr "Windows didn't respond to the request"
 
 #. {0} = "$(Format-WinForgeExitCode -ExitCode $code)"
-#: modules/Software.psm1:2859
+#: modules/Software.psm1:2868
 msgid "código {0}"
 msgstr "code {0}"
 
-#: modules/Software.psm1:2863
+#: modules/Software.psm1:2872
 msgid "Pedido enviado à Microsoft Store: ela instala as atualizações em segundo plano."
 msgstr "Request sent to the Microsoft Store: it installs the updates in the background."
 
-#: modules/Software.psm1:2864
+#: modules/Software.psm1:2873
 msgid "pedido enviado; a Store instala em segundo plano"
 msgstr "request sent; the Store installs in the background"
 
-#: modules/Software.psm1:2871
+#: modules/Software.psm1:2880
 msgid "Pedido enviado à Microsoft Store"
 msgstr "Request sent to the Microsoft Store"
 
 #. {0} = "$(if ($shown) { (Get-WinForgeText '; a lista de downloads abriu para você acompanhar') }
-#: modules/Software.psm1:2872
+#: modules/Software.psm1:2881
 msgid "Ela baixa e instala as atualizações em segundo plano{0}."
 msgstr "It downloads and installs the updates in the background{0}."
 
-#: modules/Software.psm1:2872
+#: modules/Software.psm1:2881
 msgid "; a lista de downloads abriu para você acompanhar"
 msgstr "; the downloads list opened so you can follow along"
 
 #. {0} = "$reason"
-#: modules/Software.psm1:2877
+#: modules/Software.psm1:2886
 msgid "O Windows não aceitou o pedido de atualização à Microsoft Store ({0})."
 msgstr "Windows didn't accept the update request to the Microsoft Store ({0})."
 
-#: modules/Software.psm1:2883
+#: modules/Software.psm1:2892
 msgid "o Windows não aceitou o pedido; a página de atualizações da Store foi aberta"
 msgstr "Windows didn't accept the request; the Store updates page was opened"
 
-#: modules/Software.psm1:2884 modules/Software.psm1:2888
+#: modules/Software.psm1:2893 modules/Software.psm1:2897
 msgid "A Microsoft Store não aceitou o pedido"
 msgstr "The Microsoft Store didn't accept the request"
 
-#: modules/Software.psm1:2887
+#: modules/Software.psm1:2896
 msgid "o Windows não aceitou o pedido; abra a Store e clique em Obter atualizações"
 msgstr "Windows didn't accept the request; open the Store and click Get updates"
 
-#: modules/Software.psm1:2945
+#: modules/Software.psm1:2954
 msgid "a listagem não devolveu resultado"
 msgstr "the listing returned no result"
 
-#: modules/Software.psm1:2956 modules/Software.psm1:2970
+#: modules/Software.psm1:2965 modules/Software.psm1:2979
 msgid "Listando os programas instalados"
 msgstr "Listing the installed programs"
 
 #. {0} = "$($readProblem.TrimEnd('.'))"
 #. {0} = "$reason"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:2976 modules/Software.psm1:2997 modules/Software.psm1:3040
+#: modules/Software.psm1:2985 modules/Software.psm1:3006 modules/Software.psm1:3049
 msgid "Não foi possível listar os programas: {0}."
 msgstr "The programs could not be listed: {0}."
 
-#: modules/Software.psm1:2992
+#: modules/Software.psm1:3001
 msgid "O TechInfoCare não reconheceu a tabela do winget; ela está nos detalhes técnicos."
 msgstr "TechInfoCare didn't recognize the winget table; it is in the technical details."
 
-#: modules/Software.psm1:2993
+#: modules/Software.psm1:3002
 msgid "a tabela do winget não foi reconhecida"
 msgstr "the winget table was not recognized"
 
 #. {0} = "$reason"
-#: modules/Software.psm1:2998
+#: modules/Software.psm1:3007
 msgid "não foi possível listar os programas: {0}"
 msgstr "the programs could not be listed: {0}"
 
-#: modules/Software.psm1:3010
+#: modules/Software.psm1:3019
 msgid "Total"
 msgstr "Total"
 
-#: modules/Software.psm1:3011
+#: modules/Software.psm1:3020
 msgid "Com atualização"
 msgstr "With update"
 
 #. {0} = "$($counts.Updates)"
-#: modules/Software.psm1:3017
+#: modules/Software.psm1:3026
 msgid "; {0} com atualização no winget"
 msgstr "; {0} with an update in winget"
 
 #. {0} = "$(Format-WinForgeNumber -Value $counts.Updates)"
-#: modules/Software.psm1:3023
+#: modules/Software.psm1:3032
 msgid "{0} com versão nova no winget"
 msgstr "{0} with a new version in winget"
 
-#: modules/Software.psm1:3023
+#: modules/Software.psm1:3032
 msgid "Nenhum com versão nova no winget"
 msgstr "None with a new version in winget"
 
 #. {0} = "$updatesText"
-#: modules/Software.psm1:3025
+#: modules/Software.psm1:3034
 msgid "{0}; a lista completa está nos detalhes técnicos."
 msgstr "{0}; the full list is in the technical details."
 
 #. {0} = "$($exitResult.Detail)"
-#: modules/Software.psm1:3029
+#: modules/Software.psm1:3038
 msgid "O winget terminou com problemas ({0}); a lista pode estar incompleta."
 msgstr "winget finished with problems ({0}); the list may be incomplete."
 
 #. {0} = "$($exitResult.Detail)"
-#: modules/Software.psm1:3030
+#: modules/Software.psm1:3039
 msgid "a lista pode estar incompleta: {0}"
 msgstr "the list may be incomplete: {0}"
 
-#: modules/Software.psm1:3034
+#: modules/Software.psm1:3043
 msgid "Para atualizar, use Atualizações > Atualizar programas."
 msgstr "To update, use Updates > Update programs."
 
-#: modules/Software.psm1:3037
+#: modules/Software.psm1:3046
 msgid "Para remover programas, use Programas > Desinstalar programas."
 msgstr "To remove programs, use Programs > Uninstall programs."
 
-#: modules/Software.psm1:3054
+#: modules/Software.psm1:3063
 msgid "a busca não devolveu resultado"
 msgstr "the search returned no result"
 
-#: modules/Software.psm1:3064
+#: modules/Software.psm1:3073
 msgid "Nome (ou ID) do programa que deseja buscar"
 msgstr "Name (or ID) of the program you want to search for"
 
 #. XAML Text
-#: modules/Software.psm1:3064 MainWindow.xaml:1048
+#: modules/Software.psm1:3073 MainWindow.xaml:1048
 msgid "Buscar"
 msgstr "Search"
 
-#: modules/Software.psm1:3080 modules/Software.psm1:3088 modules/Software.psm1:3128
+#: modules/Software.psm1:3089 modules/Software.psm1:3097 modules/Software.psm1:3137
 msgid "Buscando programas"
 msgstr "Searching programs"
 
 #. {0} = "$term"
-#: modules/Software.psm1:3080
+#: modules/Software.psm1:3089
 msgid "procurando '{0}' no winget"
 msgstr "looking for '{0}' in winget"
 
 #. {0} = "$term"
-#: modules/Software.psm1:3110
+#: modules/Software.psm1:3119
 msgid "Nenhum programa encontrado para '{0}'."
 msgstr "No program found for '{0}'."
 
-#: modules/Software.psm1:3111 modules/Software.psm1:3113
+#: modules/Software.psm1:3120 modules/Software.psm1:3122
 msgid "Tente outro nome, uma parte do nome ou o ID do programa (por exemplo, 7zip.7zip)."
 msgstr "Try another name, part of the name or the program ID (for example, 7zip.7zip)."
 
 #. {0} = "$term"
-#: modules/Software.psm1:3112
+#: modules/Software.psm1:3121
 msgid "nenhum programa encontrado para '{0}'"
 msgstr "no program found for '{0}'"
 
-#: modules/Software.psm1:3113
+#: modules/Software.psm1:3122
 msgid "Nenhum programa encontrado"
 msgstr "No program found"
 
 #. {0} = "$term" | {1} = "$reason"
-#: modules/Software.psm1:3117
+#: modules/Software.psm1:3126
 msgid "A busca por '{0}' falhou: {1}."
 msgstr "The search for '{0}' failed: {1}."
 
 #. {0} = "$reason"
-#: modules/Software.psm1:3118
+#: modules/Software.psm1:3127
 msgid "a busca falhou: {0}"
 msgstr "the search failed: {0}"
 
-#: modules/Software.psm1:3120
+#: modules/Software.psm1:3129
 msgid "A busca não funcionou"
 msgstr "The search didn't work"
 
 #. {0} = "$description"
-#: modules/Software.psm1:3133 modules/Software.psm1:3799
+#: modules/Software.psm1:3142 modules/Software.psm1:3808
 msgid "já instalado · {0}"
 msgstr "already installed · {0}"
 
-#: modules/Software.psm1:3138 modules/Software.psm1:3804
+#: modules/Software.psm1:3147 modules/Software.psm1:3813
 msgid "Alguns instaladores podem pedir para fechar programas abertos ou reiniciar o PC."
 msgstr "Some installers may ask to close open programs or restart the PC."
 
-#: modules/Software.psm1:3140
+#: modules/Software.psm1:3149
 msgid "O que aparece como já instalado é atualizado, se houver versão nova."
 msgstr "What shows as already installed is updated, if there is a new version."
 
-#: modules/Software.psm1:3144
+#: modules/Software.psm1:3153
 msgid "resultado"
 msgstr "result"
 
-#: modules/Software.psm1:3144
+#: modules/Software.psm1:3153
 msgid "resultados"
 msgstr "results"
 
 #. {0} = "$found" | {1} = "$term"
-#: modules/Software.psm1:3145
+#: modules/Software.psm1:3154
 msgid "{0} para '{1}'. Marque o que deseja instalar"
 msgstr "{0} for '{1}'. Tick what you want to install"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:3161
+#: modules/Software.psm1:3170
 msgid "Não foi possível buscar ou instalar: {0}."
 msgstr "Could not search or install: {0}."
 
-#: modules/Software.psm1:3522
+#: modules/Software.psm1:3531
 msgid "Vão ser desinstalados"
 msgstr "To be uninstalled"
 
-#: modules/Software.psm1:3529
+#: modules/Software.psm1:3538
 msgid "versão não informada"
 msgstr "version not reported"
 
 #. {0} = "$($drivers[0])"
-#: modules/Software.psm1:3539
+#: modules/Software.psm1:3548
 msgid "{0} é driver de um aparelho do PC: o aparelho pode parar de funcionar."
 msgstr "{0} is a driver for a device in the PC: the device may stop working."
 
 #. {0} = "$(Join-WinForgeList -Items $drivers)"
-#: modules/Software.psm1:3542
+#: modules/Software.psm1:3551
 msgid "{0} são drivers de aparelhos do PC: os aparelhos podem parar de funcionar."
 msgstr "{0} are drivers for devices in the PC: the devices may stop working."
 
-#: modules/Software.psm1:3551
+#: modules/Software.psm1:3560
 msgid "a desinstalação não devolveu resultado"
 msgstr "the uninstall returned no result"
 
-#: modules/Software.psm1:3560
+#: modules/Software.psm1:3569
 msgid "lendo a lista de programas instalados"
 msgstr "reading the list of installed programs"
 
 #. {0} = "$readProblem"
 #. {0} = "$reason"
-#: modules/Software.psm1:3585 modules/Software.psm1:3605
+#: modules/Software.psm1:3594 modules/Software.psm1:3614
 msgid "Não foi possível ler a lista de programas: {0}."
 msgstr "The program list could not be read: {0}."
 
 #. {0} = "$readProblem"
 #. {0} = "$reason"
-#: modules/Software.psm1:3586 modules/Software.psm1:3606
+#: modules/Software.psm1:3595 modules/Software.psm1:3615
 msgid "não foi possível ler a lista de programas: {0}"
 msgstr "the program list could not be read: {0}"
 
-#: modules/Software.psm1:3593
+#: modules/Software.psm1:3602
 msgid "Nenhum programa para desinstalar."
 msgstr "No program to uninstall."
 
-#: modules/Software.psm1:3594
+#: modules/Software.psm1:3603
 msgid "nenhum programa para desinstalar"
 msgstr "no program to uninstall"
 
-#: modules/Software.psm1:3603
+#: modules/Software.psm1:3612
 msgid "o TechInfoCare não reconheceu a tabela do winget"
 msgstr "TechInfoCare didn't recognize the winget table"
 
 #. {0} = "$caution" | {1} = "$description"
-#: modules/Software.psm1:3616
+#: modules/Software.psm1:3625
 msgid "Atenção: {0} · {1}"
 msgstr "Caution: {0} · {1}"
 
 #. {0} = "$caution"
-#: modules/Software.psm1:3616
+#: modules/Software.psm1:3625
 msgid "Atenção: {0}"
 msgstr "Caution: {0}"
 
 #. {0} = "$count"
-#: modules/Software.psm1:3622
+#: modules/Software.psm1:3631
 msgid "O que desinstalar? ({0})"
 msgstr "What to uninstall? ({0})"
 
 #. {0} = "$($names.Count)"
-#: modules/Software.psm1:3636
+#: modules/Software.psm1:3645
 msgid "Desinstalar os {0} programas listados acima?"
 msgstr "Uninstall the {0} programs listed above?"
 
-#: modules/Software.psm1:3667
+#: modules/Software.psm1:3676
 msgid "Programas desinstalados"
 msgstr "Programs uninstalled"
 
-#: modules/Software.psm1:3676
+#: modules/Software.psm1:3685
 msgid "Para procurar restos, use Limpeza > Restos de programas desinstalados."
 msgstr "To look for leftovers, use Cleanup > Leftovers of uninstalled programs."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Software.psm1:3682
+#: modules/Software.psm1:3691
 msgid "Não foi possível desinstalar: {0}."
 msgstr "Could not uninstall: {0}."
 
 #. {0} = "$(if ($already.Count -eq 1) { (Get-WinForgeText '1 programa da lista já está instalado: m
-#: modules/Software.psm1:3806
+#: modules/Software.psm1:3815
 msgid "{0} se houver versão nova."
 msgstr "{0} if there is a new version."
 
-#: modules/Software.psm1:3806
+#: modules/Software.psm1:3815
 msgid "1 programa da lista já está instalado: marcado, ele é atualizado"
 msgstr "1 program on the list is already installed: ticked, it gets updated"
 
 #. {0} = "$($already.Count)"
-#: modules/Software.psm1:3806
+#: modules/Software.psm1:3815
 msgid "{0} programas da lista já estão instalados: marcados, eles são atualizados"
 msgstr "{0} programs on the list are already installed: ticked, they get updated"
 
-#: modules/Software.psm1:3809
+#: modules/Software.psm1:3818
 msgid "O que já estiver instalado é atualizado, se houver versão nova."
 msgstr "What is already installed gets updated, if there is a new version."
 
-#: modules/Software.psm1:3813
+#: modules/Software.psm1:3822
 msgid "Escolha os programas para instalar"
 msgstr "Choose the programs to install"
 
@@ -21289,10 +21342,10 @@ msgstr "turn off"
 msgid "ativado"
 msgstr "on"
 
-#. {0} = "$verb" | {1} = "$feature"
+#. {0} = "$verb" | {1} = "$feature" | {2} = "$about"
 #: modules/Tweaks.psm1:4603
-msgid "Deseja {0} \"{1}\"?"
-msgstr "Do you want to {0} \"{1}\"?"
+msgid "Deseja {0} \"{1}\"? {2} Dá para voltar pela mesma chave."
+msgstr "Do you want to {0} \"{1}\"? {2} You can switch it back with the same toggle."
 
 #: modules/Tweaks.psm1:4604
 msgid "Ativar"
@@ -24762,6 +24815,15 @@ msgstr "The Python language"
 #: catalog:embutido catalog.json
 msgid "Editor de código da Microsoft"
 msgstr "Microsoft's code editor"
+
+#~ msgid "Apagar a pasta {0} agora?"
+#~ msgstr "Delete the {0} folder now?"
+
+#~ msgid "Pôr o relógio na hora do servidor da Microsoft agora?"
+#~ msgstr "Set the clock to the Microsoft server's time now?"
+
+#~ msgid "Deseja {0} \"{1}\"?"
+#~ msgstr "Do you want to {0} \"{1}\"?"
 
 #~ msgid "Monitor do WinForge"
 #~ msgstr "WinForge Monitor"
