@@ -4,7 +4,7 @@
 # O Início: a página, a leitura do PC em etapas (num leitor em segundo plano, Update-GuiHomeReader) e a atualização dos
 # cartões, sem perder o foco do teclado.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Show-GuiHomePage {
     # Monta o Início. -Rerender (troca de tema) refaz os controles sem ler o PC de novo: mostra a última leitura (mesmo
@@ -32,7 +32,7 @@ function Show-GuiHomePage {
     $script:HomeProblemParts = @()
     [void]$contentPanel.Children.Add($script:HomeProblems)
 
-    # Avisos (por exemplo, WinForge elevado com outra conta) entram aqui quando a leitura do sistema termina.
+    # Avisos (por exemplo, TechInfoCare elevado com outra conta) entram aqui quando a leitura do sistema termina.
     $script:HomeBanner = New-Object System.Windows.Controls.StackPanel
     [void]$contentPanel.Children.Add($script:HomeBanner)
 
@@ -84,7 +84,7 @@ function Show-GuiHomePage {
         $script:HomeFacts = @{}
     }
 
-    # O que o WinForge já fez neste PC: só aparece com algo anotado (uma manutenção, uma mudança).
+    # O que o TechInfoCare já fez neste PC: só aparece com algo anotado (uma manutenção, uma mudança).
     $summary = New-GuiValueSummary
     if ($null -ne $summary) { [void](Add-GuiHomePart -Element $summary -Name (Get-WinForgeText 'Histórico neste PC')) }
 
@@ -341,7 +341,7 @@ function Get-GuiSavedAntivirusMode {
 }
 
 function Save-GuiAntivirusMode {
-    # Guarda quem protege o PC, lido pelo Início, para a próxima vez que o WinForge abrir (só quando muda).
+    # Guarda quem protege o PC, lido pelo Início, para a próxima vez que o TechInfoCare abrir (só quando muda).
     param ([AllowEmptyString()][string]$Mode)
 
     if ([string]::IsNullOrEmpty($Mode) -or $Mode -eq [string]$script:AntivirusMode) { return }
@@ -400,7 +400,7 @@ function Update-GuiHomeStampAge {
 }
 
 function Add-GuiHomeNotices {
-    # Os avisos de destaque do Início (por exemplo, WinForge elevado com outra conta), acima da nota de saúde.
+    # Os avisos de destaque do Início (por exemplo, TechInfoCare elevado com outra conta), acima da nota de saúde.
     param ([object[]]$Notices = @())
 
     foreach ($notice in @($Notices | Where-Object { $null -ne $_ })) {

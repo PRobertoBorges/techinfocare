@@ -4,7 +4,7 @@
 # As peças de que a janela é feita: textos, bordas, botões, ícones, avisos e mensagens, com as cores do tema
 # (Set-GuiResource). Cada peça montada aqui acompanha a troca de tema e o tamanho do texto do Windows.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Set-GuiResource {
     <#
@@ -42,7 +42,7 @@ function New-GuiBrush {
 
 function Show-GuiMessage {
     <#
-    Uma mensagem com o desenho do WinForge (New-GuiMessageDialog): Title é a frase em destaque, Text o que vem embaixo, e
+    Uma mensagem com o desenho do TechInfoCare (New-GuiMessageDialog): Title é a frase em destaque, Text o que vem embaixo, e
     os botões dizem o que fazem (YesText e NoText; sem eles, Sim e Não), no idioma da tela. Default: a resposta que começa
     com o foco, a do Enter. Nas perguntas Sim/Não é Não, salvo quando a pessoa acabou de pedir aquilo (reabrir como
     Administrador): um Enter a mais nunca interrompe nem apaga nada. Danger: o Sim interrompe ou perde algo (o botão de
@@ -108,11 +108,11 @@ function Show-GuiSystemMessage {
     $defaultResult = $(if ($Buttons -eq "OK") { "OK" } else { $Default })
 
     try {
-        return [string][System.Windows.MessageBox]::Show($window, $body, "WinForge", $Buttons, $Icon, $defaultResult)
+        return [string][System.Windows.MessageBox]::Show($window, $body, "TechInfoCare", $Buttons, $Icon, $defaultResult)
     }
     catch {
         # Janela já fechada ou ainda não exibida: mostra a mensagem sem dono.
-        return [string][System.Windows.MessageBox]::Show($body, "WinForge", $Buttons, $Icon, $defaultResult)
+        return [string][System.Windows.MessageBox]::Show($body, "TechInfoCare", $Buttons, $Icon, $defaultResult)
     }
 }
 
@@ -120,7 +120,7 @@ function New-GuiMessageDialog {
     <#
     A janela de uma mensagem (Show-GuiMessage), no desenho das caixas de diálogo do Windows 11: o ícone, a frase em
     destaque e o texto no fundo do cartão; os botões numa faixa embaixo, no fundo da janela, em duas colunas de mesma
-    largura. Plan: Get-WinForgeMessagePlan. Usa os estilos, as cores, a fonte e os tamanhos da janela do WinForge (o tema,
+    largura. Plan: Get-WinForgeMessagePlan. Usa os estilos, as cores, a fonte e os tamanhos da janela do TechInfoCare (o tema,
     o contraste alto e o tamanho do texto do Windows). Tag guarda a resposta (Answer), se a pessoa respondeu (Answered), a
     do Esc (Cancel), o texto que o Ctrl+C copia, como na caixa do Windows (Copy), e o texto para o leitor de tela (Message).
     #>
@@ -136,7 +136,7 @@ function New-GuiMessageDialog {
     $area = [System.Windows.SystemParameters]::WorkArea
 
     $dialog = New-Object System.Windows.Window
-    $dialog.Title = "WinForge"
+    $dialog.Title = "TechInfoCare"
     $dialog.SizeToContent = "WidthAndHeight"
     $dialog.ResizeMode = "NoResize"
     $dialog.ShowInTaskbar = $false
@@ -260,7 +260,7 @@ function New-GuiMessageDialog {
     }
 
     # O leitor de tela: o nome da janela é a frase em destaque, e o texto é lido assim que ela aparece.
-    Set-GuiAutomationName -Element $dialog -Name $(if ($Title) { $Title } else { "WinForge" })
+    Set-GuiAutomationName -Element $dialog -Name $(if ($Title) { $Title } else { "TechInfoCare" })
     [System.Windows.Automation.AutomationProperties]::SetHelpText($dialog, $Text)
 
     try {

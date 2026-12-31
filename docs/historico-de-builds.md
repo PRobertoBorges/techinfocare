@@ -1,6 +1,8 @@
 # Histórico de builds
 
-O detalhe de cada build do WinForge, da mais nova para a mais antiga. O resumo de cada versão publicada está no [CHANGELOG](../CHANGELOG.md).
+> **Nota de contexto (30/12/2026):** este histórico é o registro de builds do **WinForge** original, de Guilherme Henn, até a versão 6.0.1. O projeto segue agora como **TechInfoCare**, da 2HBorges — um fork sob a GNU GPL, versão 3 somente, com o crédito ao autor original — e a versão 4 está em desenvolvimento, ainda não lançada. Os registros abaixo ficam **como estavam**: nomes, telas e comportamentos da época (inclusive o atualizador e o site do autor, que o TechInfoCare não tem) não foram reescritos. O que mudou no fork está no [CHANGELOG](../CHANGELOG.md); builds do TechInfoCare, quando existirem, entram no alto desta lista.
+
+O detalhe de cada build, da mais nova para a mais antiga. O resumo de cada versão publicada está no [CHANGELOG](../CHANGELOG.md).
 
 ## Build 6.0.1
 
