@@ -1535,6 +1535,89 @@ function Get-WinForgeNextChunkBytes {
     return [int64][Math]::Max(1000000, [Math]::Floor($ChunkBytes / 2))
 }
 
+function Get-WinForgeTaskResult {
+    # Resultado de uma tarefa já concluída, lançando o erro dela: em algumas versões do PowerShell, .Result de
+    # tarefa com falha devolve nulo em vez de lançar, e o erro de verdade se perderia.
+    param ([Parameter(Mandatory)]$Task)
+    if ($Task.IsFaulted -and $null -ne $Task.Exception) { throw $Task.Exception }
+    if ($Task.IsCanceled) { throw (Get-WinForgeText 'Tempo esgotado ao aguardar a resposta do servidor.') }
+    return $Task.Result
+}
+
+function Get-WinForgeParallelSpeedPlan {
+    # Plano dos fluxos paralelos (lote 26): 4 a 6 conexões ao mesmo tempo, porque uma só não satura o link
+    # (no BRGS, download sequencial mediu 13 Mbps com upload de 29-50). Cada fluxo tem cota própria e a soma
+    # das cotas é o teto total de dados; bloco por requisição nunca passa de 25 MB (teto provado do endpoint).
+    param (
+        [int64]$MaxBytes = 100000000,
+        [int]$Streams = 6,
+        [int64]$ChunkBytes = 10000000
+    )
+    $count = [Math]::Max(1, [Math]::Min(6, $Streams))
+    $chunk = [Math]::Max([int64]1000000, [Math]::Min([int64]25000000, $ChunkBytes))
+    $base = [int64][Math]::Floor($MaxBytes / $count)
+    $rest = [int64]($MaxBytes - $base * $count)
+    $quotas = @()
+    for ($i = 0; $i -lt $count; $i++) { $quotas += [int64]($base + $(if ($i -lt $rest) { 1 } else { 0 })) }
+    return [PSCustomObject]@{ Streams = $count; ChunkBytes = $chunk; Quotas = @($quotas); MaxBytes = [int64]$MaxBytes }
+}
+
+function Merge-WinForgeFlowSamples {
+    # Amostras de vários fluxos (cada uma com Seconds e Bytes acumulados do fluxo) viram uma série só do total:
+    # em cada instante, o total é a soma do último valor conhecido de cada fluxo.
+    param ([AllowEmptyCollection()][object[]]$Flows = @())
+    $events = @()
+    $index = 0
+    foreach ($flow in @($Flows)) {
+        foreach ($sample in @($flow)) {
+            if ($null -ne $sample) { $events += [PSCustomObject]@{ Seconds = [double]$sample.Seconds; Bytes = [int64]$sample.Bytes; Flow = $index } }
+        }
+        $index++
+    }
+    $latest = @{}
+    $merged = @()
+    foreach ($event in @($events | Sort-Object Seconds)) {
+        $latest[$event.Flow] = $event.Bytes
+        [int64]$total = 0
+        foreach ($value in $latest.Values) { $total += [int64]$value }
+        $merged += [PSCustomObject]@{ Seconds = $event.Seconds; Bytes = $total }
+    }
+    return @($merged)
+}
+
+function Get-WinForgeParallelMbps {
+    # Velocidade da janela estável: o primeiro segundo (aquecimento: conexões abrindo e acelerando) fica fora.
+    # Se depois dele sobra menos de meio segundo de medição, vale a conta inteira, sem inventar precisão.
+    param (
+        [AllowEmptyCollection()][object[]]$Samples = @(),
+        [double]$WarmupSeconds = 1.0
+    )
+    $list = @($Samples | Where-Object { $null -ne $_ })
+    if ($list.Count -eq 0) { return 0.0 }
+    $last = $list[$list.Count - 1]
+    $warm = @($list | Where-Object { [double]$_.Seconds -ge $WarmupSeconds }) | Select-Object -First 1
+    if ($null -ne $warm -and ([double]$last.Seconds - [double]$warm.Seconds) -ge 0.5 -and [int64]$last.Bytes -gt [int64]$warm.Bytes) {
+        return (Get-WinForgeMbps -Bytes ([int64]$last.Bytes - [int64]$warm.Bytes) -Seconds ([double]$last.Seconds - [double]$warm.Seconds))
+    }
+    return (Get-WinForgeMbps -Bytes ([int64]$last.Bytes) -Seconds ([double]$last.Seconds))
+}
+
+function Get-WinForgeParallelOutcome {
+    # Resumo honesto dos fluxos: total transferido e se a medição foi parcial (algum fluxo falhou no caminho).
+    param (
+        [AllowEmptyCollection()][int64[]]$FlowBytes = @(),
+        [int]$FailedStreams = 0
+    )
+    [int64]$total = 0
+    foreach ($bytes in @($FlowBytes)) { $total += [int64]$bytes }
+    return [PSCustomObject]@{
+        Bytes = $total
+        Streams = @($FlowBytes).Count
+        FailedStreams = $FailedStreams
+        Partial = ($FailedStreams -gt 0 -and $total -gt 0)
+    }
+}
+
 function Measure-WinForgeSpeedLatencyOnly {
     # Latência e jitter sozinhos, para o resultado parcial mostrar os dois mesmo se download/upload falhar.
     param ([string]$BaseUrl = "https://speed.cloudflare.com/__down")
@@ -1545,150 +1628,233 @@ function Measure-WinForgeSpeedLatencyOnly {
 }
 
 function Measure-WinForgeDownload {
-    # Baixa em blocos de até 25 MB (o endpoint recusa 100 MB num pedido só, 403) até o total ou o tempo; bloco
-    # recusado com 403 cai pela metade e tenta de novo. Velocidade do trecho depois do arranque.
+    # Download com fluxos paralelos (lote 26): 6 conexões ao mesmo tempo, blocos de até 25 MB por requisição
+    # (o endpoint recusa 100 MB num pedido só, 403; bloco recusado cai pela metade), cota por fluxo somando o
+    # teto total, primeiro segundo de aquecimento fora da conta. Fluxo que falha não derruba os outros: o
+    # resultado sai parcial e diz quantos fluxos falharam. Sem nenhum byte, é falha de verdade.
     param (
         [int64]$MaxBytes = 100000000,
         [int]$MaxSeconds = 15,
         [string]$BaseUrl = "https://speed.cloudflare.com/__down",
-        $LatencyInfo = $null
+        $LatencyInfo = $null,
+        [int]$Streams = 6
     )
     $client = New-WinForgeSpeedHttpClient -TimeoutSeconds 30
     try {
         $latencyInfo = $(if ($null -ne $LatencyInfo) { $LatencyInfo } else { Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl })
-        [int64]$chunkBytes = 25000000
-        [int64]$total = 0
-        $samples = New-Object System.Collections.Generic.List[object]
-        $stopwatch = $null
-        while ($total -lt $MaxBytes -and ($null -eq $stopwatch -or $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds)) {
-            [int64]$want = [Math]::Min($chunkBytes, $MaxBytes - $total)
-            $response = $null; $stream = $null
-            try {
-                $request = $client.GetAsync("${BaseUrl}?bytes=$want", [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
-                Wait-WinForgeTask -Task $request -TimeoutSeconds 30
-                $response = $request.Result
-                Assert-WinForgeSpeedResponse -Response $response
-                $streamTask = $response.Content.ReadAsStreamAsync()
-                Wait-WinForgeTask -Task $streamTask -TimeoutSeconds 30
-                $stream = $streamTask.Result
-                if ($null -eq $stopwatch) { $stopwatch = [System.Diagnostics.Stopwatch]::StartNew() }
-                $buffer = New-Object byte[] 262144
-                [int64]$block = 0
-                while ($block -lt $want -and $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds) {
-                    try {
-                        $read = $stream.ReadAsync($buffer, 0, [int][Math]::Min([int64]$buffer.Length, $want - $block))
-                        Wait-WinForgeTask -Task $read -TimeoutSeconds 20
-                        $received = $read.Result
-                    } catch { if ($total -gt 0) { break } else { throw } }
-                    if ($received -le 0) { break }
-                    $block += $received; $total += $received
-                    $samples.Add([PSCustomObject]@{ Seconds = $stopwatch.Elapsed.TotalSeconds; Bytes = $total })
-                    if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
-                        $nowMbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
-                        $percent = [int][Math]::Min(59, [Math]::Max(1, 59 * [Math]::Max($total / [double]$MaxBytes, $stopwatch.Elapsed.TotalSeconds / $MaxSeconds)))
-                        Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'download: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
-                    }
-                }
-                if ($block -le 0) { break }
-            }
-            catch {
-                # 403 num bloco: metade e de novo (o limite do endpoint pode baixar). Sem byte nenhum e sem
-                # saída, é falha de verdade.
-                if ($_.Exception.Message -match '403') {
-                    $next = Get-WinForgeNextChunkBytes -ChunkBytes $chunkBytes
-                    if ($next -gt 0) { $chunkBytes = $next; continue }
-                }
-                if ($total -gt 0) { break }
-                throw
-            }
-            finally {
-                if ($stream) { $stream.Dispose() }
-                if ($response) { $response.Dispose() }
+        $plan = Get-WinForgeParallelSpeedPlan -MaxBytes $MaxBytes -Streams $Streams
+        $flows = @()
+        foreach ($quota in $plan.Quotas) {
+            $flows += [PSCustomObject]@{
+                Quota = [int64]$quota; Bytes = [int64]0; ChunkBytes = [int64]$plan.ChunkBytes
+                Task = $null; Phase = ''; Response = $null; Stream = $null
+                Want = [int64]0; Got = [int64]0; Buffer = (New-Object byte[] 262144)
+                Done = $false; Failed = $false; Error = ''; TaskSince = 0.0
             }
         }
-        if ($null -ne $stopwatch) { $stopwatch.Stop() }
-        $seconds = $(if ($null -ne $stopwatch) { $stopwatch.Elapsed.TotalSeconds } else { 0 })
+        $samples = New-Object System.Collections.Generic.List[object]
+        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+        [double]$lastSample = -1
+        [double]$lastProgress = -1
+        $firstError = ''
+
+        while ($true) {
+            [int64]$total = 0; $active = 0
+            foreach ($flow in $flows) { $total += $flow.Bytes; if (-not $flow.Done) { $active++ } }
+            if ($active -eq 0 -or $total -ge $MaxBytes -or $stopwatch.Elapsed.TotalSeconds -ge $MaxSeconds) { break }
+
+            foreach ($flow in $flows) {
+                if ($flow.Done) { continue }
+                try {
+                    if ($null -eq $flow.Task) {
+                        [int64]$left = $flow.Quota - $flow.Bytes
+                        if ($left -le 0) { $flow.Done = $true; continue }
+                        $flow.Want = [Math]::Min($flow.ChunkBytes, $left)
+                        $flow.Got = 0
+                        $flow.Task = $client.GetAsync("${BaseUrl}?bytes=$($flow.Want)", [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
+                        $flow.Phase = 'request'; $flow.TaskSince = $stopwatch.Elapsed.TotalSeconds
+                        continue
+                    }
+                    if (-not $flow.Task.IsCompleted) {
+                        if (($stopwatch.Elapsed.TotalSeconds - $flow.TaskSince) -gt 20) { throw (Get-WinForgeText 'Tempo esgotado ao aguardar a resposta do servidor.') }
+                        continue
+                    }
+                    if ($flow.Phase -eq 'request') {
+                        $flow.Response = Get-WinForgeTaskResult -Task $flow.Task
+                        Assert-WinForgeSpeedResponse -Response $flow.Response
+                        $flow.Task = $flow.Response.Content.ReadAsStreamAsync()
+                        $flow.Phase = 'stream'; $flow.TaskSince = $stopwatch.Elapsed.TotalSeconds
+                    }
+                    elseif ($flow.Phase -eq 'stream') {
+                        $flow.Stream = Get-WinForgeTaskResult -Task $flow.Task
+                        $flow.Task = $flow.Stream.ReadAsync($flow.Buffer, 0, [int][Math]::Min([int64]$flow.Buffer.Length, $flow.Want - $flow.Got))
+                        $flow.Phase = 'read'; $flow.TaskSince = $stopwatch.Elapsed.TotalSeconds
+                    }
+                    else {
+                        $received = Get-WinForgeTaskResult -Task $flow.Task
+                        $flow.Task = $null
+                        if ($received -gt 0) { $flow.Got += $received; $flow.Bytes += $received }
+                        if ($received -le 0 -or $flow.Got -ge $flow.Want) {
+                            if ($flow.Stream) { $flow.Stream.Dispose(); $flow.Stream = $null }
+                            if ($flow.Response) { $flow.Response.Dispose(); $flow.Response = $null }
+                            if ($flow.Bytes -ge $flow.Quota -or $received -le 0) { $flow.Done = $true }
+                        }
+                        else {
+                            $flow.Task = $flow.Stream.ReadAsync($flow.Buffer, 0, [int][Math]::Min([int64]$flow.Buffer.Length, $flow.Want - $flow.Got))
+                            $flow.Phase = 'read'; $flow.TaskSince = $stopwatch.Elapsed.TotalSeconds
+                        }
+                    }
+                }
+                catch {
+                    if ($flow.Stream) { $flow.Stream.Dispose(); $flow.Stream = $null }
+                    if ($flow.Response) { $flow.Response.Dispose(); $flow.Response = $null }
+                    $flow.Task = $null
+                    $message = Get-WinForgeInnerMessage -Exception $_.Exception
+                    if ($message -match '403') {
+                        $next = Get-WinForgeNextChunkBytes -ChunkBytes $flow.ChunkBytes
+                        if ($next -gt 0 -and $flow.Bytes -lt $flow.Quota) { $flow.ChunkBytes = $next; continue }
+                    }
+                    $flow.Done = $true; $flow.Failed = $true; $flow.Error = $message
+                    if (-not $firstError) { $firstError = $message }
+                }
+            }
+
+            [int64]$nowTotal = 0
+            foreach ($flow in $flows) { $nowTotal += $flow.Bytes }
+            $elapsed = $stopwatch.Elapsed.TotalSeconds
+            if ($nowTotal -gt 0 -and ($elapsed - $lastSample) -ge 0.05) {
+                $samples.Add([PSCustomObject]@{ Seconds = $elapsed; Bytes = $nowTotal })
+                $lastSample = $elapsed
+            }
+            if ($elapsed -ge 0.5 -and ($elapsed - $lastProgress) -ge 0.25) {
+                $lastProgress = $elapsed
+                $nowMbps = Get-WinForgeParallelMbps -Samples $samples.ToArray()
+                $percent = [int][Math]::Min(59, [Math]::Max(1, 59 * [Math]::Max($nowTotal / [double]$MaxBytes, $elapsed / $MaxSeconds)))
+                Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'download: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+            }
+            Start-Sleep -Milliseconds 5
+        }
+        $stopwatch.Stop()
+        foreach ($flow in $flows) {
+            if ($flow.Stream) { $flow.Stream.Dispose() }
+            if ($flow.Response) { $flow.Response.Dispose() }
+        }
+        $outcome = Get-WinForgeParallelOutcome -FlowBytes @($flows | ForEach-Object { [int64]$_.Bytes }) -FailedStreams @($flows | Where-Object { $_.Failed }).Count
+        if ($outcome.Bytes -le 0) { throw $(if ($firstError) { $firstError } else { (Get-WinForgeText 'o servidor do teste recusou a medição (erro {0}); tente de novo mais tarde' '0') }) }
+        if ($samples.Count -eq 0 -or $samples[$samples.Count - 1].Bytes -lt $outcome.Bytes) {
+            $samples.Add([PSCustomObject]@{ Seconds = $stopwatch.Elapsed.TotalSeconds; Bytes = $outcome.Bytes })
+        }
         return [PSCustomObject]@{
-            Bytes = $total; Seconds = [Math]::Round($seconds, 2)
-            Mbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
+            Bytes = $outcome.Bytes; Seconds = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
+            Mbps = Get-WinForgeParallelMbps -Samples $samples.ToArray()
             LatencyMs = $(if ($null -ne $latencyInfo) { $latencyInfo.LatencyMs } else { $null })
             JitterMs = $(if ($null -ne $latencyInfo) { $latencyInfo.JitterMs } else { $null })
+            Streams = $outcome.Streams; FailedStreams = $outcome.FailedStreams; Partial = $outcome.Partial
         }
     }
     finally { $client.Dispose() }
 }
 
 function Measure-WinForgeUpload {
-    # Envia blocos de 1 MB ao Cloudflare até o limite de tempo; conexões lentas fazem poucos envios, rápidas fazem vários.
+    # Upload com fluxos paralelos (lote 26): 6 envios ao mesmo tempo, blocos de 1 MB, cota por fluxo somando o
+    # teto total, primeiro segundo de aquecimento fora da conta. Fluxo que falha não derruba os outros.
     param (
         [int]$ChunkBytes = 1000000,
         [int]$MaxSeconds = 10,
         [int]$MaxChunks = 50,
         [string]$Url = "https://speed.cloudflare.com/__up",
-        [string]$WarmupUrl = "https://speed.cloudflare.com/__down?bytes=0"
+        [string]$WarmupUrl = "https://speed.cloudflare.com/__down?bytes=0",
+        [int]$Streams = 6
     )
-
     $client = New-WinForgeSpeedHttpClient -TimeoutSeconds 40
-
     try {
-        # A conexão abre antes do relógio, como no download: resolver o nome, abrir a conexão e negociar o TLS não é
-        # velocidade de envio, e numa internet rápida esse tempo, todo no primeiro envio, derrubaria o resultado. Um pedido
-        # vazio ao mesmo servidor deixa a conexão aberta para os envios. Se ele falhar, os envios tentam do mesmo jeito
-        # (e dizem o erro deles).
+        # A conexão abre antes do relógio, como antes: resolver o nome e negociar o TLS não é velocidade de envio.
         try {
             $warm = $client.GetAsync($WarmupUrl, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
             Wait-WinForgeTask -Task $warm -TimeoutSeconds 10
             $warm.Result.Dispose()
         }
-        catch {
-            Write-Verbose "Abertura da conexão do upload: $($_.Exception.Message)"
-        }
+        catch { Write-Verbose "Abertura da conexão do upload: $($_.Exception.Message)" }
 
+        [int64]$maxBytes = [int64]$ChunkBytes * $MaxChunks
+        $plan = Get-WinForgeParallelSpeedPlan -MaxBytes $maxBytes -Streams $Streams -ChunkBytes $ChunkBytes
         $buffer = New-Object byte[] $ChunkBytes
         (New-Object System.Random).NextBytes($buffer)
-
-        [int64]$total = 0
+        $flows = @()
+        foreach ($quota in $plan.Quotas) {
+            $flows += [PSCustomObject]@{
+                Quota = [int64]$quota; Bytes = [int64]0; Task = $null; Content = $null; Response = $null
+                Want = [int64]0; Done = $false; Failed = $false; Error = ''; TaskSince = 0.0
+            }
+        }
+        $samples = New-Object System.Collections.Generic.List[object]
         $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+        [double]$lastProgress = -1
+        $firstError = ''
 
-        for ($chunk = 0; $chunk -lt $MaxChunks -and $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds; $chunk++) {
-            $content = [System.Net.Http.ByteArrayContent]::new($buffer)
-            $response = $null
+        while ($true) {
+            [int64]$total = 0; $active = 0
+            foreach ($flow in $flows) { $total += $flow.Bytes; if (-not $flow.Done) { $active++ } }
+            if ($active -eq 0 -or $total -ge $maxBytes -or $stopwatch.Elapsed.TotalSeconds -ge $MaxSeconds) { break }
 
-            try {
-                $post = $client.PostAsync($Url, $content)
-                Wait-WinForgeTask -Task $post -TimeoutSeconds 40
-                $response = $post.Result
-                Assert-WinForgeSpeedResponse -Response $response
-                $total += $ChunkBytes
-                if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
-                    $nowMbps = Get-WinForgeMbps -Bytes $total -Seconds $stopwatch.Elapsed.TotalSeconds
-                    $percent = [int][Math]::Min(99, 60 + 39 * [Math]::Max($total / [double]($ChunkBytes * $MaxChunks), $stopwatch.Elapsed.TotalSeconds / $MaxSeconds))
-                    Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'upload: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+            foreach ($flow in $flows) {
+                if ($flow.Done) { continue }
+                try {
+                    if ($null -eq $flow.Task) {
+                        [int64]$left = $flow.Quota - $flow.Bytes
+                        if ($left -le 0) { $flow.Done = $true; continue }
+                        $flow.Want = [Math]::Min([int64]$ChunkBytes, $left)
+                        $flow.Content = [System.Net.Http.ByteArrayContent]::new($buffer, 0, [int]$flow.Want)
+                        $flow.Task = $client.PostAsync($Url, $flow.Content)
+                        $flow.TaskSince = $stopwatch.Elapsed.TotalSeconds
+                        continue
+                    }
+                    if (-not $flow.Task.IsCompleted) {
+                        if (($stopwatch.Elapsed.TotalSeconds - $flow.TaskSince) -gt 20) { throw (Get-WinForgeText 'Tempo esgotado ao aguardar a resposta do servidor.') }
+                        continue
+                    }
+                    $flow.Response = Get-WinForgeTaskResult -Task $flow.Task
+                    $flow.Task = $null
+                    Assert-WinForgeSpeedResponse -Response $flow.Response
+                    $flow.Bytes += $flow.Want
+                    if ($flow.Content) { $flow.Content.Dispose(); $flow.Content = $null }
+                    if ($flow.Response) { $flow.Response.Dispose(); $flow.Response = $null }
+                    if ($flow.Bytes -ge $flow.Quota) { $flow.Done = $true }
+                }
+                catch {
+                    if ($flow.Content) { $flow.Content.Dispose(); $flow.Content = $null }
+                    if ($flow.Response) { $flow.Response.Dispose(); $flow.Response = $null }
+                    $flow.Task = $null; $flow.Done = $true; $flow.Failed = $true
+                    $flow.Error = Get-WinForgeInnerMessage -Exception $_.Exception
+                    if (-not $firstError) { $firstError = $flow.Error }
                 }
             }
-            catch {
-                # Um envio que falha depois de outros que deram certo encerra a medição com o que já foi enviado. Se o primeiro
-                # já falha, o servidor não aceita o teste: é falha.
-                if ($total -gt 0) { break }
-                throw
-            }
-            finally {
-                $content.Dispose()
-                if ($response) { $response.Dispose() }
-            }
-        }
 
+            [int64]$nowTotal = 0
+            foreach ($flow in $flows) { $nowTotal += $flow.Bytes }
+            $elapsed = $stopwatch.Elapsed.TotalSeconds
+            if ($nowTotal -gt 0 -and ($samples.Count -eq 0 -or $samples[$samples.Count - 1].Bytes -lt $nowTotal)) {
+                $samples.Add([PSCustomObject]@{ Seconds = $elapsed; Bytes = $nowTotal })
+            }
+            if ($elapsed -ge 0.5 -and ($elapsed - $lastProgress) -ge 0.25) {
+                $lastProgress = $elapsed
+                $nowMbps = Get-WinForgeParallelMbps -Samples $samples.ToArray()
+                $percent = [int][Math]::Min(99, 60 + 39 * [Math]::Max($nowTotal / [double]$maxBytes, $elapsed / $MaxSeconds))
+                Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'upload: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+            }
+            Start-Sleep -Milliseconds 5
+        }
         $stopwatch.Stop()
-
+        $outcome = Get-WinForgeParallelOutcome -FlowBytes @($flows | ForEach-Object { [int64]$_.Bytes }) -FailedStreams @($flows | Where-Object { $_.Failed }).Count
+        if ($outcome.Bytes -le 0) { throw $(if ($firstError) { $firstError } else { (Get-WinForgeText 'o servidor do teste recusou a medição (erro {0}); tente de novo mais tarde' '0') }) }
         return [PSCustomObject]@{
-            Bytes   = $total
+            Bytes = $outcome.Bytes
             Seconds = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
-            Mbps    = Get-WinForgeMbps -Bytes $total -Seconds $stopwatch.Elapsed.TotalSeconds
+            Mbps = Get-WinForgeParallelMbps -Samples $samples.ToArray()
+            Streams = $outcome.Streams; FailedStreams = $outcome.FailedStreams; Partial = $outcome.Partial
         }
     }
-    finally {
-        $client.Dispose()
-    }
+    finally { $client.Dispose() }
 }
 
 
@@ -1851,6 +2017,13 @@ function Test-WinForgeInternetSpeed {
             }
             else {
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Upload') -Value $uploadText
+            }
+
+            # Medição parcial honesta: fluxo que falhou pode deixar o número abaixo do real.
+            foreach ($measured in @($download, $upload)) {
+                if ($null -ne $measured -and $measured.Partial) {
+                    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Medição parcial: {0} de {1} conexões falharam; o número pode ficar abaixo do real.' "$($measured.FailedStreams)" "$($measured.Streams)")
+                }
             }
 
             # O que os números querem dizer, para quem não sabe se 40 Mbps é muito ou pouco.
