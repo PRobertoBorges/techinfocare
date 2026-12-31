@@ -6,7 +6,7 @@
 # A barra lateral continua livre durante uma ação: a pessoa pode olhar outras páginas (Diagnóstico enquanto o SFC roda, por
 # exemplo), e a faixa no alto da página mostra o andamento e leva de volta à execução.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Get-GuiRunElapsed {
     $session = $script:GuiSession
@@ -432,7 +432,7 @@ function Update-GuiRunView {
             Set-GuiRunStatus -Text (Get-WinForgeText 'Não foi concluído') -DotColor $script:Theme.Bad
         }
 
-        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText 'Ação interrompida') -Text (Get-WinForgeText "A janela parou de acompanhar a ação e, por segurança, ela foi interrompida.`n`nO que já foi feito continua feito. Tente de novo; se acontecer outra vez, abra Sobre o WinForge > Pasta de logs e relatórios e envie o log mais recente ao suporte.`n`nDetalhe técnico: {0}" "$failure"))
+        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText 'Ação interrompida') -Text (Get-WinForgeText "A janela parou de acompanhar a ação e, por segurança, ela foi interrompida.`n`nO que já foi feito continua feito. Tente de novo; se acontecer outra vez, abra Sobre o TechInfoCare > Pasta de logs e relatórios e envie o log mais recente ao suporte.`n`nDetalhe técnico: {0}" "$failure"))
     }
 }
 
@@ -465,7 +465,7 @@ function Request-GuiAdministrator {
         return $false
     }
 
-    $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default Yes -Title (Get-WinForgeText 'Reabrir como Administrador?') -Text (Get-WinForgeText "{0}`n`nPara continuar, o WinForge precisa ser reaberto como Administrador, na mesma página." "$Reason") `
+    $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default Yes -Title (Get-WinForgeText 'Reabrir como Administrador?') -Text (Get-WinForgeText "{0}`n`nPara continuar, o TechInfoCare precisa ser reaberto como Administrador, na mesma página." "$Reason") `
         -YesText (Get-WinForgeText 'Reabrir') -YesIcon "admin" -NoText (Get-WinForgeText 'Cancelar')
 
     if ($answer -ne "Yes") { return $false }
@@ -479,7 +479,7 @@ function Request-GuiAdministrator {
         $window.Close()
     }
     else {
-        [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'O WinForge continua sem Administrador') -Text (Get-WinForgeText 'O Windows não concedeu a permissão. Tente de novo e aceite o aviso do Windows (Controle de Conta de Usuário).'))
+        [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'O TechInfoCare continua sem Administrador') -Text (Get-WinForgeText 'O Windows não concedeu a permissão. Tente de novo e aceite o aviso do Windows (Controle de Conta de Usuário).'))
     }
 
     return $false
@@ -657,7 +657,7 @@ function Start-GuiAction {
         $pagesView.Visibility = "Visible"
         $runView.Visibility = "Collapsed"
         Set-GuiTaskbarProgress -State None
-        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$Label") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o WinForge.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
+        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$Label") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o TechInfoCare.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
     }
 }
 
@@ -683,7 +683,7 @@ function Test-GuiQuietOutcome {
 }
 
 function Get-GuiOutsideNote {
-    # O que a dica e o leitor de tela dizem de um item que abre fora do WinForge: no Windows (uma janela dele ou o
+    # O que a dica e o leitor de tela dizem de um item que abre fora do TechInfoCare: no Windows (uma janela dele ou o
     # Explorador de Arquivos).
     param ([Parameter(Mandatory)]$Item)
 

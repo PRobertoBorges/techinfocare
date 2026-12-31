@@ -1,4 +1,4 @@
-<!-- A janela do instalador (WinForge.Setup.ps1): instalar, atualizar e desinstalar, e o andamento da atualização com um
+<!-- A janela do instalador (TechInfoCare.Setup.ps1): instalar, atualizar e desinstalar, e o andamento da atualização com um
      clique. Uma tela de cada vez, montada por modules/SetupWindow.psm1 (ConvertTo-WinForgeSetupView): o logotipo e a
      versão no alto; o ícone do resultado, o título, o texto, a barra, a faixa de aviso, o cartão da pasta, os passos, as
      caixas de marcação e uma nota; os botões no rodapé, na ordem do Windows 11 (o da ação e, à direita, o de fechar, que
@@ -8,7 +8,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
-        Title="WinForge" Width="580" Height="560" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Title="TechInfoCare" Width="580" Height="560" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource BodySize}" UseLayoutRounding="True" SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display">
@@ -26,7 +26,7 @@
     <Thickness x:Key="CheckMargin">0,1,12,0</Thickness>
     <Thickness x:Key="NoticeIconMargin">0,1,10,0</Thickness>
     <!-- As cores do tema claro; o script troca cada pincel pelo do tema em uso. -->
-    <SolidColorBrush x:Key="AccentBrush" Color="#B9501E"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0B7A6B"/>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#A84819"/>
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#953F15"/>
     <SolidColorBrush x:Key="AccentTextBrush" Color="#A5451A"/>
@@ -416,25 +416,29 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <!-- O alto: a bigorna de assets/WinForge.svg nas cores do tema e o nome, como na barra lateral da janela principal, e a
+    <!-- O alto: o logotipo 17B de assets/TechInfoCare.svg nas cores do tema, o nome e a marca, como na barra lateral da janela principal, e a
          versão do pacote à direita. -->
     <Grid Grid.Row="0" Margin="32,24,32,0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
         <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" AutomationProperties.Name="WinForge">
-        <Viewbox Height="{DynamicResource SubtitleSize}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False">
-          <Canvas Width="746" Height="425">
-            <Canvas.RenderTransform>
-              <TranslateTransform X="-230" Y="-453"/>
-            </Canvas.RenderTransform>
-            <Path Fill="{DynamicResource AccentBrush}" Data="M731 489 L765 458 Q769 454 777 454H965Q975 454 975 464V489Z"/>
-            <Path Fill="{DynamicResource TextBrush}" Data="M242 506H465L469 497Q472 489 481 489H975V564Q975 575 964 575C883 577 800 613 771 671C735 744 782 775 874 795L933 860Q940 877 926 877H386Q370 877 377 861L438 795C513 778 552 752 552 709C552 666 516 633 469 633H439Q432 633 425 629L245 518Q231 508 242 506Z"/>
-          </Canvas>
-        </Viewbox>
-        <TextBlock Text="WinForge" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource SubtitleSize}" FontWeight="Bold"
-                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextOptions.TextFormattingMode="Ideal"/>
+      <StackPanel Orientation="Horizontal" AutomationProperties.Name="TechInfoCare">
+            <Viewbox Height="{DynamicResource SubtitleSize}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False">
+              <Canvas Width="64" Height="64">
+                <Ellipse Canvas.Left="7" Canvas.Top="7" Width="50" Height="50" Stroke="{DynamicResource TextBrush}" StrokeThickness="5"/>
+                <Ellipse Canvas.Left="16" Canvas.Top="16" Width="32" Height="32" Stroke="{DynamicResource TextBrush}" StrokeThickness="3.4" Opacity="0.55"/>
+                <Path Fill="{DynamicResource AccentBrush}" Opacity="0.30" Data="M32 32 L49 15 A24 24 0 0 1 56 32 Z"/>
+                <Polyline Points="35,25 39,25 42,18 46,30 49,25 53,25" Stroke="{DynamicResource AccentBrush}" StrokeThickness="4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Ellipse Canvas.Left="27.4" Canvas.Top="27.4" Width="9.2" Height="9.2" Fill="{DynamicResource AccentBrush}"/>
+                <Ellipse Canvas.Left="18.4" Canvas.Top="38.4" Width="7.2" Height="7.2" Fill="{DynamicResource AccentBrush}"/>
+              </Canvas>
+            </Viewbox>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="TechInfoCare" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource SubtitleSize}" FontWeight="Bold"
+                         Foreground="{DynamicResource TextBrush}" TextOptions.TextFormattingMode="Ideal"/>
+              <TextBlock Text="da 2HBorges" FontSize="{DynamicResource CaptionSize}" Foreground="{DynamicResource MutedBrush}" Margin="1,-2,0,0"/>
+            </StackPanel>
       </StackPanel>
       <TextBlock x:Name="HeaderVersion" Grid.Column="1" FontSize="{DynamicResource CaptionSize}" Foreground="{DynamicResource MutedBrush}"
                  VerticalAlignment="Center" Margin="16,0,0,0"/>

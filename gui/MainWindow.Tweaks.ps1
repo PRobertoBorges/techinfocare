@@ -3,7 +3,7 @@
 
 # As páginas Ajustes do Windows e Personalização: a lista de chaves, a mudança na própria linha e o Atualizar estado.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function New-GuiTweakRow {
     # Uma linha de ajuste dentro do grupo da categoria: nome, descrição e avisos, o estado e a chave liga/desliga.
@@ -95,7 +95,7 @@ function New-GuiTweakRow {
     $toggle.IsChecked = $state.IsOn
     $toggle.Tag = $Tweak
     $toggle.VerticalAlignment = "Center"
-    $toggle.ToolTip = $(if ($otherAccount) { (Get-WinForgeText 'Vale para o perfil do usuário, e o WinForge está elevado com outra conta.') } elseif ($byPolicy) { (Get-WinForgeText 'Quem decide é uma política da empresa ou de outro programa: o Windows ignora esta chave.') } elseif ($needsAdmin) { (Get-WinForgeText 'Ligue para ativar e desligue para desativar. Pede Administrador ao executar.') } else { (Get-WinForgeText 'Ligue para ativar e desligue para desativar.') })
+    $toggle.ToolTip = $(if ($otherAccount) { (Get-WinForgeText 'Vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta.') } elseif ($byPolicy) { (Get-WinForgeText 'Quem decide é uma política da empresa ou de outro programa: o Windows ignora esta chave.') } elseif ($needsAdmin) { (Get-WinForgeText 'Ligue para ativar e desligue para desativar. Pede Administrador ao executar.') } else { (Get-WinForgeText 'Ligue para ativar e desligue para desativar.') })
     if ($otherAccount -or $byPolicy) { $toggle.IsEnabled = $false }
     if (Test-WinForgeServerProfile) {
         $toggle.IsEnabled = $false
@@ -128,7 +128,7 @@ function New-GuiTweakRow {
             Start-GuiAction -Label $tweak.Name -Command (Get-GuiTweakCommand -Id $tweak.Id -Ask:(-not $known) -Want $want) -RequiresAdmin ([bool]$tweak.RequiresAdmin) -FocusTweak ([string]$tweak.Id) -InPlace
         }
         catch {
-            [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$($tweak.Name)") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o WinForge.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
+            [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$($tweak.Name)") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o TechInfoCare.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
         }
     })
 
@@ -597,7 +597,7 @@ function Show-GuiTweaksPage {
 
     [void]$contentPanel.Children.Add($bar)
 
-    # O que a chave faz fica na dica dela; o resumo do alto (os recomendados em uso e o que o WinForge mudou) entra logo
+    # O que a chave faz fica na dica dela; o resumo do alto (os recomendados em uso e o que o TechInfoCare mudou) entra logo
     # abaixo dos botões depois da leitura.
     [void]$contentPanel.Children.Add((New-GuiTweaksSkeleton))
 
@@ -707,8 +707,8 @@ function Update-GuiTweaksList {
         $group = $null
         $rows = @{}
 
-        # O resumo do alto: os recomendados em uso e quantos ajustes da página o WinForge mudou. As chaves mostram o estado
-        # do Windows, e não o que o WinForge fez.
+        # O resumo do alto: os recomendados em uso e quantos ajustes da página o TechInfoCare mudou. As chaves mostram o estado
+        # do Windows, e não o que o TechInfoCare fez.
         Set-GuiTweaksStatus
 
         $groups = @{}

@@ -4,7 +4,7 @@
 # A saída de uma ação na tela de execução: os detalhes técnicos, linha a linha, o resumo em cima deles e o tamanho de cada
 # um conforme a janela.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Get-GuiConsoleBrush {
     param ($Color)
@@ -238,7 +238,7 @@ function Add-GuiActivityFromLine {
 }
 
 function Test-GuiSummaryIsContent {
-    # O resumo diz tudo o que a ação escreveu: só mensagens do WinForge, linhas "rótulo : valor" e seções, sem tabela nem
+    # O resumo diz tudo o que a ação escreveu: só mensagens do TechInfoCare, linhas "rótulo : valor" e seções, sem tabela nem
     # texto de programa (que só os detalhes técnicos mostram).
     return ($script:ActivityEntries.Count -gt 0 -and $script:UncoveredLines -eq 0 -and $null -eq $script:PendingSection)
 }

@@ -3,7 +3,7 @@
 
 # A barra lateral e a busca.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Set-GuiSelectedNav {
     # Destaca na barra lateral a página aberta: fundo cinza e o ícone na cor de destaque (a versão para texto e ícones, que
@@ -41,7 +41,7 @@ function Set-GuiSelectedNav {
 
 function Add-GuiNavButton {
     # Shortcut: a tecla que abre a página ("Ctrl+3"), mostrada ao passar o mouse e dita pelo leitor de tela. Note: uma
-    # linha menor embaixo do nome (a versão e o Administrador, no Sobre o WinForge), que o leitor de tela também ouve.
+    # linha menor embaixo do nome (a versão e o Administrador, no Sobre o TechInfoCare), que o leitor de tela também ouve.
     # Hint: uma frase a mais na dica.
     param ([string]$Id, [string]$Title, [bool]$Footer = $false, [string]$Shortcut = "", [string]$Note = "", [string]$Hint = "")
 

@@ -4,7 +4,7 @@
 # As perguntas de uma ação dentro da janela: botões, listas de marcação e texto, e a conta do tamanho delas
 # (Update-GuiPromptFit), que deixa as respostas sempre à vista.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Set-GuiPromptState {
     # Enquanto a ação espera uma resposta, a barra de progresso some e o status diz isso; o que a tela mostra em volta da

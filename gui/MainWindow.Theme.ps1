@@ -4,7 +4,7 @@
 # O visual da janela: o tema (claro, escuro e contraste alto), o tamanho do texto, a fonte, o idioma escolhido, a barra de
 # título, o ícone e o botão na barra de tarefas.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Set-GuiTitleBarTheme {
     # A barra de título do Windows na cor da janela (Windows 11) e com o modo claro ou escuro (Windows 10 e 11).
@@ -286,14 +286,14 @@ function Update-GuiThemedContent {
 }
 
 function Set-GuiThemePreference {
-    # A escolha de Sobre o WinForge > Aparência. Vale na hora e fica guardada nas preferências.
+    # A escolha de Sobre o TechInfoCare > Aparência. Vale na hora e fica guardada nas preferências.
     param ([ValidateSet("System", "Light", "Dark")][string]$Value)
 
     # A opção que já está marcada não muda nada (nem refaz a página), como no Idioma.
     if ($Value -eq $script:ThemePreference) { return }
 
     # Sem conseguir guardar (o arquivo das preferências preso por outro programa ou ilegível), nada muda, como no Idioma:
-    # aplicada só agora, a aparência voltaria à de antes na próxima vez que o WinForge abrisse, sem nenhum aviso.
+    # aplicada só agora, a aparência voltaria à de antes na próxima vez que o TechInfoCare abrisse, sem nenhum aviso.
     if (-not (Set-WinForgeSetting -Name "Theme" -Value $Value)) {
         [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'A aparência não foi guardada') -Text (Get-WinForgeText 'Tente de novo.'))
         return
@@ -318,7 +318,7 @@ function Set-GuiThemePreference {
 
 function Set-GuiLanguagePreference {
     <#
-    A escolha de Sobre o WinForge > Idioma. Fica guardada e vale quando a janela abre de novo (os textos são montados ao
+    A escolha de Sobre o TechInfoCare > Idioma. Fica guardada e vale quando a janela abre de novo (os textos são montados ao
     abrir). Quando muda o idioma de verdade e nenhuma ação está rodando, oferece reabrir agora, na mesma página; com uma
     ação rodando, só avisa (reabrir no meio dela a interromperia).
     #>
@@ -345,14 +345,15 @@ function Set-GuiLanguagePreference {
     if ((Get-WinForgeLanguageFor -Preference $Value) -eq (Get-WinForgeLanguage)) { return }
 
     if ($script:Running) {
-        [void](Show-GuiMessage -Title (Get-WinForgeText 'O novo idioma vale quando o WinForge abrir de novo') -Text (Get-WinForgeText 'Feche e abra o WinForge depois que a ação terminar.'))
+        [void](Show-GuiMessage -Title (Get-WinForgeText 'O novo idioma vale quando o TechInfoCare abrir de novo') -Text (Get-WinForgeText 'Feche e abra o TechInfoCare depois que a ação terminar.'))
         return
     }
 
-    $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default Yes -Title (Get-WinForgeText 'Reabrir o WinForge agora?') -Text (Get-WinForgeText 'O novo idioma vale quando o WinForge abrir de novo.') -YesText (Get-WinForgeText 'Reabrir') -NoText (Get-WinForgeText 'Agora não')
+    $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default Yes -Title (Get-WinForgeText 'Reabrir o TechInfoCare agora?') -Text (Get-WinForgeText 'O novo idioma vale quando o TechInfoCare abrir de novo.') -YesText (Get-WinForgeText 'Reabrir') -NoText (Get-WinForgeText 'Agora não')
     if ($answer -ne "Yes") { return }
 
-    # O idioma de um WINFORGE_LANG herdado passaria na frente da escolha que a pessoa acabou de fazer.
+    # O idioma de um TECHINFOCARE_LANG herdado passaria na frente da escolha que a pessoa acabou de fazer.
+    Remove-Item -Path Env:TECHINFOCARE_LANG -ErrorAction SilentlyContinue
     Remove-Item -Path Env:WINFORGE_LANG -ErrorAction SilentlyContinue
 
     if (Start-GuiRelaunch -Page "app" -Handover) {
@@ -360,12 +361,12 @@ function Set-GuiLanguagePreference {
         $window.Close()
     }
     else {
-        [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'O WinForge não foi reaberto') -Text (Get-WinForgeText 'Feche e abra de novo para ver o novo idioma.'))
+        [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'O TechInfoCare não foi reaberto') -Text (Get-WinForgeText 'Feche e abra de novo para ver o novo idioma.'))
     }
 }
 
 function Get-GuiIconDecoder {
-    # Abre assets\WinForge.ico com todos os tamanhos. O arquivo é lido para a memória (e não aberto por endereço) para
+    # Abre assets\TechInfoCare.ico com todos os tamanhos. O arquivo é lido para a memória (e não aberto por endereço) para
     # funcionar com qualquer caractere no caminho, como # e %. Devolve $null se não houver ícone ou se ele for inválido.
     try {
         $path = Get-WinForgeIconPath
@@ -383,7 +384,7 @@ function Get-GuiIconDecoder {
 }
 
 function Set-GuiFallbackWindowIcon {
-    # Reserva para quando o .ico não está na pasta: o mesmo desenho de assets\WinForge.svg (Get-WinForgeLogoDrawing),
+    # Reserva para quando o .ico não está na pasta: o mesmo desenho de assets\TechInfoCare.svg (Get-WinForgeLogoDrawing),
     # reduzido da caixa de 1024 para 64 px.
     try {
         $logo = Get-WinForgeLogoDrawing

@@ -2,9 +2,9 @@
 # Copyright (C) 2026 Guilherme Henn
 
 # A janela na tela: o tamanho e a posição guardados (settings.json), a área útil dos monitores e o pedido de outra abertura
-# do WinForge, que traz esta janela para a frente.
+# do TechInfoCare, que traz esta janela para a frente.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Get-GuiMonitorWorkArea {
     # As áreas úteis dos monitores de agora, em pontos da janela (Resolve-WinForgeWindowBounds escolhe uma). Sem a leitura do
@@ -104,7 +104,7 @@ function Save-GuiWindowBounds {
 }
 
 function Test-GuiRequestFromOtherFolder {
-    # O pedido veio de uma abertura de outra pasta do WinForge (outra identidade, Get-WinForgeAppId, que compara as pastas
+    # O pedido veio de uma abertura de outra pasta do TechInfoCare (outra identidade, Get-WinForgeAppId, que compara as pastas
     # do mesmo jeito em qualquer caminho)? Um pedido sem ela (de uma versão antiga) conta como desta pasta.
     param ([Parameter(Mandatory)]$Request)
 
@@ -116,9 +116,9 @@ function Test-GuiRequestFromOtherFolder {
 
 function Show-GuiOtherFolderMessage {
     <#
-    Outra pasta do WinForge foi aberta (outra versão, extraída de outro zip) com esta janela aberta. Só uma janela do
-    WinForge abre por conta, e a abertura nova só traria esta para a frente: a pessoa veria esta versão achando que é a
-    outra. A mensagem diz de que pasta é cada uma e oferece fechar esta, para abrir a outra de novo. O WinForge não abre
+    Outra pasta do TechInfoCare foi aberta (outra versão, extraída de outro zip) com esta janela aberta. Só uma janela do
+    TechInfoCare abre por conta, e a abertura nova só traria esta para a frente: a pessoa veria esta versão achando que é a
+    outra. A mensagem diz de que pasta é cada uma e oferece fechar esta, para abrir a outra de novo. O TechInfoCare não abre
     a outra sozinho: o pedido vem de um arquivo que qualquer programa da conta grava, e esta janela roda como Administrador.
     #>
     param ([Parameter(Mandatory)]$Request)
@@ -127,8 +127,8 @@ function Show-GuiOtherFolderMessage {
     try { $here = [string](Get-WinForgeAppRoot) } catch { $here = "" }
     $there = $(if ([string]$Request.Root) { [string]$Request.Root } else { (Get-WinForgeText 'outra pasta') })
 
-    $answer = Show-GuiMessage -Buttons YesNo -Icon Warning -Default No -Title (Get-WinForgeText 'Esta janela é de outra pasta do WinForge') `
-        -Text (Get-WinForgeText "Você abriu o WinForge de:`n{0}`n`nEsta janela é de:`n{1}`n`nPara usar o que você abriu, feche esta janela e abra o WinForge de novo." "$there" "$here") `
+    $answer = Show-GuiMessage -Buttons YesNo -Icon Warning -Default No -Title (Get-WinForgeText 'Esta janela é de outra pasta do TechInfoCare') `
+        -Text (Get-WinForgeText "Você abriu o TechInfoCare de:`n{0}`n`nEsta janela é de:`n{1}`n`nPara usar o que você abriu, feche esta janela e abra o TechInfoCare de novo." "$there" "$here") `
         -YesText (Get-WinForgeText 'Fechar esta janela') -NoText (Get-WinForgeText 'Continuar aqui')
 
     if ($answer -eq "Yes") { $window.Close() }
@@ -136,8 +136,8 @@ function Show-GuiOtherFolderMessage {
 
 function Receive-GuiWindowRequest {
     <#
-    Um pedido de outra abertura do WinForge (Enter-WinForgeWindowLock), lido a cada meio segundo: a janela vem para a
-    frente e, se o pedido trouxe uma ação do monitor na bandeja, ela roda. Um pedido de outra pasta do WinForge (outra
+    Um pedido de outra abertura do TechInfoCare (Enter-WinForgeWindowLock), lido a cada meio segundo: a janela vem para a
+    frente e, se o pedido trouxe uma ação do monitor na bandeja, ela roda. Um pedido de outra pasta do TechInfoCare (outra
     versão) não roda nada: a janela diz de que pasta é cada uma (Show-GuiOtherFolderMessage).
     #>
     $request = Receive-WinForgeWindowRequest

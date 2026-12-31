@@ -4,7 +4,7 @@
 # Os cartões do Início: a nota de saúde com os botões, os do estado do PC e a configuração inicial. Quem lê o PC e os
 # preenche é o MainWindow.Home.ps1.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function New-GuiHeroCard {
     <#
@@ -173,7 +173,7 @@ function New-GuiSetupCard {
     <#
     A configuração inicial, no fim do Início, enquanto faltar algum passo (Get-WinForgeSetupChecklist): o atalho, o monitor
     na bandeja e a manutenção agendada. Uma faixa de uma linha com o próximo passo (o ícone e o nome), quantos estão
-    feitos, "Agora não" (fecha a faixa de vez; os três continuam em Sobre o WinForge e em Manutenção) e o botão que faz o
+    feitos, "Agora não" (fecha a faixa de vez; os três continuam em Sobre o TechInfoCare e em Manutenção) e o botão que faz o
     passo.
     Checklist: a lista já lida (Update-GuiSetupCard). $null quando a faixa não aparece.
     #>
@@ -203,7 +203,7 @@ function New-GuiSetupCard {
     $later = New-GuiButton -Text (Get-WinForgeText 'Agora não') -Kind Ghost
     $later.VerticalAlignment = "Center"
     $later.Margin = New-Object System.Windows.Thickness (0, 0, 12, 0)
-    $later.ToolTip = (Get-WinForgeText 'O cartão não volta; os três ficam em Sobre o WinForge e em Manutenção.')
+    $later.ToolTip = (Get-WinForgeText 'O cartão não volta; os três ficam em Sobre o TechInfoCare e em Manutenção.')
     $later.Add_Click({
         param ($sender, $eventArgs)
         Close-GuiSetupCard -Button $sender
@@ -724,7 +724,7 @@ function Set-GuiHomeColumns {
 
 function New-GuiValueSummary {
     <#
-    "Histórico neste PC", no fim do Início: o que o WinForge já fez aqui, só com o que ele anota
+    "Histórico neste PC", no fim do Início: o que o TechInfoCare já fez aqui, só com o que ele anota
     (Get-WinForgeHomeValueSummary): o espaço que as manutenções liberaram, quantas foram feitas e as mudanças anotadas (com
     quantas têm desfazer). Os números ficam grandes, direto na página, com um traço entre eles; cada um leva à tela de onde
     vem. Lado a lado só quando o nome e o número com a nota de cada um cabem inteiros, como nos cartões de "Seu PC"; senão,
@@ -882,7 +882,7 @@ function Show-GuiHomeProblem {
     if ($Name -notin @($script:HomeProblemParts)) { $script:HomeProblemParts = @($script:HomeProblemParts) + $Name }
 
     $script:HomeProblems.Children.Clear()
-    $text = (Get-WinForgeText 'Parte do Início não pôde ser mostrada: {0}. O motivo vai no Pacote de suporte (Sobre o WinForge).' "$(Join-WinForgeList -Items @($script:HomeProblemParts))")
+    $text = (Get-WinForgeText 'Parte do Início não pôde ser mostrada: {0}. O motivo vai no Pacote de suporte (Sobre o TechInfoCare).' "$(Join-WinForgeList -Items @($script:HomeProblemParts))")
 
     try { [void]$script:HomeProblems.Children.Add((New-GuiNotice -Text $text)) } catch { Write-Verbose "Aviso do Início: $($_.Exception.Message)" }
 }

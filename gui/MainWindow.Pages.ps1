@@ -4,7 +4,7 @@
 # As páginas: abrir uma (Show-GuiPage), as linhas e os cartões dos itens, a faixa de resumo do alto e as escolhas de
 # Aparência e Idioma. O Início e as páginas de ajustes têm arquivos próprios.
 #
-# Uma parte do WinForge.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
+# Uma parte do TechInfoCare.Gui.ps1, que a carrega: usa as variáveis dele (os elementos da janela e o estado).
 
 function Invoke-GuiDeferred {
     # Roda um bloco logo depois de a página aparecer, para a tela não esperar leituras lentas do sistema.
@@ -62,7 +62,7 @@ function Invoke-GuiNavItem {
     }
     catch {
         # O mesmo texto de quando a ação não começa dentro de Start-GuiAction: o que fazer, e o motivo como detalhe técnico.
-        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$($Item.Label)") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o WinForge.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
+        [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$($Item.Label)") -Text (Get-WinForgeText "Tente de novo. Se continuar, feche e abra o TechInfoCare.`n`nDetalhe técnico: {0}" "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"))
     }
 }
 
@@ -215,8 +215,8 @@ function Add-GuiRowToGroup {
 
 function New-GuiPageStatus {
     <#
-    O resumo no alto de uma página (Manutenção, Limpeza, Desempenho, Rede, Atualizações, Programas e Sobre o WinForge):
-    uma linha por informação, com o rótulo à esquerda. Vem de leituras rápidas (arquivos pequenos do WinForge, o espaço do
+    O resumo no alto de uma página (Manutenção, Limpeza, Desempenho, Rede, Atualizações, Programas e Sobre o TechInfoCare):
+    uma linha por informação, com o rótulo à esquerda. Vem de leituras rápidas (arquivos pequenos do TechInfoCare, o espaço do
     disco, a memória, o que o Windows diz da conexão, o Registro, se o winget existe), então não atrasa a página; se a
     leitura falhar, ou não houver o que dizer, a página aparece sem ele. As páginas de ajustes passam as linhas já lidas
     (Rows, de Get-WinForgeTweaksPageStatus), feitas da lista que acabaram de ler. Uma linha com destino (Opens, um item da
@@ -388,7 +388,7 @@ function Set-GuiChoiceGroupKeyboard {
 
 function New-GuiChoiceCard {
     <#
-    Um cartão de escolha de Sobre o WinForge (Aparência, Idioma): o nome e a frase à esquerda e o grupo de escolhas
+    Um cartão de escolha de Sobre o TechInfoCare (Aparência, Idioma): o nome e a frase à esquerda e o grupo de escolhas
     (Buttons, já prontos, cada um com o clique e o nome para o leitor de tela) à direita, com o teclado de um grupo de
     opções do Windows (Set-GuiChoiceGroupKeyboard, entrando em Selected). Numa largura em que a frase ficaria espremida (a
     janela estreita, o texto do Windows em 150% ou 225%), o grupo desce para baixo dela e, se nem assim couber numa linha,
@@ -445,7 +445,7 @@ function New-GuiChoiceCard {
 
 function Update-GuiSideLayout {
     <#
-    O que fica à direita da frase num cartão (Side: as escolhas de Sobre o WinForge, o botão do destaque de uma página),
+    O que fica à direita da frase num cartão (Side: as escolhas de Sobre o TechInfoCare, o botão do destaque de uma página),
     quando a frase fica com pelo menos MinText de largura (já no tamanho do texto do Windows) ao lado dele, a mesma regra do
     cartão da nota do Início (Test-WinForgeHeroWide); senão, embaixo da frase, encostado à esquerda: numa janela estreita, ou
     com o texto grande, a frase ficaria numa coluna de uma ou duas palavras por linha. A palavra mais comprida também tem de
@@ -479,7 +479,7 @@ function Update-GuiSideLayout {
 }
 
 function New-GuiAppearanceCard {
-    # Sobre o WinForge > Aparência: como o Windows (o padrão), clara ou escura. Vale na hora, sem reabrir a janela.
+    # Sobre o TechInfoCare > Aparência: como o Windows (o padrão), clara ou escura. Vale na hora, sem reabrir a janela.
     $buttons = @()
     $chosen = $null
 
@@ -510,7 +510,7 @@ function New-GuiAppearanceCard {
 }
 
 function New-GuiLanguageCard {
-    # Sobre o WinForge > Idioma: como o Windows (o padrão), português, inglês ou espanhol. Cada idioma aparece escrito
+    # Sobre o TechInfoCare > Idioma: como o Windows (o padrão), português, inglês ou espanhol. Cada idioma aparece escrito
     # nele mesmo, para quem não lê o idioma atual achar o seu. Vale ao abrir de novo (Set-GuiLanguagePreference).
 
     # A escolha guardada, relida a cada vez: o menu de texto (aberto em outra janela) também pode tê-la mudado.
@@ -560,7 +560,7 @@ function Show-GuiListPage {
     $heroId = ""
 
     if ($Page.Id -eq "app") {
-        # Sobre o WinForge: Criar atalho é o destaque quando falta o atalho desta pasta, um deles abre outra ou o desta
+        # Sobre o TechInfoCare: Criar atalho é o destaque quando falta o atalho desta pasta, um deles abre outra ou o desta
         # conta precisa ser atualizado (Test-WinForgeAppShortcutNeeded), logo abaixo do resumo que diz isso. Com o atalho
         # pronto, é uma linha de Integração com o Windows, sem destaque; o destaque desta página se decide aqui.
         $heroShown = $true
