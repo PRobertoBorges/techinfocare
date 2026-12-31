@@ -482,6 +482,19 @@
             <StackPanel x:Name="DetailsRows"/>
           </Border>
         </Border>
+        <StackPanel x:Name="FolderPanel" Margin="0,20,0,0" Visibility="Collapsed">
+          <TextBlock x:Name="FolderLabel" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FolderPath" Grid.Column="0" Padding="10,7" VerticalContentAlignment="Center"
+                     Background="{DynamicResource CardBrush}" Foreground="{DynamicResource TextBrush}"
+                     BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"/>
+            <Button x:Name="FolderBrowse" Grid.Column="1" Style="{StaticResource PillButton}" Margin="8,0,0,0" Padding="14,7"/>
+          </Grid>
+        </StackPanel>
         <StackPanel x:Name="StepsPanel" Margin="0,16,0,0" Visibility="Collapsed"/>
         <StackPanel x:Name="OptionsPanel" Margin="-4,14,0,0" Visibility="Collapsed"/>
         <TextBlock x:Name="NoteText" Margin="0,14,0,0" FontSize="{DynamicResource CaptionSize}" Foreground="{DynamicResource MutedBrush}"

@@ -460,7 +460,14 @@ function Invoke-WinForgeSetupInstall {
 
         $desktop = $OfferDesktop -and [bool]$reply.Options["Desktop"]
         $monitor = (-not $Current) -and [bool]$reply.Options["Monitor"]
-        $scheduleDay = $(if (-not $Current -and [bool]$reply.Options["Schedule"]) { 1 } else { 0 })
+        $schedule = (-not $Current) -and [bool]$reply.Options["Schedule"]
+
+        # Pasta escolhida na tela (lote 23, só na primeira instalação): validada de novo aqui; inválida, nada instala.
+        if ($Mode -eq "Install" -and [string]$reply.Folder) {
+            $chosen = Resolve-WinForgeSetupInstallFolder -Path ([string]$reply.Folder)
+            if (-not $chosen) { return 1 }
+            $Root = $chosen
+        }
         $title = [string](Get-WinForgeSetupConfirmScreen -Mode $Mode -Build $Build -Current $Current -Root $Root).Title
 
         if (-not (Wait-WinForgeSetupCopiesClosed -Root $Root -Title $title -Build $Build)) { return 0 }
@@ -473,7 +480,8 @@ function Invoke-WinForgeSetupInstall {
             Show-WinForgeSetupScreen -Session $ui -Screen (Get-WinForgeSetupProgressScreen -Mode $Mode -Build $Build -Steps (Get-WinForgeSetupInstallSteps -Done $Index -Problems $Warnings -Notes $Notes))
         }.GetNewClosure()
 
-        $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current -DesktopShortcut:$desktop -EnableMonitor:$monitor -EnableScheduleDay $scheduleDay -EnableMonitor:$monitor -EnableScheduleDay $scheduleDay -OnStep $onStep
+        $installArguments = Get-WinForgeSetupInstallArguments -Desktop $desktop -Monitor $monitor -Schedule $schedule
+        $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current @installArguments -OnStep $onStep
         Write-WinForgeSetupInstallLog -Outcome $outcome
         $steps = $(if ($outcome.Ok) { Get-WinForgeSetupInstallSteps -Done 4 -Problems $outcome.Warnings -Notes $outcome.Notes } else { Get-WinForgeSetupInstallSteps -Done $outcome.Failed -Failed $outcome.Failed })
 
@@ -491,6 +499,17 @@ function Invoke-WinForgeSetupInstall {
     }
 
     Show-WinForgeHeader (Get-WinForgeText 'Instalar o TechInfoCare')
+
+    # Pasta de instalação (lote 23, só na primeira instalação): Enter mantém o padrão, digitar troca.
+    if ($Mode -eq "Install") {
+        while ($true) {
+            $typed = Read-Host (Get-WinForgeText 'Pasta de instalação [{0}]' "$Root")
+            if ([string]::IsNullOrWhiteSpace($typed)) { break }
+            $chosen = Resolve-WinForgeSetupInstallFolder -Path $typed
+            if ($chosen) { $Root = $chosen; break }
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Essa pasta não serve: use um caminho completo, como C:\Program Files\TechInfoCare.')
+        }
+    }
 
     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Versão') -Value "$Build"
     Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta') -Value $Root
@@ -517,10 +536,10 @@ function Invoke-WinForgeSetupInstall {
 
     # Persistência nasce desligada (lote 6): na primeira instalação, pergunta com Não como padrão.
     $monitor = $false
-    $scheduleDay = 0
+    $schedule = $false
     if (-not $Current) {
         $monitor = Confirm-WinForgeAction -Message (Get-WinForgeText 'Ligar o monitor na bandeja? Ele abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Para desligar: Sobre o TechInfoCare > Monitor na bandeja.') -DefaultKey N
-        if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Ligar a manutenção agendada mensal? Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Para desligar: Manutenção > Manutenção agendada.') -DefaultKey N) { $scheduleDay = 1 }
+        $schedule = Confirm-WinForgeAction -Message (Get-WinForgeText 'Ligar a manutenção agendada mensal? Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Para desligar: Manutenção > Manutenção agendada.') -DefaultKey N
     }
 
     if (-not (Wait-WinForgeSetupCopiesClosed -Root $Root)) {
@@ -529,7 +548,8 @@ function Invoke-WinForgeSetupInstall {
     }
 
     Write-WinForgeStatus -Type Running -Message (Get-WinForgeText 'Copiando os arquivos...')
-    $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current -DesktopShortcut:$desktop
+    $installArguments = Get-WinForgeSetupInstallArguments -Desktop $desktop -Monitor $monitor -Schedule $schedule
+    $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current @installArguments
 
     if (-not $outcome.Ok) {
         Write-WinForgeStatus -Type Error -Message ([string]$outcome.ErrorText)
