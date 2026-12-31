@@ -4,6 +4,266 @@
 # Relatórios HTML e texto do estado do PC.
 
 
+
+# ---------------------------------------------------------------------------
+# Privacidade do relatório e do pacote de suporte (TechInfoCare 4, Fase 2, lote 9)
+# ---------------------------------------------------------------------------
+# Relatório e pacote são feitos para mandar a outra pessoa: por padrão, o que identifica a pessoa, o PC ou a rede
+# sai mascarado. Incluir uma categoria é escolha explícita, categoria a categoria, registrada em
+# logs\privacidade.log (só os nomes das categorias, nunca os valores). Senha e chave não são categoria: nunca
+# entram, nem no relatório local completo. No perfil Servidor a escolha nem é oferecida: tudo mascarado.
+
+function Get-WinForgeReportPrivacyCategories {
+    # As categorias que a pessoa pode incluir de propósito. Fora da lista, nada pessoal entra.
+    return @(
+        @{ Key = "Identidade"; Label = (Get-WinForgeText 'Nome do usuário e do PC'); Description = (Get-WinForgeText 'Quem usa e como o computador se chama') },
+        @{ Key = "Caminhos"; Label = (Get-WinForgeText 'Caminhos de pastas'); Description = (Get-WinForgeText 'Pastas do usuário e de rede, como aparecem nos logs') },
+        @{ Key = "Rede"; Label = (Get-WinForgeText 'Rede (IP, MAC e nome do Wi-Fi)'); Description = (Get-WinForgeText 'Endereços da rede e o nome da rede Wi-Fi') },
+        @{ Key = "Seriais"; Label = (Get-WinForgeText 'Números de série'); Description = (Get-WinForgeText 'Serial do equipamento e dos discos, quando aparece') },
+        @{ Key = "Contato"; Label = (Get-WinForgeText 'E-mails'); Description = (Get-WinForgeText 'Endereços de e-mail que apareçam no texto') }
+    )
+}
+
+
+function ConvertTo-WinForgePrivacyChoice {
+    # Normaliza a escolha: só categorias conhecidas contam; o resto é ignorado (nunca vira inclusão).
+    param ([AllowEmptyCollection()][string[]]$Include = @())
+
+    $known = @((Get-WinForgeReportPrivacyCategories) | ForEach-Object { $_.Key })
+    $choice = @{}
+    foreach ($key in $known) { $choice[$key] = $false }
+    foreach ($item in @($Include)) {
+        $match = @($known | Where-Object { $_ -ieq ([string]$item).Trim() }) | Select-Object -First 1
+        if ($match) { $choice[$match] = $true }
+    }
+    return $choice
+}
+
+
+function Resolve-WinForgeReportPrivacy {
+    <#
+    A decisão final de privacidade, num lugar só: Casa/Tecnico incluem só o que foi escolhido (ou tudo, no
+    relatório local completo pedido de propósito); Servidor força tudo mascarado, mesmo com -LocalComplete ou
+    categorias pedidas — servidor gera relatório somente leitura com mascaramento reforçado.
+    #>
+    param (
+        [AllowEmptyCollection()][string[]]$Include = @(),
+        [switch]$LocalComplete
+    )
+
+    $profile = Get-WinForgeProfile
+    $categories = Get-WinForgeReportPrivacyCategories
+
+    if ($profile -eq "Servidor") {
+        return [PSCustomObject]@{
+            Profile  = $profile
+            Include  = @()
+            Choice   = (ConvertTo-WinForgePrivacyChoice -Include @())
+            Forced   = $true
+            Complete = $false
+        }
+    }
+
+    $wanted = $(if ($LocalComplete) { @($categories | ForEach-Object { $_.Key }) } else { @($Include) })
+    $choice = ConvertTo-WinForgePrivacyChoice -Include $wanted
+    $included = @($categories | Where-Object { $choice[$_.Key] } | ForEach-Object { $_.Key })
+
+    return [PSCustomObject]@{
+        Profile  = $profile
+        Include  = $included
+        Choice   = $choice
+        Forced   = $false
+        Complete = [bool]($included.Count -eq $categories.Count)
+    }
+}
+
+
+function Write-WinForgePrivacyLog {
+    # Registra a escolha (categorias incluídas, perfil, artefato) em logs\privacidade.log. Nunca grava valor pessoal.
+    param (
+        [Parameter(Mandatory)][string]$Artifact,
+        [Parameter(Mandatory)]$Privacy
+    )
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $included = $(if (@($Privacy.Include).Count -gt 0) { @($Privacy.Include) -join "," } else { "nenhuma" })
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) artefato=$Artifact perfil=$($Privacy.Profile) incluidas=$included forcado=$([bool]$Privacy.Forced) completo=$([bool]$Privacy.Complete)"
+        Add-Content -LiteralPath (Join-Path $directory "privacidade.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Privacidade: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Protect-WinForgeReportText {
+    <#
+    Mascara um texto que vai sair da máquina. Segredos (senha, chave do BitLocker, keyMaterial do Wi-Fi, token,
+    credencial em URL) são mascarados sempre, sem categoria que os libere. O resto depende da escolha: sem
+    incluir a categoria, usuário/PC, caminhos, IP/MAC/SSID, seriais e e-mails viram marcadores.
+    #>
+    param (
+        [AllowEmptyString()][AllowNull()][string]$Text,
+        [AllowEmptyCollection()][string[]]$Include = @(),
+        [AllowEmptyString()][string]$UserName = "",
+        [AllowEmptyString()][string]$ComputerName = ""
+    )
+
+    if ([string]::IsNullOrEmpty($Text)) { return [string]$Text }
+
+    $choice = ConvertTo-WinForgePrivacyChoice -Include $Include
+    $hidden = "<" + (Get-WinForgeText 'oculto') + ">"
+    $result = $Text
+
+    # --- Segredos: sempre, sem exceção -------------------------------------------------
+    $result = [regex]::Replace($result, '(?is)(<keyMaterial>).*?(</keyMaterial>)', ('$1' + $hidden + '$2'))
+    $result = [regex]::Replace($result, '\b\d{6}(?:-\d{6}){7}\b', $hidden)
+    $result = [regex]::Replace($result, '(?i)(://)[^/\s:@]+:[^/\s@]+@', ('$1' + $hidden + '@'))
+    $result = [regex]::Replace($result, '(?i)\b(authorization\s*[:=]\s*(?:bearer|basic)\s+)\S+', ('$1' + $hidden))
+    $result = [regex]::Replace($result, '(?i)\b(senha|password|passwd|pwd|chave de recuperação|recovery key|token|api[_-]?key|secret)(\s*[:=]\s*|\s+)([^\s,;]+)', ('$1$2' + $hidden))
+
+    # --- Contato ----------------------------------------------------------------------
+    if (-not $choice["Contato"]) {
+        $result = [regex]::Replace($result, '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b', ("<" + (Get-WinForgeText 'e-mail oculto') + ">"))
+    }
+
+    # --- Rede -------------------------------------------------------------------------
+    if (-not $choice["Rede"]) {
+        $result = [regex]::Replace($result, '\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b', ("<" + (Get-WinForgeText 'MAC oculto') + ">"))
+        $ipHidden = "<" + (Get-WinForgeText 'IP oculto') + ">"
+        $result = [regex]::Replace($result, '\b\d{1,3}(?:\.\d{1,3}){3}\b', {
+                param ($match)
+                $parts = $match.Value -split '\.'
+                foreach ($part in $parts) { if ([int]$part -gt 255) { return $match.Value } }
+                return $ipHidden
+            })
+        $result = [regex]::Replace($result, '(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![0-9A-Fa-f:])', $ipHidden)
+        $result = [regex]::Replace($result, '(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{1,4}:){1,7}:(?:[0-9A-Fa-f]{1,4}:)*[0-9A-Fa-f]{1,4}(?![0-9A-Fa-f:])', $ipHidden)
+        $result = [regex]::Replace($result, '(?i)\b(SSID\s*[:=]\s*)\S+', ('$1<' + (Get-WinForgeText 'rede oculta') + '>'))
+        $result = [regex]::Replace($result, '(?im)^(\s*(?:Rede Wi-Fi|Nome da rede)\s*[:=]\s*).+$', ('$1<' + (Get-WinForgeText 'rede oculta') + '>'))
+        $result = [regex]::Replace($result, '(?i)("(?:SSID|Ssid)"\s*:\s*")[^"]*(")', ('$1<' + (Get-WinForgeText 'rede oculta') + '>$2'))
+    }
+
+    # --- Seriais ----------------------------------------------------------------------
+    if (-not $choice["Seriais"]) {
+        $result = [regex]::Replace($result, '(?im)^(\s*(?:Serial|Número de série|Numero de serie|Service Tag|Serial Number)\s*[:=]\s*)\S+', ('$1<' + (Get-WinForgeText 'serial oculto') + '>'))
+        $result = [regex]::Replace($result, '(?i)("(?:SerialNumber|Serial|ServiceTag)"\s*:\s*")[^"]*(")', ('$1<' + (Get-WinForgeText 'serial oculto') + '>$2'))
+    }
+
+    # --- Caminhos ---------------------------------------------------------------------
+    if (-not $choice["Caminhos"]) {
+        $pathHidden = "<" + (Get-WinForgeText 'caminho') + ">"
+        $result = [regex]::Replace($result, '\\\\[^\s\\"]+\\[^\s"]+', $pathHidden)
+        $result = [regex]::Replace($result, '[A-Za-z]:\\(?:[^\s\\/:*?"<>|]+\\)*[^\s\\/:*?"<>|]*', {
+                param ($match)
+                $leaf = ($match.Value -split '\\')[-1]
+                if ($leaf -and $leaf -match '\.') { return "$pathHidden\$leaf" }
+                return $pathHidden
+            })
+    }
+    # A pasta do usuário perde o nome da conta mesmo quando os caminhos entram (identidade é outra escolha).
+    if (-not $choice["Identidade"]) {
+        $result = [regex]::Replace($result, '(?i)([A-Za-z]:\\Users\\)[^\\/\s"]+', ('$1<' + (Get-WinForgeText 'usuário') + '>'))
+    }
+
+    # --- Identidade -------------------------------------------------------------------
+    if (-not $choice["Identidade"]) {
+        # Rótulo explícito de usuário/PC, mesmo de outra conta que não a atual.
+        $result = [regex]::Replace($result, '(?im)^(\s*(?:Usuário|Usuario|User|Computador|Computer|Nome do PC)\s*[:=]\s*)\S+', ('$1<' + (Get-WinForgeText 'oculto') + '>'))
+        $result = [regex]::Replace($result, '(?i)("(?:User|UserName|Computer|ComputerName)"\s*:\s*")[^"]*(")', ('$1<' + (Get-WinForgeText 'oculto') + '>$2'))
+        $names = @()
+        if (-not [string]::IsNullOrWhiteSpace($UserName)) { $names += $UserName.Trim() }
+        else { try { $names += (Get-WinForgeUserName) } catch { Write-Verbose "Privacidade: usuário não lido" } }
+        if (-not [string]::IsNullOrWhiteSpace($ComputerName)) { $names += $ComputerName.Trim() }
+        else { try { $names += (Get-WinForgeComputerName) } catch { Write-Verbose "Privacidade: PC não lido" } }
+
+        foreach ($name in @($names | Where-Object { $_ -and $_.Length -ge 3 -and $_ -notin @("SYSTEM", "System") } | Select-Object -Unique)) {
+            $escaped = [regex]::Escape([string]$name)
+            $result = [regex]::Replace($result, "(?i)(?<![A-Za-z0-9_.-])$escaped(?![A-Za-z0-9_.-])", ("<" + (Get-WinForgeText 'oculto') + ">"))
+        }
+    }
+
+    return $result
+}
+
+
+function Protect-WinForgeReportSections {
+    # Aplica a escolha às seções do relatório (cópia nova; a coleta original não muda). Item marcado com
+    # Privacy = categoria (nome do usuário/PC) vira "(oculto)" sem a inclusão; o resto passa pelo mascaramento.
+    param (
+        [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Sections,
+        [Parameter(Mandatory)]$Privacy
+    )
+
+    $protected = @()
+    foreach ($section in $Sections) {
+        $items = @()
+        foreach ($item in @($section.Items)) {
+            $copy = @{ Label = [string]$item.Label; Value = [string]$item.Value }
+            if ($item -is [System.Collections.IDictionary] -and $item.Contains("Level")) { $copy["Level"] = $item["Level"] }
+            elseif ($null -ne $item.PSObject.Properties["Level"]) { $copy["Level"] = $item.Level }
+
+            $category = ""
+            if ($item -is [System.Collections.IDictionary] -and $item.Contains("Privacy")) { $category = [string]$item["Privacy"] }
+            elseif ($null -ne $item.PSObject.Properties["Privacy"]) { $category = [string]$item.Privacy }
+
+            if ($category -and -not $Privacy.Choice[$category]) {
+                $copy.Value = "(" + (Get-WinForgeText 'oculto') + ")"
+            }
+            else {
+                $copy.Label = Protect-WinForgeReportText -Text $copy.Label -Include $Privacy.Include
+                $copy.Value = Protect-WinForgeReportText -Text $copy.Value -Include $Privacy.Include
+            }
+            $items += $copy
+        }
+        $protected += @{ Title = [string]$section.Title; Items = $items; Columns = [bool]$section.Columns }
+    }
+    return $protected
+}
+
+
+function Get-WinForgePrivacyNote {
+    # A linha que vai no relatório e na tela: o que foi ocultado, ou o aviso do relatório completo.
+    param ([Parameter(Mandatory)]$Privacy)
+
+    if ($Privacy.Complete) {
+        return (Get-WinForgeText 'Relatório local completo: traz nome do usuário e do PC, caminhos, rede, seriais e e-mails. Confira antes de enviar a alguém. Senhas e chaves nunca entram.')
+    }
+    if (@($Privacy.Include).Count -eq 0) {
+        return (Get-WinForgeText 'Dados pessoais ocultos: nome do usuário e do PC, caminhos, rede, seriais e e-mails não vão neste arquivo. Senhas e chaves nunca entram.')
+    }
+    $labels = @((Get-WinForgeReportPrivacyCategories) | Where-Object { $Privacy.Choice[$_.Key] } | ForEach-Object { $_.Label })
+    return (Get-WinForgeText 'Incluído por escolha sua: {0}. O resto dos dados pessoais foi ocultado. Senhas e chaves nunca entram.' "$($labels -join ', ')")
+}
+
+
+function Read-WinForgePrivacyChoice {
+    <#
+    Pergunta o que pode entrar, categoria a categoria, tudo desmarcado: ENTER/desmarcar tudo é o padrão seguro
+    (nada pessoal). Cancelar devolve $null e quem chama não gera nada. No Servidor não pergunta: devolve a
+    escolha vazia forçada. Devolve o objeto de Resolve-WinForgeReportPrivacy.
+    #>
+    param ([Parameter(Mandatory)][string]$What)
+
+    if ((Get-WinForgeProfile) -eq "Servidor") {
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Perfil Servidor: {0} sai com os dados pessoais ocultos, sem escolha de incluir.' "$What")
+        return (Resolve-WinForgeReportPrivacy)
+    }
+
+    $options = @((Get-WinForgeReportPrivacyCategories) | ForEach-Object {
+            @{ Key = $_.Key; Label = $_.Label; Description = $_.Description; Selected = $false }
+        })
+    $picked = Read-WinForgeMultiSelect -Message (Get-WinForgeText 'O que pode entrar em {0}? Nada marcado = dados pessoais ocultos (recomendado para enviar).' "$What") `
+        -Options $options -NoSelectAll -AllowNone `
+        -ConfirmLabel (Get-WinForgeText 'Continuar') -CancelLabel (Get-WinForgeText 'Cancelar')
+
+    if ($null -eq $picked) { return $null }
+    return (Resolve-WinForgeReportPrivacy -Include @($picked))
+}
+
+
 # ---------------------------------------------------------------------------
 # Seções
 # ---------------------------------------------------------------------------
@@ -14,8 +274,8 @@ function Get-WinForgeReportSystemItems {
     $system = Get-WinForgeCimOrNull -ClassName "Win32_ComputerSystem" | Select-Object -First 1
 
     # Como o Windows os conhece, e não pelas variáveis, que um programa da conta troca: o relatório vai a outra pessoa.
-    @{ Label = (Get-WinForgeText 'Computador'); Value = (Get-WinForgeComputerName) }
-    @{ Label = (Get-WinForgeText 'Usuário'); Value = (Get-WinForgeUserName) }
+    @{ Label = (Get-WinForgeText 'Computador'); Value = (Get-WinForgeComputerName); Privacy = "Identidade" }
+    @{ Label = (Get-WinForgeText 'Usuário'); Value = (Get-WinForgeUserName); Privacy = "Identidade" }
 
     # Fabricante e modelo do PC, como em Sobre este PC: é o que um técnico pergunta primeiro (drivers, BIOS, garantia).
     $machine = Get-WinForgeMachineModelText -System $system
@@ -141,7 +401,7 @@ function Get-WinForgeReportTweakItems {
     # e no menu de texto, a linha diz "Outra conta", e uma linha no alto da seção diz por quê.
     if (@($overview | Where-Object { [bool](Get-WinForgeJsonValue -Object $_ -Name "OtherAccount" -Default $false) }).Count -gt 0) {
         $user = [string](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "User" -Default "")
-        $items += @{ Label = (Get-WinForgeText 'Outra conta'); Value = (Get-WinForgeText '{0}: os ajustes do perfil do usuário ficam de fora' "$user") }
+        $items += @{ Label = (Get-WinForgeText 'Outra conta'); Value = (Get-WinForgeText '{0}: os ajustes do perfil do usuário ficam de fora' "$user"); Privacy = "Identidade" }
     }
 
     foreach ($tweak in $overview) {
@@ -417,12 +677,15 @@ function ConvertTo-WinForgeTextReport {
         [Parameter(Mandatory)]
         [object[]]$Sections,
 
-        [string]$Build = ""
+        [string]$Build = "",
+
+        [string]$PrivacyNote = ""
     )
 
     $builder = New-Object System.Text.StringBuilder
     [void]$builder.AppendLine((Get-WinForgeText 'TechInfoCare, da 2HBorges - Relatório (versão {0})' "$Build"))
     [void]$builder.AppendLine((Get-WinForgeText 'Gerado em {0}' "$(Format-WinForgeDateTime -When (Get-Date))"))
+    if ($PrivacyNote) { [void]$builder.AppendLine($PrivacyNote) }
 
     foreach ($section in $Sections) {
         [void]$builder.AppendLine("")
@@ -443,7 +706,9 @@ function ConvertTo-WinForgeHtmlReport {
         [Parameter(Mandatory)]
         [object[]]$Sections,
 
-        [string]$Build = ""
+        [string]$Build = "",
+
+        [string]$PrivacyNote = ""
     )
 
     $encode = { param($text) [System.Net.WebUtility]::HtmlEncode([string]$text) }
@@ -475,6 +740,7 @@ function ConvertTo-WinForgeHtmlReport {
     # O logotipo 17B Varredura Vital de assets\TechInfoCare.svg, nas cores do relatório.
     $logo = "<svg viewBox=`"0 0 64 64`" aria-hidden=`"true`"><circle cx=`"32`" cy=`"32`" r=`"25`" fill=`"none`" stroke=`"var(--text)`" stroke-width=`"5`"/><circle cx=`"32`" cy=`"32`" r=`"16`" fill=`"none`" stroke=`"var(--text)`" stroke-width=`"3.4`" opacity=`".55`"/><path d=`"M32 32 L49 15 A24 24 0 0 1 56 32 Z`" fill=`"var(--accent)`" opacity=`".30`"/><polyline points=`"35,25 39,25 42,18 46,30 49,25 53,25`" fill=`"none`" stroke=`"var(--accent)`" stroke-width=`"4`" stroke-linecap=`"round`" stroke-linejoin=`"round`"/><circle cx=`"32`" cy=`"32`" r=`"4.6`" fill=`"var(--accent)`"/><circle cx=`"22`" cy=`"42`" r=`"3.6`" fill=`"var(--accent)`"/></svg>"
     [void]$builder.AppendLine("<h1>${logo}TechInfoCare</h1><div class=`"meta`">$(& $encode (Get-WinForgeText 'da 2HBorges · Relatório gerado em {0} · versão {1}' "$(Format-WinForgeDateTime -When (Get-Date))" "$Build"))</div>")
+    if ($PrivacyNote) { [void]$builder.AppendLine("<div class=`"meta`">$(& $encode $PrivacyNote)</div>") }
 
     foreach ($section in $Sections) {
         $wide = [bool]$section.Columns
@@ -502,9 +768,17 @@ function ConvertTo-WinForgeHtmlReport {
 # ---------------------------------------------------------------------------
 
 function Export-WinForgeReport {
+    # Por padrão sai mascarado (pronto para enviar). -IncludeCategories inclui só as categorias escolhidas;
+    # -LocalComplete é o relatório local completo, pedido de propósito. Servidor força mascarado sempre.
     param (
-        [string]$Directory
+        [string]$Directory,
+
+        [AllowEmptyCollection()][string[]]$IncludeCategories = @(),
+
+        [switch]$LocalComplete
     )
+
+    $privacy = Resolve-WinForgeReportPrivacy -Include $IncludeCategories -LocalComplete:$LocalComplete
 
     if ([string]::IsNullOrWhiteSpace($Directory)) {
         $Directory = Join-Path (Get-WinForgeDataPath) "reports"
@@ -523,8 +797,11 @@ function Export-WinForgeReport {
 
     $own = Enter-WinForgeReadRun
 
-    try { $sections = @(Get-WinForgeReportSections) }
+    try { $sections = @(Protect-WinForgeReportSections -Sections @(Get-WinForgeReportSections) -Privacy $privacy) }
     finally { if ($own) { Exit-WinForgeReadRun } }
+
+    Write-WinForgePrivacyLog -Artifact "relatorio" -Privacy $privacy
+    $privacyNote = Get-WinForgePrivacyNote -Privacy $privacy
 
     $build = Get-WinForgeBuild
 
@@ -543,7 +820,7 @@ function Export-WinForgeReport {
     $textPath = Join-Path $Directory "$base.txt"
 
     try {
-        Set-Content -LiteralPath $htmlPath -Value (ConvertTo-WinForgeHtmlReport -Sections $sections -Build $build) -Encoding UTF8 -ErrorAction Stop
+        Set-Content -LiteralPath $htmlPath -Value (ConvertTo-WinForgeHtmlReport -Sections $sections -Build $build -PrivacyNote $privacyNote) -Encoding UTF8 -ErrorAction Stop
     }
     catch {
         throw (Get-WinForgeText 'não foi possível gravar o relatório em {0}: {1}' "${Directory}" "$(Get-WinForgeErrorReason -ErrorRecord $_)")
@@ -553,14 +830,14 @@ function Export-WinForgeReport {
     $textProblem = ""
 
     try {
-        Set-Content -LiteralPath $textPath -Value (ConvertTo-WinForgeTextReport -Sections $sections -Build $build) -Encoding UTF8 -ErrorAction Stop
+        Set-Content -LiteralPath $textPath -Value (ConvertTo-WinForgeTextReport -Sections $sections -Build $build -PrivacyNote $privacyNote) -Encoding UTF8 -ErrorAction Stop
     }
     catch {
         $textProblem = Get-WinForgeErrorReason -ErrorRecord $_
         $textPath = $null
     }
 
-    return [PSCustomObject]@{ Html = $htmlPath; Text = $textPath; TextProblem = $textProblem }
+    return [PSCustomObject]@{ Html = $htmlPath; Text = $textPath; TextProblem = $textProblem; Privacy = $privacy }
 }
 
 
@@ -602,11 +879,27 @@ function Invoke-WinForgeReport {
     $result = $null
 
     try {
+        # A escolha de privacidade vem antes da coleta: nada marcado = mascarado, pronto para enviar.
+        # Cancelar não gera arquivo nenhum. Marcar tudo é o relatório local completo e pede um Sim com Não padrão.
+        $privacy = Read-WinForgePrivacyChoice -What (Get-WinForgeText 'o relatório')
+
+        if ($null -eq $privacy) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Relatório cancelado: nenhum arquivo foi gerado.')
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'relatório cancelado na escolha de privacidade'))
+            return
+        }
+
+        if ($privacy.Complete -and -not (Confirm-WinForgeAction -Message (Get-WinForgeText 'Você marcou tudo: o relatório vai trazer nome do usuário e do PC, caminhos, rede, seriais e e-mails. Gerar assim mesmo?') -DefaultKey "N" -YesLabel (Get-WinForgeText 'Gerar completo') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Relatório cancelado: nenhum arquivo foi gerado.')
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'relatório completo cancelado'))
+            return
+        }
+
         # O andamento vai na barra: uma linha "Coletando..." ficaria no resumo depois do fim.
         Write-Progress -Activity $title -Status (Get-WinForgeText 'coletando sistema, discos, eventos e segurança')
 
         try {
-            $report = Export-WinForgeReport
+            $report = Export-WinForgeReport -IncludeCategories $privacy.Include
         }
         finally {
             Write-Progress -Activity $title -Completed
@@ -629,7 +922,7 @@ function Invoke-WinForgeReport {
         }
 
         Write-Host ""
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O relatório traz o nome do PC e do usuário, o hardware e a segurança: confira antes de enviar a alguém.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgePrivacyNote -Privacy $report.Privacy)
 
         $problem = Open-WinForgeSavedReport -Path $report.Html
 
@@ -937,6 +1230,7 @@ function Copy-WinForgeSharedFile {
 
 
 function Get-WinForgeSupportInfoText {
+    param ([AllowEmptyCollection()][string[]]$Include = @())
     # As versões, em texto, para quem vai ajudar: TechInfoCare, Windows, PowerShell, .NET, idioma e se abriu como Administrador.
     $culture = [System.Globalization.CultureInfo]::InvariantCulture
     $lines = New-Object System.Collections.Generic.List[string]
@@ -960,7 +1254,8 @@ function Get-WinForgeSupportInfoText {
     $lines.Add("Brand: 2HBorges")
     $lines.Add("Based on WinForge by Guilherme Henn (GPL-3.0-only)")
     $lines.Add("Created: $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', $culture))")
-    $lines.Add("Folder: $(Get-WinForgeAppRoot)")
+    $lines.Add("Folder: $(Protect-WinForgeReportText -Text (Get-WinForgeAppRoot) -Include $Include)")
+    $lines.Add("Privacy: included categories: $(if (@($Include).Count -gt 0) { @($Include) -join ', ' } else { 'none (personal data masked)' }); passwords and keys are never included")
     $lines.Add("Installed (Apps): $installed")
     $lines.Add("Language: $(Get-WinForgeLanguage) (preference $(Get-WinForgeLanguagePreference); Windows $([System.Globalization.CultureInfo]::CurrentUICulture.Name))")
     $lines.Add("Windows: $windows")
@@ -974,12 +1269,88 @@ function Get-WinForgeSupportInfoText {
 }
 
 
+function Get-WinForgeSupportPackagePlan {
+    <#
+    O inventário do pacote de suporte, antes de gerar: cada arquivo que entraria, o tamanho e o total. Só lê a
+    pasta de dados; não copia nem gera nada. Logs entram só pelo fim (os últimos 512 KB de cada um): pacote
+    mínimo, sem dump bruto. Arquivo gerado na hora (info.txt, check.json) entra com tamanho estimado 0.
+    #>
+    param ([AllowEmptyString()][string]$DataPath = "")
+
+    if ([string]::IsNullOrWhiteSpace($DataPath)) { $DataPath = Get-WinForgeDataPath }
+    $entries = @()
+    $entries += [PSCustomObject]@{ Relative = "info.txt"; Source = ""; Bytes = 0; Kind = "Generated" }
+    $entries += [PSCustomObject]@{ Relative = "check.json"; Source = ""; Bytes = 0; Kind = "Generated" }
+
+    $logs = Join-Path $DataPath "logs"
+    if (Test-WinForgeRealFolder -Path $logs) {
+        $logFiles = @(Get-WinForgeNewestFirst -Files @(@(Get-ChildItem -LiteralPath $logs -Filter "techinfocare-*.log" -File -ErrorAction SilentlyContinue) + @(Get-ChildItem -LiteralPath $logs -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue)) | Select-Object -First 10)
+        $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "abertura.log" -File -ErrorAction SilentlyContinue)
+        $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "janela.log" -File -ErrorAction SilentlyContinue)
+        foreach ($file in $logFiles) {
+            $entries += [PSCustomObject]@{ Relative = "logs/$($file.Name)"; Source = $file.FullName; Bytes = [int64][Math]::Min([int64]$file.Length, 524288); Kind = "Log" }
+        }
+    }
+
+    $reports = Join-Path $DataPath "reports"
+    if (Test-WinForgeRealFolder -Path $reports) {
+        $latest = @(Get-WinForgeNewestFirst -Files @(Get-ChildItem -LiteralPath $reports -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @(".html", ".txt") }) | Select-Object -First 2)
+        foreach ($file in $latest) {
+            $entries += [PSCustomObject]@{ Relative = "report/$($file.Name)"; Source = $file.FullName; Bytes = [int64]$file.Length; Kind = "Report" }
+        }
+    }
+
+    foreach ($name in @("changes.json", "maintenance-history.json", "settings.json", "agent.json")) {
+        $path = Join-Path $DataPath $name
+        if (Test-Path -LiteralPath $path -PathType Leaf) {
+            $entries += [PSCustomObject]@{ Relative = "state/$name"; Source = $path; Bytes = [int64](Get-Item -LiteralPath $path).Length; Kind = "State" }
+        }
+    }
+
+    $total = [int64](($entries | Measure-Object -Property Bytes -Sum).Sum)
+    return [PSCustomObject]@{ Entries = $entries; TotalBytes = $total }
+}
+
+
+function Copy-WinForgeMaskedFile {
+    # Copia um arquivo de texto já mascarado pela escolha de privacidade. Log grande entra só pelo fim
+    # (-MaxBytes): o começo velho não ajuda o suporte e só aumenta o pacote.
+    param (
+        [Parameter(Mandatory)][string]$From,
+        [Parameter(Mandatory)][string]$To,
+        [AllowEmptyCollection()][string[]]$Include = @(),
+        [int64]$MaxBytes = 0,
+        [AllowEmptyString()][string]$UserName = "",
+        [AllowEmptyString()][string]$ComputerName = ""
+    )
+
+    $folder = Split-Path -Parent $To
+    if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop) }
+
+    $source = New-Object System.IO.FileStream ($From, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
+    try {
+        if ($MaxBytes -gt 0 -and $source.Length -gt $MaxBytes) { [void]$source.Seek(-$MaxBytes, [System.IO.SeekOrigin]::End) }
+        $reader = New-Object System.IO.StreamReader ($source, (New-Object System.Text.UTF8Encoding $false), $true)
+        try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    }
+    finally {
+        $source.Dispose()
+    }
+
+    $masked = Protect-WinForgeReportText -Text $text -Include $Include -UserName $UserName -ComputerName $ComputerName
+    [System.IO.File]::WriteAllText($To, $masked, (New-Object System.Text.UTF8Encoding $true))
+}
+
+
 function New-WinForgeSupportPackage {
     <#
-    Junta num zip, na pasta Downloads, o que ajuda alguém a entender um problema do TechInfoCare: as versões (info.txt), os
-    logs mais recentes e o tempo de abertura, a verificação rápida do PC (check.json), o último relatório, o histórico de
-    mudanças e de manutenção e as preferências. Não entram backups (que podem ter senhas de Wi-Fi), cópias de ajustes nem
-    arquivos pessoais. Devolve um WinForge.Result.
+    Junta num zip, na pasta Downloads, o que ajuda alguém a entender um problema do TechInfoCare: as versões
+    (info.txt), a verificação rápida do PC (check.json), o fim dos logs mais recentes, o último relatório, o
+    histórico de mudanças e de manutenção e as preferências. Antes de gerar, mostra a lista do que entra com o
+    tamanho de cada arquivo e pergunta o que pode entrar de dado pessoal (nada marcado = mascarado; Servidor,
+    sempre mascarado). Tudo é copiado já mascarado pela escolha. Não entram backups, senhas, chaves, cópias de
+    ajustes nem arquivos pessoais, e nada sai da máquina sozinho: o zip fica na pasta, para a pessoa mandar.
+    Devolve um WinForge.Result.
     #>
     $title = (Get-WinForgeText 'Pacote de suporte')
 
@@ -991,6 +1362,34 @@ function New-WinForgeSupportPackage {
     try {
         Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Junta num zip os logs, a verificação rápida do PC, o último relatório e as versões. Não leva backups, senhas nem arquivos pessoais.')
         Write-Host ""
+
+        # A lista antes de gerar: o que entra, arquivo a arquivo, com tamanho e total. Revisável antes do zip.
+        $plan = Get-WinForgeSupportPackagePlan
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O pacote levaria estes arquivos:')
+        foreach ($entry in $plan.Entries) {
+            $size = $(if ($entry.Kind -eq "Generated") { (Get-WinForgeText 'gerado na hora') } else { Format-WinForgeBytes -Bytes $entry.Bytes })
+            Write-WinForgeKeyValue -Label $entry.Relative -Value $size
+        }
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Total aproximado') -Value (Format-WinForgeBytes -Bytes $plan.TotalBytes)
+        Write-Host ""
+
+        $privacy = Read-WinForgePrivacyChoice -What (Get-WinForgeText 'o pacote de suporte')
+
+        if ($null -eq $privacy) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Pacote cancelado: nenhum arquivo foi gerado.')
+            $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'pacote cancelado na escolha de privacidade') -Title $title
+            Exit-WinForgeAction -Result $final
+            return
+        }
+
+        if (-not (Confirm-WinForgeAction -Message (Get-WinForgeText 'Gerar o pacote com essa lista? Ele fica na pasta Downloads, sem enviar nada.') -DefaultKey "S" -YesLabel (Get-WinForgeText 'Gerar pacote') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Pacote cancelado: nenhum arquivo foi gerado.')
+            $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'pacote cancelado antes de gerar') -Title $title
+            Exit-WinForgeAction -Result $final
+            return
+        }
+
+        Write-WinForgePrivacyLog -Artifact "pacote-suporte" -Privacy $privacy
 
         # Elevado com a conta de outro Administrador, a pasta Downloads seria a dessa conta.
         $folder = $(if (Test-WinForgeUserContextMismatch) { Join-Path (Get-WinForgeDataPath) "support" } else { Get-WinForgeDownloadsPath })
@@ -1007,73 +1406,36 @@ function New-WinForgeSupportPackage {
             [void](New-Item -ItemType Directory -Path $staging -Force -ErrorAction Stop)
         }
 
-        $data = Get-WinForgeDataPath
         $included = @()
 
         Write-WinForgeStatus -Type Running -Message (Get-WinForgeText 'Lendo as versões e conferindo o PC...')
-        [System.IO.File]::WriteAllText((Join-Path $staging "info.txt"), (Get-WinForgeSupportInfoText), (New-Object System.Text.UTF8Encoding $true))
+        [System.IO.File]::WriteAllText((Join-Path $staging "info.txt"), (Get-WinForgeSupportInfoText -Include $privacy.Include), (New-Object System.Text.UTF8Encoding $true))
         $included += (Get-WinForgeText 'versões')
 
         try {
-            [System.IO.File]::WriteAllText((Join-Path $staging "check.json"), (ConvertTo-WinForgeCheckJson -Report (Get-WinForgeCheckReport)), (New-Object System.Text.UTF8Encoding $false))
+            $checkText = Protect-WinForgeReportText -Text (ConvertTo-WinForgeCheckJson -Report (Get-WinForgeCheckReport)) -Include $privacy.Include
+            [System.IO.File]::WriteAllText((Join-Path $staging "check.json"), $checkText, (New-Object System.Text.UTF8Encoding $false))
             $included += (Get-WinForgeText 'verificação rápida do PC')
         }
         catch {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A verificação rápida do PC ficou de fora: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
 
-        # Os 10 logs mais recentes (os de um relógio adiantado ficam por último), o tempo de abertura e as partes da janela
-        # que não puderam ser mostradas. Só de uma pasta de verdade: uma pasta de logs (ou de relatórios) que é um atalho
-        # para outro lugar levaria ao zip o que está lá.
-        $logs = Join-Path $data "logs"
-        $logFiles = @()
-
-        if (Test-WinForgeRealFolder -Path $logs) {
-            $logFiles = @(Get-WinForgeNewestFirst -Files @(@(Get-ChildItem -LiteralPath $logs -Filter "techinfocare-*.log" -File -ErrorAction SilentlyContinue) + @(Get-ChildItem -LiteralPath $logs -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue)) | Select-Object -First 10)
-            $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "abertura.log" -File -ErrorAction SilentlyContinue)
-            $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "janela.log" -File -ErrorAction SilentlyContinue)
-        }
-
-        # A linha "Leva" conta só o que foi copiado (um log em uso por outro programa fica de fora).
-        $copied = 0
-
-        foreach ($file in $logFiles) {
-            try { Copy-WinForgeSharedFile -From $file.FullName -To (Join-Path (Join-Path $staging "logs") $file.Name); $copied++ } catch { Write-Verbose "Log: $($_.Exception.Message)" }
-        }
-
-        if ($copied -gt 0) { $included += (Format-WinForgeCount -Count $copied -One (Get-WinForgeText 'log') -Many (Get-WinForgeText 'logs')) }
-
-        # O último relatório (HTML e texto), se houver.
-        $reports = Join-Path $data "reports"
-
-        if (Test-WinForgeRealFolder -Path $reports) {
-            $latest = @(Get-WinForgeNewestFirst -Files @(Get-ChildItem -LiteralPath $reports -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @(".html", ".txt") }) | Select-Object -First 2)
-
-            $copied = 0
-
-            foreach ($file in $latest) {
-                try { Copy-WinForgeSharedFile -From $file.FullName -To (Join-Path (Join-Path $staging "report") $file.Name); $copied++ } catch { Write-Verbose "Relatório: $($_.Exception.Message)" }
+        # Os arquivos do plano, copiados já mascarados. Log entra só pelo fim (512 KB). A linha "Leva" conta
+        # só o que foi copiado (um arquivo em uso por outro programa fica de fora).
+        $copiedByKind = @{}
+        foreach ($entry in @($plan.Entries | Where-Object { $_.Kind -ne "Generated" })) {
+            $target = Join-Path $staging ($entry.Relative -replace '/', '\')
+            try {
+                Copy-WinForgeMaskedFile -From $entry.Source -To $target -Include $privacy.Include -MaxBytes $(if ($entry.Kind -eq "Log") { 524288 } else { 0 })
+                $copiedByKind[$entry.Kind] = 1 + [int]$copiedByKind[$entry.Kind]
             }
-
-            if ($copied -gt 0) { $included += (Get-WinForgeText 'último relatório') }
+            catch { Write-Verbose "Pacote, $($entry.Relative): $($_.Exception.Message)" }
         }
 
-        # Os históricos (mudanças e manutenções) e as preferências (as da janela e as do monitor), quando existem.
-        $state = @{ History = $false; Settings = $false }
-
-        foreach ($entry in @(
-                @{ Path = (Get-WinForgeChangeJournalPath); Kind = "History" },
-                @{ Path = (Get-WinForgeMaintenanceHistoryPath); Kind = "History" },
-                @{ Path = (Get-WinForgeSettingsPath); Kind = "Settings" },
-                @{ Path = (Join-Path $data "agent.json"); Kind = "Settings" }
-            )) {
-            if (Test-Path -LiteralPath $entry.Path -PathType Leaf) {
-                try { Copy-WinForgeSharedFile -From $entry.Path -To (Join-Path (Join-Path $staging "state") (Split-Path -Leaf $entry.Path)); $state[$entry.Kind] = $true } catch { Write-Verbose "Estado: $($_.Exception.Message)" }
-            }
-        }
-
-        if ($state.History) { $included += (Get-WinForgeText 'históricos') }
-        if ($state.Settings) { $included += (Get-WinForgeText 'preferências') }
+        if ($copiedByKind["Log"]) { $included += (Format-WinForgeCount -Count $copiedByKind["Log"] -One (Get-WinForgeText 'log') -Many (Get-WinForgeText 'logs')) }
+        if ($copiedByKind["Report"]) { $included += (Get-WinForgeText 'último relatório') }
+        if ($copiedByKind["State"]) { $included += (Get-WinForgeText 'históricos e preferências') }
 
         $stamp = (Get-Date).ToString("yyyyMMdd-HHmm", [System.Globalization.CultureInfo]::InvariantCulture)
         $path = Join-Path $folder (Get-WinForgeText 'TechInfoCare-suporte-{0}.zip' "$stamp")
@@ -1086,7 +1448,8 @@ function New-WinForgeSupportPackage {
         Write-Host ""
         Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Pacote de suporte salvo: {0}' "$path")
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Leva') -Value (ConvertTo-WinForgeHeadline -Text (Join-WinForgeList -Items $included))
-        Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Os logs mostram o nome do PC e caminhos de pastas; confira o zip antes de mandar.')
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tamanho') -Value (Format-WinForgeBytes -Bytes ([int64](Get-Item -LiteralPath $path).Length))
+        Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgePrivacyNote -Privacy $privacy)
 
         $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'pacote salvo em {0}' "$path") -Title $title) `
             -Headline (Get-WinForgeText 'Pacote de suporte salvo') -Note (Get-WinForgeText '{0} está em {1}. Mande esse arquivo a quem vai ajudar.' "$(Split-Path -Leaf $path)" "$folder")
