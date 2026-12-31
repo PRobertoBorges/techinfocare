@@ -4,7 +4,15 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 8. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Privacidade do relatório e do pacote de suporte (lote 9)
+
+- **Mascarado por padrão, pronto para enviar:** relatório (HTML e texto) e pacote de suporte saem sem nome do usuário e do PC, caminhos de pastas, IP/MAC/nome do Wi-Fi, números de série e e-mails. Incluir qualquer um deles é escolha explícita, categoria a categoria, tudo desmarcado; a escolha fica registrada em `logs\privacidade.log` (só os nomes das categorias, nunca os valores). Cancelar a escolha não gera arquivo nenhum.
+- **Senha e chave nunca entram:** senha, token, chave de recuperação do BitLocker e senha de Wi-Fi são mascarados sempre, sem categoria que os libere — nem no relatório local completo.
+- **Relatório local completo continua possível:** marcando todas as categorias (com confirmação de **Não** como padrão) ou com `-CompleteReport` no console, o relatório traz os dados da máquina, com o aviso claro no próprio arquivo de que é completo e pede conferência antes de enviar.
+- **Pacote de suporte revisável antes de gerar:** a tela lista cada arquivo que entraria, com tamanho e total, antes do zip; log grande entra só pelo fim (últimos 512 KB). Tudo é copiado já mascarado pela escolha — logs, último relatório, históricos e preferências não vão mais crus. Nada sai da máquina sozinho: o zip fica na pasta Downloads, sem upload nem e-mail automático.
+- **Por perfil:** no **Servidor**, relatório e pacote saem sempre mascarados, sem escolha de incluir; no **Técnico**, a escolha é registrada; no **Casa**, o padrão ao compartilhar é mascarado.
 
 ### Catálogos por perfil (lote 8)
 

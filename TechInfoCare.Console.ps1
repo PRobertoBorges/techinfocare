@@ -55,7 +55,11 @@ param (
 
     # Só roda com assinatura digital válida nesta cópia (ou TECHINFOCARE_REQUIRE_SIGNED=1). Sem assinatura, recusa
     # com mensagem clara antes de qualquer ação. Sem o parâmetro, a cópia não assinada roda com aviso único.
-    [switch]$RequireSigned
+    [switch]$RequireSigned,
+
+    # Relatório local completo (-Action Report): inclui nome do usuário/PC, caminhos, rede, seriais e e-mails.
+    # Sem ele, o relatório sai mascarado, pronto para enviar. No perfil Servidor, sempre mascarado.
+    [switch]$CompleteReport
 )
 
 $ErrorActionPreference = "Continue"
@@ -319,6 +323,10 @@ if ($RequireSigned) {
     $relaunchArguments += "-RequireSigned"
 }
 
+if ($CompleteReport) {
+    $relaunchArguments += "-CompleteReport"
+}
+
 if (-not [string]::IsNullOrWhiteSpace($ReportDirectory)) {
     # Numa unidade de rede mapeada, como \\servidor\pasta: a execução elevada não enxerga a letra da unidade.
     $relaunchArguments += "-ReportDirectory $(ConvertTo-WinForgeCommandLineArgument -Value (ConvertTo-WinForgeUncPath -Path $ReportDirectory))"
@@ -347,7 +355,11 @@ try {
     if ($Action -eq "Report") {
         Write-Host (Get-WinForgeText 'Gerando relatório...') -ForegroundColor Cyan
 
-        $report = Export-WinForgeReport -Directory $ReportDirectory
+        if ($CompleteReport) {
+            Write-Host (Get-WinForgeText 'Relatório local completo: traz nome do usuário e do PC, caminhos, rede, seriais e e-mails. Confira antes de enviar a alguém. Senhas e chaves nunca entram.') -ForegroundColor Yellow
+        }
+
+        $report = Export-WinForgeReport -Directory $ReportDirectory -LocalComplete:$CompleteReport
         Write-Host (Get-WinForgeText 'HTML : {0}' "$($report.Html)") -ForegroundColor Green
 
         # O HTML vale sozinho; a cópia em texto que não pôde ser gravada é avisada, sem esconder o HTML salvo.
