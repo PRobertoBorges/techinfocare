@@ -14,7 +14,7 @@
 
 function Get-WinForgeAppCatalog {
     <#
-    Os aplicativos que o WinForge oferece para remover. Pattern é o nome interno do pacote (aceita * no fim) e alcança só
+    Os aplicativos que o TechInfoCare oferece para remover. Pattern é o nome interno do pacote (aceita * no fim) e alcança só
     os pacotes daquele aplicativo: "*Facebook*" pegaria também o Instagram e o Messenger, que são do mesmo fabricante. A
     lista é curta de propósito: nada que o Windows precise para funcionar (Loja, Fotos, Calculadora, Terminal, Segurança
     do Windows, instalador de aplicativos, componentes .NET e VCLibs) está nela, e do Xbox só entra o aplicativo: a Game
@@ -249,8 +249,8 @@ function Remove-WinForgePreinstalledApps {
         if (Test-WinForgeUserContextMismatch) {
             $interactiveUser = Get-WinForgeInteractiveUser
             $protection = Get-WinForgeAdministratorProtectionText -Advice
-            Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge está elevado com outra conta, não a de {0}. Abra-o sem trocar de conta.' "$interactiveUser") })
-            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta') -Title $title)
+            Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O TechInfoCare está elevado com outra conta, não a de {0}. Abra-o sem trocar de conta.' "$interactiveUser") })
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o TechInfoCare está elevado com outra conta') -Title $title)
             return
         }
 

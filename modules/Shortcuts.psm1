@@ -95,7 +95,7 @@ function Test-WinForgeShortcutAppUri {
 
 
 function Test-WinForgeShortcutOtherAccount {
-    # O WinForge elevado com a conta de outro Administrador (o técnico que digita a senha dele na conta da pessoa).
+    # O TechInfoCare elevado com a conta de outro Administrador (o técnico que digita a senha dele na conta da pessoa).
     try {
         return [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)
     }
@@ -111,7 +111,7 @@ function Start-WinForgeShellOpen {
     <#
     Abre uma pasta ou um endereço pelo explorer.exe, que entrega a abertura ao Explorador da sessão, o de quem usa o PC: um
     explorer.exe novo procura o que já roda na área de trabalho, passa o pedido a ele e fecha. Aberto direto daqui, o
-    programa herdaria o Administrador da janela e, com o WinForge elevado pela conta de outro Administrador, abriria nela.
+    programa herdaria o Administrador da janela e, com o TechInfoCare elevado pela conta de outro Administrador, abriria nela.
     #>
     param ([Parameter(Mandatory)][string]$Target)
 

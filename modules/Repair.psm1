@@ -506,7 +506,7 @@ function Invoke-WinForgeTool {
             else {
                 # O andamento vai para a barra de progresso (na janela, o texto ao lado da barra): uma linha
                 # "executando" ficaria no resumo depois do fim. DISM e SFC dizem o percentual, e a barra enche com ele.
-                Write-Progress -Activity $Title -Status (Get-WinForgeText 'em andamento; não feche o WinForge até terminar')
+                Write-Progress -Activity $Title -Status (Get-WinForgeText 'em andamento; não feche o TechInfoCare até terminar')
 
                 # DISM, SFC e a otimização do disco levam minutos: o PC não pode dormir no meio, nem quando a ação roda
                 # sozinha (dentro da Manutenção o pedido dela já vale; os pedidos se somam).
@@ -584,7 +584,7 @@ function Request-WinForgeRepairRestart {
         [string]$Detail = (Get-WinForgeText 'o Windows espera um reinício para terminar uma atualização; o reparo só roda depois de reiniciar'),
         [string]$Headline = (Get-WinForgeText 'Reinicie antes de reparar'),
         [string]$Reason = (Get-WinForgeText 'Reiniciar agora deixa o Windows pronto para o reparo.'),
-        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes do reparo do Windows.'),
+        [string]$Comment = (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare antes do reparo do Windows.'),
         [string]$DeclinedMessage = (Get-WinForgeText 'Reinicialização não iniciada. Depois de reiniciar, rode o reparo de novo.')
     )
 
@@ -1029,7 +1029,7 @@ function Get-WinForgeChkdskDrives {
     System e External (um HD ou SSD externo, pela USB: o Windows o vê como disco fixo, mas o reparo agendado só roda com
     ele conectado). Sem leitura do Windows, só a do sistema.
     A unidade do Windows é a que ele mesmo informa (Get-WinForgeSystemDrive), e não a variável SystemDrive: uma variável
-    da conta (HKCU\Environment) a troca, também no WinForge elevado, e levaria o CHKDSK, o reparo agendado e Otimizar a
+    da conta (HKCU\Environment) a troca, também no TechInfoCare elevado, e levaria o CHKDSK, o reparo agendado e Otimizar a
     unidade para outro disco, dito "a do Windows".
     #>
     $system = Get-WinForgeSystemDrive
@@ -1245,7 +1245,7 @@ function Start-WinForgeChkdsk {
                 $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário')
             }
             else {
-                Write-Progress -Activity $title -Status (Get-WinForgeText 'verificando a unidade {0}; não feche o WinForge até terminar' "$drive")
+                Write-Progress -Activity $title -Status (Get-WinForgeText 'verificando a unidade {0}; não feche o TechInfoCare até terminar' "$drive")
 
                 # A verificação pode levar muitos minutos num HDD: o PC não pode dormir no meio.
                 $keepAwake = $false
@@ -1349,7 +1349,7 @@ function Start-WinForgeChkdsk {
                             # O reinício ali mesmo, com Não como padrão. Um problema ao pedir não muda o agendamento.
                             try {
                                 [void](Request-WinForgeRestart -Reason (Get-WinForgeText 'Reiniciar agora já faz o reparo da unidade {0}.' "$drive") `
-                                        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para o reparo do disco.') `
+                                        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para o reparo do disco.') `
                                         -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. O reparo roda quando você reiniciar o PC (use Reiniciar, não Desligar).'))
                             }
                             catch {
@@ -1543,7 +1543,7 @@ function Get-WinForgeDeviceScanRemaining {
     tela não afirma nada). Usa as mesmas regras de Diagnóstico > Dispositivos com problema. Antes de olhar, espera até
     $SettleSeconds o Windows terminar de instalar os drivers que a busca achou (o serviço de instalação de dispositivos
     fica ocupado enquanto isso): um dispositivo no meio da instalação aparece com problema por alguns segundos.
-    -NotesOnly (dentro da Manutenção, todo mês): um problema que o WinForge não resolve, como um celular pareado sem
+    -NotesOnly (dentro da Manutenção, todo mês): um problema que o TechInfoCare não resolve, como um celular pareado sem
     driver, não deixa a etapa amarela todo mês; os nomes vão só nas observações.
     #>
     param (
@@ -1611,7 +1611,7 @@ function Test-WinForgeSpoolFolderUsable {
     Se a pasta do registro (DefaultSpoolDirectory) serve como a fila de impressão: um caminho completo num disco do PC
     ("D:\Spool"), sem "." nem ".." no meio, que não seja a raiz de um disco (o Windows volta para a pasta padrão nesse
     caso), que não esteja na rede (o Spooler roda como o sistema, que não vê as unidades mapeadas da conta) e que exista.
-    É dela que saem os documentos quando a pessoa escolhe apagar a fila, com o WinForge como Administrador.
+    É dela que saem os documentos quando a pessoa escolhe apagar a fila, com o TechInfoCare como Administrador.
     #>
     param ([AllowEmptyString()][string]$Path)
 
@@ -1739,9 +1739,9 @@ function Invoke-WinForgePrintQueueReset {
 
     if ($state.StartType -eq "Disabled") {
         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço de impressão (Spooler de Impressão) está desativado: sem ele, o Windows não imprime.')
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge não liga um serviço desativado. Se você não o desativou, veja qual programa fez isso.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare não liga um serviço desativado. Se você não o desativou, veja qual programa fez isso.')
         $result = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o serviço de impressão está desativado') -Title $Title
-        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O serviço de impressão está desativado') -Note (Get-WinForgeText 'Sem ele, o Windows não imprime. O WinForge não liga um serviço desativado.'))
+        return (Set-WinForgeResultView -Result $result -Headline (Get-WinForgeText 'O serviço de impressão está desativado') -Note (Get-WinForgeText 'Sem ele, o Windows não imprime. O TechInfoCare não liga um serviço desativado.'))
     }
 
     # Ligando ou parando, o Windows não aceita o pedido de parar. Costuma passar em segundos; preso (um driver de impressora

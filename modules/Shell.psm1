@@ -1,10 +1,10 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Integração com o shell do Windows: atalhos (.lnk), pastas especiais e a identidade do WinForge na barra de tarefas
+# Integração com o shell do Windows: atalhos (.lnk), pastas especiais e a identidade do TechInfoCare na barra de tarefas
 # (AppUserModelID), com as poucas chamadas do Windows que a janela faz além do WPF (WinForge.NativeWindow). É a única parte
 # do projeto que usa COM e a API do shell; Launcher.psm1 decide o que criar e onde.
-# Tudo aqui é opcional: se o Windows recusar, o WinForge continua funcionando (só perde o acabamento).
+# Tudo aqui é opcional: se o Windows recusar, o TechInfoCare continua funcionando (só perde o acabamento).
 
 # C# compatível com o compilador do Windows PowerShell 5.1 (C# 5): sem interpolação de strings, sem "?." e afins.
 $script:ShellInteropSource = @'
@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Threading;
 
-namespace WinForge
+namespace TechInfoCare
 {
     public static class ShellIdentity
     {
@@ -112,7 +112,7 @@ namespace WinForge
             }
         }
 
-        // Faz o botão da barra de tarefas e o "Fixar" da janela abrirem o WinForge (nome, ícone e comando próprios),
+        // Faz o botão da barra de tarefas e o "Fixar" da janela abrirem o TechInfoCare (nome, ícone e comando próprios),
         // em vez do PowerShell que hospeda a janela. Devolve "" se deu certo ou a mensagem do erro.
         public static string SetWindowRelaunch(IntPtr handle, string appId, string command, string iconResource, string displayName)
         {
@@ -388,7 +388,7 @@ function Set-WinForgeProcessAppId {
 
 
 function Set-WinForgeWindowRelaunch {
-    # Associa à janela o comando, o nome e o ícone do WinForge (usados pelo "Fixar na barra de tarefas").
+    # Associa à janela o comando, o nome e o ícone do TechInfoCare (usados pelo "Fixar na barra de tarefas").
     # A janela precisa já ter um identificador (Handle válido). Devolve $true se o Windows aceitou.
     param (
         [Parameter(Mandatory)]
@@ -402,7 +402,7 @@ function Set-WinForgeWindowRelaunch {
 
         [string]$IconResource = "",
 
-        [string]$DisplayName = "WinForge"
+        [string]$DisplayName = "TechInfoCare"
     )
 
     if (-not (Initialize-WinForgeShellInterop)) {

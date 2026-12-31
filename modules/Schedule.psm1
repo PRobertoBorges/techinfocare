@@ -12,7 +12,7 @@
 #     uma tarefa em segundo plano.
 #   - Não esvazia a Lixeira, não repara, não atualiza e não muda ajustes: isso exige a sua decisão na hora.
 
-$script:WinForgeSchedulePath = "\WinForge\"
+$script:WinForgeSchedulePath = "\TechInfoCare\"
 $script:WinForgeScheduleName = "Manutencao-Mensal"
 $script:WinForgeScheduleDays = @(1, 15, 28)
 $script:WinForgeScheduleHour = 12
@@ -31,7 +31,7 @@ $script:WinForgeScheduleOkResults = @(0, 267008, 267009, 267010, 267011)
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeScheduleUser {
-    # Quem vai executar a tarefa: o usuário que está usando o PC. Se o WinForge foi elevado com outra conta, é o
+    # Quem vai executar a tarefa: o usuário que está usando o PC. Se o TechInfoCare foi elevado com outra conta, é o
     # usuário logado que importa (é a Área de Trabalho e os temporários dele que a limpeza deve tratar).
     $interactive = Get-WinForgeInteractiveUser
 
@@ -50,7 +50,7 @@ function Get-WinForgeScheduleUser {
 
 function Get-WinForgeHiddenPowerShellCommand {
     <#
-    O programa e os argumentos para uma tarefa rodar o PowerShell do WinForge.cmd sem janela, com os Arguments dados (que
+    O programa e os argumentos para uma tarefa rodar o PowerShell do TechInfoCare.cmd sem janela, com os Arguments dados (que
     já devem trazer o -WindowStyle Hidden). No Windows 11 (build 22000 em diante), o Terminal do Windows pode ser o
     programa padrão de console, e ele ignora o -WindowStyle Hidden: a janela apareceria, e fechá-la pararia o que a
     tarefa faz. Lá o PowerShell é aberto pelo console clássico sem janela (conhost.exe --headless), quando ele existe. O
@@ -85,7 +85,7 @@ function Get-WinForgeHiddenPowerShellCommand {
 
 function Get-WinForgeScheduleCommand {
     <#
-    O programa e os argumentos que a tarefa executa: o mesmo PowerShell do WinForge.cmd, com o script do terminal, sem
+    O programa e os argumentos que a tarefa executa: o mesmo PowerShell do TechInfoCare.cmd, com o script do terminal, sem
     janela (Get-WinForgeHiddenPowerShellCommand).
     #>
     param (
@@ -94,10 +94,10 @@ function Get-WinForgeScheduleCommand {
         [AllowEmptyString()][string]$SystemRoot = (Get-WinForgeWindowsFolder)
     )
 
-    $script = Join-Path $Root "WinForge.Console.ps1"
+    $script = Join-Path $Root "TechInfoCare.Console.ps1"
 
     if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
-        throw (Get-WinForgeText 'O arquivo WinForge.Console.ps1 não foi encontrado em ''{0}''. Extraia a pasta inteira do WinForge antes de agendar.' "$Root")
+        throw (Get-WinForgeText 'O arquivo TechInfoCare.Console.ps1 não foi encontrado em ''{0}''. Extraia a pasta inteira do TechInfoCare antes de agendar.' "$Root")
     }
 
     $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $script) -Action ScheduledMaintenance"
@@ -127,13 +127,13 @@ function New-WinForgeScheduleTaskXml {
     $escape = { param ($text) [System.Security.SecurityElement]::Escape($text) }
     $startBoundary = $Start.ToString("yyyy-MM-dd'T'HH:mm:ss", [System.Globalization.CultureInfo]::InvariantCulture)
     $months = (@("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December") | ForEach-Object { "<$_ />" }) -join ""
-    $description = (Get-WinForgeText 'Manutenção agendada do WinForge: limpa os temporários do usuário com mais de 7 dias e salva um relatório. Não esvazia a Lixeira nem altera o sistema. Para remover, use o WinForge (Manutenção > Manutenção agendada) ou apague esta tarefa.')
+    $description = (Get-WinForgeText 'Manutenção agendada do TechInfoCare: limpa os temporários do usuário com mais de 7 dias e salva um relatório. Não esvazia a Lixeira nem altera o sistema. Para remover, use o TechInfoCare (Manutenção > Manutenção agendada) ou apague esta tarefa.')
 
     return @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>WinForge</Author>
+    <Author>TechInfoCare</Author>
     <Description>$(& $escape $description)</Description>
   </RegistrationInfo>
   <Triggers>
@@ -206,9 +206,9 @@ function ConvertTo-WinForgeScheduleResultText {
         267009     { return (Get-WinForgeText 'em execução agora') }
         267011     { return (Get-WinForgeText 'ainda não executou') }
         267014     { return (Get-WinForgeText 'foi interrompida') }
-        # O código que o PowerShell devolve quando o script passado em -File não existe (o WinForge mudou de pasta ou foi
+        # O código que o PowerShell devolve quando o script passado em -File não existe (o TechInfoCare mudou de pasta ou foi
         # apagado).
-        4294770688 { return (Get-WinForgeText 'não encontrou o WinForge na pasta de antes') }
+        4294770688 { return (Get-WinForgeText 'não encontrou o TechInfoCare na pasta de antes') }
         default    { return (Get-WinForgeText 'terminou com erro (código 0x{0})' "$($value.ToString('X'))") }
     }
 }
@@ -255,9 +255,9 @@ function Get-WinForgeScheduleStatus {
     mês, ainda "ativa" no Agendador. Por isso:
       ScriptPath     - o script que a tarefa executa ("" quando não deu para ler);
       ScriptMissing  - esse script não existe mais (a tarefa vai falhar até ser recriada);
-      Stale          - o script é de outra pasta, não do WinForge que está aberto;
+      Stale          - o script é de outra pasta, não do TechInfoCare que está aberto;
       LastRunFailed  - o Agendador registrou que a última execução terminou mal (LastResult fora dos códigos normais);
-      RecordFailed   - o registro que o próprio WinForge gravou na última execução diz que nada funcionou. No Windows 11 a
+      RecordFailed   - o registro que o próprio TechInfoCare gravou na última execução diz que nada funcionou. No Windows 11 a
                        tarefa abre o PowerShell pelo conhost, que não devolve o código de saída dele: sem o registro, o
                        Agendador diria "terminou bem" de uma execução que falhou;
       NeedsAttention - instalada e com algum dos problemas acima; Problem diz qual, numa frase curta.
@@ -314,7 +314,7 @@ function Get-WinForgeScheduleStatus {
 
         if ($null -ne $arguments) { $status.ScriptPath = Get-WinForgeScheduleTaskScript -Arguments $arguments.InnerText }
 
-        # O WinForge usa uma tarefa só por PC (um nome fixo no Agendador), com a conta de quem agendou: a de outra conta
+        # O TechInfoCare usa uma tarefa só por PC (um nome fixo no Agendador), com a conta de quem agendou: a de outra conta
         # limpa os temporários dela, e criar ou remover aqui mexeria no agendamento dela.
         $owner = $xml.SelectSingleNode("//*[local-name()='Principal']/*[local-name()='UserId']")
 
@@ -335,12 +335,12 @@ function Get-WinForgeScheduleStatus {
             $root = [string](Get-WinForgeAppRoot)
 
             if ($root) {
-                $status.Stale = -not (Test-WinForgeSchedulePathSame -Path $status.ScriptPath -Other (Join-Path $root "WinForge.Console.ps1"))
+                $status.Stale = -not (Test-WinForgeSchedulePathSame -Path $status.ScriptPath -Other (Join-Path $root "TechInfoCare.Console.ps1"))
             }
         }
         catch {
-            # Sem saber onde o WinForge está, não dá para comparar; o script que falta continua sendo conferido acima.
-            Write-Verbose "Manutenção agendada (a pasta do WinForge): $($_.Exception.Message)"
+            # Sem saber onde o TechInfoCare está, não dá para comparar; o script que falta continua sendo conferido acima.
+            Write-Verbose "Manutenção agendada (a pasta do TechInfoCare): $($_.Exception.Message)"
         }
     }
 
@@ -367,7 +367,7 @@ function Get-WinForgeScheduleStatus {
         }
     }
 
-    # O registro do WinForge vale para a execução que o Agendador diz ter sido a última (a tarefa começa um pouco antes do
+    # O registro do TechInfoCare vale para a execução que o Agendador diz ter sido a última (a tarefa começa um pouco antes do
     # script: a margem de um minuto é a da tela). Um registro mais velho que ela é de outra execução; o de uma tarefa de
     # outra conta fica na pasta dessa conta.
     if (-not $status.OtherUser -and $null -ne $status.LastRun) {
@@ -379,10 +379,10 @@ function Get-WinForgeScheduleStatus {
     }
 
     if ($status.ScriptMissing) {
-        $status.Problem = (Get-WinForgeText 'a tarefa usa um WinForge que não existe mais; recrie o agendamento')
+        $status.Problem = (Get-WinForgeText 'a tarefa usa um TechInfoCare que não existe mais; recrie o agendamento')
     }
     elseif ($status.Stale) {
-        $status.Problem = (Get-WinForgeText 'a tarefa usa o WinForge de outra pasta; recrie o agendamento')
+        $status.Problem = (Get-WinForgeText 'a tarefa usa o TechInfoCare de outra pasta; recrie o agendamento')
     }
     elseif ($status.LastRunFailed) {
         $status.Problem = (Get-WinForgeText 'a última execução {0}' "$(ConvertTo-WinForgeScheduleResultText -Code $status.LastResult)")
@@ -461,8 +461,8 @@ function Get-WinForgePathWriteRules {
 function Get-WinForgeScheduleUntrustedWriters {
     <#
     Quem, além da conta do agendamento, dos Administradores, do SYSTEM e do TrustedInstaller, pode alterar o que a tarefa
-    executa: a pasta do WinForge, o script do terminal, os módulos e as traduções (os textos que ela escreve). A tarefa
-    roda esses arquivos todo mês com a conta da pessoa; numa pasta que outras contas alteram (C:\WinForge criada direto
+    executa: a pasta do TechInfoCare, o script do terminal, os módulos e as traduções (os textos que ela escreve). A tarefa
+    roda esses arquivos todo mês com a conta da pessoa; numa pasta que outras contas alteram (C:\TechInfoCare criada direto
     no disco, por exemplo, onde os "Usuários autenticados" podem modificar), qualquer conta do PC passaria a rodar código
     como ela. Devolve os nomes (vazio = só contas de confiança); permissões que não puderam ser lidas também entram,
     como um aviso.
@@ -484,7 +484,7 @@ function Get-WinForgeScheduleUntrustedWriters {
 
     $modules = Join-Path $Root "modules"
     $lang = Join-Path $Root "lang"
-    $paths = @($Root, (Join-Path $Root "WinForge.Console.ps1"), $modules, $lang) + @(Get-ChildItem -LiteralPath $modules, $lang -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    $paths = @($Root, (Join-Path $Root "TechInfoCare.Console.ps1"), $modules, $lang) + @(Get-ChildItem -LiteralPath $modules, $lang -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
     $writers = @()
 
     foreach ($path in $paths) {
@@ -521,7 +521,7 @@ function Register-WinForgeScheduledMaintenance {
         [ValidateRange(1, 28)]
         [int]$Day,
 
-        # A pasta do WinForge que a tarefa roda (o instalador passa a instalada).
+        # A pasta do TechInfoCare que a tarefa roda (o instalador passa a instalada).
         [string]$Root = (Get-WinForgeAppRoot)
     )
 
@@ -549,10 +549,10 @@ function Register-WinForgeScheduledMaintenance {
             $writers = @(Get-WinForgeScheduleUntrustedWriters -Root $command.WorkingDirectory -User $user)
 
             if ($writers.Count -gt 0) {
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A pasta do WinForge ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}.' "$($command.WorkingDirectory)" "$(Join-WinForgeList -Items $writers)" "$user")
+                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A pasta do TechInfoCare ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}.' "$($command.WorkingDirectory)" "$(Join-WinForgeList -Items $writers)" "$user")
                 # Mover a pasta de agora não basta: ela leva junto as permissões de onde está.
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Extraia o WinForge de novo em Arquivos de Programas (C:\Program Files) e agende de lá.')
-                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a pasta do WinForge pode ser alterada por outras contas'))
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Extraia o TechInfoCare de novo em Arquivos de Programas (C:\Program Files) e agende de lá.')
+                return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a pasta do TechInfoCare pode ser alterada por outras contas'))
             }
 
             $xml = New-WinForgeScheduleTaskXml -Executable $command.Executable -Arguments $command.Arguments -WorkingDirectory $command.WorkingDirectory -UserId $user -DayOfMonth $Day
@@ -578,7 +578,7 @@ function Register-WinForgeScheduledMaintenance {
 
 
 function Remove-WinForgeScheduleFolder {
-    # Tira do Agendador de Tarefas a pasta \WinForge\, se ela ficou vazia (sem a tarefa, ela só sobraria na lista). Uma
+    # Tira do Agendador de Tarefas a pasta \TechInfoCare\, se ela ficou vazia (sem a tarefa, ela só sobraria na lista). Uma
     # pasta com outra tarefa dentro fica; uma falha aqui não muda nada no que a pessoa pediu.
     try {
         $service = New-Object -ComObject "Schedule.Service"
@@ -923,34 +923,34 @@ function Show-WinForgeScheduledMaintenance {
             }
 
             if ($status.ScriptMissing) {
-                Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A tarefa roda o WinForge de uma pasta que não existe mais ({0}). Até ser recriada, ela falha todo mês.' "$($status.ScriptPath)")
+                Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A tarefa roda o TechInfoCare de uma pasta que não existe mais ({0}). Até ser recriada, ela falha todo mês.' "$($status.ScriptPath)")
             }
             elseif ($status.Stale) {
-                Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A tarefa roda o WinForge de outra pasta ({0}), não deste. Se aquela pasta for apagada, a tarefa passa a falhar.' "$($status.ScriptPath)")
+                Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A tarefa roda o TechInfoCare de outra pasta ({0}), não deste. Se aquela pasta for apagada, a tarefa passa a falhar.' "$($status.ScriptPath)")
             }
 
             if ($recreate) {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para recriar a tarefa com esta pasta do WinForge, escolha o dia abaixo.')
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para recriar a tarefa com esta pasta do TechInfoCare, escolha o dia abaixo.')
             }
             elseif ($relink) {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para religar, escolha o dia abaixo: a tarefa é criada de novo, ligada.')
             }
             elseif ($status.ScriptPath -and -not $status.OtherUser) {
                 # Uma tarefa criada antes desta conferência, de uma pasta que outras contas alteram, continua rodando o que
-                # estiver nela: a tela avisa, e recriar daqui é recusado até o WinForge estar numa pasta só da pessoa.
+                # estiver nela: a tela avisa, e recriar daqui é recusado até o TechInfoCare estar numa pasta só da pessoa.
                 $writers = @(Get-WinForgeScheduleUntrustedWriters -Root (Split-Path -Path $status.ScriptPath -Parent))
 
                 if ($writers.Count -gt 0) {
-                    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A pasta que a tarefa roda pode ser alterada por outras contas deste PC ({0}). Remova o agendamento, ou extraia o WinForge de novo em Arquivos de Programas (C:\Program Files) e agende de lá.' "$(Join-WinForgeList -Items $writers)")
+                    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'A pasta que a tarefa roda pode ser alterada por outras contas deste PC ({0}). Remova o agendamento, ou extraia o TechInfoCare de novo em Arquivos de Programas (C:\Program Files) e agende de lá.' "$(Join-WinForgeList -Items $writers)")
                 }
             }
         }
 
-        # O registro do WinForge fica na pasta da conta que rodou a tarefa: o desta conta não diz nada da tarefa de outra
+        # O registro do TechInfoCare fica na pasta da conta que rodou a tarefa: o desta conta não diz nada da tarefa de outra
         # (que pode até nunca ter rodado), e a linha vem só do Agendador.
         $lastRun = $(if ($status.OtherUser) { $null } else { Get-WinForgeScheduledRun })
 
-        # O registro do WinForge só existe quando o script chegou a rodar: uma execução que falhou antes disso (o script não
+        # O registro do TechInfoCare só existe quando o script chegou a rodar: uma execução que falhou antes disso (o script não
         # existe mais) só aparece no Agendador. Vale a mais nova; e o resultado do Agendador também vale quando diz que a
         # execução terminou mal. A tarefa começa um pouco antes do script: a margem de um minuto separa as duas coisas.
         $fromScheduler = $false
@@ -994,7 +994,7 @@ function Show-WinForgeScheduledMaintenance {
 
             # O horário e o que acontece com o PC desligado estão na linha do alto: aqui, só o que muda de um dia a outro.
             $description = ""
-            if ($current) { $description = $(if ($recreate) { (Get-WinForgeText 'recria a tarefa com esta pasta do WinForge') } elseif ($relink) { (Get-WinForgeText 'liga a tarefa de novo, neste dia') } else { (Get-WinForgeText 'o dia de agora; escolher de novo recria a tarefa') }) }
+            if ($current) { $description = $(if ($recreate) { (Get-WinForgeText 'recria a tarefa com esta pasta do TechInfoCare') } elseif ($relink) { (Get-WinForgeText 'liga a tarefa de novo, neste dia') } else { (Get-WinForgeText 'o dia de agora; escolher de novo recria a tarefa') }) }
 
             # Em destaque: o primeiro dia, quando não há tarefa; o dia atual (ou o primeiro, sem dia lido), quando a tarefa
             # precisa ser recriada ou religada. Sem resposta do Agendador, não se sabe se há tarefa: nenhum dia em destaque.
@@ -1051,28 +1051,28 @@ function Show-WinForgeScheduledMaintenance {
 # Rodar com a conta de quem usa o PC, sem Administrador
 # ---------------------------------------------------------------------------
 #
-# O WinForge aberto como Administrador às vezes precisa rodar algo sem elevação: o winget recusa, de um processo elevado,
+# O TechInfoCare aberto como Administrador às vezes precisa rodar algo sem elevação: o winget recusa, de um processo elevado,
 # desinstalar e atualizar o que foi instalado só para a conta da pessoa (erro 0x8A15007D). O caminho documentado pelo
 # Windows para isso é uma tarefa do Agendador com a conta da pessoa, o token interativo dela (só roda com ela logada, na
 # sessão dela) e os menores privilégios (RunLevel LeastPrivilege: com o UAC ligado, a versão da conta sem Administrador).
-# A tarefa é de uma vez só: sem horário, roda o WinForge.Unelevated.ps1 e é apagada quando ele termina.
+# A tarefa é de uma vez só: sem horário, roda o TechInfoCare.Unelevated.ps1 e é apagada quando ele termina.
 #
 # Decisões de segurança:
 #   - Nada roda elevado: a tarefa e o que ela abre têm os direitos de qualquer programa que a pessoa abre. Rodar como
 #     Administrador o desinstalador gravado no registro da conta (HKCU), que qualquer programa da conta altera, seria
 #     justamente o que o winget bloqueia.
-#   - O WinForge elevado não grava na pasta da execução (em %LOCALAPPDATA%, que qualquer programa da conta altera): o
-#     pedido vai na linha de comando da tarefa, e quem cria a pasta e grava nela é o script, sem elevação. O WinForge só
+#   - O TechInfoCare elevado não grava na pasta da execução (em %LOCALAPPDATA%, que qualquer programa da conta altera): o
+#     pedido vai na linha de comando da tarefa, e quem cria a pasta e grava nela é o script, sem elevação. O TechInfoCare só
 #     lê arquivos comuns de lá (nem atalhos de pasta, nem links) cuja dona é a conta da pessoa, conferida também no
 #     arquivo já aberto, e apaga a pasta com o Remove-WinForgeFolder, que não segue atalhos de pasta.
 #   - O limite: um programa que já roda na conta da pessoa e troca a pasta por um atalho no meio da limpeza não é coberto
-#     por inteiro, como nas outras pastas do WinForge em %LOCALAPPDATA%. A Microsoft trata o UAC como defesa em
+#     por inteiro, como nas outras pastas do TechInfoCare em %LOCALAPPDATA%. A Microsoft trata o UAC como defesa em
 #     profundidade, e não como fronteira de segurança, entre a conta e a versão dela como Administrador.
 
 $script:WinForgeLimitedTaskPrefix = "SemAdministrador-"
-# Quanto o Agendador pode levar para começar o script. Uma tarefa ou pasta que sobrou de um WinForge fechado à força só
+# Quanto o Agendador pode levar para começar o script. Uma tarefa ou pasta que sobrou de um TechInfoCare fechado à força só
 # sai depois de WinForgeLimitedStaleHours: mais que o limite da própria tarefa (2 horas), para nunca tirar uma que ainda
-# roda (de outra janela do WinForge, por exemplo).
+# roda (de outra janela do TechInfoCare, por exemplo).
 $script:WinForgeLimitedStartSeconds = 60
 $script:WinForgeLimitedStaleHours = 3
 $script:WinForgeLimitedPollMilliseconds = 400
@@ -1082,7 +1082,7 @@ $script:WinForgeLimitedOutputLimit = 4MB
 
 function Get-WinForgeLimitedRunState {
     <#
-    Se este WinForge consegue rodar algo com a conta de quem usa o PC, sem Administrador (Invoke-WinForgeLimited):
+    Se este TechInfoCare consegue rodar algo com a conta de quem usa o PC, sem Administrador (Invoke-WinForgeLimited):
     - "Available": elevado, com a conta de quem usa o PC e com o UAC ligado (a conta tem a versão sem Administrador);
     - "NotElevated": já está sem Administrador, e não há o que trocar;
     - "OtherAccount": elevado com a conta de outro Administrador. O programa é dessa conta, e não de quem usa o PC, e a
@@ -1100,7 +1100,7 @@ function Get-WinForgeLimitedRunState {
 
 
 function ConvertTo-WinForgeLimitedRunRequest {
-    # O pedido ao WinForge.Unelevated.ps1 (a pasta da execução, o programa e os argumentos), em JSON e Base64: vai inteiro
+    # O pedido ao TechInfoCare.Unelevated.ps1 (a pasta da execução, o programa e os argumentos), em JSON e Base64: vai inteiro
     # na linha de comando da tarefa, sem aspas para proteger.
     param (
         [Parameter(Mandatory)][string]$Folder,
@@ -1116,7 +1116,7 @@ function ConvertTo-WinForgeLimitedRunRequest {
 
 function New-WinForgeLimitedRunTaskXml {
     <#
-    O XML da tarefa de uma vez só (esquema do Agendador de Tarefas): sem horário (roda quando o WinForge pede), com a
+    O XML da tarefa de uma vez só (esquema do Agendador de Tarefas): sem horário (roda quando o TechInfoCare pede), com a
     conta de quem usa o PC (UserId: o SID dela), o token interativo e os menores privilégios. Roda também na bateria, com
     a prioridade normal (a pessoa está esperando) e para sozinha depois de 2 horas.
     #>
@@ -1128,13 +1128,13 @@ function New-WinForgeLimitedRunTaskXml {
     )
 
     $escape = { param ($text) [System.Security.SecurityElement]::Escape($text) }
-    $description = (Get-WinForgeText 'Tarefa de uma vez só do WinForge: roda um comando com a sua conta, sem Administrador, e é apagada quando ele termina.')
+    $description = (Get-WinForgeText 'Tarefa de uma vez só do TechInfoCare: roda um comando com a sua conta, sem Administrador, e é apagada quando ele termina.')
 
     return @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>WinForge</Author>
+    <Author>TechInfoCare</Author>
     <Description>$(& $escape $description)</Description>
   </RegistrationInfo>
   <Principals>
@@ -1173,7 +1173,7 @@ function New-WinForgeLimitedRunTaskXml {
 
 function Test-WinForgeLimitedRunFile {
     <#
-    Se um arquivo da pasta da execução pode ser lido pelo WinForge elevado: um arquivo comum (nem atalho de pasta, nem
+    Se um arquivo da pasta da execução pode ser lido pelo TechInfoCare elevado: um arquivo comum (nem atalho de pasta, nem
     link), numa pasta que também não é atalho, com a conta de quem usa o PC como dona. O que o script grava sem elevação é
     dela; um arquivo de outra conta ou do sistema, posto ali por um link, não é. OwnerSid: o SID dessa conta.
     #>
@@ -1375,7 +1375,7 @@ function Get-WinForgeLimitedRunProcess {
 
 function Stop-WinForgeLimitedRunProcess {
     # Encerra o script e o que ele abriu (o winget, o desinstalador): o Parar vale também para o que roda sem
-    # Administrador. Pelo taskkill do Windows, que segue a árvore de processos; sem ele, ao menos o script. O WinForge
+    # Administrador. Pelo taskkill do Windows, que segue a árvore de processos; sem ele, ao menos o script. O TechInfoCare
     # elevado roda o taskkill: o caminho vem da pasta do Windows que ele mesmo informa (Get-WinForgeWindowsFolder), e não
     # da variável SystemRoot, que um programa da conta troca sem pedir Administrador.
     param ([Parameter(Mandatory)]$Process)
@@ -1400,8 +1400,8 @@ function Stop-WinForgeLimitedRunProcess {
 
 function Remove-WinForgeLimitedRunLeftovers {
     <#
-    Tira o que sobrou de execuções sem Administrador interrompidas (um WinForge fechado à força no meio): as tarefas
-    \WinForge\SemAdministrador-* e as pastas de %LOCALAPPDATA%\WinForge\run com mais de WinForgeLimitedStaleHours. Com
+    Tira o que sobrou de execuções sem Administrador interrompidas (um TechInfoCare fechado à força no meio): as tarefas
+    \TechInfoCare\SemAdministrador-* e as pastas de %LOCALAPPDATA%\TechInfoCare\run com mais de WinForgeLimitedStaleHours. Com
     -All (ao desinstalar), todas. Uma pasta run que é atalho de pasta sai como atalho, sem olhar o que há do outro lado.
     Nunca dá erro.
     #>
@@ -1432,7 +1432,7 @@ function Remove-WinForgeLimitedRunLeftovers {
         }
     }
     catch {
-        # Nenhuma tarefa na pasta \WinForge\ (o Agendador responde com erro) ou o Agendador sem resposta.
+        # Nenhuma tarefa na pasta \TechInfoCare\ (o Agendador responde com erro) ou o Agendador sem resposta.
         Write-Verbose "Tarefas que sobraram: $($_.Exception.Message)"
     }
 
@@ -1461,7 +1461,7 @@ function Remove-WinForgeLimitedRunLeftovers {
 function Invoke-WinForgeLimited {
     <#
     Roda um programa com a conta de quem usa o PC, sem Administrador, e espera por ele: uma tarefa de uma vez só
-    (New-WinForgeLimitedRunTaskXml) roda o WinForge.Unelevated.ps1, que roda o programa e grava a saída e o código de
+    (New-WinForgeLimitedRunTaskXml) roda o TechInfoCare.Unelevated.ps1, que roda o programa e grava a saída e o código de
     saída. A saída aparece na tela enquanto chega, como em Invoke-WinForgeNative. Só faz sentido com
     Get-WinForgeLimitedRunState = "Available".
     Devolve Ran ($true quando o programa rodou até o fim), ExitCode, Lines e, quando ele não rodou, Reason (o motivo, numa
@@ -1477,10 +1477,10 @@ function Invoke-WinForgeLimited {
 
     $outcome = [PSCustomObject]@{ Ran = $false; ExitCode = $null; Lines = @(); Reason = "" }
     $root = [string](Get-WinForgeAppRoot)
-    $runner = Join-Path $root "WinForge.Unelevated.ps1"
+    $runner = Join-Path $root "TechInfoCare.Unelevated.ps1"
 
     if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) {
-        $outcome.Reason = (Get-WinForgeText 'falta o arquivo WinForge.Unelevated.ps1 na pasta do WinForge')
+        $outcome.Reason = (Get-WinForgeText 'falta o arquivo TechInfoCare.Unelevated.ps1 na pasta do TechInfoCare')
         return $outcome
     }
 
@@ -1488,7 +1488,7 @@ function Invoke-WinForgeLimited {
     $sid = Get-WinForgeCurrentUserSid
 
     if (-not $sid) {
-        $outcome.Reason = (Get-WinForgeText 'não foi possível ler a conta que abriu o WinForge')
+        $outcome.Reason = (Get-WinForgeText 'não foi possível ler a conta que abriu o TechInfoCare')
         return $outcome
     }
 

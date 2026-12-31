@@ -421,7 +421,7 @@ function ConvertTo-WinForgeTextReport {
     )
 
     $builder = New-Object System.Text.StringBuilder
-    [void]$builder.AppendLine((Get-WinForgeText 'WinForge - Relatório (versão {0})' "$Build"))
+    [void]$builder.AppendLine((Get-WinForgeText 'TechInfoCare, da 2HBorges - Relatório (versão {0})' "$Build"))
     [void]$builder.AppendLine((Get-WinForgeText 'Gerado em {0}' "$(Format-WinForgeDateTime -When (Get-Date))"))
 
     foreach ($section in $Sections) {
@@ -453,14 +453,13 @@ function ConvertTo-WinForgeHtmlReport {
     $htmlLanguage = switch (Get-WinForgeLanguage) { "en" { "en" } "es" { "es" } default { "pt-BR" } }
     [void]$builder.AppendLine("<!doctype html><html lang=`"$htmlLanguage`"><head><meta charset=`"utf-8`">")
     [void]$builder.AppendLine("<meta name=`"viewport`" content=`"width=device-width, initial-scale=1`">")
-    [void]$builder.AppendLine("<title>$(& $encode (Get-WinForgeText 'WinForge - Relatório'))</title><style>")
-    # As cores e os tamanhos da janela do WinForge (GuiDesign.psm1, que este módulo não carrega): no claro e no escuro, a
-    # janela, o cartão, o texto, o texto discreto, o contorno (Line já pintado sobre o cartão), o laranja da bigorna e as
+    [void]$builder.AppendLine("<title>$(& $encode (Get-WinForgeText 'TechInfoCare - Relatório'))</title><style>")
+    # As cores e os tamanhos da janela do TechInfoCare (GuiDesign.psm1, que este módulo não carrega): no claro e no escuro, a
+    # janela, o cartão, o texto, o texto discreto, o contorno (Line já pintado sobre o cartão), o teal da logo 17B e as
     # cores do que está bem, do que pede atenção e do que é grave; a escala do Windows 11 (texto 14/20, título de seção
-    # 20/28, título 28/36), com a Segoe UI Variable quando o Windows a tem. Os títulos das seções na cor do texto, como na
-    # janela: o laranja fica só na bigorna do logotipo.
-    [void]$builder.AppendLine(":root{--bg:#F5F6F6;--card:#FFFFFF;--text:#1B1E1F;--muted:#525859;--line:#E5E5E5;--accent:#B9501E;--ok:#0F7B0F;--warn:#9D5D00;--bad:#C42B1C}")
-    [void]$builder.AppendLine("@media (prefers-color-scheme:dark){:root{--bg:#171A1C;--card:#202527;--text:#F1EEE7;--muted:#B6BCBA;--line:#303436;--accent:#F49367;--ok:#95D3AE;--warn:#F2C462;--bad:#FF99A4}}")
+    # 20/28, título 28/36), com a Segoe UI Variable quando o Windows a tem.
+    [void]$builder.AppendLine(":root{--bg:#F5F6F6;--card:#FFFFFF;--text:#1B1E1F;--muted:#525859;--line:#E5E5E5;--accent:#07594E;--ok:#0F7B0F;--warn:#9D5D00;--bad:#C42B1C}")
+    [void]$builder.AppendLine("@media (prefers-color-scheme:dark){:root{--bg:#171A1C;--card:#202527;--text:#F1EEE7;--muted:#B6BCBA;--line:#303436;--accent:#2EC4B6;--ok:#95D3AE;--warn:#F2C462;--bad:#FF99A4}}")
     [void]$builder.AppendLine("body{margin:0;background:var(--bg);color:var(--text);font:14px/20px `"Segoe UI Variable Text`",`"Segoe UI`",system-ui,sans-serif}")
     [void]$builder.AppendLine("main{max-width:860px;margin:0 auto;padding:28px 16px}h1,h2{font-family:`"Segoe UI Variable Display`",`"Segoe UI`",system-ui,sans-serif;font-weight:700}")
     [void]$builder.AppendLine("h1{margin:0 0 4px;font-size:28px;line-height:36px;display:flex;align-items:center;gap:10px}h1 svg{height:28px;width:auto;flex:none}")
@@ -473,10 +472,9 @@ function ConvertTo-WinForgeHtmlReport {
     [void]$builder.AppendLine("@media print{body{background:none}main{max-width:none;padding:0}section{break-inside:avoid}}")
     [void]$builder.AppendLine("</style></head><body><main>")
 
-    # O logotipo: a bigorna de assets\WinForge.svg, sem o quadrado do ícone, com a face na cor de destaque e o corpo na do
-    # texto, como na barra lateral da janela.
-    $anvil = "<svg viewBox=`"230 453 746 425`" aria-hidden=`"true`"><path fill=`"var(--accent)`" d=`"M731 489 L765 458 Q769 454 777 454H965Q975 454 975 464V489Z`"/><path fill=`"var(--text)`" d=`"M242 506H465L469 497Q472 489 481 489H975V564Q975 575 964 575C883 577 800 613 771 671C735 744 782 775 874 795L933 860Q940 877 926 877H386Q370 877 377 861L438 795C513 778 552 752 552 709C552 666 516 633 469 633H439Q432 633 425 629L245 518Q231 508 242 506Z`"/></svg>"
-    [void]$builder.AppendLine("<h1>${anvil}WinForge</h1><div class=`"meta`">$(& $encode (Get-WinForgeText 'Relatório gerado em {0} · versão {1}' "$(Format-WinForgeDateTime -When (Get-Date))" "$Build"))</div>")
+    # O logotipo 17B Varredura Vital de assets\TechInfoCare.svg, nas cores do relatório.
+    $logo = "<svg viewBox=`"0 0 64 64`" aria-hidden=`"true`"><circle cx=`"32`" cy=`"32`" r=`"25`" fill=`"none`" stroke=`"var(--text)`" stroke-width=`"5`"/><circle cx=`"32`" cy=`"32`" r=`"16`" fill=`"none`" stroke=`"var(--text)`" stroke-width=`"3.4`" opacity=`".55`"/><path d=`"M32 32 L49 15 A24 24 0 0 1 56 32 Z`" fill=`"var(--accent)`" opacity=`".30`"/><polyline points=`"35,25 39,25 42,18 46,30 49,25 53,25`" fill=`"none`" stroke=`"var(--accent)`" stroke-width=`"4`" stroke-linecap=`"round`" stroke-linejoin=`"round`"/><circle cx=`"32`" cy=`"32`" r=`"4.6`" fill=`"var(--accent)`"/><circle cx=`"22`" cy=`"42`" r=`"3.6`" fill=`"var(--accent)`"/></svg>"
+    [void]$builder.AppendLine("<h1>${logo}TechInfoCare</h1><div class=`"meta`">$(& $encode (Get-WinForgeText 'da 2HBorges · Relatório gerado em {0} · versão {1}' "$(Format-WinForgeDateTime -When (Get-Date))" "$Build"))</div>")
 
     foreach ($section in $Sections) {
         $wide = [bool]$section.Columns
@@ -493,6 +491,7 @@ function ConvertTo-WinForgeHtmlReport {
         [void]$builder.AppendLine("</dl></section>")
     }
 
+    [void]$builder.AppendLine("<footer class=`"meta`">$(& $encode (Get-WinForgeText 'TechInfoCare, da 2HBorges. Baseado no WinForge, de Guilherme Henn, sob a licença GNU GPL v3.'))</footer>")
     [void]$builder.AppendLine("</main></body></html>")
     return $builder.ToString()
 }
@@ -532,12 +531,12 @@ function Export-WinForgeReport {
     # O nome vem do horário de quando a coleta terminou; dois relatórios no mesmo segundo (o segundo clique enquanto o
     # primeiro salvava, ou o agendamento) ganham "-2", "-3": sem isso, um apagaria o outro.
     $stamp = (Get-Date).ToString("yyyyMMdd-HHmmss", [System.Globalization.CultureInfo]::InvariantCulture)
-    $base = "winforge-relatorio-$stamp"
+    $base = "techinfocare-relatorio-$stamp"
     $suffix = 1
 
     while ((Test-Path -LiteralPath (Join-Path $Directory "$base.html")) -or (Test-Path -LiteralPath (Join-Path $Directory "$base.txt"))) {
         $suffix++
-        $base = "winforge-relatorio-$stamp-$suffix"
+        $base = "techinfocare-relatorio-$stamp-$suffix"
     }
 
     $htmlPath = Join-Path $Directory "$base.html"
@@ -581,7 +580,7 @@ function Open-WinForgeSavedReport {
     if ($next -notin @("A", "P")) { return "" }
 
     try {
-        # Pelo Explorer, e não direto: com o WinForge como Administrador, o navegador abriria elevado também. O
+        # Pelo Explorer, e não direto: com o TechInfoCare como Administrador, o navegador abriria elevado também. O
         # Explorer já está aberto na sessão da pessoa e abre o arquivo no navegador padrão, sem privilégios.
         $arguments = $(if ($next -eq "P") { "/select,`"$Path`"" } else { "`"$Path`"" })
         Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList $arguments -ErrorAction Stop
@@ -649,7 +648,7 @@ function Invoke-WinForgeReport {
 
 
 # ---------------------------------------------------------------------------
-# Verificação rápida (WinForge.Console.ps1 -Action Check)
+# Verificação rápida (TechInfoCare.Console.ps1 -Action Check)
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeCheckLevel {
@@ -861,7 +860,7 @@ function Show-WinForgeCheckReport {
         $Report
     )
 
-    Write-WinForgeSection -Title (Get-WinForgeText 'Verificação rápida do WinForge (versão {0})' "$($Report.Build)")
+    Write-WinForgeSection -Title (Get-WinForgeText 'Verificação rápida do TechInfoCare (versão {0})' "$($Report.Build)")
 
     if ($Report.Status -eq "Unknown") {
         Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível avaliar o PC: {0}' "$($Report.Error)")
@@ -915,7 +914,7 @@ function Show-WinForgeCheckReport {
 
 
 # ---------------------------------------------------------------------------
-# Pacote de suporte (Sobre o WinForge > Pacote de suporte)
+# Pacote de suporte (Sobre o TechInfoCare > Pacote de suporte)
 # ---------------------------------------------------------------------------
 
 function Copy-WinForgeSharedFile {
@@ -938,7 +937,7 @@ function Copy-WinForgeSharedFile {
 
 
 function Get-WinForgeSupportInfoText {
-    # As versões, em texto, para quem vai ajudar: WinForge, Windows, PowerShell, .NET, idioma e se abriu como Administrador.
+    # As versões, em texto, para quem vai ajudar: TechInfoCare, Windows, PowerShell, .NET, idioma e se abriu como Administrador.
     $culture = [System.Globalization.CultureInfo]::InvariantCulture
     $lines = New-Object System.Collections.Generic.List[string]
     $windows = ""
@@ -957,7 +956,9 @@ function Get-WinForgeSupportInfoText {
     $installed = $(try { if (Test-WinForgeInstalledHere) { "yes" } else { "no" } } catch { "?" })
 
     # Em inglês e sem tradução: é para quem dá suporte, e o arquivo é o mesmo em qualquer idioma da tela.
-    $lines.Add("WinForge Build $(Get-WinForgeBuild)")
+    $lines.Add("TechInfoCare Build $(Get-WinForgeBuild)")
+    $lines.Add("Brand: 2HBorges")
+    $lines.Add("Based on WinForge by Guilherme Henn (GPL-3.0-only)")
     $lines.Add("Created: $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', $culture))")
     $lines.Add("Folder: $(Get-WinForgeAppRoot)")
     $lines.Add("Installed (Apps): $installed")
@@ -975,7 +976,7 @@ function Get-WinForgeSupportInfoText {
 
 function New-WinForgeSupportPackage {
     <#
-    Junta num zip, na pasta Downloads, o que ajuda alguém a entender um problema do WinForge: as versões (info.txt), os
+    Junta num zip, na pasta Downloads, o que ajuda alguém a entender um problema do TechInfoCare: as versões (info.txt), os
     logs mais recentes e o tempo de abertura, a verificação rápida do PC (check.json), o último relatório, o histórico de
     mudanças e de manutenção e as preferências. Não entram backups (que podem ter senhas de Wi-Fi), cópias de ajustes nem
     arquivos pessoais. Devolve um WinForge.Result.
@@ -996,13 +997,13 @@ function New-WinForgeSupportPackage {
         if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop) }
 
         # Elevado, o pacote é montado numa pasta que só os Administradores abrem (New-WinForgePrivateFolder). Na Temp da conta,
-        # um programa dela poria ali um atalho de pasta (junção) antes do WinForge, e o zip levaria arquivos que só um
+        # um programa dela poria ali um atalho de pasta (junção) antes do TechInfoCare, e o zip levaria arquivos que só um
         # Administrador lê, ou os logs iriam parar em outra pasta.
         if (Test-WinForgeAdministrator) {
-            $staging = New-WinForgePrivateFolder -Prefix "WinForge-support"
+            $staging = New-WinForgePrivateFolder -Prefix "TechInfoCare-support"
         }
         else {
-            $staging = Join-Path ([System.IO.Path]::GetTempPath()) ("WinForge-support-{0}" -f [guid]::NewGuid().ToString("N"))
+            $staging = Join-Path ([System.IO.Path]::GetTempPath()) ("TechInfoCare-support-{0}" -f [guid]::NewGuid().ToString("N"))
             [void](New-Item -ItemType Directory -Path $staging -Force -ErrorAction Stop)
         }
 
@@ -1028,7 +1029,7 @@ function New-WinForgeSupportPackage {
         $logFiles = @()
 
         if (Test-WinForgeRealFolder -Path $logs) {
-            $logFiles = @(Get-WinForgeNewestFirst -Files @(Get-ChildItem -LiteralPath $logs -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue) | Select-Object -First 10)
+            $logFiles = @(Get-WinForgeNewestFirst -Files @(@(Get-ChildItem -LiteralPath $logs -Filter "techinfocare-*.log" -File -ErrorAction SilentlyContinue) + @(Get-ChildItem -LiteralPath $logs -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue)) | Select-Object -First 10)
             $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "abertura.log" -File -ErrorAction SilentlyContinue)
             $logFiles += @(Get-ChildItem -LiteralPath $logs -Filter "janela.log" -File -ErrorAction SilentlyContinue)
         }
@@ -1075,7 +1076,7 @@ function New-WinForgeSupportPackage {
         if ($state.Settings) { $included += (Get-WinForgeText 'preferências') }
 
         $stamp = (Get-Date).ToString("yyyyMMdd-HHmm", [System.Globalization.CultureInfo]::InvariantCulture)
-        $path = Join-Path $folder (Get-WinForgeText 'WinForge-suporte-{0}.zip' "$stamp")
+        $path = Join-Path $folder (Get-WinForgeText 'TechInfoCare-suporte-{0}.zip' "$stamp")
 
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }
 

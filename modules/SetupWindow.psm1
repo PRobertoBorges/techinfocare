@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# A janela do instalador (WinForge.Setup.ps1): instalar, atualizar, desinstalar e o andamento da atualização com um
+# A janela do instalador (TechInfoCare.Setup.ps1): instalar, atualizar, desinstalar e o andamento da atualização com um
 # clique. Três partes:
 # - as telas, como dados (Get-WinForgeSetup*Screen): o que cada uma diz e que botões tem, já traduzido. Sem WPF: tudo
 #   pode ser conferido fora do Windows;
@@ -150,27 +150,27 @@ function Get-WinForgeSetupConfirmScreen {
 
     switch ($Mode) {
         "Update" {
-            $title = Get-WinForgeText 'Atualizar o WinForge'
-            $text = Get-WinForgeText 'Da versão {0} para a {1}. Os dados e os ajustes do WinForge continuam.' "$Current" "$Build"
+            $title = Get-WinForgeText 'Atualizar o TechInfoCare'
+            $text = Get-WinForgeText 'Da versão {0} para a {1}. Os dados e os ajustes do TechInfoCare continuam.' "$Current" "$Build"
             $button = Get-WinForgeText 'Atualizar'
         }
         "Reinstall" {
-            $title = Get-WinForgeText 'Reinstalar o WinForge'
+            $title = Get-WinForgeText 'Reinstalar o TechInfoCare'
             $text = Get-WinForgeText 'A versão {0} já está instalada. Instalar de novo troca os arquivos do programa pelos desta pasta; os dados e os ajustes continuam.' "$Build"
             $button = Get-WinForgeText 'Reinstalar'
         }
         "Downgrade" {
             $title = Get-WinForgeText 'Instalar uma versão anterior'
             # "Pasta" é a da instalação (o cartão logo abaixo): o pacote aberto é "este instalador", e a versão de agora, "o
-            # WinForge instalado".
+            # TechInfoCare instalado".
             $text = Get-WinForgeText 'Este instalador é da versão {0}.' "$Build"
-            $notice = @{ Level = "Warning"; Text = (Get-WinForgeText 'O WinForge instalado já está numa versão mais nova ({0}).' "$Current") }
+            $notice = @{ Level = "Warning"; Text = (Get-WinForgeText 'O TechInfoCare instalado já está numa versão mais nova ({0}).' "$Current") }
             $button = Get-WinForgeText 'Instalar a {0} mesmo assim' "$Build"
             $default = "Close"
             $style = "Standard"
         }
         default {
-            $title = Get-WinForgeText 'Instalar o WinForge'
+            $title = Get-WinForgeText 'Instalar o TechInfoCare'
             $text = Get-WinForgeText 'Ele fica no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala.'
             $button = Get-WinForgeText 'Instalar'
             if ($OfferDesktop) { $options += @{ Id = "Desktop"; Label = (Get-WinForgeText 'Criar um atalho na Área de Trabalho'); Checked = $true } }
@@ -183,14 +183,14 @@ function Get-WinForgeSetupConfirmScreen {
 
 
 function Get-WinForgeSetupWaitScreen {
-    # O WinForge desta pasta está aberto: a tela espera ele fechar e segue sozinha.
+    # O TechInfoCare desta pasta está aberto: a tela espera ele fechar e segue sozinha.
     param (
         [string]$Title = "",
         [string]$Build = ""
     )
 
-    return (New-WinForgeSetupScreen -Kind Wait -Title $Title -Text (Get-WinForgeText 'Continua sozinho assim que o WinForge fechar.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
-            -Notice @{ Level = "Warning"; Text = (Get-WinForgeText 'O WinForge está aberto. Feche a janela (ou o menu) do WinForge para continuar.') } `
+    return (New-WinForgeSetupScreen -Kind Wait -Title $Title -Text (Get-WinForgeText 'Continua sozinho assim que o TechInfoCare fechar.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
+            -Notice @{ Level = "Warning"; Text = (Get-WinForgeText 'O TechInfoCare está aberto. Feche a janela (ou o menu) do TechInfoCare para continuar.') } `
             -Close @{ Text = (Get-WinForgeText 'Cancelar') } -DefaultButton Close -Indeterminate)
 }
 
@@ -204,9 +204,9 @@ function Get-WinForgeSetupProgressScreen {
     )
 
     $title = switch ($Mode) {
-        "Update" { Get-WinForgeText 'Atualizando o WinForge' }
-        "Reinstall" { Get-WinForgeText 'Reinstalando o WinForge' }
-        default { Get-WinForgeText 'Instalando o WinForge' }
+        "Update" { Get-WinForgeText 'Atualizando o TechInfoCare' }
+        "Reinstall" { Get-WinForgeText 'Reinstalando o TechInfoCare' }
+        default { Get-WinForgeText 'Instalando o TechInfoCare' }
     }
 
     $done = @($Steps | Where-Object { $_.State -in @("Done", "Warning") }).Count
@@ -220,7 +220,7 @@ function Get-WinForgeSetupInstallResultScreen {
     <#
     O fim da instalação. Outcome: o de Install-WinForgePackage (Ok, Reason, ErrorText, RollbackFailed, BackupFolder,
     Warnings). Steps: a lista final. Source e Root: a pasta extraída, que já pode ser apagada quando não é a instalada.
-    Current: a versão que estava instalada (com um erro, ela continua). OpenNow: a caixa "Abrir o WinForge agora" (só
+    Current: a versão que estava instalada (com um erro, ela continua). OpenNow: a caixa "Abrir o TechInfoCare agora" (só
     quando deu certo).
     #>
     param (
@@ -245,7 +245,7 @@ function Get-WinForgeSetupInstallResultScreen {
         if ($reason) {
             $text = (ConvertTo-WinForgeSetupSentence -Text $reason) + "."
             if ($Outcome.RollbackFailed) { $text += " " + (Get-WinForgeText 'Alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {0}.' "$($Outcome.BackupFolder)") }
-            elseif ($Current) { $text += " " + (Get-WinForgeText 'Nada mudou: o WinForge continua na versão {0}.' "$Current") }
+            elseif ($Current) { $text += " " + (Get-WinForgeText 'Nada mudou: o TechInfoCare continua na versão {0}.' "$Current") }
         }
 
         return (New-WinForgeSetupScreen -Kind Error -Title $title -Text $text -Version $version -Steps $Steps `
@@ -253,9 +253,9 @@ function Get-WinForgeSetupInstallResultScreen {
     }
 
     $title = switch ($Mode) {
-        "Update" { Get-WinForgeText 'WinForge atualizado' }
-        "Reinstall" { Get-WinForgeText 'WinForge reinstalado' }
-        default { Get-WinForgeText 'WinForge instalado' }
+        "Update" { Get-WinForgeText 'TechInfoCare atualizado' }
+        "Reinstall" { Get-WinForgeText 'TechInfoCare reinstalado' }
+        default { Get-WinForgeText 'TechInfoCare instalado' }
     }
 
     $text = $(if ($Mode -eq "Update" -or $Mode -eq "Downgrade") { (Get-WinForgeText 'Agora na versão {0}.' "$Build") } else { (Get-WinForgeText 'Ele está no Menu Iniciar e em Configurações > Aplicativos.') })
@@ -271,7 +271,7 @@ function Get-WinForgeSetupInstallResultScreen {
     $kind = $(if ($count -gt 0) { "Warning" } else { "Done" })
 
     return (New-WinForgeSetupScreen -Kind $kind -Title $title -Text $text -Version $version -Steps $Steps -Note $note `
-            -Options @(@{ Id = "OpenNow"; Label = (Get-WinForgeText 'Abrir o WinForge agora'); Checked = $true }) `
+            -Options @(@{ Id = "OpenNow"; Label = (Get-WinForgeText 'Abrir o TechInfoCare agora'); Checked = $true }) `
             -Primary @{ Text = (Get-WinForgeText 'Concluir'); Style = "Accent" } -DefaultButton Primary)
 }
 
@@ -284,11 +284,11 @@ function Get-WinForgeSetupUninstallScreen {
         [string]$DataFolder = ""
     )
 
-    return (New-WinForgeSetupScreen -Kind Confirm -Title (Get-WinForgeText 'Desinstalar o WinForge') `
+    return (New-WinForgeSetupScreen -Kind Confirm -Title (Get-WinForgeText 'Desinstalar o TechInfoCare') `
             -Text (Get-WinForgeText 'Os arquivos do programa, os atalhos, o monitor na bandeja e a manutenção agendada saem deste PC.') `
             -Version (Get-WinForgeSetupVersionLabel -Build $Build) -Details @(@{ Label = (Get-WinForgeText 'Pasta'); Value = $Root }) `
-            -Notice @{ Level = "Info"; Text = (Get-WinForgeText 'Os ajustes do Windows que o WinForge aplicou continuam. Para voltar ao que era antes, use Ajustes do Windows > Desfazer ajustes do WinForge antes de desinstalar.') } `
-            -Options @(@{ Id = "RemoveData"; Label = (Get-WinForgeText 'Apagar também os dados do WinForge'); Hint = (Get-WinForgeText 'Históricos, relatórios, logs e backups em {0}' "$DataFolder"); Checked = $false }) `
+            -Notice @{ Level = "Info"; Text = (Get-WinForgeText 'Os ajustes do Windows que o TechInfoCare aplicou continuam. Para voltar ao que era antes, use Ajustes do Windows > Desfazer ajustes do TechInfoCare antes de desinstalar.') } `
+            -Options @(@{ Id = "RemoveData"; Label = (Get-WinForgeText 'Apagar também os dados do TechInfoCare'); Hint = (Get-WinForgeText 'Históricos, relatórios, logs e backups em {0}' "$DataFolder"); Checked = $false }) `
             -Primary @{ Text = (Get-WinForgeText 'Desinstalar'); Style = "Danger" } -Close @{ Text = (Get-WinForgeText 'Cancelar') } -DefaultButton Close)
 }
 
@@ -296,12 +296,12 @@ function Get-WinForgeSetupUninstallScreen {
 function Get-WinForgeSetupUninstallingScreen {
     param ([string]$Build = "")
 
-    return (New-WinForgeSetupScreen -Kind Progress -Title (Get-WinForgeText 'Desinstalando o WinForge') -Version (Get-WinForgeSetupVersionLabel -Build $Build) -DefaultButton "" -Indeterminate -Busy)
+    return (New-WinForgeSetupScreen -Kind Progress -Title (Get-WinForgeText 'Desinstalando o TechInfoCare') -Version (Get-WinForgeSetupVersionLabel -Build $Build) -DefaultButton "" -Indeterminate -Busy)
 }
 
 
 function Get-WinForgeSetupUninstallResultScreen {
-    # O fim da desinstalação: o que saiu (com o visto) e o que não saiu (com o aviso). Outcome: o de Uninstall-WinForge.
+    # O fim da desinstalação: o que saiu (com o visto) e o que não saiu (com o aviso). Outcome: o de Uninstall-TechInfoCare.
     param (
         [Parameter(Mandatory)]$Outcome,
         [string]$Build = ""
@@ -312,7 +312,7 @@ function Get-WinForgeSetupUninstallResultScreen {
     foreach ($problem in @($Outcome.Problems)) { if ($problem) { $steps += @{ Text = (ConvertTo-WinForgeSetupSentence -Text ([string]$problem)); State = "Warning"; Detail = "" } } }
 
     if ($Outcome.Ok) {
-        return (New-WinForgeSetupScreen -Kind Done -Title (Get-WinForgeText 'WinForge desinstalado') -Version (Get-WinForgeSetupVersionLabel -Build $Build) -Steps $steps `
+        return (New-WinForgeSetupScreen -Kind Done -Title (Get-WinForgeText 'TechInfoCare desinstalado') -Version (Get-WinForgeSetupVersionLabel -Build $Build) -Steps $steps `
                 -Primary @{ Text = (Get-WinForgeText 'Fechar'); Style = "Accent" } -DefaultButton Primary)
     }
 
@@ -322,10 +322,10 @@ function Get-WinForgeSetupUninstallResultScreen {
 
 
 function Get-WinForgeSetupNotInstalledScreen {
-    # Desinstalar de uma pasta sem o WinForge: nada a fazer, só o Fechar.
+    # Desinstalar de uma pasta sem o TechInfoCare: nada a fazer, só o Fechar.
     param ([string]$Root = "")
 
-    return (New-WinForgeSetupScreen -Kind Warning -Title (Get-WinForgeText 'Nada para desinstalar') -Text (Get-WinForgeText 'Não há um WinForge nesta pasta: {0}' "$Root") `
+    return (New-WinForgeSetupScreen -Kind Warning -Title (Get-WinForgeText 'Nada para desinstalar') -Text (Get-WinForgeText 'Não há um TechInfoCare nesta pasta: {0}' "$Root") `
             -Primary @{ Text = (Get-WinForgeText 'Fechar'); Style = "Accent" } -DefaultButton Primary)
 }
 
@@ -337,8 +337,8 @@ function Get-WinForgeSetupInstalledHereScreen {
         [string]$Build = ""
     )
 
-    return (New-WinForgeSetupScreen -Kind Info -Title (Get-WinForgeText 'O WinForge já está instalado') `
-            -Text (Get-WinForgeText 'Para atualizar, abra o WinForge-Setup.cmd da pasta da versão nova.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
+    return (New-WinForgeSetupScreen -Kind Info -Title (Get-WinForgeText 'O TechInfoCare já está instalado') `
+            -Text (Get-WinForgeText 'Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
             -Details @(@{ Label = (Get-WinForgeText 'Pasta'); Value = $Root }) `
             -Primary @{ Text = (Get-WinForgeText 'Desinstalar'); Style = "Danger" } -Close @{ Text = (Get-WinForgeText 'Fechar') } -DefaultButton Close)
 }
@@ -351,7 +351,7 @@ function Get-WinForgeSetupElevationScreen {
         [string]$Build = ""
     )
 
-    $text = $(if ($Uninstall) { (Get-WinForgeText 'Desinstalar o WinForge pede a permissão de Administrador, e o pedido do Windows foi recusado.') } else { (Get-WinForgeText 'Instalar o WinForge pede a permissão de Administrador, e o pedido do Windows foi recusado.') })
+    $text = $(if ($Uninstall) { (Get-WinForgeText 'Desinstalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado.') } else { (Get-WinForgeText 'Instalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado.') })
 
     return (New-WinForgeSetupScreen -Kind Warning -Title (Get-WinForgeText 'Precisa do Administrador') -Text $text -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
             -Primary @{ Text = (Get-WinForgeText 'Pedir de novo'); Style = "Accent" } -Close @{ Text = (Get-WinForgeText 'Fechar') } -DefaultButton Primary)
@@ -376,7 +376,7 @@ function Get-WinForgeSetupErrorScreen {
 
 function Get-WinForgeSetupLook {
     <#
-    O visual da janela, como na janela principal: o tema (o escolhido em Sobre o WinForge ou o do Windows; com o
+    O visual da janela, como na janela principal: o tema (o escolhido em Sobre o TechInfoCare ou o do Windows; com o
     contraste alto ligado, as cores do sistema, SystemColors de Get-WinForgeHighContrastPalette), os pincéis
     (<Chave>Brush = "#cor"), os tamanhos da escala do Windows 11 multiplicados pelo tamanho do texto do Windows, o tamanho
     da janela (que cresce com o texto, até 1,6 vez) e as animações (desligadas com os efeitos do Windows desligados).
@@ -568,7 +568,7 @@ function ConvertTo-WinForgeSetupView {
 
     return @{
         # Na barra de título e na de tarefas: o título da tela, com o nome do programa quando ele não está nela.
-        WindowTitle = $(if (-not [string]$Screen.Title) { "WinForge" } elseif ([string]$Screen.Title -match 'WinForge') { [string]$Screen.Title } else { "$($Screen.Title) - WinForge" })
+        WindowTitle = $(if (-not [string]$Screen.Title) { "TechInfoCare" } elseif ([string]$Screen.Title -match 'TechInfoCare') { [string]$Screen.Title } else { "$($Screen.Title) - TechInfoCare" })
         Version     = [string]$Screen.Version
         Icon        = $icon
         Title       = [string]$Screen.Title
@@ -1128,7 +1128,7 @@ function Wait-WinForgeSetupAnswer {
     Espera um botão da tela de agora: devolve @{ Answer = "primary" | "close"; Options = @{ Id = marcado } }. A resposta
     dada numa tela anterior não conta. Uma janela que fechou (ou caiu) conta como "close". Poll: o que conferir a cada
     PollSeconds enquanto espera; quando devolve verdadeiro, a espera termina com Answer "poll" (a tela "feche o
-    WinForge" segue sozinha assim).
+    TechInfoCare" segue sozinha assim).
     #>
     param (
         $Session,

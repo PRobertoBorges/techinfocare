@@ -4,7 +4,7 @@
 # Segurança: o estado da proteção do Windows (antivírus, firewall, atualizações pendentes, ameaças) e a verificação
 # do Windows Defender. Tudo usa os comandos do próprio Windows (Get-MpComputerStatus, Update-MpSignature, Start-MpScan).
 #
-# Quando outro antivírus protege o PC, o Defender fica desligado ou em modo passivo: o WinForge diz isso e não
+# Quando outro antivírus protege o PC, o Defender fica desligado ou em modo passivo: o TechInfoCare diz isso e não
 # tenta verificar, em vez de fingir que o PC foi checado.
 
 
@@ -451,7 +451,7 @@ function New-WinForgeSecurityFinding {
 function Get-WinForgeSecurityNextStep {
     <#
     O botão da faixa de resultado para um ponto de atenção (da tela Estado da proteção ou da auditoria), pelo Id: Next é
-    o atalho do Windows ou o item do WinForge que resolve, e Label, o texto do botão; $null quando nenhum lugar resolve
+    o atalho do Windows ou o item do TechInfoCare que resolve, e Label, o texto do botão; $null quando nenhum lugar resolve
     com um clique (a conta Convidado, a entrada automática, o UAC). Os do antivírus e do firewall abrem direto a página
     certa da Segurança do Windows.
     #>
@@ -1586,7 +1586,7 @@ function Get-WinForgeMpCmdRunPath {
     pasta das plataformas; a mais nova das pastas de plataforma (ProgramData\Microsoft\Windows Defender\Platform); e a
     clássica (Program Files\Windows Defender). As duas raízes vêm da unidade do Windows (Get-WinForgeProgramDataFolder e
     Get-WinForgeSystemDrive), e não das variáveis ProgramData e ProgramFiles: uma variável da conta (HKCU\Environment, que
-    qualquer programa da conta grava) troca as duas também no WinForge elevado, e o Parar rodaria como Administrador um
+    qualquer programa da conta grava) troca as duas também no TechInfoCare elevado, e o Parar rodaria como Administrador um
     MpCmdRun.exe posto numa pasta da conta.
     #>
     $platform = "$(Get-WinForgeProgramDataFolder)\Microsoft\Windows Defender\Platform"
@@ -1861,7 +1861,7 @@ function Get-WinForgeScanPathProblem {
     <#
     O que impede a verificação de um caminho, ou $null quando ele serve: Kind (Incomplete ou Missing), Message (a frase
     da tela) e Note (o aviso da unidade que não aparece, ou ""). Um caminho sem a unidade ("Fotos", ".\Downloads",
-    "\Fotos", "C:") seria procurado a partir da pasta do WinForge (ou da unidade atual), e não onde a pessoa pensou: pede o
+    "\Fotos", "C:") seria procurado a partir da pasta do TechInfoCare (ou da unidade atual), e não onde a pessoa pensou: pede o
     caminho completo, com a unidade ou de rede.
     #>
     param ([AllowEmptyString()][string]$Path)
@@ -1916,9 +1916,9 @@ function Test-WinForgeScanPath {
 
 function Get-WinForgeMissingDriveNote {
     <#
-    Para um caminho cuja unidade não existe para o WinForge (Z:\Documentos): aberto como Administrador, ele não vê as
+    Para um caminho cuja unidade não existe para o TechInfoCare (Z:\Documentos): aberto como Administrador, ele não vê as
     unidades de rede mapeadas na sessão comum, porque cada mapeamento vale só para a sessão em que foi criado. Devolve a
-    frase que diz isso e o que fazer, ou "" quando a unidade existe, o caminho não começa por uma letra ou o WinForge não
+    frase que diz isso e o que fazer, ou "" quando a unidade existe, o caminho não começa por uma letra ou o TechInfoCare não
     está como Administrador.
     #>
     param ([AllowEmptyString()][string]$Path)
@@ -1929,7 +1929,7 @@ function Get-WinForgeMissingDriveNote {
 
     if ((Test-Path -LiteralPath "$drive\") -or -not (Test-WinForgeAdministrator)) { return "" }
 
-    return (Get-WinForgeText 'A unidade {0} não aparece para o WinForge. Se é uma unidade de rede, use o caminho da rede (\\servidor\pasta): aberto como Administrador, o WinForge não vê as unidades mapeadas.' "$drive")
+    return (Get-WinForgeText 'A unidade {0} não aparece para o TechInfoCare. Se é uma unidade de rede, use o caminho da rede (\\servidor\pasta): aberto como Administrador, o TechInfoCare não vê as unidades mapeadas.' "$drive")
 }
 
 
@@ -2099,7 +2099,7 @@ function Request-WinForgeScanRestart {
     if (-not [bool](Get-WinForgeResultData -Result $Result -Name "RestartNeeded")) { return }
 
     Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Reiniciar agora deixa o Windows Defender terminar a limpeza.') `
-        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para o Windows Defender terminar a limpeza.') `
+        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para o Windows Defender terminar a limpeza.') `
         -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. O Windows Defender termina a limpeza quando você reiniciar.') `
         -Fallback (Get-WinForgeText 'Reinicie o PC para o Windows Defender terminar a limpeza.')
 }
@@ -2254,7 +2254,7 @@ function Select-WinForgeScanTarget {
     Pergunta o que verificar: as pastas mais comuns e os pendrives conectados em botões, ou um caminho digitado. Devolve
     o caminho, ou "" quando a pessoa cancela.
     Elevado pela conta de outro Administrador (o caso de toda conta padrão: verificar pede Administrador), Downloads e a
-    Área de Trabalho são as de quem está usando o PC (Get-WinForgeInteractiveUserFolder), e não as da conta do WinForge,
+    Área de Trabalho são as de quem está usando o PC (Get-WinForgeInteractiveUserFolder), e não as da conta do TechInfoCare,
     que seriam de outra pessoa; sem conseguir lê-las, os dois botões não aparecem.
     Um caminho digitado que não serve (sem a unidade, ou que não existe) é perguntado de novo, até três vezes, como a pasta
     da chave do BitLocker; na terceira, a verificação diz o motivo (Test-WinForgeScanPath).
@@ -2481,7 +2481,7 @@ function Get-WinForgeGuestAccount {
     <#
     A conta Convidado: Enabled e Name, o nome dela neste Windows ("Convidado", "Guest", "Invitado", ou o que uma política
     deu). Ela tem sempre o SID terminado em -501, qualquer que seja o idioma; o nome muda com o idioma em que o Windows foi
-    instalado, e não com o da tela do WinForge. $null = não foi possível ler.
+    instalado, e não com o da tela do TechInfoCare. $null = não foi possível ler.
     #>
     try {
         $guest = @(Get-LocalUser -ErrorAction Stop | Where-Object { $_.SID.Value -like "*-501" } | Select-Object -First 1)
@@ -2875,7 +2875,7 @@ function Get-WinForgeWindowsSupportCheck {
     # Fora da lista de datas (Windows 11 mais novo que ela, prévia do Insider): o nome, sem prometer prazo.
     $unknownLabel = $(if ($displayVersion) { (Get-WinForgeText 'Windows 11 versão {0}' "$displayVersion") } else { $label })
 
-    return (New-WinForgeAuditCheck -Id "windows-support" -Title $title -Status Unknown -Weight 15 -Detail (Get-WinForgeText '{0}: versão fora da lista de datas do WinForge' "${unknownLabel}"))
+    return (New-WinForgeAuditCheck -Id "windows-support" -Title $title -Status Unknown -Weight 15 -Detail (Get-WinForgeText '{0}: versão fora da lista de datas do TechInfoCare' "${unknownLabel}"))
 }
 
 
@@ -2891,7 +2891,7 @@ function Get-WinForgeSecurityAuditChecks {
 
     # O que o Windows nega sem Administrador diz isso na própria linha, e não "não foi possível ler" (ou um motivo errado).
     $needsAdmin = (-not [bool](Get-WinForgeJsonValue -Object $Facts -Name "Administrator" -Default $true))
-    $adminText = (Get-WinForgeText 'Pede o WinForge aberto como Administrador')
+    $adminText = (Get-WinForgeText 'Pede o TechInfoCare aberto como Administrador')
 
     # Antivírus
     switch ($antivirus.Mode) {
@@ -2991,7 +2991,7 @@ function Get-WinForgeSecurityAuditChecks {
     }
 
     # Exclusões do antivírus: só com o Defender protegendo (com outro antivírus, as dele não contam), e só quando foram
-    # lidas (os fatos montados à mão por outra parte do WinForge podem não trazê-las). Uma exclusão arriscada deixa o
+    # lidas (os fatos montados à mão por outra parte do TechInfoCare podem não trazê-las). Uma exclusão arriscada deixa o
     # antivírus sem olhar onde os ataques agem (é um passo comum deles); o disco inteiro excluído é como ele desligado.
     if ($antivirus.Mode -eq "Active" -and $null -ne $Facts.PSObject.Properties["Exclusions"]) {
         $exclusionsTitle = (Get-WinForgeText 'Exclusões do antivírus')
@@ -3134,7 +3134,7 @@ function Get-WinForgeSecurityAuditChecks {
         }
     }
 
-    # SMB 1.0: só entra quando foi lido (os fatos montados à mão por outra parte do WinForge podem não trazê-lo).
+    # SMB 1.0: só entra quando foi lido (os fatos montados à mão por outra parte do TechInfoCare podem não trazê-lo).
     if ($null -ne $Facts.PSObject.Properties["Smb1"]) {
         $smbTitle = (Get-WinForgeText 'Compartilhamento SMB 1.0')
 
@@ -3212,7 +3212,7 @@ function Get-WinForgeSecurityAuditChecks {
             -Advice (Get-WinForgeText 'Ligue-a na configuração da placa-mãe (UEFI); ela impede vírus de carregar antes do Windows')
     }
 
-    # Integridade da memória: só entra quando foi lida (os fatos montados à mão por outra parte do WinForge podem não
+    # Integridade da memória: só entra quando foi lida (os fatos montados à mão por outra parte do TechInfoCare podem não
     # trazê-la). Só informa: alguns drivers e programas não funcionam com ela ligada.
     if ($null -ne $Facts.PSObject.Properties["MemoryIntegrity"]) {
         $hvciTitle = (Get-WinForgeText 'Integridade da memória')
@@ -3307,7 +3307,7 @@ function Get-WinForgeSecurityGrade {
 
 
 function Get-WinForgeSecurityGradeLabel {
-    # A faixa de uma nota de 0 a 100, a mesma da nota de saúde do Início: as duas notas do WinForge falam a mesma língua.
+    # A faixa de uma nota de 0 a 100, a mesma da nota de saúde do Início: as duas notas do TechInfoCare falam a mesma língua.
     param ([int]$Score)
 
     if ($Score -ge 90) { return (Get-WinForgeText 'Ótima') }
@@ -3455,7 +3455,7 @@ function Show-WinForgeSecurityAudit {
         # Sem Administrador, algumas leituras são negadas pelo Windows (as ameaças guardadas e o BitLocker, por exemplo).
         if (@($checks | Where-Object { $_.Status -eq "Unknown" }).Count -gt 0 -and -not (Test-WinForgeAdministrator)) {
             Write-Host ""
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Alguns pontos só podem ser verificados com o WinForge aberto como Administrador.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Alguns pontos só podem ser verificados com o TechInfoCare aberto como Administrador.')
         }
 
         $attention = @($checks | Where-Object { $_.Weight -gt 0 -and $_.Status -in "Warn", "Bad" })
@@ -3663,7 +3663,7 @@ function Show-WinForgeBitLockerKey {
         # Sem salvar em arquivo (TechInfoCare 4, Fase 2, lote 1): a chave em texto puro num .txt é uma cópia permanente
         # de quem tiver o arquivo. Ela aparece só na tela, para anotar fora do PC.
         if ($withKeys.Count -gt 0) {
-            $options += @{ Key = "M"; Label = (Get-WinForgeText 'Mostrar na tela'); Description = (Get-WinForgeText 'Para anotar fora do PC; a chave não vai para o log do WinForge nem para arquivo'); Accent = $true }
+            $options += @{ Key = "M"; Label = (Get-WinForgeText 'Mostrar na tela'); Description = (Get-WinForgeText 'Para anotar fora do PC; a chave não vai para o log do TechInfoCare nem para arquivo'); Accent = $true }
         }
 
         if ($withoutKeys.Count -gt 0) {
@@ -3717,9 +3717,9 @@ function Show-WinForgeBitLockerKey {
             }
 
             Write-Host ""
-            Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'A chave aparece só na tela: ela não vai para o log do WinForge. Anote e guarde fora do PC.')
+            Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'A chave aparece só na tela: ela não vai para o log do TechInfoCare. Anote e guarde fora do PC.')
             $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'chave mostrada na tela') -Title $title) `
-                -Headline (Get-WinForgeText 'Chave de recuperação na tela') -Note (Get-WinForgeText 'Ela está no resumo, abaixo, e não vai para o log do WinForge. Anote e guarde fora do PC.')
+                -Headline (Get-WinForgeText 'Chave de recuperação na tela') -Note (Get-WinForgeText 'Ela está no resumo, abaixo, e não vai para o log do TechInfoCare. Anote e guarde fora do PC.')
         }
         elseif ($null -eq $final) {
             $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
