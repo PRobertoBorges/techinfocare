@@ -29,6 +29,7 @@
         'Hardware',
         'Security',
         'Audit',
+        'Bench',
         'Reports',
         'Tweaks',
         'Backup',

@@ -38,6 +38,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.windows-support" = "Read"
     "diagnostics.report"         = "Read"
     "diagnostics.audit"          = "Read"
+    "diagnostics.bench"          = "Read"
     "diagnostics.disks"          = "Read"
     "diagnostics.disk-health"    = "Read"
     "diagnostics.devices"        = "Read"
@@ -142,6 +143,7 @@ $script:WinForgeCommandAccess = @{
     "Export-WinForgeReport"               = "Read"
     "Get-WinForgeCheckReport"             = "Read"
     "Show-WinForgeAudit"                  = "Read"
+    "Show-WinForgeBench"                  = "Read"
 }
 
 
@@ -333,6 +335,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.audit" -Label (Get-WinForgeText 'Auditoria por faixa de risco') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'auditoria risco crítico alto servidor office somente leitura laudo conformidade vulnerabilidade') `
             -Description (Get-WinForgeText 'Somente leitura: achados de Crítico a OK, com recomendação') -Detail (Get-WinForgeText 'Auditoria somente leitura do sistema, discos, proteção, atualizações e Office, com cada achado numa faixa de risco e a recomendação; nada é alterado') -Command "Show-WinForgeAudit"),
+        (New-WinForgeNavItem -Id "diagnostics.bench" -Label (Get-WinForgeText 'Modo Bancada') -Group (Get-WinForgeText 'Visão geral') `
+            -Keywords (Get-WinForgeText 'bancada técnico atendimento diagnóstico completo desatualizados prévia limpeza inicialização plano de ação antes depois comparação') `
+            -Description (Get-WinForgeText 'Somente leitura: auditoria, desatualizados, prévia de limpeza e plano de ação') -Detail (Get-WinForgeText 'Uma tela de bancada somente leitura: auditoria por faixa de risco, programas desatualizados só listados, prévia de limpeza só com totais, espaço livre, inicialização, comparação antes/depois e plano de ação aprovável item a item') -Command "Show-WinForgeBench"),
         (New-WinForgeNavItem -Id "diagnostics.disks" -Label (Get-WinForgeText 'Discos e espaço livre') -Group (Get-WinForgeText 'Hardware') `
             -Keywords (Get-WinForgeText 'armazenamento ssd hdd hd cheio capacidade unidade') `
             -Description (Get-WinForgeText 'SSD ou HDD, espaço livre e uso de cada unidade') -Command "Show-WinForgeDisks"),
