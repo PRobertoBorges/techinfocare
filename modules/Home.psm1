@@ -321,10 +321,10 @@ function Get-WinForgeHealthSummary {
         $text = $(if ($count -eq 1) { (Get-WinForgeText '1 detalhe para quando puder.') } else { (Get-WinForgeText '{0} detalhes para quando puder.' "$count") })
     }
     elseif ($count -eq 1) {
-        $text = (Get-WinForgeText '1 ponto pede atenção.')
+        $text = (Get-WinForgeText '1 item pede sua atenção.')
     }
     else {
-        $text = (Get-WinForgeText '{0} pontos pedem atenção.' "$count")
+        $text = (Get-WinForgeText '{0} itens pedem sua atenção.' "$count")
     }
 
     if ($unread.Count -gt 0) {

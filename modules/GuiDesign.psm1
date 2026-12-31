@@ -849,7 +849,10 @@ function Get-WinForgeSummaryLayout {
         return [PSCustomObject]@{ SummaryMaxHeight = $free; CardMaxHeight = [Math]::Max(72.0, $card) }
     }
 
-    $summary = $(if ($Expanded) { $room } else { [Math]::Min($Usual, $room) })
+    # Sem -Expanded, cresce com o conteúdo até um limite generoso proporcional à janela (62%; 45% com os detalhes
+    # abertos, Usual menor): nada de rolar com meia tela vazia embaixo (lote 23). Detalhes ficam com o restante.
+    $generous = [Math]::Floor($ViewHeight * $(if ($Usual -lt 232) { 0.45 } else { 0.62 }))
+    $summary = $(if ($Expanded) { $room } else { [Math]::Min($room, [Math]::Max($Usual, $generous)) })
     return [PSCustomObject]@{ SummaryMaxHeight = [Math]::Max(96.0, [Math]::Floor($summary)); CardMaxHeight = $free }
 }
 

@@ -801,6 +801,58 @@ function Remove-WinForgeEmptyFolders {
 }
 
 
+function Get-WinForgeSetupInstallArguments {
+    <#
+    Os argumentos de opção de Install-WinForgePackage, montados num lugar só (lote 23): a janela e o console chamam
+    com splatting (@argumentos), então nenhum parâmetro pode ser especificado duas vezes — o erro que o teste no
+    BRGS mostrou ("o parâmetro 'EnableMonitor' foi especificado mais de uma vez"). Desktop/Monitor/Schedule são as
+    escolhas da tela; ScheduleDay só vale com a manutenção ligada.
+    #>
+    param (
+        [bool]$Desktop = $false,
+        [bool]$Monitor = $false,
+        [bool]$Schedule = $false
+    )
+
+    return @{
+        DesktopShortcut   = [bool]$Desktop
+        EnableMonitor     = [bool]$Monitor
+        EnableScheduleDay = $(if ($Schedule) { 1 } else { 0 })
+    }
+}
+
+
+function Resolve-WinForgeSetupInstallFolder {
+    <#
+    A pasta de instalação escolhida (lote 23): caminho completo e válido, ou "" quando não serve. Aceita unidade
+    (C:\Pasta) e rede (\\servidor\pasta); recusa vazio, relativo, raiz da unidade, caractere inválido e a pasta do
+    Windows. -FromBrowse: a pessoa escolheu a pasta mãe no seletor, então TechInfoCare entra no fim (se já não
+    estiver); digitado no campo, o caminho vale como está.
+    #>
+    param (
+        [AllowEmptyString()][string]$Path = "",
+        [switch]$FromBrowse
+    )
+
+    $candidate = ([string]$Path).Trim().Trim('"')
+    if (-not $candidate) { return "" }
+    $candidate = [Environment]::ExpandEnvironmentVariables($candidate)
+    if ($candidate -match '[<>|?*]') { return "" }
+    # O ':' só pode ser o da unidade.
+    if ($candidate -match '^[^\\]{2,}:') { return "" }
+    if ($candidate -notmatch '^[A-Za-z]:\\' -and $candidate -notmatch '^\\\\[^\\]+\\[^\\]+') { return "" }
+
+    $candidate = $candidate.TrimEnd('\')
+    if ($candidate -match '^[A-Za-z]:$') { return "" }
+    if ($FromBrowse -and ($candidate -split '\\')[-1] -ne 'TechInfoCare') { $candidate = "$candidate\TechInfoCare" }
+
+    $windows = [Environment]::GetFolderPath('Windows')
+    if ($windows -and ($candidate -eq $windows -or $candidate.StartsWith("$windows\", [StringComparison]::OrdinalIgnoreCase))) { return "" }
+
+    return $candidate
+}
+
+
 function Get-WinForgeSetupInstallMode {
     <#
     O que o TechInfoCare.Setup.ps1 vai fazer, pela versão do pacote (Build) e a da pasta (Current, "" sem TechInfoCare nela):
