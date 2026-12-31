@@ -1,10 +1,10 @@
-# Changelog
+﻿# Changelog
 
 O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 5. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 6. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
 
 ### Desligado o autor original
 
@@ -51,6 +51,13 @@ Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn),
 - **Integridade do pacote:** o pacote leva `MANIFEST.sha256` com o SHA-256 de cada arquivo. A instalação confere a cópia nova inteira antes de copiar qualquer arquivo — alterado ou faltando, nada é instalado — e só então desbloqueia os arquivos instalados, um a um. Na abertura, os arquivos críticos (lançadores, módulos e janela) são conferidos contra o manifesto. Sem manifesto (clone de desenvolvimento), segue com aviso no log. O hash do manifesto vai no `SHA256SUMS.txt` para conferência externa.
 - **Pacote reproduzível e assinatura pronta:** `tools\New-TechInfoCarePackage.ps1` gera o ZIP de distribuição (versão 4.0.0 marcada como em desenvolvimento), o manifesto e os `SHA256SUMS`, sempre com o mesmo hash para os mesmos arquivos. `tools\Sign-TechInfoCare.ps1` assina os scripts do produto no PC do certificado (SHA-256, carimbo de tempo público gratuito, conferência pós-assinatura) e exporta só o certificado público. O que a assinatura resolve e o que não resolve — SmartScreen e reputação em terceiros não somem com certificado próprio — está em `docs/confianca-e-assinatura.md`, sem promessa maior.
 - **Atalho sem janela oculta desnecessária:** o atalho da janela já nasce minimizado e não usa mais `-WindowStyle Hidden` nos argumentos; janela oculta fica onde não há console para mostrar (reabertura elevada, monitor e tarefa).
+
+### Persistência só com opt-in (lote 6)
+
+- **Monitor e tarefa nascem desligados:** instalação nova não cria a entrada que abre o monitor com o Windows nem a tarefa mensal. O instalador oferece os dois em caixas **desmarcadas**, dizendo o que roda, quando e como desligar; no console, as perguntas vêm com Não como padrão. Quem já tinha ligado continua como estava numa atualização — e quem desligou não é religado por atualização, reparo ou reinstalação sem escolha nova.
+- **Sem caminho silencioso:** saiu o `-Choose On`, que ligava o monitor sem tela a partir do cartão do Início; o cartão abre a tela do monitor, que explica e pergunta. Ligar exige escolha explícita registrada em `logs\persistencia.log` (tela, instalador ou comando da própria pessoa); sem ela, o núcleo recusa. No perfil **Técnico**, ligar pede confirmação registrada; no **Servidor**, continua recusado, e a tarefa mensal não roda manutenção sozinha no Técnico nem no Servidor.
+- **Estado visível e reversível:** o Sobre mostra monitor e manutenção agendada ligados ou desligados (com dia e hora, quando ligados). Desligar remove a entrada do Windows e a tarefa de verdade, com registro; desinstalar limpa os dois e pergunta sobre os dados, mantendo-os por padrão.
+- **Executor genérico restrito:** as ferramentas de reparo só rodam o catálogo conhecido (DISM, SFC, otimização de disco e busca de dispositivos, com os argumentos exatos do programa) e a execução sem Administrador só roda o winget para instalar, atualizar ou desinstalar por ID — sem manifesto local e sem comando arbitrário vindo de IPC ou arquivo. Fora da lista, recusa registrada antes de rodar.
 
 ## 6.0.1 — 26/12/2026
 

@@ -54,7 +54,16 @@ try {
         Write-Verbose "O console não aceitou o UTF-8: $($_.Exception.Message)"
     }
 
-    if ($null -eq (Get-Command -Name $filePath -ErrorAction SilentlyContinue)) {
+    # Lista branca (lote 6), conferida também aqui, do lado que executa: só winget instalar/atualizar/desinstalar,
+    # sem manifesto local. Um pedido fora disso não roda, venha de onde vier.
+    $leaf = (Split-Path -Leaf $filePath).ToLowerInvariant()
+    $verb = $(if (@($arguments).Count -gt 0) { ([string]@($arguments)[0]).ToLowerInvariant() } else { "" })
+    $blocked = @($arguments | Where-Object { ([string]$_) -match '^(--manifest|-m|--custom|--override)$' }).Count -gt 0
+
+    if ($leaf -notin @("winget", "winget.exe") -or $verb -notin @("install", "upgrade", "uninstall") -or $blocked) {
+        $result = "!pedido fora da lista permitida (só winget: install, upgrade ou uninstall)"
+    }
+    elseif ($null -eq (Get-Command -Name $filePath -ErrorAction SilentlyContinue)) {
         $result = "!$filePath"
     }
     else {

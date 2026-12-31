@@ -459,6 +459,8 @@ function Invoke-WinForgeSetupInstall {
         if ($reply.Answer -ne "primary") { return 0 }
 
         $desktop = $OfferDesktop -and [bool]$reply.Options["Desktop"]
+        $monitor = (-not $Current) -and [bool]$reply.Options["Monitor"]
+        $scheduleDay = $(if (-not $Current -and [bool]$reply.Options["Schedule"]) { 1 } else { 0 })
         $title = [string](Get-WinForgeSetupConfirmScreen -Mode $Mode -Build $Build -Current $Current -Root $Root).Title
 
         if (-not (Wait-WinForgeSetupCopiesClosed -Root $Root -Title $title -Build $Build)) { return 0 }
@@ -471,7 +473,7 @@ function Invoke-WinForgeSetupInstall {
             Show-WinForgeSetupScreen -Session $ui -Screen (Get-WinForgeSetupProgressScreen -Mode $Mode -Build $Build -Steps (Get-WinForgeSetupInstallSteps -Done $Index -Problems $Warnings -Notes $Notes))
         }.GetNewClosure()
 
-        $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current -DesktopShortcut:$desktop -OnStep $onStep
+        $outcome = Install-WinForgePackage -Source $Source -Root $Root -Build $Build -Current $Current -DesktopShortcut:$desktop -EnableMonitor:$monitor -EnableScheduleDay $scheduleDay -EnableMonitor:$monitor -EnableScheduleDay $scheduleDay -OnStep $onStep
         Write-WinForgeSetupInstallLog -Outcome $outcome
         $steps = $(if ($outcome.Ok) { Get-WinForgeSetupInstallSteps -Done 4 -Problems $outcome.Warnings -Notes $outcome.Notes } else { Get-WinForgeSetupInstallSteps -Done $outcome.Failed -Failed $outcome.Failed })
 
@@ -512,6 +514,14 @@ function Invoke-WinForgeSetupInstall {
     }
 
     $desktop = $OfferDesktop -and (Confirm-WinForgeAction -Message (Get-WinForgeText 'Criar também um atalho na Área de Trabalho?') -DefaultKey S)
+
+    # Persistência nasce desligada (lote 6): na primeira instalação, pergunta com Não como padrão.
+    $monitor = $false
+    $scheduleDay = 0
+    if (-not $Current) {
+        $monitor = Confirm-WinForgeAction -Message (Get-WinForgeText 'Ligar o monitor na bandeja? Ele abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Para desligar: Sobre o TechInfoCare > Monitor na bandeja.') -DefaultKey N
+        if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Ligar a manutenção agendada mensal? Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Para desligar: Manutenção > Manutenção agendada.') -DefaultKey N) { $scheduleDay = 1 }
+    }
 
     if (-not (Wait-WinForgeSetupCopiesClosed -Root $Root)) {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada foi instalado.')
