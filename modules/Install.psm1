@@ -655,16 +655,38 @@ function Get-WinForgeInstallStateText {
     $root = Get-WinForgeAppRoot
 
     if (Test-WinForgeInstalledHere -Root $root) {
-        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Instalado; para desinstalar, use Configurações > Aplicativos'); Level = "Normal" }
+        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Instalado em {0}; para desinstalar, use Configurações > Aplicativos' "$root"); Level = "Normal" }
     }
 
     if (Test-Path -LiteralPath (Join-Path $root "TechInfoCare-Setup.cmd") -PathType Leaf) {
-        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar; para instalar, abra o TechInfoCare-Setup.cmd desta pasta'); Level = "Muted" }
+        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar; use Instalar o TechInfoCare, aqui no Sobre'); Level = "Muted" }
     }
 
     return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar'); Level = "Muted" }
 }
 
+
+function Install-WinForgeApp {
+    # Botão Instalar do Sobre (lote 24): instalado, mostra pasta e onde desinstala; sem instalar, abre o
+    # instalador da própria pasta. Mutação: Servidor recusa no gate, Tecnico confirma no despacho.
+    Enter-WinForgeAction -Title (Get-WinForgeText 'Instalar o TechInfoCare')
+    $root = Get-WinForgeAppRoot
+    if (Test-WinForgeInstalledHere -Root $root) {
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Pasta de instalação') -Value $root
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Já está instalado. Para desinstalar, use Configurações > Aplicativos > TechInfoCare.')
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'já instalado em {0}' "$root"))
+        return
+    }
+    $setup = Join-Path $root "TechInfoCare-Setup.cmd"
+    if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) {
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O instalador não está nesta pasta. Baixe o pacote completo de novo.')
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'instalador não encontrado nesta pasta'))
+        return
+    }
+    Start-Process -FilePath $setup -WorkingDirectory $root -ErrorAction Stop
+    Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'O instalador abriu numa janela própria: escolha a pasta e clique Instalar.')
+    Exit-WinForgeAction -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'instalador aberto'))
+}
 
 function Test-WinForgeShortcutOpens {
     # Se o atalho abre o TechInfoCare desta pasta (um atalho que não pôde ser lido não conta).

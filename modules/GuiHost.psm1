@@ -1163,6 +1163,14 @@ function Initialize-WinForgeGuiHost {
 }
 
 
+function Get-WinForgeParallelDecision {
+    # Lote 24: leitura roda junto de leitura; mutação espera qualquer ação; leitura espera mutação.
+    param ([string]$RunningAccess = "", [string]$NewAccess = "Mutation")
+    if ([string]::IsNullOrWhiteSpace($RunningAccess)) { return "Allow" }
+    if ($RunningAccess -eq "Read" -and $NewAccess -eq "Read") { return "Background" }
+    return "Wait"
+}
+
 function New-WinForgeGuiSession {
     param (
         [Parameter(Mandatory)]
