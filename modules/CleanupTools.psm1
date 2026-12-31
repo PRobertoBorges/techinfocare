@@ -149,7 +149,7 @@ function Remove-WinForgeBrokenShortcuts {
         Write-Host ""
 
         if ($locked -gt 0) {
-            Write-WinForgeStatus -Type Info -Message $(if ($locked -eq 1) { (Get-WinForgeText '1 atalho é de todos os usuários: para removê-lo, feche o WinForge, abra de novo e aceite o aviso do Windows.') } else { (Get-WinForgeText '{0} atalhos são de todos os usuários: para removê-los, feche o WinForge, abra de novo e aceite o aviso do Windows.' "$locked") })
+            Write-WinForgeStatus -Type Info -Message $(if ($locked -eq 1) { (Get-WinForgeText '1 atalho é de todos os usuários: para removê-lo, feche o TechInfoCare, abra de novo e aceite o aviso do Windows.') } else { (Get-WinForgeText '{0} atalhos são de todos os usuários: para removê-los, feche o TechInfoCare, abra de novo e aceite o aviso do Windows.' "$locked") })
         }
 
         if ($usable.Count -eq 0) {
@@ -196,7 +196,7 @@ function Remove-WinForgeBrokenShortcuts {
 
                 try {
                     # Um item aberto por outro programa faria o Windows mostrar a janela "Arquivo em uso", que pararia a
-                    # ação esperando resposta (às vezes atrás da janela do WinForge): ele fica de fora antes disso.
+                    # ação esperando resposta (às vezes atrás da janela do TechInfoCare): ele fica de fora antes disso.
                     if (Test-WinForgeItemInUse -Path $shortcut.Path) { throw (Get-WinForgeText 'está aberto em outro programa; feche-o e tente de novo') }
 
                     Move-WinForgeItemToRecycleBin -Path $shortcut.Path
@@ -588,7 +588,7 @@ function Find-WinForgeDuplicateFiles {
         if (-not (Test-WinForgeDuplicateFolderSafe -Path $path)) {
             # Ficam de fora a raiz do disco, o perfil inteiro e as pastas do Windows, dos programas e jogos e dos dados dos
             # programas (AppData e ProgramData).
-            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Por segurança, o WinForge não procura duplicados nesta pasta: escolha uma pasta sua, como Downloads ou Imagens.')
+            Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Por segurança, o TechInfoCare não procura duplicados nesta pasta: escolha uma pasta sua, como Downloads ou Imagens.')
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pasta recusada por segurança') -Title $title)
             return
         }
@@ -919,7 +919,7 @@ function Get-WinForgeInstalledProgramNames {
 
 function Find-WinForgeLeftoverFolders {
     <#
-    Pastas que ficaram de programas desinstalados pelo WinForge: com o nome exato do programa (ou da parte do ID do winget
+    Pastas que ficaram de programas desinstalados pelo TechInfoCare: com o nome exato do programa (ou da parte do ID do winget
     que o identifica), no primeiro ou no segundo nível das pastas de programas e de dados, desde que nenhum programa
     instalado tenha esse nome. Nomes genéricos não entram (Get-WinForgeLeftoverNames), e nada dentro das pastas do
     Windows e da Microsoft, de Common Files, WindowsApps e Packages é proposto. No segundo nível, um nome tirado do ID
@@ -1018,7 +1018,7 @@ function Find-WinForgeLeftoverFolders {
 
 function Select-WinForgeProgramLeftovers {
     <#
-    Procura os restos dos programas desinstalados pelo WinForge e pergunta quais pastas vão para a Lixeira, sem mexer em
+    Procura os restos dos programas desinstalados pelo TechInfoCare e pergunta quais pastas vão para a Lixeira, sem mexer em
     nada. Devolve Chosen (as pastas marcadas) e Result: quando não há o que escolher (nenhum programa, nenhum resto, só
     pastas que pedem Administrador) ou a pessoa desistiu, o WinForge.Result com que a busca termina; senão, $null.
     #>
@@ -1042,8 +1042,8 @@ function Select-WinForgeProgramLeftovers {
 
     if ($programs.Count -eq 0) {
         # Nada foi procurado: "Nada a fazer", e não "Tudo certo".
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge procura restos só dos programas desinstalados por ele, em Programas > Desinstalar programas; nenhum foi desinstalado por lá ainda.')
-        return (& $end (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhum programa desinstalado pelo WinForge') -Title $Title))
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare procura restos só dos programas desinstalados por ele, em Programas > Desinstalar programas; nenhum foi desinstalado por lá ainda.')
+        return (& $end (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhum programa desinstalado pelo TechInfoCare') -Title $Title))
     }
 
     Write-Progress -Activity $Title -Status (Get-WinForgeText 'procurando pastas com o nome dos programas desinstalados')
@@ -1073,7 +1073,7 @@ function Select-WinForgeProgramLeftovers {
     Write-Host ""
 
     if ($usable.Count -lt $leftovers.Count) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Pastas em Arquivos de Programas e ProgramData pedem Administrador: para incluí-las, feche o WinForge, abra de novo e aceite o aviso do Windows.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Pastas em Arquivos de Programas e ProgramData pedem Administrador: para incluí-las, feche o TechInfoCare, abra de novo e aceite o aviso do Windows.')
     }
 
     if ($usable.Count -eq 0) {

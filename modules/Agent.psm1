@@ -3,17 +3,17 @@
 
 # Monitor na bandeja: um ícone perto do relógio que fica de olho no PC e avisa quando algo pede atenção.
 #
-# O monitor é o WinForge.Agent.ps1, na pasta do WinForge. Ele começa com o Windows (uma entrada em Run, do usuário) e só
+# O monitor é o TechInfoCare.Agent.ps1, na pasta do TechInfoCare. Ele começa com o Windows (uma entrada em Run, do usuário) e só
 # lê: espaço no disco, disco com sinais de falha, proteção, reinício pendente, manutenção, suporte do Windows, programas
 # desatualizados e o resultado do teste de memória, quando ele foi pedido. Cada aviso
 # aparece no máximo uma vez a cada tanto tempo (veja Get-WinForgeAgentChecks) e pode ser pausado por 24 horas no menu do
 # ícone. Este módulo tem as regras (o que avisar e quando) e o liga/desliga; o script cuida do ícone.
 
 $script:WinForgeAgentRunKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-$script:WinForgeAgentRunName = "WinForge Monitor"
+$script:WinForgeAgentRunName = "TechInfoCare Monitor"
 # Onde o Gerenciador de Tarefas (aba Inicializar) marca uma entrada de Run como desativada.
 $script:WinForgeAgentApprovedKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
-$script:WinForgeAgentStopEvent = "Local\WinForge.Agent.Stop"
+$script:WinForgeAgentStopEvent = "Local\TechInfoCare.Agent.Stop"
 # Quanto tempo esperar o monitor aparecer depois de pedir a abertura.
 $script:WinForgeAgentStartWaitSeconds = 8
 
@@ -32,10 +32,10 @@ function Get-WinForgeAgentActionIds {
 
 
 function Get-WinForgeAgentScriptPath {
-    # O script do monitor desta pasta do WinForge (-Root: de outra, como a que o instalador acabou de atualizar).
+    # O script do monitor desta pasta do TechInfoCare (-Root: de outra, como a que o instalador acabou de atualizar).
     param ([string]$Root = (Get-WinForgeAppRoot))
 
-    return (Join-Path $Root "WinForge.Agent.ps1")
+    return (Join-Path $Root "TechInfoCare.Agent.ps1")
 }
 
 
@@ -46,7 +46,7 @@ function Get-WinForgeAgentStopEventName {
 
 function Get-WinForgeAgentCommandLine {
     # A linha que o Windows roda ao entrar: o PowerShell, oculto, com o script do monitor (-Root: o de outra pasta do
-    # WinForge, como a que o instalador acabou de criar).
+    # TechInfoCare, como a que o instalador acabou de criar).
     param ([string]$Root = (Get-WinForgeAppRoot))
 
     $script = Get-WinForgeAgentScriptPath -Root $Root
@@ -57,7 +57,7 @@ function Get-WinForgeAgentCommandLine {
 
 function Get-WinForgeAgentRunState {
     <#
-    Se o monitor começa com o Windows: On; Off (sem a entrada); Elsewhere (a entrada aponta para outra pasta do WinForge,
+    Se o monitor começa com o Windows: On; Off (sem a entrada); Elsewhere (a entrada aponta para outra pasta do TechInfoCare,
     ou para um script que não existe mais: a pasta mudou de lugar); Disabled (desativado no Gerenciador de Tarefas, aba
     Inicializar: o Windows não roda a entrada).
     #>
@@ -96,7 +96,7 @@ function Get-WinForgeAgentProcesses {
         $session = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
 
         return @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'pwsh.exe'" -OperationTimeoutSec 15 -ErrorAction Stop |
-                Where-Object { [string]$_.CommandLine -like "*WinForge.Agent.ps1*" -and [int](Get-WinForgeJsonValue -Object $_ -Name "SessionId" -Default $session) -eq $session })
+                Where-Object { [string]$_.CommandLine -like "*TechInfoCare.Agent.ps1*" -and [int](Get-WinForgeJsonValue -Object $_ -Name "SessionId" -Default $session) -eq $session })
     }
     catch {
         return @()
@@ -115,10 +115,10 @@ function Start-WinForgeAgent {
     <#
     Abre o monitor agora (o próprio script recusa uma segunda cópia) e devolve se ele apareceu em alguns segundos. O monitor
     nunca roda como Administrador: aberto direto da janela elevada, ele herdaria a elevação até o fim da sessão (e o "Abrir
-    o WinForge" do menu abriria a janela elevada sem perguntar). Por isso, da janela elevada, ele abre por um atalho
+    o TechInfoCare" do menu abriria a janela elevada sem perguntar). Por isso, da janela elevada, ele abre por um atalho
     (monitor.lnk, na pasta de dados) entregue ao Explorador, que o abre na sessão da pessoa, sem elevação. Quem chama
     confere Test-WinForgeAgentStartBlocked. Uma falha ao pedir a abertura vira um erro em português. -Root: o monitor de
-    outra pasta do WinForge (a que o instalador acabou de atualizar).
+    outra pasta do TechInfoCare (a que o instalador acabou de atualizar).
     #>
     param ([string]$Root = (Get-WinForgeAppRoot))
 
@@ -130,7 +130,7 @@ function Start-WinForgeAgent {
     try {
         if (Test-WinForgeAdministrator) {
             $link = Join-Path (Get-WinForgeDataPath) "monitor.lnk"
-            [void](Save-WinForgeShortcutFile -Path $link -Target (Get-WinForgePowerShellPath) -Arguments $arguments -WorkingDirectory $Root -Description (Get-WinForgeText 'Monitor do WinForge'))
+            [void](Save-WinForgeShortcutFile -Path $link -Target (Get-WinForgePowerShellPath) -Arguments $arguments -WorkingDirectory $Root -Description (Get-WinForgeText 'Monitor do TechInfoCare'))
             Start-Process -FilePath (Get-WinForgeExplorerPath) -ArgumentList "`"$link`"" -ErrorAction Stop
         }
         else {
@@ -144,7 +144,7 @@ function Start-WinForgeAgent {
 
     # O Explorador abre o atalho por conta própria, um instante depois: confere por alguns segundos se o monitor apareceu e
     # continuou aberto por 2 segundos. Um monitor que abriu elevado (o Explorador não fez a troca) fecha sozinho logo no
-    # começo (WinForge.Agent.ps1), e aí a tela diz que ele abre com o Windows, e não "ligado".
+    # começo (TechInfoCare.Agent.ps1), e aí a tela diz que ele abre com o Windows, e não "ligado".
     $seen = 0
 
     for ($i = 0; $i -lt ($script:WinForgeAgentStartWaitSeconds * 2); $i++) {
@@ -192,14 +192,14 @@ function Enable-WinForgeAgent {
     [void](Assert-WinForgeMutationAllowed -Name "Enable-WinForgeAgent")
 
     if (-not (Test-Path -LiteralPath (Get-WinForgeAgentScriptPath) -PathType Leaf)) {
-        throw (Get-WinForgeText 'o arquivo WinForge.Agent.ps1 não está na pasta do WinForge')
+        throw (Get-WinForgeText 'o arquivo TechInfoCare.Agent.ps1 não está na pasta do TechInfoCare')
     }
 
     # O Windows não roda uma entrada de Run com 260 caracteres ou mais.
     $line = Get-WinForgeAgentCommandLine
 
     if ($line.Length -ge 260) {
-        throw (Get-WinForgeText 'o caminho da pasta do WinForge é longo demais para o Windows abrir o monitor sozinho; mova a pasta do WinForge para um caminho mais curto')
+        throw (Get-WinForgeText 'o caminho da pasta do TechInfoCare é longo demais para o Windows abrir o monitor sozinho; mova a pasta do TechInfoCare para um caminho mais curto')
     }
 
     # -ErrorAction Stop nos dois: sem ele, uma chave que não pode ser criada só escreveria um erro do Windows (em inglês) na
@@ -218,7 +218,7 @@ function Enable-WinForgeAgent {
     # Desativado antes no Gerenciador de Tarefas, o Windows continuaria sem rodar a entrada.
     try { Remove-WinForgeRegistryValue -Path $script:WinForgeAgentApprovedKey -Name $script:WinForgeAgentRunName } catch { Write-Verbose "Marca de inicialização: $($_.Exception.Message)" }
 
-    # Um monitor aberto de outra pasta do WinForge (a cópia antiga) seguiria abrindo a janela antiga até sair do Windows.
+    # Um monitor aberto de outra pasta do TechInfoCare (a cópia antiga) seguiria abrindo a janela antiga até sair do Windows.
     $running = @(Get-WinForgeAgentProcesses)
     $script = Get-WinForgeAgentScriptPath
 
@@ -239,7 +239,7 @@ function Enable-WinForgeAgent {
 
 function Move-WinForgeAgentEntry {
     <#
-    Faz a entrada de início do monitor abrir o da pasta Root quando ela abre o de outra pasta do WinForge (a extraída do
+    Faz a entrada de início do monitor abrir o da pasta Root quando ela abre o de outra pasta do TechInfoCare (a extraída do
     zip, antes de instalar). A marca de desativado do Gerenciador de Tarefas fica como estava. Devolve se mudou; sem
     conseguir gravar, lança erro.
     #>
@@ -248,7 +248,7 @@ function Move-WinForgeAgentEntry {
     $value = [string](Get-WinForgeRegistryValueOrNull -Path $script:WinForgeAgentRunKey -Name $script:WinForgeAgentRunName)
     $script = Get-WinForgeAgentScriptPath -Root $Root
 
-    if ([string]::IsNullOrWhiteSpace($value) -or $value -notmatch '(?i)WinForge\.Agent\.ps1') { return $false }
+    if ([string]::IsNullOrWhiteSpace($value) -or $value -notmatch '(?i)TechInfoCare\.Agent\.ps1') { return $false }
     if ($value.IndexOf($script, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $false }
     if (-not (Test-Path -LiteralPath $script -PathType Leaf)) { return $false }
 
@@ -264,7 +264,7 @@ function Move-WinForgeAgentEntry {
 function Remove-WinForgeAgentStaleEntry {
     # Tira a entrada de início quando ela aponta para o script dado (a pasta antiga, que não existe mais), e com ela a marca
     # de desativado do Gerenciador de Tarefas (StartupApproved), que ficaria sozinha no registro. Devolve se tirou.
-    # -RunKey: a chave Run de outra conta (a de quem usa o PC, com o WinForge elevado pela conta de outro Administrador).
+    # -RunKey: a chave Run de outra conta (a de quem usa o PC, com o TechInfoCare elevado pela conta de outro Administrador).
     param (
         [Parameter(Mandatory)][string]$ScriptPath,
         [string]$RunKey = $script:WinForgeAgentRunKey
@@ -488,11 +488,11 @@ function Get-WinForgeAgentTooltip {
     $sorted = @(Get-WinForgeAgentSortedAlerts -Alerts $Alerts)
 
     $text = $(
-        if ($null -ne $PausedUntil) { (Get-WinForgeText 'WinForge: avisos pausados até {0}' "$(Format-WinForgeAgentPauseEnd -Until ([datetime]$PausedUntil) -Now $Now)") }
-        elseif ($sorted.Count -eq 0 -and -not $FirstReading) { (Get-WinForgeText 'WinForge: conferindo o PC...') }
-        elseif ($sorted.Count -eq 0) { (Get-WinForgeText 'WinForge: nada pedindo atenção') }
-        elseif ($sorted.Count -eq 1) { "WinForge: $($sorted[0].Title)" }
-        else { (Get-WinForgeText 'WinForge: {0} e mais {1}' "$($sorted[0].Title)" "$(Format-WinForgeCount -Count ($sorted.Count - 1) -One (Get-WinForgeText 'aviso') -Many (Get-WinForgeText 'avisos'))") }
+        if ($null -ne $PausedUntil) { (Get-WinForgeText 'TechInfoCare: avisos pausados até {0}' "$(Format-WinForgeAgentPauseEnd -Until ([datetime]$PausedUntil) -Now $Now)") }
+        elseif ($sorted.Count -eq 0 -and -not $FirstReading) { (Get-WinForgeText 'TechInfoCare: conferindo o PC...') }
+        elseif ($sorted.Count -eq 0) { (Get-WinForgeText 'TechInfoCare: nada pedindo atenção') }
+        elseif ($sorted.Count -eq 1) { "TechInfoCare: $($sorted[0].Title)" }
+        else { (Get-WinForgeText 'TechInfoCare: {0} e mais {1}' "$($sorted[0].Title)" "$(Format-WinForgeCount -Count ($sorted.Count - 1) -One (Get-WinForgeText 'aviso') -Many (Get-WinForgeText 'avisos'))") }
     )
 
     if ($text.Length -gt 63) { $text = $text.Substring(0, 60).TrimEnd() + "..." }
@@ -508,7 +508,7 @@ function Get-WinForgeAgentPauseNotice {
         [datetime]$Now = (Get-Date)
     )
 
-    return (Get-WinForgeText 'O WinForge volta a avisar {0}. Para retomar antes, use o menu do ícone.' "$(Format-WinForgeAgentPauseEnd -Until $Until -Now $Now)")
+    return (Get-WinForgeText 'O TechInfoCare volta a avisar {0}. Para retomar antes, use o menu do ícone.' "$(Format-WinForgeAgentPauseEnd -Until $Until -Now $Now)")
 }
 
 
@@ -602,7 +602,7 @@ function Get-WinForgeAgentReading {
 
                 # Sem nenhuma verificação ainda, "faz mais de um mês" não seria verdade (como no Início: "ainda não
                 # verificado").
-                $text = $(if ($null -eq $latest) { (Get-WinForgeText 'O WinForge ainda não verificou este PC. Clique para verificar.') } else { (Get-WinForgeText 'Faz mais de um mês sem verificação. Clique para verificar o PC.') })
+                $text = $(if ($null -eq $latest) { (Get-WinForgeText 'O TechInfoCare ainda não verificou este PC. Clique para verificar.') } else { (Get-WinForgeText 'Faz mais de um mês sem verificação. Clique para verificar o PC.') })
 
                 return (New-WinForgeAgentAlert -Id "maintenance" -Title (Get-WinForgeText 'Hora de cuidar do PC') -Text $text -Action "maintenance.checkup" -Level Info)
             }
@@ -685,7 +685,7 @@ function Get-WinForgeAgentReading {
             }
             "memtest" {
                 # O resultado do Diagnóstico de Memória do Windows (o teste roda no reinício) aparece uma vez, quando chega
-                # um novo. Com erros, o aviso vem mesmo que o teste tenha sido pedido por outra conta (o WinForge elevado
+                # um novo. Com erros, o aviso vem mesmo que o teste tenha sido pedido por outra conta (o TechInfoCare elevado
                 # pela conta de outro Administrador guarda o pedido nas preferências dela); sem erros, só quando esta
                 # conta pediu (Diagnóstico > Teste de memória). Um teste de antes da primeira leitura, sem pedido, não vira
                 # aviso. Sem resultado em 14 dias, o pedido sai calado. Uma data no futuro (o relógio adiantado) não conta:
@@ -790,7 +790,7 @@ function Select-WinForgeAgentAlerts {
 
 
 # ---------------------------------------------------------------------------
-# Tela (Sobre o WinForge > Monitor na bandeja)
+# Tela (Sobre o TechInfoCare > Monitor na bandeja)
 # ---------------------------------------------------------------------------
 
 function Set-WinForgeMonitor {
@@ -814,7 +814,7 @@ function Set-WinForgeMonitor {
 
         $startText = switch ($runState) {
             "On" { (Get-WinForgeText 'Sim') }
-            "Elsewhere" { (Get-WinForgeText 'Não: foi ligado de outra pasta do WinForge; Ligar o monitor passa a usar esta') }
+            "Elsewhere" { (Get-WinForgeText 'Não: foi ligado de outra pasta do TechInfoCare; Ligar o monitor passa a usar esta') }
             "Disabled" { (Get-WinForgeText 'Não: desligado em Configurações, Aplicativos, Inicialização (ou no Gerenciador de Tarefas); Ligar o monitor religa') }
             default { (Get-WinForgeText 'Não') }
         }
@@ -830,7 +830,7 @@ function Set-WinForgeMonitor {
 
         # Com a conta de outro Administrador, ligar gravaria o monitor no perfil dele: não oferece.
         if ($mismatch) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está aberto com a conta de outro Administrador. Para ligar ou desligar o monitor na sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está aberto com a conta de outro Administrador. Para ligar ou desligar o monitor na sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")
         }
 
         Write-Host ""
@@ -930,7 +930,7 @@ function Set-WinForgeMonitor {
                 # Voltar sem mudar nada é "Cancelado", como nas outras telas de escolha; com a conta de outro Administrador não
                 # havia o que escolher, então é "Nada a fazer", com o motivo.
                 if ($mismatch) {
-                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'com a conta de outro Administrador, o monitor só muda com o WinForge aberto sem Administrador') -Title $title
+                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'com a conta de outro Administrador, o monitor só muda com o TechInfoCare aberto sem Administrador') -Title $title
                 }
                 else {
                     $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title

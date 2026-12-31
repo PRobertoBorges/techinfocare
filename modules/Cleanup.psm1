@@ -19,7 +19,7 @@ $script:WinForgeRecycleBinCapacityCache = @{}
 
 function Write-WinForgeOtherAccountNotice {
     <#
-    Com o WinForge aberto com outra conta (o pedido de Administrador respondido com a senha de outra pessoa), o que é de
+    Com o TechInfoCare aberto com outra conta (o pedido de Administrador respondido com a senha de outra pessoa), o que é de
     cada conta (temporários, Lixeira, AppData, registro do usuário) é o dessa conta, não o de quem está usando o Windows:
     um aviso antes da pergunta (Test-WinForgeUserContextMismatch). What diz o quê ("os temporários e a Lixeira"), em
     português (a chave da tradução): o artigo do começo faz a frase concordar, e o espanhol tem o mesmo gênero e número
@@ -45,7 +45,7 @@ function Write-WinForgeOtherAccountNotice {
         default { (Get-WinForgeText 'são os dessa conta, não os') }
     }
 
-    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O WinForge está aberto com outra conta ({0}): {1} {2} de quem está usando o Windows.' "$account" "$(Get-WinForgeText $What)" "$predicate")
+    Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'O TechInfoCare está aberto com outra conta ({0}): {1} {2} de quem está usando o Windows.' "$account" "$(Get-WinForgeText $What)" "$predicate")
     return $true
 }
 
@@ -182,7 +182,7 @@ function Get-WinForgeRecycleBinProblem {
     $text = ([string]$Path).Trim()
 
     if ([string]::IsNullOrWhiteSpace($text)) {
-        return (Get-WinForgeText 'não fica numa unidade que o WinForge consiga identificar')
+        return (Get-WinForgeText 'não fica numa unidade que o TechInfoCare consiga identificar')
     }
 
     if ($text.StartsWith("\\", [StringComparison]::Ordinal) -or $text.StartsWith("//", [StringComparison]::Ordinal)) {
@@ -197,7 +197,7 @@ function Get-WinForgeRecycleBinProblem {
     }
 
     if ([string]::IsNullOrWhiteSpace($root) -or $root.StartsWith("\\", [StringComparison]::Ordinal)) {
-        return (Get-WinForgeText 'não fica numa unidade que o WinForge consiga identificar')
+        return (Get-WinForgeText 'não fica numa unidade que o TechInfoCare consiga identificar')
     }
 
     $drive = $root.TrimEnd([char[]]@('\', '/'))
@@ -738,7 +738,7 @@ function Get-WinForgePathRelation {
 
 
 function Get-WinForgeTrustedSids {
-    # As contas de confiança para o que o WinForge apaga: o SYSTEM, os serviços do Windows (LocalService e NetworkService),
+    # As contas de confiança para o que o TechInfoCare apaga: o SYSTEM, os serviços do Windows (LocalService e NetworkService),
     # os Administradores, o TrustedInstaller e a conta em uso.
     $sids = @("S-1-5-18", "S-1-5-19", "S-1-5-20", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464")
 
@@ -754,7 +754,7 @@ function Test-WinForgeSharedFolder {
     gravar ali, é uma conta além das de confiança (Get-WinForgeTrustedSids). A pasta Temp do Windows é assim: qualquer
     conta cria arquivos e pastas nela, e é dona do que criou.
     Apagar o que está dentro das pastas de uma pasta assim não é seguro: entre ler uma pasta e apagar o que estava nela,
-    a outra conta troca a pasta por um atalho de pasta (junção), e a exclusão, com os direitos do WinForge, alcança o que
+    a outra conta troca a pasta por um atalho de pasta (junção), e a exclusão, com os direitos do TechInfoCare, alcança o que
     ela não poderia apagar (C:\Config.Msi é o caminho conhecido para virar SYSTEM). Conferir antes não resolve: a troca
     vem logo depois da conferência. Por isso a limpeza dessas pastas só tira o que está direto nelas
     (Get-WinForgeFolderListing -Cleanup).
@@ -834,7 +834,7 @@ function Test-WinForgeTempFolderSafe {
     uma pasta pessoal. Uma variável TEMP apontando para Documentos (ou para uma pasta dentro dela) faria a limpeza dos
     temporários apagar os documentos; a trava geral só recusa a raiz do disco e as pastas que contêm o perfil.
     Também recusa o que é (ou contém) a pasta de dados dos programas (AppData Local e Roaming), o perfil público, a pasta
-    dos usuários e a pasta de dados do WinForge (esta, nem por dentro: é onde fica o que desfaz as mudanças). Uma TEMP
+    dos usuários e a pasta de dados do TechInfoCare (esta, nem por dentro: é onde fica o que desfaz as mudanças). Uma TEMP
     apontando para %LOCALAPPDATA% apagaria em definitivo as configurações de todos os programas.
     -RequireTempName (as pastas TEMP do usuário e do Windows): só aceita uma pasta chamada Temp ou Tmp, ou a subpasta
     numerada de uma delas (o Windows usa Temp\2, Temp\3... nas sessões de Área de Trabalho Remota). Uma TEMP apontando
@@ -926,7 +926,7 @@ function Get-WinForgeSystemFolderRoots {
     informa (Get-WinForgeWindowsFolder, Get-WinForgeProgramFilesFolders, Get-WinForgeProgramDataFolder) e as das
     variáveis de ambiente (windir, SystemRoot, ProgramFiles, ProgramFiles(x86), ProgramW6432, ProgramData). As variáveis
     vêm do perfil da conta (HKCU\Environment), que qualquer programa dela troca sem pedir Administrador, também no
-    WinForge elevado: sozinhas, levariam a trava para outro lugar e deixariam a pasta de verdade sem proteção. Juntas,
+    TechInfoCare elevado: sozinhas, levariam a trava para outro lugar e deixariam a pasta de verdade sem proteção. Juntas,
     a trava cobre as duas; num PC comum, são as mesmas. Kind: Windows (só a pasta do Windows), Programs (Arquivos de
     Programas e ProgramData) ou All. Só caminhos completos, sem repetir.
     #>
@@ -979,7 +979,7 @@ function Test-WinForgeDownloadsFolderSafe {
     <#
     A trava da pasta Downloads: a geral (raiz do disco, perfil e o que contém o Windows ou os programas), nada dentro do
     Windows, dos programas ou dos dados deles (Test-WinForgeSystemDataPath: a Downloads levada para C:\Windows\System32
-    apagaria arquivos do sistema com o WinForge como Administrador) e nada que seja ou contenha outra pasta pessoal. O
+    apagaria arquivos do sistema com o TechInfoCare como Administrador) e nada que seja ou contenha outra pasta pessoal. O
     Windows deixa redirecionar Downloads para qualquer lugar; apontando para Documentos, para a Área de Trabalho ou para a
     raiz do OneDrive, "Tudo" limparia essas pastas. Ficar DENTRO de outra pasta pessoal (Documentos\Downloads) não é
     problema: o que se limpa é só o conteúdo da própria Downloads.
@@ -1046,7 +1046,7 @@ function Invoke-WinForgeFolderCleanup {
         }
         elseif (-not (Test-WinForgeTempFolderSafe -Path $Path -RequireTempName)) {
             # Uma pasta de temporários precisa se chamar Temp e não pode ser uma raiz de disco, conter o perfil, o Windows ou
-            # os dados dos programas (AppData), nem ficar numa pasta pessoal ou na pasta do WinForge.
+            # os dados dos programas (AppData), nem ficar numa pasta pessoal ou na pasta do TechInfoCare.
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Pasta recusada por segurança: {0}' "$Path")
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Ela não parece uma pasta de temporários: verifique a variável de ambiente TEMP.')
             $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pasta recusada por segurança')
@@ -1061,7 +1061,7 @@ function Invoke-WinForgeFolderCleanup {
             if (-not $listing.Readable) {
                 # Sem conseguir listar, "vazia" seria um palpite: a pasta pode estar cheia e só não ser permitida.
                 Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler a pasta: {0}' "$($listing.Reason)")
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Se a pasta for do sistema, feche o WinForge, abra de novo e aceite o aviso do Windows.')
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Se a pasta for do sistema, feche o TechInfoCare, abra de novo e aceite o aviso do Windows.')
                 $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'pasta ilegível')
             }
             else {
@@ -1170,7 +1170,7 @@ function Get-WinForgeUserTempPath {
 
 function Get-WinForgeWindowsTempPath {
     # A pasta Temp do Windows, na pasta do Windows que ele mesmo informa (Get-WinForgeWindowsFolder), e não pelas
-    # variáveis windir e SystemRoot: um programa da conta as troca no perfil, também no WinForge elevado, e a limpeza
+    # variáveis windir e SystemRoot: um programa da conta as troca no perfil, também no TechInfoCare elevado, e a limpeza
     # apagaria, como Administrador, a pasta Temp que ele escolhesse.
     return (Join-Path (Get-WinForgeWindowsFolder) "Temp")
 }
@@ -2278,7 +2278,7 @@ function Get-WinForgeDownloadsRemovalDetail {
 
 function Get-WinForgeReviewFolders {
     # As pastas pessoais que o Otimizar sugere organizar, na ordem. Shortcut é o atalho que abre a pasta e diz onde ela
-    # fica (Get-WinForgeShortcutFolderPath); Clean, a ação do WinForge que limpa a pasta além de abri-la.
+    # fica (Get-WinForgeShortcutFolderPath); Clean, a ação do TechInfoCare que limpa a pasta além de abri-la.
     return @(
         [PSCustomObject]@{ Shortcut = "Downloads"; Label = (Get-WinForgeText 'Downloads'); Clean = "Clear-WinForgeDownloads" },
         [PSCustomObject]@{ Shortcut = "Documents"; Label = (Get-WinForgeText 'Documentos'); Clean = "" },
@@ -2290,7 +2290,7 @@ function Get-WinForgeReviewFolders {
 function Invoke-WinForgeFolderReview {
     <#
     A etapa das pastas pessoais do Otimizar: uma pasta por vez (Downloads, Documentos e Imagens), com o tamanho e o que
-    dá para fazer nela. Na Downloads, limpar com o WinForge (prévia, filtro por idade, Lixeira); em todas, abrir no
+    dá para fazer nela. Na Downloads, limpar com o TechInfoCare (prévia, filtro por idade, Lixeira); em todas, abrir no
     Explorador para organizar à mão ou procurar arquivos duplicados. Nada sai da pasta sem a pessoa escolher. Uma pasta
     vazia ou que não existe passa direto. Devolve um WinForge.Result que diz o que foi feito em cada pasta.
     #>
@@ -2346,7 +2346,7 @@ function Invoke-WinForgeFolderReview {
             $keys = @()
 
             if ($folder.Clean) {
-                $options += @{ Key = "L"; Label = (Get-WinForgeText 'Limpar com o WinForge'); Description = (Get-WinForgeText 'o que você escolher vai para a Lixeira'); Accent = $true }
+                $options += @{ Key = "L"; Label = (Get-WinForgeText 'Limpar com o TechInfoCare'); Description = (Get-WinForgeText 'o que você escolher vai para a Lixeira'); Accent = $true }
                 $keys += "L"
             }
 
@@ -2496,7 +2496,7 @@ function Invoke-WinForgeComponentCleanup {
         Detail          = (Get-WinForgeText 'o Windows espera um reinício para terminar uma atualização; a limpeza só roda depois de reiniciar')
         Headline        = (Get-WinForgeText 'Reinicie antes de limpar')
         Reason          = (Get-WinForgeText 'Reiniciar agora deixa o Windows pronto para a limpeza.')
-        Comment         = (Get-WinForgeText 'Reinicialização solicitada pelo WinForge antes da limpeza dos componentes do Windows.')
+        Comment         = (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare antes da limpeza dos componentes do Windows.')
         DeclinedMessage = (Get-WinForgeText 'Reinicialização não iniciada. Depois de reiniciar, rode a limpeza de novo.')
     }
 
@@ -3038,7 +3038,7 @@ function Show-WinForgeSpaceAnalysis {
             Write-WinForgeStatus -Type $type -Message (Get-WinForgeText 'Não foi possível medir: {0}.' "$(Join-WinForgeList -Items @($unmeasured))")
 
             if (-not $isAdmin) {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para incluir as pastas do sistema, feche o WinForge, abra de novo e aceite o aviso do Windows.')
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para incluir as pastas do sistema, feche o TechInfoCare, abra de novo e aceite o aviso do Windows.')
             }
         }
 
@@ -3273,7 +3273,7 @@ function Invoke-WinForgeCleanupTargets {
             if (-not (Test-Path -LiteralPath $path -PathType Container)) { continue }
 
             # As pastas TEMP vêm de variáveis de ambiente que podem estar erradas: precisam se chamar Temp. As outras
-            # (caches, relatórios) são caminhos fixos montados pelo WinForge.
+            # (caches, relatórios) são caminhos fixos montados pelo TechInfoCare.
             if (-not (Test-WinForgeTempFolderSafe -Path $path -RequireTempName:($target.Id -in @("user-temp", "windows-temp")))) {
                 Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Pasta recusada por segurança: {0}' "$path")
                 $errors++

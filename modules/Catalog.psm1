@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Dados que mudam mais rápido que o WinForge: a lista de programas essenciais e as datas de fim de suporte do Windows.
+# Dados que mudam mais rápido que o TechInfoCare: a lista de programas essenciais e as datas de fim de suporte do Windows.
 #
 # Só a cópia embutida vale (TechInfoCare 4, Fase 2, lote 1): nada é baixado do repositório do autor original, e uma
 # cópia guardada por uma versão anterior na pasta de dados é ignorada. Atualizar estes dados é mudança de código, com
@@ -15,7 +15,7 @@
 function Get-WinForgeBuiltInCatalog {
     # Updated: a data destes dados.
     # Fora da lista: programas cujo instalador recusa rodar como Administrador (o Spotify, por exemplo), porque a janela
-    # do WinForge sempre roda assim e a instalação falharia sempre. A tela mostra as categorias na ordem de
+    # do TechInfoCare sempre roda assim e a instalação falharia sempre. A tela mostra as categorias na ordem de
     # Get-WinForgeEssentialCategoryRank (Software.psm1): "Para programadores" fica por último.
     $essentials = @(
         @("Básico", "7-Zip", "7zip.7zip", "Abre e cria arquivos compactados (.zip, .7z, .rar)"),

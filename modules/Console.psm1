@@ -25,7 +25,7 @@ $script:WinForgeNestedResult = $null
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeConsoleWidth {
-    # A largura do que o WinForge desenha (cabeçalho, traços): a do console, entre 40 e 96 colunas. Abaixo de 40, o
+    # A largura do que o TechInfoCare desenha (cabeçalho, traços): a do console, entre 40 e 96 colunas. Abaixo de 40, o
     # Windows quebra as linhas de qualquer jeito (Get-WinForgeWrapWidth também desiste ali).
     try {
         if (Test-WinForgeGuiMode) {
@@ -164,8 +164,8 @@ function Write-WinForgeWrappedLine {
 
 
 function Test-WinForgeUnicodeConsole {
-    # Defina WINFORGE_ASCII=1 para forçar o modo ASCII em fontes/consoles sem caracteres de moldura.
-    if ($env:WINFORGE_ASCII -eq "1") {
+    # Defina TECHINFOCARE_ASCII=1 para forçar o modo ASCII em fontes/consoles sem caracteres de moldura.
+    if ($env:TECHINFOCARE_ASCII -eq "1" -or $env:WINFORGE_ASCII -eq "1") {
         return $false
     }
 
@@ -214,7 +214,7 @@ function Show-WinForgeHeader {
 
     if (Test-WinForgeGuiMode) {
         # A janela já mostra o título da ação; aqui entra apenas um separador discreto, sem limpar a saída.
-        if ($Title -ne "WinForge") {
+        if ($Title -ne "TechInfoCare") {
             Write-Host ""
             Write-Host "  $Title" -ForegroundColor Cyan
             Write-Host ("  " + ($glyphs.H * $rule)) -ForegroundColor DarkCyan
@@ -227,8 +227,8 @@ function Show-WinForgeHeader {
     Clear-Host
     Write-Host ""
 
-    if ($Title -eq "WinForge") {
-        $titleText = (Get-WinForgeText 'WinForge  {0}  versão {1}' "$($glyphs.Dot)" "$(Get-WinForgeBuild)")
+    if ($Title -eq "TechInfoCare") {
+        $titleText = (Get-WinForgeText 'TechInfoCare, da 2HBorges  {0}  versão {1}' "$($glyphs.Dot)" "$(Get-WinForgeVersionText)")
         $subtitleText = (Get-WinForgeText 'Manutenção, diagnóstico e ajustes do Windows')
 
         Write-Host ("  " + $glyphs.TL + ($glyphs.H * $inner) + $glyphs.TR) -ForegroundColor DarkCyan
@@ -248,7 +248,7 @@ function Show-WinForgeHeader {
         Write-WinForgeStatusBar
     }
     else {
-        Write-Host "  WinForge " -ForegroundColor DarkGray -NoNewline
+        Write-Host "  TechInfoCare " -ForegroundColor DarkGray -NoNewline
         Write-Host "$($glyphs.Sep) " -ForegroundColor DarkCyan -NoNewline
         Write-Host $Title -ForegroundColor Cyan
         Write-Host ("  " + ($glyphs.H * $rule)) -ForegroundColor DarkCyan
@@ -1313,7 +1313,7 @@ function Test-WinForgeElevation {
     }
 
     Write-WinForgeStatus -Type Error -Message $Reason
-    Write-Host (Get-WinForgeText '      Feche o WinForge e abra-o novamente como Administrador.') -ForegroundColor DarkGray
+    Write-Host (Get-WinForgeText '      Feche o TechInfoCare e abra-o novamente como Administrador.') -ForegroundColor DarkGray
     return $false
 }
 
@@ -1416,7 +1416,7 @@ function Get-WinForgeAdministratorProtectionText {
 
     if (-not [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "AdminProtection" -Default $false)) { return "" }
 
-    $text = (Get-WinForgeText 'A Proteção de Administrador do Windows está ligada: como Administrador, o WinForge roda numa conta escondida do Windows, e não na sua.')
+    $text = (Get-WinForgeText 'A Proteção de Administrador do Windows está ligada: como Administrador, o TechInfoCare roda numa conta escondida do Windows, e não na sua.')
     if (-not $Advice) { return $text }
 
     return "$text $(Get-WinForgeText 'Para o que é da sua conta, {0}.' "$(Get-WinForgeUnelevatedHint)")"
@@ -1424,13 +1424,13 @@ function Get-WinForgeAdministratorProtectionText {
 
 
 function Get-WinForgeUnelevatedHint {
-    # Como abrir o WinForge sem Administrador, com a conta de quem usa o PC (quando ele está aberto com a conta de outro
+    # Como abrir o TechInfoCare sem Administrador, com a conta de quem usa o PC (quando ele está aberto com a conta de outro
     # Administrador). Na janela, recusar o aviso do Windows abre a janela assim mesmo; no menu de texto, recusar fecha.
     if (Test-WinForgeGuiMode) {
-        return (Get-WinForgeText 'feche o WinForge, abra de novo e responda Não ao aviso do Windows: a janela abre sem Administrador')
+        return (Get-WinForgeText 'feche o TechInfoCare, abra de novo e responda Não ao aviso do Windows: a janela abre sem Administrador')
     }
 
-    return (Get-WinForgeText 'abra a janela do WinForge (pelo atalho ou pelo WinForge.cmd) e responda Não ao aviso do Windows: ela abre sem Administrador')
+    return (Get-WinForgeText 'abra a janela do TechInfoCare (pelo atalho ou pelo TechInfoCare.cmd) e responda Não ao aviso do Windows: ela abre sem Administrador')
 }
 
 

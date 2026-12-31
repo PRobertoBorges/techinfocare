@@ -4,7 +4,7 @@
 # Backup antes de formatar o PC e restauração depois da reinstalação do Windows.
 #
 # O backup guarda o que é difícil de lembrar: a lista de programas (para reinstalar pelo winget), os drivers de
-# terceiros e os ajustes do WinForge. Redes Wi-Fi não entram mais (TechInfoCare 4, Fase 2, lote 1): exportá-las gravava
+# terceiros e os ajustes do TechInfoCare. Redes Wi-Fi não entram mais (TechInfoCare 4, Fase 2, lote 1): exportá-las gravava
 # as senhas em texto puro na pasta do backup. A restauração continua aceitando a pasta wifi de um backup antigo, com a
 # opção desmarcada. Documentos, fotos e outros arquivos pessoais NÃO são copiados: o LEIA-ME do backup lista as pastas
 # e os tamanhos para a pessoa copiar à parte.
@@ -22,7 +22,7 @@ $script:WinForgeBackupExportTimeoutSec = 300
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeBackupDefaultRoot {
-    # Documentos\WinForge\Backups: fica no mesmo disco do Windows, então o fluxo avisa para copiar para fora dele.
+    # Documentos\TechInfoCare\Backups: fica no mesmo disco do Windows, então o fluxo avisa para copiar para fora dele.
     return (Join-Path (Get-WinForgeTweakExportFolder) "Backups")
 }
 
@@ -54,7 +54,8 @@ function Get-WinForgeBackupFileNames {
         WingetList   = "programas-winget.json"
         ProgramsList = "programas-instalados.csv"
         Drivers      = "drivers"
-        Tweaks       = "ajustes-winforge.json"
+        Tweaks       = "ajustes-techinfocare.json"
+        LegacyTweaks = "ajustes-winforge.json"
         Wifi         = "wifi"
     }
 }
@@ -65,16 +66,16 @@ function Get-WinForgeBackupItems {
     return @(
         @{ Id = "programs"; Label = (Get-WinForgeText 'Programas instalados'); Description = (Get-WinForgeText 'A lista para reinstalar pelo winget'); Selected = $true }
         @{ Id = "drivers"; Label = (Get-WinForgeText 'Drivers de terceiros'); Description = (Get-WinForgeText 'Vídeo, rede, som...; ocupa de centenas de MB a alguns GB'); Selected = $true }
-        @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do WinForge'); Description = (Get-WinForgeText 'Quais ajustes você aplicou, para repetir no Windows novo'); Selected = $true }
+        @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do TechInfoCare'); Description = (Get-WinForgeText 'Quais ajustes você aplicou, para repetir no Windows novo'); Selected = $true }
     )
 }
 
 
 function Get-WinForgeBackupOwner {
     <#
-    De quem são as pastas pessoais e os programas só da conta que o backup lista: de quem usa o PC. Com o WinForge elevado
+    De quem são as pastas pessoais e os programas só da conta que o backup lista: de quem usa o PC. Com o TechInfoCare elevado
     pela conta de outro Administrador (Test-WinForgeUserContextMismatch, o técnico que entra com a conta dele), são os da
-    conta dessa pessoa (o perfil e o registro dela, Get-WinForgeInteractiveUserProfile), e não os da conta do WinForge;
+    conta dessa pessoa (o perfil e o registro dela, Get-WinForgeInteractiveUserProfile), e não os da conta do TechInfoCare;
     sem leitura da conta dela, Sid e ProfilePath ficam vazios, e o LEIA-ME diz que não foi possível listar as pastas, em
     vez de listar as de outra pessoa como se fossem as dela. Other diz se é outra conta.
     #>
@@ -125,8 +126,8 @@ function Get-WinForgeInstalledProgramList {
     <#
     Os programas que o Windows lista em "Aplicativos instalados", lidos do registro (sem winget). Ordenado por nome, sem
     repetições. Os instalados só para a conta vêm do registro de quem usa o PC (Owner, de Get-WinForgeBackupOwner): com o
-    WinForge elevado pela conta de outro Administrador, os do registro dessa pessoa (HKEY_USERS\<Sid>), e não os da
-    conta do WinForge; sem o SID dela, só os do PC inteiro.
+    TechInfoCare elevado pela conta de outro Administrador, os do registro dessa pessoa (HKEY_USERS\<Sid>), e não os da
+    conta do TechInfoCare; sem o SID dela, só os do PC inteiro.
     #>
     param ($Owner = $null)
 
@@ -346,13 +347,13 @@ function Export-WinForgeBackupTweaks {
     $ids = @(Get-WinForgeAppliedTweakIds)
 
     if ($ids.Count -eq 0) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum ajuste do WinForge está aplicado neste PC; nada a guardar.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum ajuste do TechInfoCare está aplicado neste PC; nada a guardar.')
 
         return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhum ajuste aplicado'))
     }
 
     Set-Content -LiteralPath (Join-Path $Folder $names.Tweaks) -Value (New-WinForgeTweakExport -Ids $ids | ConvertTo-Json -Depth 4) -Encoding UTF8 -ErrorAction Stop
-    Write-WinForgeStatus -Type Success -Message "$(Format-WinForgeCount -Count $ids.Count -One (Get-WinForgeText 'ajuste do WinForge guardado') -Many (Get-WinForgeText 'ajustes do WinForge guardados'))."
+    Write-WinForgeStatus -Type Success -Message "$(Format-WinForgeCount -Count $ids.Count -One (Get-WinForgeText 'ajuste do TechInfoCare guardado') -Many (Get-WinForgeText 'ajustes do TechInfoCare guardados'))."
 
     return (New-WinForgeResult -Kind Ok -Detail (Format-WinForgeCount -Count $ids.Count -One (Get-WinForgeText 'ajuste') -Many (Get-WinForgeText 'ajustes')) -Data @{ Count = $ids.Count })
 }
@@ -389,7 +390,7 @@ function New-WinForgeBackupReadme {
     $ids = @($Manifest.Items | Where-Object { $_.Ok } | ForEach-Object { $_.Id })
     $lines = New-Object System.Collections.Generic.List[string]
 
-    $lines.Add((Get-WinForgeText 'BACKUP DO WINFORGE'))
+    $lines.Add((Get-WinForgeText 'BACKUP DO TECHINFOCARE'))
     $lines.Add("==================")
     $lines.Add("")
     $lines.Add((Get-WinForgeText 'Criado em : {0}' "$(Format-WinForgeDateTime -When ([datetime]$Manifest.CreatedAt))"))
@@ -407,20 +408,20 @@ function New-WinForgeBackupReadme {
     }
 
     if ($ids -contains "drivers") { $lines.Add((Get-WinForgeText '- {0}\: cópia dos drivers de terceiros (placa de vídeo, rede, som, touchpad...).' "$($names.Drivers)")) }
-    if ($ids -contains "tweaks") { $lines.Add((Get-WinForgeText '- {0}: os ajustes do WinForge que estavam aplicados.' "$($names.Tweaks)")) }
+    if ($ids -contains "tweaks") { $lines.Add((Get-WinForgeText '- {0}: os ajustes do TechInfoCare que estavam aplicados.' "$($names.Tweaks)")) }
 
-    $lines.Add((Get-WinForgeText '- {0}: usado pelo WinForge para reconhecer o backup. Não apague.' "$($names.Manifest)"))
+    $lines.Add((Get-WinForgeText '- {0}: usado pelo TechInfoCare para reconhecer o backup. Não apague.' "$($names.Manifest)"))
     $lines.Add("")
     $lines.Add((Get-WinForgeText 'COMO RESTAURAR'))
     $lines.Add("--------------")
     $lines.Add((Get-WinForgeText '1. Instale o Windows, conecte à internet e rode o Windows Update.'))
     $lines.Add((Get-WinForgeText '2. Copie esta pasta para o PC novo (ou ligue o pendrive ou HD externo).'))
-    $lines.Add((Get-WinForgeText '3. Abra o WinForge como Administrador, vá em Programas > Restaurar a partir de um backup e escolha esta pasta.'))
+    $lines.Add((Get-WinForgeText '3. Abra o TechInfoCare como Administrador, vá em Programas > Restaurar a partir de um backup e escolha esta pasta.'))
     $lines.Add((Get-WinForgeText '4. Marque o que quer restaurar. Ao final, reinicie o PC.'))
     $lines.Add("")
     $lines.Add((Get-WinForgeText 'O QUE NÃO ESTÁ NO BACKUP (copie à parte antes de formatar)'))
     $lines.Add("---------------------------------------------------------")
-    $lines.Add((Get-WinForgeText 'Estas são as suas pastas pessoais e o tamanho de cada uma. O WinForge NÃO copiou nenhuma delas:'))
+    $lines.Add((Get-WinForgeText 'Estas são as suas pastas pessoais e o tamanho de cada uma. O TechInfoCare NÃO copiou nenhuma delas:'))
 
     if (@($UserFolders).Count -eq 0) {
         $lines.Add((Get-WinForgeText '  (não foi possível listar as pastas)'))
@@ -735,7 +736,7 @@ function Invoke-WinForgeBackupBeforeFormat {
         # O que o backup guarda aparece na lista de marcar; o que importa saber antes é o que fica de fora.
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Seus arquivos pessoais não entram no backup: o LEIA-ME lista as pastas para copiar à parte.')
 
-        # As pastas pessoais e os programas só da conta são os de quem usa o PC, também com o WinForge elevado pela conta
+        # As pastas pessoais e os programas só da conta são os de quem usa o PC, também com o TechInfoCare elevado pela conta
         # de outro Administrador (Get-WinForgeBackupOwner).
         $owner = Get-WinForgeBackupOwner
 
@@ -798,7 +799,7 @@ function Invoke-WinForgeBackupBeforeFormat {
             @(
                 @{ Id = "programs"; Label = (Get-WinForgeText 'Programas instalados'); Command = "Export-WinForgeBackupPrograms"; Arguments = @{ Owner = $owner } },
                 @{ Id = "drivers"; Label = (Get-WinForgeText 'Drivers de terceiros'); Command = "Export-WinForgeBackupDrivers" },
-                @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do WinForge'); Command = "Export-WinForgeBackupTweaks" }
+                @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do TechInfoCare'); Command = "Export-WinForgeBackupTweaks" }
             ) | Where-Object { @($picked) -contains $_.Id }
         )
 
@@ -921,8 +922,8 @@ function Invoke-WinForgeBackupBeforeFormat {
 function Read-WinForgeBackupFolder {
     <#
     Lê e valida uma pasta de backup. Devolve Folder, CreatedAt, Computer, Windows e Available (os itens que existem
-    de fato na pasta: programs, drivers, tweaks, wifi). Pasta que não é um backup do WinForge gera um erro com mensagem clara,
-    escrita para entrar no meio de uma frase ("Não foi possível restaurar: a pasta não é um backup do WinForge...").
+    de fato na pasta: programs, drivers, tweaks, wifi). Pasta que não é um backup do TechInfoCare gera um erro com mensagem clara,
+    escrita para entrar no meio de uma frase ("Não foi possível restaurar: a pasta não é um backup do TechInfoCare...").
     #>
     param (
         [Parameter(Mandatory)]
@@ -946,7 +947,7 @@ function Read-WinForgeBackupFolder {
         }
 
         if ([string](Get-WinForgeJsonValue -Object $document -Name "Format") -ne "WinForge.Backup") {
-            throw (Get-WinForgeText 'a pasta não é um backup do WinForge')
+            throw (Get-WinForgeText 'a pasta não é um backup do TechInfoCare')
         }
     }
     else {
@@ -957,10 +958,10 @@ function Read-WinForgeBackupFolder {
         if ($inside.Count -eq 1) { return (Read-WinForgeBackupFolder -Path $inside[0].FullName) }
 
         if ($inside.Count -gt 1) {
-            throw (Get-WinForgeText 'a pasta não é um backup do WinForge, mas tem {0} backups dentro; informe a pasta de um deles (o mais novo é {1})' "$($inside.Count)" "$($inside[0].Name)")
+            throw (Get-WinForgeText 'a pasta não é um backup do TechInfoCare, mas tem {0} backups dentro; informe a pasta de um deles (o mais novo é {1})' "$($inside.Count)" "$($inside[0].Name)")
         }
 
-        throw (Get-WinForgeText 'a pasta não é um backup do WinForge (falta o arquivo {0})' "$($names.Manifest)")
+        throw (Get-WinForgeText 'a pasta não é um backup do TechInfoCare (falta o arquivo {0})' "$($names.Manifest)")
     }
 
     $available = @()
@@ -981,7 +982,7 @@ function Read-WinForgeBackupFolder {
 
     if ($driverCount -gt 0) { $available += "drivers" }
 
-    if (Test-Path -LiteralPath (Join-Path $Path $names.Tweaks) -PathType Leaf) { $available += "tweaks" }
+    if ((Test-Path -LiteralPath (Join-Path $Path $names.Tweaks) -PathType Leaf) -or (Test-Path -LiteralPath (Join-Path $Path $names.LegacyTweaks) -PathType Leaf)) { $available += "tweaks" }
 
     if ($wifiCount -gt 0) { $available += "wifi" }
 
@@ -1001,7 +1002,7 @@ function Read-WinForgeBackupFolder {
 
 function Find-WinForgeBackups {
     <#
-    Os backups mais recentes, do mais novo ao mais antigo: os de Documentos\WinForge\Backups e os da raiz de cada unidade
+    Os backups mais recentes, do mais novo ao mais antigo: os de Documentos\TechInfoCare\Backups e os da raiz de cada unidade
     fora a do Windows (Get-WinForgeBackupDrives: o pendrive, o HD externo, outra partição), onde o próprio backup os grava
     quando a pessoa escolhe a unidade (Backup-<PC>-<data>). Cada pasta ganha CreatedAt (a data do backup.json; sem ela, a
     da pasta, que muda quando a pasta é copiada) e Where (onde está: Documentos ou o nome da unidade). Na mesma data,
@@ -1016,6 +1017,10 @@ function Find-WinForgeBackups {
     $root = Get-WinForgeBackupDefaultRoot
 
     if (Test-Path -LiteralPath $root -PathType Container) { $places += [PSCustomObject]@{ Path = $root; Where = (Get-WinForgeText 'Documentos'); Filter = "*" } }
+
+    # Backups do WinForge original continuam encontráveis, sem mover nada.
+    $legacyRoot = Join-Path (Join-Path (Split-Path -Parent (Split-Path -Parent $root)) "WinForge") "Backups"
+    if ($legacyRoot -ine $root -and (Test-Path -LiteralPath $legacyRoot -PathType Container)) { $places += [PSCustomObject]@{ Path = $legacyRoot; Where = (Get-WinForgeText 'Documentos'); Filter = "*" } }
 
     foreach ($drive in @(Get-WinForgeBackupDrives)) {
         $places += [PSCustomObject]@{ Path = [string]$drive.Root; Where = [string]$drive.Label; Filter = "Backup-*" }
@@ -1143,7 +1148,7 @@ function Get-WinForgeRestoreOptions {
                     @{ Key = $id; Label = (Get-WinForgeText 'Instalar os drivers'); Description = (Get-WinForgeText 'Adiciona {0} e instala os que servirem neste PC{1}' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'driver') -Many (Get-WinForgeText 'drivers'))" "$origin"); Selected = (-not $OtherModel) }
                 }
                 "tweaks" {
-                    @{ Key = $id; Label = (Get-WinForgeText 'Reaplicar os ajustes do WinForge'); Description = (Get-WinForgeText 'Os ajustes que estavam aplicados no PC de origem'); Selected = $true }
+                    @{ Key = $id; Label = (Get-WinForgeText 'Reaplicar os ajustes do TechInfoCare'); Description = (Get-WinForgeText 'Os ajustes que estavam aplicados no PC de origem'); Selected = $true }
                 }
                 "wifi" {
                     $count = $(if ($null -ne $counts) { [int]$counts.Wifi } else { @(Get-ChildItem -LiteralPath (Join-Path $folder $names.Wifi) -Filter "*.xml" -File -ErrorAction SilentlyContinue).Count })
@@ -1177,7 +1182,7 @@ function Restore-WinForgeBackupPrograms {
     Write-WinForgeWingetUserWarning -Context Install
 
     # --ignore-versions: uma lista com versões (de um export com --include-versions, ou feita por outro programa) faria o
-    # winget procurar as versões de antes; a restauração quer as atuais, como o resto do WinForge instala.
+    # winget procurar as versões de antes; a restauração quer as atuais, como o resto do TechInfoCare instala.
     $arguments = @("import", "-i", $file, "--accept-source-agreements", "--accept-package-agreements", "--disable-interactivity", "--ignore-unavailable", "--ignore-versions")
 
     Write-WinForgeCommand -Command "winget $($arguments -join ' ')"
@@ -1299,7 +1304,7 @@ function Restore-WinForgeBackupWifi {
     # e caracteres acentuados não viram problema de aspas. A cópia tem as senhas em texto: fica numa pasta que só os
     # Administradores abrem (New-WinForgePrivateFolder), e não na Temp da conta, que os programas dela leem, e é apagada
     # no final.
-    $scratch = New-WinForgePrivateFolder -Prefix "WinForge-wifi"
+    $scratch = New-WinForgePrivateFolder -Prefix "TechInfoCare-wifi"
 
     $added = 0
     $position = 0
@@ -1547,7 +1552,7 @@ function Restore-WinForgeFromBackup {
                     $result = switch ($id) {
                         "programs" { Restore-WinForgeBackupPrograms -Folder $backup.Folder }
                         "drivers"  { Restore-WinForgeBackupDrivers -Folder $backup.Folder }
-                        "tweaks"   { Invoke-WinForgeTweakImportFile -Path (Join-Path $backup.Folder $names.Tweaks) -Title $label }
+                        "tweaks"   { $tweaksFile = Join-Path $backup.Folder $names.Tweaks; if (-not (Test-Path -LiteralPath $tweaksFile -PathType Leaf)) { $tweaksFile = Join-Path $backup.Folder $names.LegacyTweaks }; Invoke-WinForgeTweakImportFile -Path $tweaksFile -Title $label }
                         "wifi"     { Restore-WinForgeBackupWifi -Folder $backup.Folder }
                     }
                 }
@@ -1619,7 +1624,7 @@ function Restore-WinForgeFromBackup {
         # nos recursos opcionais; quando um instalador já reinicia o PC sozinho, não.
         if ($restart -and -not $started -and $final.Kind -in @("Ok", "Warning")) {
             Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Para terminar a restauração, o Windows precisa reiniciar.') `
-                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para terminar a restauração de um backup.') `
+                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para terminar a restauração de um backup.') `
                 -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. A restauração termina quando você reiniciar o PC.') `
                 -Fallback (Get-WinForgeText 'Reinicie o PC para terminar a restauração.')
         }
