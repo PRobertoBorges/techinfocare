@@ -136,11 +136,10 @@ function Install-WinForgeDriverUpdates {
         $download = Measure-WinForgeUpdateDownload -Updates $chosen
         if ($download.Metered) { Write-WinForgeMeteredWarning -Bytes $download.Bytes }
 
-        # Com um firmware (BIOS) na escolha, o padrão é Não: um Enter a mais não manda gravar a BIOS. Numa conexão limitada,
-        # também: um Enter a mais não gasta a franquia.
+        # Padrão Não sempre (lote 7): um Enter a mais não instala driver, não grava BIOS nem gasta a franquia.
         $hasFirmware = (@($chosen | Where-Object { Test-WinForgeFirmwareUpdate -Update $_ }).Count -gt 0)
 
-        if (-not (Confirm-WinForgeAction -Message $question -DefaultKey $(if ($hasFirmware -or $download.Metered) { "N" } else { "S" }) -YesLabel (Get-WinForgeText 'Instalar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+        if (-not (Confirm-WinForgeHighImpact -Id "drivers.install" -PlanItemId @("drivers") -Message $question -YesLabel (Get-WinForgeText 'Instalar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title)
             return

@@ -2069,6 +2069,11 @@ function Show-WinForgeNetworkInfo {
             # Sem adaptador ativo a consulta só esperaria o tempo limite.
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Sem adaptador de rede ativo; a consulta do IP público foi ignorada.')
         }
+        elseif (-not (Confirm-WinForgeHighImpact -Id "network.public-ip" -ReadOnly `
+                -Message (Get-WinForgeText 'Consultar o IP público em api.ipify.org? O serviço externo vê o endereço da sua conexão; o resultado só aparece nesta tela.') `
+                -YesLabel (Get-WinForgeText 'Consultar') -NoLabel (Get-WinForgeText 'Não consultar'))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'IP público não consultado.')
+        }
         else {
             try {
                 Enable-WinForgeTls12

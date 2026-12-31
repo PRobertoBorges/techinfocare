@@ -1629,7 +1629,7 @@ function Sync-WinForgeTime {
                 Write-Host ""
                 Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O relógio continua errado: {0}.' "$((Get-WinForgeClockOffsetText -Seconds $after).ToLowerInvariant())")
 
-                if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Pôr o relógio na hora do servidor da Microsoft agora?') -DefaultKey "S" -YesLabel (Get-WinForgeText 'Acertar') -NoLabel (Get-WinForgeText 'Agora não')) {
+                if (Confirm-WinForgeHighImpact -Id "network.clock-set" -Message (Get-WinForgeText 'Pôr o relógio na hora do servidor da Microsoft agora? A hora atual do PC muda na hora; dá para acertar de novo depois.') -YesLabel (Get-WinForgeText 'Acertar') -NoLabel (Get-WinForgeText 'Agora não')) {
                     try {
                         Suspend-WinForgeStop
 

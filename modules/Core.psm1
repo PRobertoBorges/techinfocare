@@ -1126,6 +1126,60 @@ function Resolve-WinForgeEmbedded {
 }
 
 
+function Write-WinForgeConfirmationLog {
+    # Registro das confirmações de alto impacto (aceitas, recusadas, cobertas por plano) em logs\confirmacoes.log,
+    # com perfil e origem: a prova de que a pergunta aconteceu. Falha em silêncio, como os outros logs de trava.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "confirmacoes.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Confirmações: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Confirm-WinForgeHighImpact {
+    <#
+    A pergunta única das ações destrutivas, irreversíveis ou de alto impacto (TechInfoCare 4, Fase 2, lote 7):
+    padrão Não sempre (Enter/Esc não confirmam), a mensagem diz o que vai acontecer e se dá para desfazer, e a
+    resposta fica em logs\confirmacoes.log com perfil e origem. Dentro de um plano aprovado para um dos
+    -PlanItemId, não pergunta de novo (a aprovação foi item a item na tela) e registra a cobertura. Fora de
+    plano, -Embedded/IPC não pulam: quem chama sem plano pergunta aqui. No Servidor, mutação recusa antes de
+    perguntar (-ReadOnly é só para saída de dado sensível em leitura, que pergunta igual).
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Id,
+        [Parameter(Mandatory)][string]$Message,
+        [AllowEmptyCollection()][string[]]$PlanItemId = @(),
+        [string]$YesLabel = "",
+        [string]$NoLabel = "",
+        [switch]$Danger,
+        [switch]$ReadOnly
+    )
+
+    $origin = $(if (Test-WinForgeGuiMode) { "janela" } else { "console" })
+
+    if (-not $ReadOnly -and (Test-WinForgeServerProfile)) {
+        Write-WinForgeConfirmationLog -Message "RECUSADO id=$Id perfil=Servidor origem=$origin motivo=perfil-servidor"
+        throw (Get-WinForgeProfileRefusalText -Name $Id)
+    }
+
+    if (@($PlanItemId).Count -gt 0 -and (Test-WinForgePlanApproved -ItemId $PlanItemId)) {
+        Write-WinForgeConfirmationLog -Message "COBERTO-PLANO id=$Id perfil=$(Get-WinForgeProfile) origem=$origin itens=$(@($PlanItemId) -join ',')"
+        return $true
+    }
+
+    $answer = Confirm-WinForgeAction -Message $Message -DefaultKey "N" -YesLabel $YesLabel -NoLabel $NoLabel -Danger:$Danger
+    $verdict = $(if ($answer) { "ACEITO" } else { "RECUSADO" })
+    Write-WinForgeConfirmationLog -Message "$verdict id=$Id perfil=$(Get-WinForgeProfile) origem=$origin"
+    return [bool]$answer
+}
+
 
 # ---------------------------------------------------------------------------
 # Idioma da interface: português, inglês ou espanhol

@@ -744,6 +744,15 @@ function Show-WinForgeChangeHistory {
 
         $chosen = @($undoable | Where-Object { @($picked) -contains $_.Id })
 
+        # Segunda confirmação (lote 7): marcar na lista escolhe, esta pergunta confirma sabendo que o estado
+        # atual é substituído pelo de antes e que nem todo desfazer tem volta. Padrão Não.
+        $undoQuestion = $(if ($chosen.Count -eq 1) { (Get-WinForgeText 'Desfazer a mudança marcada? O estado atual volta ao de antes dela, e nem todo desfazer pode ser refeito.') } else { (Get-WinForgeText 'Desfazer as {0} mudanças marcadas? O estado atual volta ao de antes delas, e nem todo desfazer pode ser refeito.' "$($chosen.Count)") })
+        if (-not (Confirm-WinForgeHighImpact -Id "history.undo" -Message $undoQuestion -YesLabel (Get-WinForgeText 'Desfazer') -NoLabel (Get-WinForgeText 'Manter como está'))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada foi desfeito.')
+            Exit-WinForgeAction
+            return
+        }
+
         $results = @()
         $reboot = $false
 

@@ -218,12 +218,22 @@ function Set-WinForgeBoostView {
 
 
 function Invoke-WinForgeBoost {
-    # Acelerar agora: apaga os temporários do usuário e mostra o que está pesando, sem perguntar nada (os temporários não
+    # Acelerar agora: pergunta (padrão Não), apaga os temporários do usuário e mostra o que está pesando (os temporários não
     # fazem falta). Ele não esvazia a memória dos programas: o Windows já faz isso quando falta memória, e forçar só obriga
     # cada um a buscar no disco o que perdeu. O que deixa o PC leve é fechar o que pesa, e isso é escolha da pessoa.
     $title = (Get-WinForgeText 'Acelerar agora')
 
     Enter-WinForgeAction -Title $title
+
+    # Apagar temporários não tem desfazer: pergunta antes, padrão Não, salvo dentro de plano aprovado que
+    # inclua o item (lote 7). Recusado, nada é apagado e a medição nem roda.
+    if (-not (Confirm-WinForgeHighImpact -Id "performance.boost" -PlanItemId @("performance.boost", "cleanup") -Danger `
+            -Message (Get-WinForgeText 'Apagar os temporários do seu usuário agora? Eles não voltam (arquivo em uso fica). Depois o TechInfoCare mostra o que mais pesa.') `
+            -YesLabel (Get-WinForgeText 'Apagar temporários') -NoLabel (Get-WinForgeText 'Agora não'))) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nada foi apagado.')
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title)
+        return
+    }
 
     $final = New-WinForgeResult -Kind Ok -Title $title
 

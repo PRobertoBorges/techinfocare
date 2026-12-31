@@ -1336,7 +1336,7 @@ function Clear-WinForgeFreeSpace {
 
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Uma gravação do espaço livre que não terminou deixou a pasta {0} ocupando {1}.' "$leftover" "$(Format-WinForgeBytes -Bytes $leftoverSize -ZeroText '0 B')")
 
-            if (Confirm-WinForgeAction -Message (Get-WinForgeText 'Apagar a pasta {0} agora?' "$leftover") -DefaultKey "S" -YesLabel (Get-WinForgeText 'Apagar') -NoLabel (Get-WinForgeText 'Manter')) {
+            if (Confirm-WinForgeHighImpact -Id "cleanup.cipher-leftover" -Danger -Message (Get-WinForgeText 'Apagar a pasta {0} agora? O conteúdo dela não volta.' "$leftover") -YesLabel (Get-WinForgeText 'Apagar') -NoLabel (Get-WinForgeText 'Manter')) {
                 if (Remove-WinForgeCipherLeftover -Path $leftover) {
                     Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Pasta {0} apagada; o espaço voltou.' "$leftover")
                 }
