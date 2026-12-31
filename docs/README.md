@@ -1,6 +1,6 @@
 # Documentação do TechInfoCare
 
-Os documentos técnicos do **TechInfoCare**, da 2HBorges, em português. Para usar o TechInfoCare, o [README](../README.pt-BR.md) basta ([English](../README.md) · [Español](../README.es.md)).
+Os documentos técnicos do **TechInfoCare**, da 2HBorges, em português. Para usar o TechInfoCare, o [README](../README.md) basta ([English](../README.en.md) · [Español](../README.es.md)).
 
 > **Em desenvolvimento:** o TechInfoCare 4 ainda não foi lançado — sem download e sem página do produto no ar. O endereço do projeto é [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare); a marca fica em [2hborges.uk](https://2hborges.uk).
 
