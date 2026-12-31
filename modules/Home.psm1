@@ -1142,7 +1142,7 @@ function Get-WinForgeSetupChecklist {
     $steps = @(
         [PSCustomObject]@{ Id = "shortcut"; Icon = "link"; Done = $shortcut; NavId = "app.shortcut"; Command = ""; Admin = $false
             Label = (Get-WinForgeText 'Atalho do TechInfoCare'); Description = (Get-WinForgeText 'Para abrir pelo Menu Iniciar ou pela Área de Trabalho'); Button = (Get-WinForgeText 'Criar') },
-        [PSCustomObject]@{ Id = "monitor"; Icon = "bell"; Done = $monitor; NavId = "app.monitor"; Command = "Set-WinForgeMonitor -Choose On"; Admin = $false
+        [PSCustomObject]@{ Id = "monitor"; Icon = "bell"; Done = $monitor; NavId = "app.monitor"; Command = ""; Admin = $false
             Label = (Get-WinForgeText 'Monitor na bandeja'); Description = (Get-WinForgeText 'Avisa quando o disco enche, a proteção desliga ou o disco começa a falhar'); Button = (Get-WinForgeText 'Ligar') },
         [PSCustomObject]@{ Id = "schedule"; Icon = "calendar"; Done = $schedule; NavId = "maintenance.schedule"; Command = ""; Admin = $true
             # O nome do item que o botão abre: "mensal" se confundiria com a otimização recomendada, a "para todo mês",

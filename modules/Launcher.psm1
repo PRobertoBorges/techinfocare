@@ -579,6 +579,34 @@ function Get-WinForgeAppFolderWriters {
 
 function Show-WinForgeFolderWritersNotice {
     # O aviso de Criar atalho quando outras contas podem alterar os arquivos do TechInfoCare (Get-WinForgeAppFolderWriters).
+    # Persistência visível (lote 6): monitor e tarefa, ligados ou não, sem consultar a internet. A tarefa é lida
+    # com prazo (Get-WinForgeScheduleStatus); sem resposta, a linha diz que não deu para ler, sem afirmar desligada.
+    try {
+        $monitorState = Get-WinForgeAgentRunState
+        $monitorText = switch ($monitorState) {
+            "On" { (Get-WinForgeText 'Ligado (abre com o Windows); desligar em Monitor na bandeja, aqui embaixo') }
+            "Disabled" { (Get-WinForgeText 'Desligado na inicialização do Windows') }
+            "Elsewhere" { (Get-WinForgeText 'Ligado de outra pasta do TechInfoCare; confira em Monitor na bandeja') }
+            default { (Get-WinForgeText 'Desligado') }
+        }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Monitor na bandeja'); Text = $monitorText; Level = $(if ($monitorState -eq "Elsewhere") { "Warn" } else { "Normal" }) }
+    }
+    catch {
+        Write-Verbose "Linha do monitor: $($_.Exception.Message)"
+    }
+
+    try {
+        $schedule = Get-WinForgeScheduleStatus
+        $scheduleText = $(if ($schedule.QueryFailed) { (Get-WinForgeText 'Não foi possível consultar o Agendador de Tarefas') }
+            elseif (-not $schedule.Installed) { (Get-WinForgeText 'Desligada (nada roda sozinho)') }
+            elseif (-not $schedule.Enabled) { (Get-WinForgeText 'Desligada no Agendador de Tarefas') }
+            else { (Get-WinForgeText 'Ligada (todo dia {0}, às 12h); desligar em Manutenção > Manutenção agendada' "$($schedule.Day)") })
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Manutenção agendada'); Text = $scheduleText; Level = $(if ($schedule.QueryFailed) { "Warn" } else { "Normal" }) }
+    }
+    catch {
+        Write-Verbose "Linha da manutenção agendada: $($_.Exception.Message)"
+    }
+
     $legacy = @(Get-WinForgeLegacyPresence)
     if ($legacy.Count -gt 0) {
         $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'WinForge original'); Text = (Get-WinForgeText 'Também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem.' "$(Join-WinForgeList -Items $legacy)"); Level = "Muted" }

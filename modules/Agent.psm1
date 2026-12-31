@@ -189,14 +189,20 @@ function Enable-WinForgeAgent {
     "Blocked" (com a conta de outro Administrador: só fica configurado) ou "StartFailed" (configurado, mas o Windows não
     deixou abrir agora). Sem conseguir gravar a entrada, lança um erro em português e nada muda.
     #>
+    param (
+        [string]$Root = (Get-WinForgeAppRoot),
+        [AllowEmptyString()][string]$OptInSource = ""
+    )
+
+    [void](Assert-WinForgePersistenceOptIn -What Monitor -Source $OptInSource)
     [void](Assert-WinForgeMutationAllowed -Name "Enable-WinForgeAgent")
 
-    if (-not (Test-Path -LiteralPath (Get-WinForgeAgentScriptPath) -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath (Get-WinForgeAgentScriptPath -Root $Root) -PathType Leaf)) {
         throw (Get-WinForgeText 'o arquivo TechInfoCare.Agent.ps1 não está na pasta do TechInfoCare')
     }
 
     # O Windows não roda uma entrada de Run com 260 caracteres ou mais.
-    $line = Get-WinForgeAgentCommandLine
+    $line = Get-WinForgeAgentCommandLine -Root $Root
 
     if ($line.Length -ge 260) {
         throw (Get-WinForgeText 'o caminho da pasta do TechInfoCare é longo demais para o Windows abrir o monitor sozinho; mova a pasta do TechInfoCare para um caminho mais curto')
@@ -220,14 +226,14 @@ function Enable-WinForgeAgent {
 
     # Um monitor aberto de outra pasta do TechInfoCare (a cópia antiga) seguiria abrindo a janela antiga até sair do Windows.
     $running = @(Get-WinForgeAgentProcesses)
-    $script = Get-WinForgeAgentScriptPath
+    $script = Get-WinForgeAgentScriptPath -Root $Root
 
     if ($running.Count -gt 0 -and @($running | Where-Object { ([string]$_.CommandLine).IndexOf($script, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count -gt 0) { return "Open" }
     if (Test-WinForgeAgentStartBlocked) { return "Blocked" }
     if ($running.Count -gt 0) { [void](Stop-WinForgeAgent) }
 
     try {
-        if (Start-WinForgeAgent) { return "Open" }
+        if (Start-WinForgeAgent -Root $Root) { return "Open" }
     }
     catch {
         return "StartFailed"
@@ -296,6 +302,7 @@ function Disable-WinForgeAgent {
 
     try { Remove-WinForgeRegistryValue -Path $script:WinForgeAgentApprovedKey -Name $script:WinForgeAgentRunName } catch { Write-Verbose "Marca de inicialização: $($_.Exception.Message)" }
 
+    Write-WinForgePersistenceLog -Message "DESLIGADO item=Monitor perfil=$(Get-WinForgeProfile)"
     return (Stop-WinForgeAgent)
 }
 
@@ -794,9 +801,8 @@ function Select-WinForgeAgentAlerts {
 # ---------------------------------------------------------------------------
 
 function Set-WinForgeMonitor {
-    # -Choose On: liga direto, sem a tela de escolha (a configuração inicial, no fim do Início). Já ligado, ou com a
-    # conta de outro Administrador, a tela de sempre aparece.
-    param ([ValidateSet("", "On")][string]$Choose = "")
+    # A tela é o opt-in: explica o que roda, quando e como desligar, e só liga com a escolha aqui (lote 6: o antigo
+    # -Choose On, que ligava sem tela a partir do cartão do Início, saiu; o cartão abre esta tela).
 
     $title = (Get-WinForgeText 'Monitor na bandeja')
 
@@ -827,6 +833,7 @@ function Set-WinForgeMonitor {
         # Os avisos: disco enchendo, proteção desligada, reinício ou manutenção faltando, Windows sem suporte e programas
         # desatualizados. Pelo menu do ícone dá para ver os avisos, verificar, acelerar e limpar o PC, ou pausar os avisos.
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O monitor fica perto do relógio e avisa quando o PC precisa de cuidado; nada muda sem você clicar.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Ligado, ele abre com o Windows e só lê (disco, proteção, reinício pendente, programas desatualizados). Para desligar, volte aqui e escolha Desligar o monitor.')
 
         # Com a conta de outro Administrador, ligar gravaria o monitor no perfil dele: não oferece.
         if ($mismatch) {
@@ -856,14 +863,20 @@ function Set-WinForgeMonitor {
 
         $options += @{ Key = "X"; Label = (Get-WinForgeText 'Voltar'); Exit = $true }
 
-        $answer = $(if ($Choose -eq "On" -and -not $enabled -and -not $mismatch) { "L" } else { Read-WinForgeChoice -Message (Get-WinForgeText 'O que deseja fazer?') -Options $options -DefaultKey "X" -ShowMenu -TextPrompt (Get-WinForgeText 'Opção (0 ou Enter = voltar)') })
+        $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'O que deseja fazer?') -Options $options -DefaultKey "X" -ShowMenu -TextPrompt (Get-WinForgeText 'Opção (0 ou Enter = voltar)')
 
         switch ($answer) {
             "L" {
+                # Perfil Técnico: ligar persistência só com confirmação explícita registrada (padrão Não).
+                if (-not (Confirm-WinForgeProfileMutation -Name "app.monitor" -Label $title)) {
+                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+                    break
+                }
+
                 Suspend-WinForgeStop
 
                 try {
-                    $open = Enable-WinForgeAgent
+                    $open = Enable-WinForgeAgent -OptInSource Screen
                     [void](Add-WinForgeChange -Action (Get-WinForgeText 'Monitor na bandeja') -Text (Get-WinForgeText 'ligado (abre com o Windows)'))
                 }
                 finally {

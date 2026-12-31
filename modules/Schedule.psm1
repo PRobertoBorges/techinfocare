@@ -522,13 +522,18 @@ function Register-WinForgeScheduledMaintenance {
         [int]$Day,
 
         # A pasta do TechInfoCare que a tarefa roda (o instalador passa a instalada).
-        [string]$Root = (Get-WinForgeAppRoot)
+        [string]$Root = (Get-WinForgeAppRoot),
+
+        # De onde veio a escolha explícita (Assert-WinForgePersistenceOptIn). Sem ela, a tarefa não é criada:
+        # persistência nasce desligada e nenhum caminho silencioso a liga (lote 6).
+        [AllowEmptyString()][string]$OptInSource = ""
     )
 
-    # Perfil Servidor: tarefa mensal desligada/recusada, sem persistência.
-    if (Test-WinForgeServerProfile) {
-        Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=Register-WinForgeScheduledMaintenance"
-        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeProfileRefusalText -Name 'Manutenção agendada'))
+    try {
+        [void](Assert-WinForgePersistenceOptIn -What TarefaMensal -Source $OptInSource)
+    }
+    catch {
+        return (New-WinForgeResult -Kind Failed -Detail $_.Exception.Message)
     }
 
     if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'Criar a tarefa agendada exige privilégios de Administrador.'))) {
@@ -640,6 +645,7 @@ function Unregister-WinForgeScheduledMaintenance {
         }
 
         Remove-WinForgeScheduleFolder
+        Write-WinForgePersistenceLog -Message "DESLIGADO item=TarefaMensal perfil=$(Get-WinForgeProfile)"
         Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Manutenção agendada removida. Nada mais vai rodar sozinho.')
 
         $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'agendamento removido; nada mais roda sozinho')
@@ -775,10 +781,11 @@ function Invoke-WinForgeScheduledMaintenance {
     estiver com privilégios de Administrador) e salva o relatório. Nunca pergunta nada, nunca esvazia a Lixeira. Devolve
     um WinForge.Result e grava o registro da execução.
     #>
-    # Perfil Servidor (e Windows Server): a tarefa não limpa nada, mesmo se já existir de antes.
-    if (Test-WinForgeServerProfile) {
-        Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=Invoke-WinForgeScheduledMaintenance"
-        $refused = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeProfileRefusalText -Name 'Manutenção agendada')
+    # Perfis Servidor e Técnico: a tarefa não limpa nada sozinha, mesmo se já existir de antes (lotes 2 e 6:
+    # no Técnico, mutação só com confirmação na hora; sem ninguém olhando, não há confirmação).
+    if ((Get-WinForgeProfile) -ne "Casa") {
+        Write-WinForgeProfileLog -Message "RECUSADO perfil=$(Get-WinForgeProfile) acao=Invoke-WinForgeScheduledMaintenance"
+        $refused = New-WinForgeResult -Kind Failed -Detail $(if (Test-WinForgeServerProfile) { Get-WinForgeProfileRefusalText -Name 'Manutenção agendada' } else { (Get-WinForgeText 'Perfil Técnico: a manutenção agendada não roda sozinha; rode a limpeza na tela, com confirmação.') })
         $refused.Etapa = (Get-WinForgeText 'Manutenção agendada')
         return $refused
     }
@@ -892,6 +899,7 @@ function Show-WinForgeScheduledMaintenance {
         # tarefa roda depois que você entrar no Windows (o Agendador espera uns 10 minutos); Lixeira, reparo, programas e
         # ajustes ficam de fora.
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Uma vez por mês, às {0}h (ou depois que você entrar no Windows, se o PC estava desligado), apaga os temporários com mais de {1} dias e salva um relatório. Nada mais muda; no notebook, só na tomada.' "$($script:WinForgeScheduleHour)" "$($script:WinForgeScheduleTempDays)")
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Ela nasce desligada: só existe se você escolher um dia aqui. Para desligar, volte aqui e escolha Remover o agendamento.')
 
         $status = Get-WinForgeScheduleStatus
         $recreate = ($status.Installed -and ($status.ScriptMissing -or $status.Stale))
@@ -1032,7 +1040,14 @@ function Show-WinForgeScheduledMaintenance {
         }
 
         if ($choice -match '^D([0-9]+)$') {
-            $final = Register-WinForgeScheduledMaintenance -Day ([int]$Matches[1])
+            # Perfil Técnico: ligar persistência só com confirmação explícita registrada (padrão Não). A tarefa
+            # continua sem rodar manutenção no Técnico/Servidor (Invoke-WinForgeScheduledMaintenance recusa).
+            if (Confirm-WinForgeProfileMutation -Name "maintenance.schedule" -Label $title) {
+                $final = Register-WinForgeScheduledMaintenance -Day ([int]$Matches[1]) -OptInSource Screen
+            }
+            else {
+                $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
+            }
         }
         elseif ($choice -eq "R") {
             $final = Unregister-WinForgeScheduledMaintenance
@@ -1472,7 +1487,18 @@ function Invoke-WinForgeLimited {
         [string[]]$Arguments = @()
     )
 
-    # Executor genérico: mutação para o perfil, mesmo sem elevação.
+    # Executor restrito a lista branca (lote 6): só o winget, só instalar/atualizar/desinstalar por ID, sem
+    # manifesto local nem comando arbitrário vindo de IPC/arquivo. Qualquer outra coisa recusa antes de criar tarefa.
+    $leaf = (Split-Path -Leaf $FilePath).ToLowerInvariant()
+    $verb = $(if (@($Arguments).Count -gt 0) { ([string]@($Arguments)[0]).ToLowerInvariant() } else { "" })
+    $blocked = @($Arguments | Where-Object { ([string]$_) -match '^(--manifest|-m|--custom|--override)$' }).Count -gt 0
+
+    if ($leaf -notin @("winget", "winget.exe") -or $verb -notin @("install", "upgrade", "uninstall") -or $blocked) {
+        Write-WinForgePersistenceLog -Message "EXECUTOR-RECUSADO programa=$leaf verbo=$verb perfil=$(Get-WinForgeProfile)"
+        return [PSCustomObject]@{ Ran = $false; ExitCode = $null; Lines = @(); Reason = (Get-WinForgeText 'execução sem Administrador só roda o winget (instalar, atualizar ou desinstalar); o pedido foi recusado') }
+    }
+
+    # Mutação para o perfil, mesmo sem elevação.
     [void](Assert-WinForgeMutationAllowed -Name "Invoke-WinForgeLimited $FilePath")
 
     $outcome = [PSCustomObject]@{ Ran = $false; ExitCode = $null; Lines = @(); Reason = "" }

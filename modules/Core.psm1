@@ -828,6 +828,53 @@ function Write-WinForgeProfileLog {
 }
 
 
+function Write-WinForgePersistenceLog {
+    # O registro de ligar/desligar persistência (monitor, tarefa mensal) em logs\persistencia.log: quem ligou,
+    # por qual caminho (tela, instalador, linha de comando) e as recusas. Falha em silêncio, como o perfil.log.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "persistencia.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Persistência: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Assert-WinForgePersistenceOptIn {
+    <#
+    A trava do opt-in (TechInfoCare 4, Fase 2, lote 6): monitor e tarefa mensal nascem desligados e só ligam com
+    escolha explícita registrada. Source diz de onde veio a escolha: Screen (a tela do próprio item, com a
+    explicação do que roda e como desligar), Installer (a caixa desmarcada do instalador, marcada pela pessoa),
+    CommandLine (comando explícito da própria pessoa) ou PreserveExisting (quem já tinha ligado continua: o
+    instalador só passa o que já existia para a pasta instalada, nunca cria do nada). Sem Source, recusa e registra:
+    nenhum caminho silencioso liga persistência. Servidor recusa sempre; Tecnico exige a confirmação registrada
+    (a tela pergunta antes; instalador e linha de comando são a escolha explícita, registrada aqui).
+    #>
+    param (
+        [Parameter(Mandatory)][ValidateSet("Monitor", "TarefaMensal")][string]$What,
+        [AllowEmptyString()][string]$Source = ""
+    )
+
+    if ($Source -notin @("Screen", "Installer", "CommandLine", "PreserveExisting")) {
+        Write-WinForgePersistenceLog -Message "RECUSADO item=$What motivo=sem-opt-in perfil=$(Get-WinForgeProfile)"
+        throw (Get-WinForgeText 'Persistência só com escolha explícita: ligue pela tela do item, marcando a opção no instalador ou com um comando seu. Nada foi ligado sozinho.')
+    }
+
+    if (Test-WinForgeServerProfile) {
+        Write-WinForgePersistenceLog -Message "RECUSADO item=$What motivo=perfil-servidor fonte=$Source"
+        throw (Get-WinForgeProfileRefusalText -Name $(if ($What -eq "Monitor") { 'Monitor na bandeja' } else { 'Manutenção agendada' }))
+    }
+
+    Write-WinForgePersistenceLog -Message "OPT-IN item=$What fonte=$Source perfil=$(Get-WinForgeProfile)"
+    return $true
+}
+
+
 function Initialize-WinForgeProfile {
     <#
     Resolve o perfil da sessão e o guarda para os runspaces e reaberturas (TECHINFOCARE_PROFILE). -Profile é a escolha

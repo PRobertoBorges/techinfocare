@@ -845,6 +845,11 @@ function Install-WinForgePackage {
         [string]$Build = "",
         [string]$Current = "",
         [switch]$DesktopShortcut,
+
+        # Opt-in explícito do instalador (caixas desmarcadas, lote 6): só valem na primeira instalação. Numa
+        # atualização/reinstalação, quem já tinha ligado continua e quem desligou não é religado.
+        [switch]$EnableMonitor,
+        [int]$EnableScheduleDay = 0,
         [scriptblock]$OnStep = $null
     )
 
@@ -952,11 +957,34 @@ function Install-WinForgePackage {
             (Split-Path -Leaf $schedule.ScriptPath) -ieq "TechInfoCare.Console.ps1" -and -not (Test-WinForgeSchedulePathSame -Path $schedule.ScriptPath -Other $console)) {
             $day = $(if ($null -ne $schedule.Day -and [int]$schedule.Day -ge 1 -and [int]$schedule.Day -le 28) { [int]$schedule.Day } else { 1 })
             & $add $notes 3 (Get-WinForgeText 'A manutenção agendada rodava o TechInfoCare de outra pasta; ela passa a rodar o da pasta instalada.')
-            [void](Register-WinForgeScheduledMaintenance -Day $day -Root $Root)
+            [void](Register-WinForgeScheduledMaintenance -Day $day -Root $Root -OptInSource PreserveExisting)
         }
     }
     catch {
         Write-Verbose "Manutenção agendada: $($_.Exception.Message)"
+    }
+
+    # Primeira instalação com opt-in marcado no instalador: liga agora, registrado. Sem marca, nada nasce ligado;
+    # numa atualização, as marcas nem chegam aqui (quem chamou só oferece na primeira instalação).
+    if (-not $Current -and $EnableMonitor -and -not (Test-WinForgeUserContextMismatch)) {
+        try {
+            [void](Enable-WinForgeAgent -Root $Root -OptInSource Installer)
+            & $add $notes 3 (Get-WinForgeText 'Monitor na bandeja ligado (abre com o Windows). Para desligar: Sobre o TechInfoCare > Monitor na bandeja.')
+            $agentWasOpen = $false
+        }
+        catch {
+            & $add $warnings 3 (Get-WinForgeText 'O monitor na bandeja não foi ligado: {0}. Dá para ligar depois em Sobre o TechInfoCare > Monitor na bandeja.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        }
+    }
+
+    if (-not $Current -and $EnableScheduleDay -ge 1 -and $EnableScheduleDay -le 28) {
+        $scheduled = Register-WinForgeScheduledMaintenance -Day $EnableScheduleDay -Root $Root -OptInSource Installer
+        if ($scheduled.Kind -eq "Ok") {
+            & $add $notes 3 (Get-WinForgeText 'Manutenção agendada ligada (todo dia {0}). Para desligar: Manutenção > Manutenção agendada.' "$EnableScheduleDay")
+        }
+        else {
+            & $add $warnings 3 (Get-WinForgeText 'A manutenção agendada não foi ligada: {0}. Dá para ligar depois em Manutenção > Manutenção agendada.' "$($scheduled.Detail)")
+        }
     }
 
     if ($agentWasOpen) { try { [void](Start-WinForgeAgent -Root $Root) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" } }

@@ -400,6 +400,33 @@ function Write-WinForgeToolOutcome {
 }
 
 
+function Test-WinForgeToolAllowed {
+    <#
+    A lista branca do executor de ferramentas (lote 6): só as ferramentas do Windows que o TechInfoCare conhece,
+    com os argumentos exatos que ele mesmo monta. Programa ou argumento fora da lista recusa antes de rodar:
+    nada de comando-string arbitrário vindo de IPC, arquivo ou chamador novo sem entrar aqui e na classificação
+    de perfil. Todas são mutação (Servidor recusa no Invoke-WinForgeTool; Tecnico confirma na pergunta da tela
+    ou no plano aprovado).
+    #>
+    param (
+        [Parameter(Mandatory)][string]$FilePath,
+        [string[]]$Arguments = @()
+    )
+
+    $leaf = (Split-Path -Leaf $FilePath).ToLowerInvariant()
+    $args = @($Arguments | ForEach-Object { [string]$_ })
+    $joined = ($args -join " ").ToLowerInvariant()
+
+    switch ($leaf) {
+        "dism.exe" { return ($joined -in @("/online /cleanup-image /restorehealth", "/online /cleanup-image /startcomponentcleanup")) }
+        "sfc.exe" { return ($joined -eq "/scannow") }
+        "pnputil.exe" { return ($joined -eq "/scan-devices") }
+        "defrag.exe" { return ($args.Count -eq 4 -and $args[0] -match '^[A-Za-z]:$' -and ($args[1..3] -join " ").ToUpperInvariant() -eq "/O /U /V") }
+        default { return $false }
+    }
+}
+
+
 function Invoke-WinForgeTool {
     param (
         [Parameter(Mandatory)]
@@ -461,6 +488,31 @@ function Invoke-WinForgeTool {
     # A ferramenta embutida só pula a pergunta dentro de plano aprovado para a etapa dela; fora, pergunta como sempre.
     $Embedded = Resolve-WinForgeEmbedded -Embedded:$Embedded -ItemId @("repair", "components", "optimize", "trim", "drivers", "dism", "sfc")
     Enter-WinForgeAction -Title $Title -Embedded:$Embedded
+
+    # Lista branca + perfil, antes de elevação ou pergunta: fora do catálogo, ou no Servidor, não roda.
+    if (-not (Test-WinForgeToolAllowed -FilePath $FilePath -Arguments $Arguments)) {
+        Write-WinForgePersistenceLog -Message "FERRAMENTA-RECUSADA programa=$((Split-Path -Leaf $FilePath).ToLowerInvariant()) perfil=$(Get-WinForgeProfile)"
+        $refused = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'ferramenta fora do catálogo conhecido do TechInfoCare; o pedido foi recusado')
+        $refused.Etapa = $Title
+        Exit-WinForgeAction -Embedded:$Embedded -Result $refused
+        if ($PassThru) { return $refused }
+        return
+    }
+
+    try {
+        [void](Assert-WinForgeMutationAllowed -Name "Invoke-WinForgeTool $FilePath")
+    }
+    catch {
+        # Servidor recusa; Tecnico sem confirmação do fluxo segue para a pergunta própria da ferramenta abaixo
+        # (sozinha) — embutida sem plano já virou chamada normal, com pergunta.
+        if (Test-WinForgeServerProfile) {
+            $refused = New-WinForgeResult -Kind Failed -Detail $_.Exception.Message
+            $refused.Etapa = $Title
+            Exit-WinForgeAction -Embedded:$Embedded -Result $refused
+            if ($PassThru) { return $refused }
+            return
+        }
+    }
 
     $result = $null
 
