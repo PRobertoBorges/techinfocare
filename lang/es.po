@@ -493,7 +493,7 @@ msgstr "Aceptar"
 #. {0} = (Get-WinForgeAuditRiskLabel -Risk $risk) | {1} = "$($summary.Counts[$risk])"
 #. {0} = "$($finding.Title)" | {1} = "$($finding.Evidence)"
 #. {0} = "$($names[0])" | {1} = "$(Get-WinForgeDiskFailingText -Disk $failing[0])"
-#: modules/Audit.psm1:80 modules/Audit.psm1:1186 modules/Bench.psm1:575 modules/Checkup.psm1:88
+#: modules/Audit.psm1:80 modules/Audit.psm1:1197 modules/Bench.psm1:575 modules/Checkup.psm1:88
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
@@ -956,7 +956,7 @@ msgstr "Certificados"
 msgid "Certificados digitais e vencimento"
 msgstr "Certificados digitales y vencimiento"
 
-#: modules/Audit.psm1:552 modules/Audit.psm1:1211
+#: modules/Audit.psm1:552 modules/Audit.psm1:1222
 msgid "Nenhum certificado pessoal instalado para o usuário ou a máquina."
 msgstr "Ningún certificado personal instalado para el usuario o la máquina."
 
@@ -1113,7 +1113,7 @@ msgstr "Si la máquina es de la empresa, vincúlala a Entra ID o al dominio para
 msgid "Office"
 msgstr "Office"
 
-#: modules/Audit.psm1:693 modules/Audit.psm1:697 modules/Audit.psm1:707 modules/Office.psm1:63
+#: modules/Audit.psm1:693 modules/Audit.psm1:697 modules/Audit.psm1:707 modules/Office.psm1:108
 msgid "Microsoft Office"
 msgstr "Microsoft Office"
 
@@ -1144,12 +1144,12 @@ msgid "Office ativado."
 msgstr "Office activado."
 
 #: modules/Audit.psm1:717
-msgid "O Office não aparece ativado."
-msgstr "Office no aparece activado."
+msgid "Não foi possível confirmar a ativação do Office (a assinatura do Microsoft 365 nem sempre aparece nesta leitura)."
+msgstr "No se pudo confirmar la activación de Office (la suscripción Microsoft 365 no siempre aparece en esta lectura)."
 
 #: modules/Audit.psm1:718
-msgid "Confira a conta ou a licença do Office: sem ativação ele entra em modo reduzido."
-msgstr "Compruebe la cuenta o la licencia de Office: sin activación entra en modo reducido."
+msgid "Confira em Arquivo, Conta, num aplicativo do Office: sem ativação ele entra em modo reduzido."
+msgstr "Revisa en Archivo, Cuenta, en una app de Office: sin activación entra en modo reducido."
 
 #: modules/Audit.psm1:724
 msgid "Atualizações do Office"
@@ -1163,7 +1163,7 @@ msgstr "Las actualizaciones automáticas de Office están apagadas."
 msgid "Religue as atualizações do Office: documento malicioso explora falha já corrigida."
 msgstr "Vuelva a encender las actualizaciones de Office: un documento malicioso explota fallas ya corregidas."
 
-#: modules/Audit.psm1:773 modules/Audit.psm1:1181 modules/Audit.psm1:1249 modules/Bench.psm1:571
+#: modules/Audit.psm1:773 modules/Audit.psm1:1192 modules/Audit.psm1:1260 modules/Bench.psm1:571
 msgid "Resumo por faixa de risco"
 msgstr "Resumen por banda de riesgo"
 
@@ -1173,88 +1173,88 @@ msgid "{0} — {1}: {2}"
 msgstr "{0} — {1}: {2}"
 
 #. {0} = "$($finding.Recommendation)"
-#: modules/Audit.psm1:779 modules/Audit.psm1:1188 modules/Audit.psm1:1255
+#: modules/Audit.psm1:779 modules/Audit.psm1:1199 modules/Audit.psm1:1266
 msgid "Recomendação: {0}"
 msgstr "Recomendación: {0}"
 
-#: modules/Audit.psm1:1175 modules/Navigation.psm1:376 modules/Reports.psm1:644 modules/Reports.psm1:1210
+#: modules/Audit.psm1:1186 modules/Navigation.psm1:376 modules/Reports.psm1:644 modules/Reports.psm1:1210
 msgid "Auditoria por faixa de risco"
 msgstr "Auditoría por banda de riesgo"
 
-#: modules/Audit.psm1:1176
+#: modules/Audit.psm1:1187
 msgid "Auditoria somente leitura: nada é alterado nesta tela. A recomendação de cada achado diz o que fazer; corrigir passa pelos fluxos com plano e confirmação."
 msgstr "Auditoría de solo lectura: nada se altera en esta pantalla. La recomendación de cada hallazgo dice qué hacer; corregir pasa por los flujos con plan y confirmación."
 
 #. {0} = (Get-WinForgeAuditRiskLabel -Risk $finding.Risk) | {1} = "$($finding.Area)"
 #. {0} = (Get-WinForgeAuditRiskLabel -Risk $finding.Risk) | {1} = "$($finding.Title)"
 #. {0} = "$($entry.Source)" | {1} = "$($entry.Name)"
-#: modules/Audit.psm1:1185 modules/Audit.psm1:1252 modules/Autoruns.psm1:242 modules/Bench.psm1:574
+#: modules/Audit.psm1:1196 modules/Audit.psm1:1263 modules/Autoruns.psm1:242 modules/Bench.psm1:574
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
 
-#: modules/Audit.psm1:1202 modules/Navigation.psm1:382
+#: modules/Audit.psm1:1213 modules/Navigation.psm1:382
 msgid "Certificados digitais"
 msgstr "Certificados digitales"
 
-#: modules/Audit.psm1:1203
+#: modules/Audit.psm1:1214
 msgid "Somente leitura: assunto, emissor, vencimento e se há chave privada. A chave nunca é exportada e nenhuma senha é pedida."
 msgstr "Solo lectura: asunto, emisor, vencimiento y si hay clave privada. La clave nunca se exporta y no se pide ninguna contraseña."
 
-#: modules/Audit.psm1:1207
+#: modules/Audit.psm1:1218
 msgid "Não foi possível ler os certificados agora. Rode de novo, se puder como Administrador."
 msgstr "No se pudieron leer los certificados ahora. Ejecuta de nuevo, como Administrador si puedes."
 
-#: modules/Audit.psm1:1219
+#: modules/Audit.psm1:1230
 msgid "máquina"
 msgstr "máquina"
 
-#: modules/Audit.psm1:1219 modules/Reports.psm1:168
+#: modules/Audit.psm1:1230 modules/Reports.psm1:168
 msgid "usuário"
 msgstr "usuario"
 
 #. {0} = "$([Math]::Abs($days))" | {1} = "$expiry"
-#: modules/Audit.psm1:1223
+#: modules/Audit.psm1:1234
 msgid "vencido há {0} dia(s), em {1}"
 msgstr "vencido hace {0} día(s), el {1}"
 
 #. {0} = "$expiry" | {1} = "$days"
-#: modules/Audit.psm1:1225
+#: modules/Audit.psm1:1236
 msgid "vence em {0}, daqui a {1} dia(s)"
 msgstr "vence el {0}, dentro de {1} día(s)"
 
 #. {0} = "$when" | {1} = "$([string]$cert.Issuer)" | {2} = "$storeLabel" | {3} = "$(if ([bool]$cert.HasPrivateKey) { (Get-WinForgeText 'sim') } else { (Get-WinForgeText 'n
-#: modules/Audit.psm1:1228
+#: modules/Audit.psm1:1239
 msgid "{0}; emissor {1}; loja do {2}; chave privada: {3}"
 msgstr "{0}; emisor {1}; almacén de {2}; clave privada: {3}"
 
-#: modules/Audit.psm1:1228 modules/Checkup.psm1:420
+#: modules/Audit.psm1:1239 modules/Checkup.psm1:420
 msgid "sim"
 msgstr "sí"
 
-#: modules/Audit.psm1:1228 modules/Checkup.psm1:423
+#: modules/Audit.psm1:1239 modules/Checkup.psm1:423
 msgid "não"
 msgstr "no"
 
-#: modules/Audit.psm1:1238 modules/Navigation.psm1:382 modules/Navigation.psm1:385 modules/Navigation.psm1:451
+#: modules/Audit.psm1:1249 modules/Navigation.psm1:382 modules/Navigation.psm1:385 modules/Navigation.psm1:451
 msgid "Auditoria pro"
 msgstr "Auditoría pro"
 
-#: modules/Audit.psm1:1239
+#: modules/Audit.psm1:1250
 msgid "Somente leitura: exclusões do antivírus, portas abertas, regras de entrada, vínculo com Entra ID ou domínio e criptografia do disco. Nenhuma chave ou senha é mostrada."
 msgstr "Solo lectura: exclusiones del antivirus, puertos abiertos, reglas de entrada, vínculo con Entra ID o dominio y cifrado del disco. No se muestra ninguna clave ni contraseña."
 
 #. {0} = "$number" | {1} = "$([string](Get-WinForgeAuditDataValue -Data $port -Name 'Protocol'))"
-#: modules/Audit.psm1:1265
+#: modules/Audit.psm1:1276
 msgid "Porta {0}/{1}"
 msgstr "Puerto {0}/{1}"
 
 #. {0} = "$(Get-WinForgeRiskyPortLabel -Port $number)" | {1} = "$(if ([string]::IsNullOrWhiteSpace($process)) { '' } else { (Get-WinForgeText ', processo
-#: modules/Audit.psm1:1266
+#: modules/Audit.psm1:1277
 msgid "{0}{1}"
 msgstr "{0}{1}"
 
 #. {0} = "$process"
-#: modules/Audit.psm1:1266
+#: modules/Audit.psm1:1277
 msgid ", processo {0}"
 msgstr ", proceso {0}"
 
@@ -3065,12 +3065,12 @@ msgid "Nenhuma correção feita"
 msgstr "Ninguna corrección hecha"
 
 #: modules/Checkup.psm1:685
-msgid "ponto pede você"
-msgstr "punto te necesita"
+msgid "item pede sua atenção"
+msgstr "elemento pide tu atención"
 
 #: modules/Checkup.psm1:685
-msgid "pontos pedem você"
-msgstr "puntos te necesitan"
+msgid "itens pedem sua atenção"
+msgstr "elementos piden tu atención"
 
 #: modules/Checkup.psm1:689
 msgid "Nada pedindo atenção no que foi lido"
@@ -3085,13 +3085,13 @@ msgstr "Con problemas: {0}"
 
 #. {0} = "$names"
 #: modules/Checkup.psm1:710
-msgid "Ainda pede você: {0}"
-msgstr "Todavía te necesita: {0}"
+msgid "Ainda pede sua atenção: {0}"
+msgstr "Todavía pide tu atención: {0}"
 
 #. {0} = "$names"
 #: modules/Checkup.psm1:710
-msgid "Ainda pedem você: {0}"
-msgstr "Todavía te necesitan: {0}"
+msgid "Ainda pedem sua atenção: {0}"
+msgstr "Todavía piden tu atención: {0}"
 
 #. {0} = "$Unread"
 #: modules/Checkup.psm1:721
@@ -4105,11 +4105,11 @@ msgstr "Contenido"
 msgid "{0} em {1}"
 msgstr "{0} en {1}"
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1213
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1265
 msgid "arquivo"
 msgstr "archivo"
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1213
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1265
 msgid "arquivos"
 msgstr "archivos"
 
@@ -4734,11 +4734,11 @@ msgstr "acceso directo fue"
 msgid "atalhos foram"
 msgstr "accesos directos fueron"
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1179
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1231
 msgid "atalho removido"
 msgstr "acceso directo quitado"
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1179
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1231
 msgid "atalhos removidos"
 msgstr "accesos directos quitados"
 
@@ -5950,7 +5950,7 @@ msgstr "Versión"
 msgid "Build"
 msgstr "Build"
 
-#: modules/Diagnostics.psm1:636 modules/Office.psm1:89
+#: modules/Diagnostics.psm1:636 modules/Office.psm1:136 modules/Office.psm1:139 modules/Office.psm1:142
 msgid "Ativação"
 msgstr "Activación"
 
@@ -6112,7 +6112,7 @@ msgstr "la configuración en el Registro está incompleta o dañada"
 msgid "o Windows está removendo o dispositivo"
 msgstr "Windows está quitando el dispositivo"
 
-#: modules/Diagnostics.psm1:837 modules/Office.psm1:784 modules/Startup.psm1:838 modules/Tweaks.psm1:4858
+#: modules/Diagnostics.psm1:837 modules/Office.psm1:864 modules/Startup.psm1:838 modules/Tweaks.psm1:4858
 msgid "desativado"
 msgstr "desactivado"
 
@@ -7487,7 +7487,7 @@ msgstr "opcional"
 msgid "Quais drivers instalar?"
 msgstr "¿Qué controladores instalar?"
 
-#: modules/Drivers.psm1:132 modules/Drivers.psm1:142 modules/SetupWindow.psm1:175 modules/Software.psm1:3154
+#: modules/Drivers.psm1:132 modules/Drivers.psm1:142 modules/SetupWindow.psm1:178 modules/Software.psm1:3154
 msgid "Instalar"
 msgstr "Instalar"
 
@@ -7741,7 +7741,7 @@ msgstr "Instalar {0}"
 msgid "para {0}"
 msgstr "para {0}"
 
-#: modules/Drivers.psm1:412 modules/Performance.psm1:1095 modules/SetupWindow.psm1:278
+#: modules/Drivers.psm1:412 modules/Performance.psm1:1095 modules/SetupWindow.psm1:290
 msgid "Concluir"
 msgstr "Terminar"
 
@@ -8011,13 +8011,13 @@ msgid "{0} detalhes para quando puder."
 msgstr "{0} detalles para cuando puedas."
 
 #: modules/Home.psm1:324
-msgid "1 ponto pede atenção."
-msgstr "1 punto pide atención."
+msgid "1 item pede sua atenção."
+msgstr "1 elemento pide tu atención."
 
 #. {0} = "$count"
 #: modules/Home.psm1:327
-msgid "{0} pontos pedem atenção."
-msgstr "{0} puntos piden atención."
+msgid "{0} itens pedem sua atenção."
+msgstr "{0} elementos piden tu atención."
 
 #. {0} = "$text" | {1} = "$($unread -join ', ')"
 #: modules/Home.psm1:331
@@ -8294,11 +8294,11 @@ msgstr "El antivirus no se actualiza desde hace {0} días"
 msgid "O firewall está desligado em algum perfil de rede"
 msgstr "El firewall está apagado en algún perfil de red"
 
-#: modules/Home.psm1:916 modules/Security.psm1:794 modules/Security.psm1:827 modules/Security.psm1:3462
+#: modules/Home.psm1:916 modules/Office.psm1:155 modules/Security.psm1:794 modules/Security.psm1:827
 msgid "ponto de atenção"
 msgstr "punto de atención"
 
-#: modules/Home.psm1:916 modules/Security.psm1:794 modules/Security.psm1:827 modules/Security.psm1:3462
+#: modules/Home.psm1:916 modules/Office.psm1:155 modules/Security.psm1:794 modules/Security.psm1:827
 msgid "pontos de atenção"
 msgstr "puntos de atención"
 
@@ -8407,134 +8407,134 @@ msgid "Sem instalar"
 msgstr "Sin instalar"
 
 #. {0} = "$($outcome.Error)" | {1} = "$($outcome.BackupFolder)"
-#: modules/Install.psm1:883
+#: modules/Install.psm1:935
 msgid "Não foi possível instalar ({0}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {1}."
 msgstr "No se pudo instalar ({0}), y algunos archivos no volvieron solos. La copia de los archivos anteriores está en {1}."
 
 #. {0} = "$($outcome.Error)" | {1} = "$Current"
-#: modules/Install.psm1:884
+#: modules/Install.psm1:936
 msgid "Não foi possível instalar ({0}). Nada mudou: o TechInfoCare continua na versão {1}."
 msgstr "No se pudo instalar ({0}). No cambió nada: TechInfoCare sigue en la versión {1}."
 
 #. {0} = "$($outcome.Error)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:885 modules/Software.psm1:3861
+#: modules/Install.psm1:937 modules/Software.psm1:3861
 msgid "Não foi possível instalar: {0}."
 msgstr "No se pudo instalar: {0}."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:898
+#: modules/Install.psm1:950
 msgid "O TechInfoCare não entrou em Aplicativos instalados: {0}"
 msgstr "TechInfoCare no entró en Aplicaciones instaladas: {0}"
 
 #. {0} = "$(if ($place.Id -eq 'Desktop') { (Get-WinForgeText 'na Área de Trabalho') } else { (Get-W | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
 #. {0} = "$(Get-WinForgeShortcutPlaceText -Place $place)" | {1} = "$why"
-#: modules/Install.psm1:912 modules/Launcher.psm1:475
+#: modules/Install.psm1:964 modules/Launcher.psm1:475
 msgid "Não foi possível criar o atalho {0}: {1}"
 msgstr "No se pudo crear el acceso directo {0}: {1}"
 
-#: modules/Install.psm1:912 modules/Launcher.psm1:210 modules/Launcher.psm1:508
+#: modules/Install.psm1:964 modules/Launcher.psm1:210 modules/Launcher.psm1:508
 msgid "na Área de Trabalho"
 msgstr "en el escritorio"
 
-#: modules/Install.psm1:912 modules/Launcher.psm1:211 modules/Launcher.psm1:508
+#: modules/Install.psm1:964 modules/Launcher.psm1:211 modules/Launcher.psm1:508
 msgid "no Menu Iniciar"
 msgstr "en el menú Inicio"
 
-#: modules/Install.psm1:938
+#: modules/Install.psm1:990
 msgid "O monitor na bandeja passa a abrir da pasta instalada."
 msgstr "El monitor en la bandeja ahora se abre desde la carpeta instalada."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:948
+#: modules/Install.psm1:1000
 msgid "O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o TechInfoCare > Monitor na bandeja."
 msgstr "El monitor en la bandeja sigue abriéndose desde la carpeta antigua ({0}); para cambiarlo, usa Acerca de TechInfoCare > Monitor en la bandeja."
 
-#: modules/Install.psm1:959
+#: modules/Install.psm1:1011
 msgid "A manutenção agendada rodava o TechInfoCare de outra pasta; ela passa a rodar o da pasta instalada."
 msgstr "El mantenimiento programado ejecutaba TechInfoCare de otra carpeta; ahora ejecuta el de la carpeta instalada."
 
-#: modules/Install.psm1:972
+#: modules/Install.psm1:1024
 msgid "Monitor na bandeja ligado (abre com o Windows). Para desligar: Sobre o TechInfoCare > Monitor na bandeja."
 msgstr "Monitor de la bandeja encendido (se abre con Windows). Para apagarlo: Acerca de TechInfoCare > Monitor de la bandeja."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:976
+#: modules/Install.psm1:1028
 msgid "O monitor na bandeja não foi ligado: {0}. Dá para ligar depois em Sobre o TechInfoCare > Monitor na bandeja."
 msgstr "El monitor de la bandeja no se encendió: {0}. Puedes encenderlo después en Acerca de TechInfoCare > Monitor de la bandeja."
 
 #. {0} = "$EnableScheduleDay"
-#: modules/Install.psm1:983
+#: modules/Install.psm1:1035
 msgid "Manutenção agendada ligada (todo dia {0}). Para desligar: Manutenção > Manutenção agendada."
 msgstr "Mantenimiento programado encendido (cada día {0}). Para apagarlo: Mantenimiento > Mantenimiento programado."
 
 #. {0} = "$($scheduled.Detail)"
-#: modules/Install.psm1:986
+#: modules/Install.psm1:1038
 msgid "A manutenção agendada não foi ligada: {0}. Dá para ligar depois em Manutenção > Manutenção agendada."
 msgstr "El mantenimiento programado no se encendió: {0}. Puedes encenderlo después en Mantenimiento > Mantenimiento programado."
 
-#: modules/Install.psm1:1119
+#: modules/Install.psm1:1171
 msgid "monitor na bandeja desligado"
 msgstr "monitor en la bandeja desactivado"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1122
+#: modules/Install.psm1:1174
 msgid "monitor na bandeja: {0}"
 msgstr "monitor en la bandeja: {0}"
 
-#: modules/Install.psm1:1131
+#: modules/Install.psm1:1183
 msgid "manutenção agendada removida"
 msgstr "mantenimiento programado eliminado"
 
 #. {0} = "$($removed.Detail)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1131 modules/Install.psm1:1135
+#: modules/Install.psm1:1183 modules/Install.psm1:1187
 msgid "manutenção agendada: {0}"
 msgstr "mantenimiento programado: {0}"
 
 #. {0} = "$link" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1175
+#: modules/Install.psm1:1227
 msgid "atalho {0}: {1}"
 msgstr "acceso directo {0}: {1}"
 
-#: modules/Install.psm1:1203
+#: modules/Install.psm1:1255
 msgid "saiu de Aplicativos instalados"
 msgstr "salió de Aplicaciones instaladas"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1207
+#: modules/Install.psm1:1259
 msgid "Aplicativos instalados: {0}"
 msgstr "Aplicaciones instaladas: {0}"
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1212
+#: modules/Install.psm1:1264
 msgid "1 arquivo não pôde ser apagado de {0}"
 msgstr "1 archivo no se pudo borrar de {0}"
 
 #. {0} = "$(Format-WinForgeCount -Count $failed.Count -One (Get-WinForgeText 'arquivo') -Many (Get- | {1} = "$Root"
-#: modules/Install.psm1:1213
+#: modules/Install.psm1:1265
 msgid "{0} não puderam ser apagados de {1}"
 msgstr "{0} no se pudieron borrar de {1}"
 
-#: modules/Install.psm1:1214
+#: modules/Install.psm1:1266
 msgid "o TechInfoCare continua em Configurações > Aplicativos: desinstale de novo por lá para terminar"
 msgstr "TechInfoCare sigue en Configuración > Aplicaciones: desinstálalo de nuevo desde allí para terminar"
 
-#: modules/Install.psm1:1217
+#: modules/Install.psm1:1269
 msgid "arquivos do TechInfoCare apagados"
 msgstr "archivos de TechInfoCare borrados"
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1220
+#: modules/Install.psm1:1272
 msgid "a pasta {0} ficou, com o que não é do TechInfoCare"
 msgstr "la carpeta {0} se quedó, con lo que no es de TechInfoCare"
 
-#: modules/Install.psm1:1232
+#: modules/Install.psm1:1284
 msgid "dados do TechInfoCare apagados"
 msgstr "datos de TechInfoCare borrados"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1235
+#: modules/Install.psm1:1287
 msgid "dados do TechInfoCare: {0}"
 msgstr "datos de TechInfoCare: {0}"
 
@@ -10821,7 +10821,7 @@ msgstr "Exclusiones, puertos, firewall, vínculo y BitLocker, solo lectura"
 msgid "Exclusões do Defender, portas abertas escutando, regras de entrada do firewall, vínculo com Entra ID ou domínio e BitLocker, somente leitura e sem mostrar chave"
 msgstr "Exclusiones de Defender, puertos abiertos en escucha, reglas de entrada del firewall, vínculo con Entra ID o dominio y BitLocker, solo lectura y sin mostrar clave"
 
-#: modules/Navigation.psm1:388 modules/Office.psm1:179
+#: modules/Navigation.psm1:388 modules/Office.psm1:259
 msgid "Auditoria do Office"
 msgstr "Auditoría de Office"
 
@@ -10837,7 +10837,7 @@ msgstr "Versión, canal, activación y aplicaciones, solo lectura"
 msgid "Versão, plataforma, canal de atualização, ativação e aplicativos presentes do Microsoft Office, somente leitura e sem ler nenhuma chave"
 msgstr "Versión, plataforma, canal de actualización, activación y aplicaciones presentes de Microsoft Office, solo lectura y sin leer ninguna clave"
 
-#: modules/Navigation.psm1:391 modules/Office.psm1:219
+#: modules/Navigation.psm1:391 modules/Office.psm1:299
 msgid "Erros recentes do Office"
 msgstr "Errores recientes de Office"
 
@@ -10853,7 +10853,7 @@ msgstr "Errores y avisos de Office de los últimos 14 días"
 msgid "Erros e avisos do Office, do Outlook e do Click-to-Run nos últimos 14 dias, agrupados por origem"
 msgstr "Errores y avisos de Office, Outlook y Click-to-Run en los últimos 14 días, agrupados por origen"
 
-#: modules/Navigation.psm1:394 modules/Office.psm1:281
+#: modules/Navigation.psm1:394 modules/Office.psm1:361
 msgid "Limpeza de cache do Office"
 msgstr "Limpieza de caché de Office"
 
@@ -10869,7 +10869,7 @@ msgstr "Borra solo las cachés conocidas, con plan y confirmación"
 msgid "Mostra os caches conhecidos do Office e do Outlook com tamanho e apaga só o conteúdo deles, com confirmação; documentos e e-mails não são tocados"
 msgstr "Muestra las cachés conocidas de Office y Outlook con tamaño y borra solo su contenido, con confirmación; documentos y correos no se tocan"
 
-#: modules/Navigation.psm1:397 modules/Office.psm1:346
+#: modules/Navigation.psm1:397 modules/Office.psm1:426
 msgid "Reparo do Office"
 msgstr "Reparación de Office"
 
@@ -10917,7 +10917,7 @@ msgstr "Recrea el OST o repara el PST con copia antes"
 msgid "Com o Outlook fechado: recria o OST renomeando o atual, ou repara o PST com a ferramenta oficial SCANPST depois de cópia de segurança"
 msgstr "Con Outlook cerrado: recrea el OST renombrando el actual, o repara el PST con la herramienta oficial SCANPST tras una copia de seguridad"
 
-#: modules/Navigation.psm1:406 modules/Office.psm1:650
+#: modules/Navigation.psm1:406 modules/Office.psm1:730
 msgid "Estado do OneDrive"
 msgstr "Estado de OneDrive"
 
@@ -10937,7 +10937,7 @@ msgstr "Cuentas, carpeta, sincronización y errores, solo lectura"
 msgid "Contas do OneDrive com e-mail mascarado, pasta local, arquivos sob demanda e erros recentes de sincronização, somente leitura"
 msgstr "Cuentas de OneDrive con correo enmascarado, carpeta local, archivos a petición y errores recientes de sincronización, solo lectura"
 
-#: modules/Navigation.psm1:409 modules/Office.psm1:738
+#: modules/Navigation.psm1:409 modules/Office.psm1:818
 msgid "Limpeza de cache do Teams"
 msgstr "Limpieza de caché de Teams"
 
@@ -10949,7 +10949,7 @@ msgstr "teams caché limpieza trabándose lento reunión chat no abre"
 msgid "Mostra os caches conhecidos do Teams novo e do clássico com tamanho e apaga só o conteúdo deles, com o Teams fechado e confirmação"
 msgstr "Muestra las cachés conocidas del Teams nuevo y clásico con tamaño y borra solo su contenido, con Teams cerrado y confirmación"
 
-#: modules/Navigation.psm1:412 modules/Office.psm1:854
+#: modules/Navigation.psm1:412 modules/Office.psm1:934
 msgid "Complementos do Outlook"
 msgstr "Complementos de Outlook"
 
@@ -10965,7 +10965,7 @@ msgstr "Complementos activos y desactivados, solo lectura"
 msgid "Complementos do Outlook com estado de carregamento e os desativados pelo próprio Outlook, somente leitura"
 msgstr "Complementos de Outlook con estado de carga y los que el propio Outlook desactivó, solo lectura"
 
-#: modules/Navigation.psm1:415 modules/Office.psm1:882
+#: modules/Navigation.psm1:415 modules/Office.psm1:962
 msgid "Reativar complemento do Outlook"
 msgstr "Reactivar complemento de Outlook"
 
@@ -12329,7 +12329,7 @@ msgstr "La versión en uso, su carpeta y sus registros"
 msgid "Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios"
 msgstr "Qué versión está abierta, desde qué carpeta, si está instalada y dónde están los registros e informes"
 
-#: modules/Navigation.psm1:723 modules/SelfUpdate.psm1:118 modules/SetupWindow.psm1:153
+#: modules/Navigation.psm1:723 modules/SelfUpdate.psm1:118 modules/SetupWindow.psm1:156
 msgid "Atualizar o TechInfoCare"
 msgstr "Actualizar TechInfoCare"
 
@@ -14479,472 +14479,497 @@ msgstr "El reloj no se sincronizó"
 msgid "Não foi possível acertar a data e a hora: {0}."
 msgstr "No se pudo ajustar la fecha y la hora: {0}."
 
-#: modules/Office.psm1:44
+#: modules/Office.psm1:53 modules/Office.psm1:64
 msgid "Atual (Current Channel)"
 msgstr "Canal actual (Current Channel)"
 
-#: modules/Office.psm1:45
+#: modules/Office.psm1:54
+msgid "Atual, prévia (Current Channel Preview)"
+msgstr "Actual, vista previa (Current Channel Preview)"
+
+#: modules/Office.psm1:55 modules/Office.psm1:65
 msgid "Mensal Empresarial (Monthly Enterprise)"
 msgstr "Mensual empresarial (Monthly Enterprise)"
 
-#: modules/Office.psm1:47
+#: modules/Office.psm1:56
+msgid "Semestral Empresarial (Semi-Annual Enterprise)"
+msgstr "Semestral Empresarial (Semi-Annual Enterprise)"
+
+#: modules/Office.psm1:57
+msgid "Semestral Empresarial, prévia (Semi-Annual Preview)"
+msgstr "Semestral Empresarial, vista previa (Semi-Annual Preview)"
+
+#: modules/Office.psm1:58
+msgid "Beta (Insider, recebe antes de todo mundo)"
+msgstr "Beta (Insider, lo recibe antes que nadie)"
+
+#. {0} = "$($guid.Value.ToLowerInvariant())"
+#: modules/Office.psm1:59
+msgid "canal não reconhecido (código {0})"
+msgstr "canal no reconocido (código {0})"
+
+#: modules/Office.psm1:67
 msgid "Semestral (Semi-Annual)"
 msgstr "Semestral (Semi-Annual)"
 
-#: modules/Office.psm1:63
+#: modules/Office.psm1:108
 msgid "não encontrado neste PC"
 msgstr "no encontrado en este PC"
 
-#: modules/Office.psm1:64
+#: modules/Office.psm1:109
 msgid "Nenhuma instalação do Office foi encontrada. Se ele deveria estar aqui, instale pelo site oficial da Microsoft ou pelo portal da sua empresa."
 msgstr "No se encontró ninguna instalación de Office. Si debería estar aquí, instálalo desde el sitio oficial de Microsoft o el portal de tu empresa."
 
-#: modules/Office.psm1:69
+#: modules/Office.psm1:114
 msgid "Tipo de instalação"
 msgstr "Tipo de instalación"
 
-#: modules/Office.psm1:76
+#: modules/Office.psm1:121
 msgid "Plataforma"
 msgstr "Plataforma"
 
-#: modules/Office.psm1:80
+#: modules/Office.psm1:125
 msgid "Canal de atualização"
 msgstr "Canal de actualización"
 
-#: modules/Office.psm1:84
+#: modules/Office.psm1:129
 msgid "Atualizações automáticas"
 msgstr "Actualizaciones automáticas"
 
-#: modules/Office.psm1:84
+#: modules/Office.psm1:129
 msgid "ligadas"
 msgstr "activadas"
 
-#: modules/Office.psm1:84
+#: modules/Office.psm1:129
 msgid "desligadas"
 msgstr "desactivadas"
 
-#: modules/Office.psm1:89 modules/Tweaks.psm1:4858
+#: modules/Office.psm1:135
+msgid "ativado (assinatura Microsoft 365)"
+msgstr "activado (suscripción Microsoft 365)"
+
+#: modules/Office.psm1:135 modules/Tweaks.psm1:4858
 msgid "ativado"
 msgstr "activado"
 
-#: modules/Office.psm1:89
-msgid "não ativado ou licença não confirmada"
-msgstr "no activado o licencia no confirmada"
+#: modules/Office.psm1:139 modules/Office.psm1:142
+msgid "não foi possível confirmar a ativação (confira em Arquivo, Conta, num aplicativo do Office)"
+msgstr "no se pudo confirmar la activación (revisa en Archivo, Cuenta, en una app de Office)"
 
-#: modules/Office.psm1:94
+#: modules/Office.psm1:147
 msgid "Aplicativos presentes"
 msgstr "Aplicaciones presentes"
 
-#: modules/Office.psm1:99
+#: modules/Office.psm1:152
 msgid "Office em ordem: instalado, ativado e recebendo atualizações."
 msgstr "Office en orden: instalado, activado y recibiendo actualizaciones."
 
-#. {0} = "$($problems.Count)"
-#: modules/Office.psm1:102
-msgid "Office instalado, com {0} ponto(s) de atenção acima. Atualizações desligadas e falta de ativação são os mais importantes."
-msgstr "Office instalado, con {0} punto(s) de atención arriba. Actualizaciones desactivadas y falta de activación son lo más importante."
+#. {0} = "$(Format-WinForgeCount -Count $problems.Count -One (Get-WinForgeText 'ponto de atenção')
+#: modules/Office.psm1:155
+msgid "Office instalado, com {0} acima. Atualizações desligadas e ativação não confirmada são os mais importantes."
+msgstr "Office instalado, con {0} arriba. Las actualizaciones apagadas y la activación sin confirmar son lo más importante."
 
-#: modules/Office.psm1:180
+#: modules/Office.psm1:260
 msgid "Somente leitura: nada é alterado e nenhuma chave de produto é lida."
 msgstr "Solo lectura: nada se altera y no se lee ninguna clave de producto."
 
-#: modules/Office.psm1:221
+#: modules/Office.psm1:301
 msgid "Não foi possível ler os eventos neste sistema."
 msgstr "No se pudieron leer los eventos en este sistema."
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Office.psm1:234
+#: modules/Office.psm1:314
 msgid "Não foi possível ler os eventos do Office: {0}"
 msgstr "No se pudieron leer los eventos de Office: {0}"
 
-#: modules/Office.psm1:240
+#: modules/Office.psm1:320
 msgid "Nenhum erro ou aviso do Office nos últimos 14 dias."
 msgstr "Sin errores ni avisos de Office en los últimos 14 días."
 
 #. {0} = "$($group.Source)" | {1} = "$($group.Id)"
-#: modules/Office.psm1:244
+#: modules/Office.psm1:324
 msgid "{0} (Id {1})"
 msgstr "{0} (Id {1})"
 
 #. {0} = "$($group.Count)" | {1} = "$($group.Last.ToString('dd/MM/yyyy HH:mm'))" | {2} = "$($group.Message)"
-#: modules/Office.psm1:245
+#: modules/Office.psm1:325
 msgid "{0} vez(es), última em {1}. {2}"
 msgstr "{0} vez(veces), última el {1}. {2}"
 
-#: modules/Office.psm1:247
+#: modules/Office.psm1:327
 msgid "Erro repetido todo dia costuma pedir reparo do Office; erro isolado, só observar."
 msgstr "Un error que se repite cada día suele pedir reparación de Office; uno aislado, solo observar."
 
-#: modules/Office.psm1:259
+#: modules/Office.psm1:339
 msgid "Cache de arquivos do Office (OfficeFileCache)"
 msgstr "Caché de archivos de Office (OfficeFileCache)"
 
-#: modules/Office.psm1:260
+#: modules/Office.psm1:340
 msgid "Cache do Outlook (RoamCache)"
 msgstr "Caché de Outlook (RoamCache)"
 
-#: modules/Office.psm1:261
+#: modules/Office.psm1:341
 msgid "Anexos temporários do Outlook (Content.Outlook)"
 msgstr "Adjuntos temporales de Outlook (Content.Outlook)"
 
-#: modules/Office.psm1:262
+#: modules/Office.psm1:342
 msgid "Cache da Central de Upload"
 msgstr "Caché del Centro de carga"
 
 #. {0} = "$($open -join ', ')"
-#: modules/Office.psm1:285
+#: modules/Office.psm1:365
 msgid "Feche os aplicativos do Office abertos ({0}) e tente de novo. Nada foi apagado."
 msgstr "Cierra las aplicaciones de Office abiertas ({0}) e inténtalo de nuevo. No se borró nada."
 
-#: modules/Office.psm1:299
+#: modules/Office.psm1:379
 msgid "Nenhum cache do Office com conteúdo foi encontrado. Nada a limpar."
 msgstr "No se encontró caché de Office con contenido. Nada que limpiar."
 
-#: modules/Office.psm1:307
+#: modules/Office.psm1:387
 msgid "Só o conteúdo destas pastas de cache é apagado. Documentos, e-mails e arquivos OST/PST não são tocados; o Office recria os caches sozinho."
 msgstr "Solo se borra el contenido de estas carpetas de caché. Documentos, correos y archivos OST/PST no se tocan; Office recrea las cachés solo."
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $total)"
-#: modules/Office.psm1:309
+#: modules/Office.psm1:389
 msgid "Apagar {0} de cache do Office das pastas acima? Não dá para desfazer, mas são só caches recriados pelo Office."
 msgstr "¿Borrar {0} de caché de Office de las carpetas de arriba? No se puede deshacer, pero son solo cachés que Office recrea."
 
-#: modules/Office.psm1:310 modules/Office.psm1:762 modules/Performance.psm1:233
+#: modules/Office.psm1:390 modules/Office.psm1:842 modules/Performance.psm1:233
 msgid "Nada foi apagado."
 msgstr "No se eliminó nada."
 
 #. {0} = "$($item.Label)" | {1} = "$($_.Exception.Message)"
-#: modules/Office.psm1:321 modules/Office.psm1:772
+#: modules/Office.psm1:401 modules/Office.psm1:852
 msgid "Não foi possível limpar {0}: {1}"
 msgstr "No se pudo limpiar {0}: {1}"
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $removed)"
-#: modules/Office.psm1:324
+#: modules/Office.psm1:404
 msgid "Cache limpo: cerca de {0} liberados."
 msgstr "Caché limpia: unos {0} liberados."
 
-#: modules/Office.psm1:349
+#: modules/Office.psm1:429
 msgid "Nenhuma instalação do Office foi encontrada neste PC."
 msgstr "No se encontró ninguna instalación de Office en este PC."
 
-#: modules/Office.psm1:353
+#: modules/Office.psm1:433
 msgid "Este Office é do tipo MSI (clássico): o reparo é feito em Configurações, Aplicativos, Microsoft Office, Modificar, Reparar. Nenhum comando foi executado daqui."
 msgstr "Este Office es de tipo MSI (clásico): la reparación se hace en Configuración, Aplicaciones, Microsoft Office, Modificar, Reparar. No se ejecutó ningún comando desde aquí."
 
 #. {0} = "$($open -join ', ')"
-#: modules/Office.psm1:359
+#: modules/Office.psm1:439
 msgid "Feche os aplicativos do Office abertos ({0}), salvando o que estiver aberto, e tente de novo."
 msgstr "Cierra las aplicaciones de Office abiertas ({0}), guardando lo abierto, e inténtalo de nuevo."
 
-#: modules/Office.psm1:363
+#: modules/Office.psm1:443
 msgid "Qual reparo do Office você quer fazer?"
 msgstr "¿Qué reparación de Office quieres hacer?"
 
-#: modules/Office.psm1:364
+#: modules/Office.psm1:444
 msgid "Reparo rápido"
 msgstr "Reparación rápida"
 
-#: modules/Office.psm1:364
+#: modules/Office.psm1:444
 msgid "Offline, alguns minutos; corrige a maioria dos problemas"
 msgstr "Sin conexión, unos minutos; corrige la mayoría de los problemas"
 
-#: modules/Office.psm1:365
+#: modules/Office.psm1:445
 msgid "Reparo completo (online)"
 msgstr "Reparación completa (en línea)"
 
-#: modules/Office.psm1:365
+#: modules/Office.psm1:445
 msgid "Baixa o Office de novo; demora e usa internet, mas resolve o que o rápido não resolve"
 msgstr "Descarga Office de nuevo; tarda y usa internet, pero resuelve lo que la rápida no resuelve"
 
-#: modules/Office.psm1:369 modules/Office.psm1:376 modules/Office.psm1:523 modules/Office.psm1:532
+#: modules/Office.psm1:449 modules/Office.psm1:456 modules/Office.psm1:603 modules/Office.psm1:612
 msgid "Nada foi alterado."
 msgstr "No se alteró nada."
 
-#: modules/Office.psm1:373
+#: modules/Office.psm1:453
 msgid "reparo completo (online), que baixa o Office de novo e pode demorar bastante"
 msgstr "reparación completa (en línea), que descarga Office de nuevo y puede tardar bastante"
 
-#: modules/Office.psm1:373
+#: modules/Office.psm1:453
 msgid "reparo rápido (offline)"
 msgstr "reparación rápida (sin conexión)"
 
 #. {0} = "$label"
-#: modules/Office.psm1:375
+#: modules/Office.psm1:455
 msgid "Iniciar o {0} do Office agora? Os aplicativos do Office precisam ficar fechados até terminar."
 msgstr "¿Iniciar la {0} de Office ahora? Las aplicaciones de Office deben quedar cerradas hasta terminar."
 
-#: modules/Office.psm1:389
+#: modules/Office.psm1:469
 msgid "O programa de reparo do Office (OfficeClickToRun.exe) não foi encontrado. Use Configurações, Aplicativos, Microsoft Office, Modificar, Reparar."
 msgstr "No se encontró el programa de reparación de Office (OfficeClickToRun.exe). Usa Configuración, Aplicaciones, Microsoft Office, Modificar, Reparar."
 
-#: modules/Office.psm1:395
+#: modules/Office.psm1:475
 msgid "Reparo iniciado na janela do Office. Aguarde terminar antes de abrir os aplicativos."
 msgstr "Reparación iniciada en la ventana de Office. Espera a que termine antes de abrir las aplicaciones."
 
-#: modules/Office.psm1:465
+#: modules/Office.psm1:545
 msgid "Arquivos de dados do Outlook (OST/PST)"
 msgstr "Archivos de datos de Outlook (OST/PST)"
 
-#: modules/Office.psm1:466
+#: modules/Office.psm1:546
 msgid "Somente leitura: só tamanho e data dos arquivos; nenhum e-mail é lido."
 msgstr "Solo lectura: solo tamaño y fecha de los archivos; no se lee ningún correo."
 
-#: modules/Office.psm1:469
+#: modules/Office.psm1:549
 msgid "Nenhum arquivo OST ou PST foi encontrado nos perfis do Outlook nem nas pastas padrão."
 msgstr "No se encontró ningún archivo OST o PST en los perfiles de Outlook ni en las carpetas predeterminadas."
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $file.Bytes)" | {1} = "$($file.Modified.ToString('dd/MM/yyyy HH:mm'))" | {2} = "$($file.Path)"
-#: modules/Office.psm1:475
+#: modules/Office.psm1:555
 msgid "{0}, modificado em {1}. {2}"
 msgstr "{0}, modificado el {1}. {2}"
 
-#: modules/Office.psm1:477
+#: modules/Office.psm1:557
 msgid "Tamanho perto do limite de 50 GB: o Outlook pode travar e corromper o arquivo. Arquive e-mails antigos ou recrie o OST."
 msgstr "Tamaño cerca del límite de 50 GB: Outlook puede trabarse y corromper el archivo. Archiva correos antiguos o recrea el OST."
 
-#: modules/Office.psm1:480
+#: modules/Office.psm1:560
 msgid "Arquivo grande (acima de 20 GB): considere arquivar e-mails antigos para o Outlook ficar leve."
 msgstr "Archivo grande (más de 20 GB): considera archivar correos antiguos para que Outlook quede ligero."
 
-#: modules/Office.psm1:503
+#: modules/Office.psm1:583
 msgid "Correção de arquivo OST/PST"
 msgstr "Corrección de archivo OST/PST"
 
-#: modules/Office.psm1:506
+#: modules/Office.psm1:586
 msgid "Feche o Outlook primeiro: corrigir o arquivo com ele aberto corrompe os dados. Nada foi alterado."
 msgstr "Cierra Outlook primero: corregir el archivo con él abierto corrompe los datos. No se alteró nada."
 
-#: modules/Office.psm1:512
+#: modules/Office.psm1:592
 msgid "Nenhum arquivo OST ou PST foi encontrado para corrigir."
 msgstr "No se encontró ningún archivo OST o PST para corregir."
 
 #. {0} = "$($files[$i].Kind)" | {1} = "$([System.IO.Path]::GetFileName($files[$i].Path))" | {2} = "$(Format-WinForgeBytes -Bytes $files[$i].Bytes)"
-#: modules/Office.psm1:518
+#: modules/Office.psm1:598
 msgid "{0}: {1} ({2})"
 msgstr "{0}: {1} ({2})"
 
-#: modules/Office.psm1:521
+#: modules/Office.psm1:601
 msgid "Qual arquivo você quer corrigir?"
 msgstr "¿Qué archivo quieres corregir?"
 
-#: modules/Office.psm1:530
+#: modules/Office.psm1:610
 msgid "Este é um OST (cópia local da caixa do servidor). A correção recomendada é recriar: renomear o arquivo atual e deixar o Outlook baixar tudo de novo na próxima abertura. O arquivo renomeado fica guardado, nada é apagado."
 msgstr "Este es un OST (copia local del buzón del servidor). La corrección recomendada es recrearlo: renombrar el archivo actual y dejar que Outlook descargue todo de nuevo al abrir. El archivo renombrado queda guardado, no se borra nada."
 
 #. {0} = "$([System.IO.Path]::GetFileName($file.Path))" | {1} = "$([System.IO.Path]::GetFileName($file.Path)).antigo"
-#: modules/Office.psm1:531
+#: modules/Office.psm1:611
 msgid "Renomear {0} para {1} e deixar o Outlook recriar o OST? A primeira abertura depois disso baixa os e-mails de novo e pode demorar."
 msgstr "¿Renombrar {0} a {1} y dejar que Outlook recree el OST? La primera apertura después descarga los correos de nuevo y puede tardar."
 
 #. {0} = "$target"
-#: modules/Office.psm1:539
+#: modules/Office.psm1:619
 msgid "OST renomeado para {0}. Abra o Outlook: ele recria o arquivo e baixa os e-mails de novo."
 msgstr "OST renombrado a {0}. Abre Outlook: recrea el archivo y descarga los correos de nuevo."
 
-#: modules/Office.psm1:544
+#: modules/Office.psm1:624
 msgid "Fazer uma cópia de segurança do PST antes do reparo? Recomendado: o reparo altera o arquivo."
 msgstr "¿Hacer una copia de seguridad del PST antes de la reparación? Recomendado: la reparación altera el archivo."
 
-#: modules/Office.psm1:544
+#: modules/Office.psm1:624
 msgid "Fazer cópia"
 msgstr "Hacer copia"
 
-#: modules/Office.psm1:544
+#: modules/Office.psm1:624
 msgid "Sem cópia"
 msgstr "Sin copia"
 
 #. {0} = "$copy"
-#: modules/Office.psm1:549
+#: modules/Office.psm1:629
 msgid "Cópia de segurança criada: {0}"
 msgstr "Copia de seguridad creada: {0}"
 
-#: modules/Office.psm1:554
+#: modules/Office.psm1:634
 msgid "A ferramenta de reparo do Outlook (SCANPST.EXE) não foi encontrada nas pastas do Office. Repare o Office primeiro ou procure SCANPST.EXE na pasta de instalação."
 msgstr "No se encontró la herramienta de reparación de Outlook (SCANPST.EXE) en las carpetas de Office. Repara Office primero o busca SCANPST.EXE en la carpeta de instalación."
 
 #. {0} = "$([System.IO.Path]::GetFileName($file.Path))"
-#: modules/Office.psm1:557
+#: modules/Office.psm1:637
 msgid "Abrir a ferramenta oficial de reparo (SCANPST.EXE) para o arquivo {0}? Na janela dela, clique em Iniciar e, se ela achar erros, em Reparar."
 msgstr "¿Abrir la herramienta oficial de reparación (SCANPST.EXE) para el archivo {0}? En su ventana, haz clic en Iniciar y, si encuentra errores, en Reparar."
 
 #. {0} = "$($file.Path)"
-#: modules/Office.psm1:563
+#: modules/Office.psm1:643
 msgid "Ferramenta de reparo aberta já com o arquivo. Se o caminho não vier preenchido, cole: {0}"
 msgstr "Herramienta de reparación abierta con el archivo. Si la ruta no viene completa, pega: {0}"
 
-#: modules/Office.psm1:588
+#: modules/Office.psm1:668
 msgid "Empresa"
 msgstr "Empresa"
 
-#: modules/Office.psm1:589
+#: modules/Office.psm1:669
 msgid "Pessoal"
 msgstr "Personal"
 
-#: modules/Office.psm1:654
+#: modules/Office.psm1:734
 msgid "Nenhuma conta do OneDrive configurada foi encontrada neste usuário. Se você usa o OneDrive, abra o aplicativo e entre na conta."
 msgstr "No se encontró ninguna cuenta de OneDrive configurada en este usuario. Si usas OneDrive, abre la aplicación e inicia sesión."
 
 #. {0} = "$($account.Kind)"
-#: modules/Office.psm1:658
+#: modules/Office.psm1:738
 msgid "Conta {0}"
 msgstr "Cuenta {0}"
 
-#: modules/Office.psm1:659
+#: modules/Office.psm1:739
 msgid "e-mail não lido"
 msgstr "correo no leído"
 
-#: modules/Office.psm1:668
+#: modules/Office.psm1:748
 msgid "Pasta local"
 msgstr "Carpeta local"
 
 #. {0} = "$($account.Folder)" | {1} = "$(Format-WinForgeBytes -Bytes $bytes)"
-#: modules/Office.psm1:668
+#: modules/Office.psm1:748
 msgid "{0} ({1} em arquivos locais)"
 msgstr "{0} ({1} en archivos locales)"
 
 #. {0} = "$($account.Folder)"
-#: modules/Office.psm1:668
+#: modules/Office.psm1:748
 msgid "{0} (não existe neste PC)"
 msgstr "{0} (no existe en este PC)"
 
-#: modules/Office.psm1:672
+#: modules/Office.psm1:752
 msgid "OneDrive rodando"
 msgstr "OneDrive en ejecución"
 
-#: modules/Office.psm1:674
+#: modules/Office.psm1:754
 msgid "O OneDrive não está rodando: nada está sincronizando agora. Abra o OneDrive pelo menu Iniciar."
 msgstr "OneDrive no está en ejecución: nada se está sincronizando ahora. Abre OneDrive desde el menú Inicio."
 
-#: modules/Office.psm1:678
+#: modules/Office.psm1:758
 msgid "Arquivos sob demanda"
 msgstr "Archivos a petición"
 
-#: modules/Office.psm1:678
+#: modules/Office.psm1:758
 msgid "Ligado (baixa só o que você abre)"
 msgstr "Activado (descarga solo lo que abres)"
 
-#: modules/Office.psm1:678
+#: modules/Office.psm1:758
 msgid "Desligado (tudo fica no PC)"
 msgstr "Desactivado (todo queda en el PC)"
 
-#: modules/Office.psm1:681
+#: modules/Office.psm1:761
 msgid "Erros no log (7 dias)"
 msgstr "Errores en el registro (7 días)"
 
-#: modules/Office.psm1:683
+#: modules/Office.psm1:763
 msgid "Há registros de erro recentes no log do OneDrive. Confira o ícone do OneDrive perto do relógio: ele mostra qual arquivo está com problema."
 msgstr "Hay registros de error recientes en el registro de OneDrive. Revisa el icono de OneDrive cerca del reloj: muestra qué archivo tiene problema."
 
-#: modules/Office.psm1:687
+#: modules/Office.psm1:767
 msgid "Não foi possível ler o log de erros do OneDrive; o estado acima é o que deu para conferir."
 msgstr "No fue posible leer el registro de errores de OneDrive; el estado anterior es lo que se pudo comprobar."
 
-#: modules/Office.psm1:697
+#: modules/Office.psm1:777
 msgid "Cache do Teams novo"
 msgstr "Caché del Teams nuevo"
 
-#: modules/Office.psm1:702
+#: modules/Office.psm1:782
 msgid "Cache do Teams clássico"
 msgstr "Caché del Teams clásico"
 
-#: modules/Office.psm1:703
+#: modules/Office.psm1:783
 msgid "Cache de código do Teams clássico"
 msgstr "Caché de código del Teams clásico"
 
-#: modules/Office.psm1:704
+#: modules/Office.psm1:784
 msgid "Cache de vídeo do Teams clássico"
 msgstr "Caché de vídeo del Teams clásico"
 
-#: modules/Office.psm1:705
+#: modules/Office.psm1:785
 msgid "Cache de arquivos do Teams clássico"
 msgstr "Caché de archivos del Teams clásico"
 
-#: modules/Office.psm1:706
+#: modules/Office.psm1:786
 msgid "Bancos locais do Teams clássico"
 msgstr "Bases locales del Teams clásico"
 
-#: modules/Office.psm1:707
+#: modules/Office.psm1:787
 msgid "Dados locais do Teams clássico (IndexedDB)"
 msgstr "Datos locales del Teams clásico (IndexedDB)"
 
-#: modules/Office.psm1:708
+#: modules/Office.psm1:788
 msgid "Armazenamento local do Teams clássico"
 msgstr "Almacenamiento local del Teams clásico"
 
-#: modules/Office.psm1:740
+#: modules/Office.psm1:820
 msgid "Feche o Teams (inclusive o ícone perto do relógio) e tente de novo. Nada foi apagado."
 msgstr "Cierra Teams (incluido el icono cerca del reloj) e inténtalo de nuevo. No se borró nada."
 
-#: modules/Office.psm1:753
+#: modules/Office.psm1:833
 msgid "Nenhum cache do Teams com conteúdo foi encontrado. Nada a limpar."
 msgstr "No se encontró ninguna caché de Teams con contenido. Nada que limpiar."
 
-#: modules/Office.psm1:760
+#: modules/Office.psm1:840
 msgid "Só o conteúdo destas pastas de cache é apagado. Conversas e arquivos ficam na nuvem; o Teams pode pedir para entrar de novo e vai recriar os caches."
 msgstr "Solo se borra el contenido de estas carpetas de caché. Las conversaciones y archivos quedan en la nube; Teams puede pedir iniciar sesión de nuevo y recreará las cachés."
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $total)"
-#: modules/Office.psm1:761
+#: modules/Office.psm1:841
 msgid "Apagar {0} de cache do Teams das pastas acima? Não dá para desfazer, mas são só caches recriados pelo Teams."
 msgstr "¿Borrar {0} de caché de Teams de las carpetas anteriores? No se puede deshacer, pero son solo cachés que Teams recrea."
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $removed)"
-#: modules/Office.psm1:775
+#: modules/Office.psm1:855
 msgid "Cache do Teams limpo: cerca de {0} liberados."
 msgstr "Caché de Teams limpia: unos {0} liberados."
 
-#: modules/Office.psm1:783
+#: modules/Office.psm1:863
 msgid "ativo"
 msgstr "activo"
 
-#: modules/Office.psm1:785
+#: modules/Office.psm1:865
 msgid "não carrega ao abrir"
 msgstr "no carga al abrir"
 
-#: modules/Office.psm1:857
+#: modules/Office.psm1:937
 msgid "Nenhum complemento do Outlook foi encontrado neste usuário."
 msgstr "No se encontró ningún complemento de Outlook en este usuario."
 
-#: modules/Office.psm1:869
+#: modules/Office.psm1:949
 msgid "nome não legível no registro"
 msgstr "nombre no legible en el registro"
 
-#: modules/Office.psm1:870
+#: modules/Office.psm1:950
 msgid "Desativado pelo Outlook"
 msgstr "Desactivado por Outlook"
 
-#: modules/Office.psm1:873
+#: modules/Office.psm1:953
 msgid "Há complemento desativado ou sem carregar. O Outlook costuma desativar o que trava ou demora; reative um por vez em \"Reativar complemento do Outlook\" e observe."
 msgstr "Hay un complemento desactivado o que no carga. Outlook suele desactivar lo que se traba o demora; reactiva uno por vez en \"Reactivar complemento de Outlook\" y observa."
 
-#: modules/Office.psm1:876
+#: modules/Office.psm1:956
 msgid "Todos os complementos encontrados estão ativos."
 msgstr "Todos los complementos encontrados están activos."
 
-#: modules/Office.psm1:884
+#: modules/Office.psm1:964
 msgid "Feche o Outlook e tente de novo. Nada foi alterado."
 msgstr "Cierra Outlook e inténtalo de nuevo. No se cambió nada."
 
-#: modules/Office.psm1:890
+#: modules/Office.psm1:970
 msgid "Nenhum complemento desativado foi encontrado para reativar."
 msgstr "No se encontró ningún complemento desactivado para reactivar."
 
-#: modules/Office.psm1:901
+#: modules/Office.psm1:981
 msgid "Qual complemento reativar?"
 msgstr "¿Qué complemento reactivar?"
 
 #. {0} = "$label"
-#: modules/Office.psm1:908
+#: modules/Office.psm1:988
 msgid "Reativar o complemento {0}? Se ele foi desativado por travar ou demorar, o Outlook pode voltar a travar; nesse caso desative de novo em Arquivo, Opções, Suplementos."
 msgstr "¿Reactivar el complemento {0}? Si fue desactivado por trabarse o demorar, Outlook puede volver a trabarse; en ese caso desactívalo de nuevo en Archivo, Opciones, Complementos."
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Office.psm1:921
+#: modules/Office.psm1:1001
 msgid "Não foi possível reativar: {0}"
 msgstr "No fue posible reactivar: {0}"
 
 #. {0} = "$label"
-#: modules/Office.psm1:935
+#: modules/Office.psm1:1015
 msgid "Complemento {0} reativado. Abra o Outlook e observe; o estado anterior ficou registrado no log."
 msgstr "Complemento {0} reactivado. Abre Outlook y observa; el estado anterior quedó registrado."
 
@@ -15211,7 +15236,7 @@ msgstr "{0} procesos"
 msgid "Marque os programas que devem ser fechados"
 msgstr "Marca los programas que deben cerrarse"
 
-#: modules/Performance.psm1:1112 modules/Performance.psm1:1121 modules/Performance.psm1:1123 modules/SetupWindow.psm1:255
+#: modules/Performance.psm1:1112 modules/Performance.psm1:1121 modules/Performance.psm1:1123 modules/SetupWindow.psm1:267
 msgid "Fechar"
 msgstr "Cerrar"
 
@@ -19940,230 +19965,242 @@ msgstr "Cierra y reabre TechInfoCare. La copia de seguridad quedó en {0}."
 
 #. {0} = "$Build"
 #. {0} = "$(Get-WinForgeBuild)"
-#: modules/SetupWindow.psm1:84 TechInfoCare.Gui.ps1:773
+#: modules/SetupWindow.psm1:86 TechInfoCare.Gui.ps1:773
 msgid "Versão {0}"
 msgstr "Versión {0}"
 
-#: modules/SetupWindow.psm1:113
+#: modules/SetupWindow.psm1:115
 msgid "Arquivos do programa"
 msgstr "Archivos del programa"
 
-#: modules/SetupWindow.psm1:114
+#: modules/SetupWindow.psm1:116
 msgid "Lista de aplicativos do Windows"
 msgstr "Lista de aplicaciones de Windows"
 
-#: modules/SetupWindow.psm1:116
+#: modules/SetupWindow.psm1:118
 msgid "Monitor e manutenção agendada"
 msgstr "Monitor y mantenimiento programado"
 
 #. {0} = "$Current" | {1} = "$Build"
-#: modules/SetupWindow.psm1:154
+#: modules/SetupWindow.psm1:157
 msgid "Da versão {0} para a {1}. Os dados e os ajustes do TechInfoCare continuam."
 msgstr "De la versión {0} a la {1}. Los datos y los ajustes de TechInfoCare se mantienen."
 
-#: modules/SetupWindow.psm1:158
+#: modules/SetupWindow.psm1:161
 msgid "Reinstalar o TechInfoCare"
 msgstr "Reinstalar TechInfoCare"
 
 #. {0} = "$Build"
-#: modules/SetupWindow.psm1:159
+#: modules/SetupWindow.psm1:162
 msgid "A versão {0} já está instalada. Instalar de novo troca os arquivos do programa pelos desta pasta; os dados e os ajustes continuam."
 msgstr "La versión {0} ya está instalada. Instalar de nuevo cambia los archivos del programa por los de esta carpeta; los datos y los ajustes se mantienen."
 
-#: modules/SetupWindow.psm1:160
+#: modules/SetupWindow.psm1:163
 msgid "Reinstalar"
 msgstr "Reinstalar"
 
-#: modules/SetupWindow.psm1:163
+#: modules/SetupWindow.psm1:166
 msgid "Instalar uma versão anterior"
 msgstr "Instalar una versión anterior"
 
 #. {0} = "$Build"
-#: modules/SetupWindow.psm1:166
+#: modules/SetupWindow.psm1:169
 msgid "Este instalador é da versão {0}."
 msgstr "Este instalador es de la versión {0}."
 
 #. {0} = "$Current"
-#: modules/SetupWindow.psm1:167 TechInfoCare.Setup.ps1:501
+#: modules/SetupWindow.psm1:170 TechInfoCare.Setup.ps1:520
 msgid "O TechInfoCare instalado já está numa versão mais nova ({0})."
 msgstr "El TechInfoCare instalado ya está en una versión más nueva ({0})."
 
 #. {0} = "$Build"
-#: modules/SetupWindow.psm1:168
+#: modules/SetupWindow.psm1:171
 msgid "Instalar a {0} mesmo assim"
 msgstr "Instalar la {0} de todos modos"
 
-#: modules/SetupWindow.psm1:173 TechInfoCare.Setup.ps1:493
+#: modules/SetupWindow.psm1:176 TechInfoCare.Setup.ps1:501
 msgid "Instalar o TechInfoCare"
 msgstr "Instalar TechInfoCare"
 
-#: modules/SetupWindow.psm1:174
+#: modules/SetupWindow.psm1:177
 msgid "Ele fica no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala."
 msgstr "Queda en el menú Inicio y en Configuración > Aplicaciones, desde donde también se desinstala."
 
-#: modules/SetupWindow.psm1:176
+#: modules/SetupWindow.psm1:183
+msgid "Pasta de instalação"
+msgstr "Carpeta de instalación"
+
+#: modules/SetupWindow.psm1:185
+msgid "Procurar..."
+msgstr "Examinar..."
+
+#: modules/SetupWindow.psm1:186 TechInfoCare.Setup.ps1:510
+msgid "Essa pasta não serve: use um caminho completo, como C:\\Program Files\\TechInfoCare."
+msgstr "Esa carpeta no sirve: usa una ruta completa, como C:\\Program Files\\TechInfoCare."
+
+#: modules/SetupWindow.psm1:188
 msgid "Criar um atalho na Área de Trabalho"
 msgstr "Crear un acceso directo en el escritorio"
 
-#: modules/SetupWindow.psm1:178
+#: modules/SetupWindow.psm1:190
 msgid "Ligar o monitor na bandeja"
 msgstr "Encender el monitor de la bandeja"
 
-#: modules/SetupWindow.psm1:178
+#: modules/SetupWindow.psm1:190
 msgid "Abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Desligar: Sobre o TechInfoCare > Monitor na bandeja"
 msgstr "Se abre con Windows y solo lee, avisando cuando la PC necesita cuidado. Apagar: Acerca de TechInfoCare > Monitor de la bandeja"
 
-#: modules/SetupWindow.psm1:179
+#: modules/SetupWindow.psm1:191
 msgid "Ligar a manutenção agendada mensal"
 msgstr "Encender el mantenimiento programado mensual"
 
-#: modules/SetupWindow.psm1:179
+#: modules/SetupWindow.psm1:191
 msgid "Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Desligar: Manutenção > Manutenção agendada"
 msgstr "Cada día 1, a las 12 h, borra temporales de más de 7 días y guarda un informe. Apagar: Mantenimiento > Mantenimiento programado"
 
-#: modules/SetupWindow.psm1:195
+#: modules/SetupWindow.psm1:207
 msgid "Continua sozinho assim que o TechInfoCare fechar."
 msgstr "Sigue solo en cuanto TechInfoCare se cierre."
 
-#: modules/SetupWindow.psm1:196 TechInfoCare.Setup.ps1:332
+#: modules/SetupWindow.psm1:208 TechInfoCare.Setup.ps1:332
 msgid "O TechInfoCare está aberto. Feche a janela (ou o menu) do TechInfoCare para continuar."
 msgstr "TechInfoCare está abierto. Cierra la ventana (o el menú) de TechInfoCare para continuar."
 
-#: modules/SetupWindow.psm1:210
+#: modules/SetupWindow.psm1:222
 msgid "Atualizando o TechInfoCare"
 msgstr "Actualizando TechInfoCare"
 
-#: modules/SetupWindow.psm1:211
+#: modules/SetupWindow.psm1:223
 msgid "Reinstalando o TechInfoCare"
 msgstr "Reinstalando TechInfoCare"
 
-#: modules/SetupWindow.psm1:212
+#: modules/SetupWindow.psm1:224
 msgid "Instalando o TechInfoCare"
 msgstr "Instalando TechInfoCare"
 
-#: modules/SetupWindow.psm1:242
+#: modules/SetupWindow.psm1:254
 msgid "Não foi possível atualizar"
 msgstr "No se pudo actualizar"
 
-#: modules/SetupWindow.psm1:242 modules/WindowsUpdate.psm1:1597
+#: modules/SetupWindow.psm1:254 modules/WindowsUpdate.psm1:1597
 msgid "Não foi possível instalar"
 msgstr "No se pudo instalar"
 
 #. {0} = "$($Outcome.BackupFolder)"
-#: modules/SetupWindow.psm1:250
+#: modules/SetupWindow.psm1:262
 msgid "Alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {0}."
 msgstr "Algunos archivos no volvieron solos. La copia de los archivos anteriores está en {0}."
 
 #. {0} = "$Current"
-#: modules/SetupWindow.psm1:251
+#: modules/SetupWindow.psm1:263
 msgid "Nada mudou: o TechInfoCare continua na versão {0}."
 msgstr "No cambió nada: TechInfoCare sigue en la versión {0}."
 
-#: modules/SetupWindow.psm1:259
+#: modules/SetupWindow.psm1:271
 msgid "TechInfoCare atualizado"
 msgstr "TechInfoCare actualizado"
 
-#: modules/SetupWindow.psm1:260
+#: modules/SetupWindow.psm1:272
 msgid "TechInfoCare reinstalado"
 msgstr "TechInfoCare reinstalado"
 
-#: modules/SetupWindow.psm1:261
+#: modules/SetupWindow.psm1:273
 msgid "TechInfoCare instalado"
 msgstr "TechInfoCare instalado"
 
 #. {0} = "$Build"
-#: modules/SetupWindow.psm1:264
+#: modules/SetupWindow.psm1:276
 msgid "Agora na versão {0}."
 msgstr "Ahora en la versión {0}."
 
-#: modules/SetupWindow.psm1:264
+#: modules/SetupWindow.psm1:276
 msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos."
 msgstr "Está en el menú Inicio y en Configuración > Aplicaciones."
 
 #. {0} = "$Source"
-#: modules/SetupWindow.psm1:268 TechInfoCare.Setup.ps1:547
+#: modules/SetupWindow.psm1:280 TechInfoCare.Setup.ps1:567
 msgid "A pasta extraída do zip já pode ser apagada: {0}"
 msgstr "La carpeta extraída del zip ya se puede borrar: {0}"
 
-#: modules/SetupWindow.psm1:277
+#: modules/SetupWindow.psm1:289
 msgid "Abrir o TechInfoCare agora"
 msgstr "Abrir TechInfoCare ahora"
 
-#: modules/SetupWindow.psm1:290 TechInfoCare.Setup.ps1:376 TechInfoCare.Setup.ps1:388
+#: modules/SetupWindow.psm1:302 TechInfoCare.Setup.ps1:376 TechInfoCare.Setup.ps1:388
 msgid "Desinstalar o TechInfoCare"
 msgstr "Desinstalar TechInfoCare"
 
-#: modules/SetupWindow.psm1:291
+#: modules/SetupWindow.psm1:303
 msgid "Os arquivos do programa, os atalhos, o monitor na bandeja e a manutenção agendada saem deste PC."
 msgstr "Los archivos del programa, los accesos directos, el monitor en la bandeja y el mantenimiento programado salen de este PC."
 
-#: modules/SetupWindow.psm1:293 TechInfoCare.Setup.ps1:398
+#: modules/SetupWindow.psm1:305 TechInfoCare.Setup.ps1:398
 msgid "Os ajustes do Windows que o TechInfoCare aplicou continuam. Para voltar ao que era antes, use Ajustes do Windows > Desfazer ajustes do TechInfoCare antes de desinstalar."
 msgstr "Los ajustes de Windows que TechInfoCare aplicó se mantienen. Para volver a como estaba antes, usa Ajustes de Windows > Deshacer ajustes de TechInfoCare antes de desinstalar."
 
-#: modules/SetupWindow.psm1:294
+#: modules/SetupWindow.psm1:306
 msgid "Apagar também os dados do TechInfoCare"
 msgstr "Borrar también los datos de TechInfoCare"
 
 #. {0} = "$DataFolder"
-#: modules/SetupWindow.psm1:294
+#: modules/SetupWindow.psm1:306
 msgid "Históricos, relatórios, logs e backups em {0}"
 msgstr "Historiales, informes, registros y copias de seguridad en {0}"
 
-#: modules/SetupWindow.psm1:295 modules/SetupWindow.psm1:346 modules/Software.psm1:3631 modules/Software.psm1:3645
+#: modules/SetupWindow.psm1:307 modules/SetupWindow.psm1:358 modules/Software.psm1:3631 modules/Software.psm1:3645
 msgid "Desinstalar"
 msgstr "Desinstalar"
 
-#: modules/SetupWindow.psm1:302
+#: modules/SetupWindow.psm1:314
 msgid "Desinstalando o TechInfoCare"
 msgstr "Desinstalando TechInfoCare"
 
-#: modules/SetupWindow.psm1:318
+#: modules/SetupWindow.psm1:330
 msgid "TechInfoCare desinstalado"
 msgstr "TechInfoCare desinstalado"
 
-#: modules/SetupWindow.psm1:322
+#: modules/SetupWindow.psm1:334
 msgid "Desinstalado em parte"
 msgstr "Desinstalado en parte"
 
-#: modules/SetupWindow.psm1:322
+#: modules/SetupWindow.psm1:334
 msgid "O que não saiu está na lista."
 msgstr "Lo que no salió está en la lista."
 
-#: modules/SetupWindow.psm1:331
+#: modules/SetupWindow.psm1:343
 msgid "Nada para desinstalar"
 msgstr "Nada que desinstalar"
 
 #. {0} = "$Root"
-#: modules/SetupWindow.psm1:331 TechInfoCare.Setup.ps1:391
+#: modules/SetupWindow.psm1:343 TechInfoCare.Setup.ps1:391
 msgid "Não há um TechInfoCare nesta pasta: {0}"
 msgstr "No hay un TechInfoCare en esta carpeta: {0}"
 
-#: modules/SetupWindow.psm1:343
+#: modules/SetupWindow.psm1:355
 msgid "O TechInfoCare já está instalado"
 msgstr "TechInfoCare ya está instalado"
 
-#: modules/SetupWindow.psm1:344
+#: modules/SetupWindow.psm1:356
 msgid "Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr "Para actualizar, abre TechInfoCare-Setup.cmd de la carpeta de la versión nueva."
 
-#: modules/SetupWindow.psm1:357 TechInfoCare.Setup.ps1:253
+#: modules/SetupWindow.psm1:369 TechInfoCare.Setup.ps1:253
 msgid "Desinstalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr "Desinstalar TechInfoCare requiere el permiso de Administrador, y se rechazó el aviso de Windows."
 
-#: modules/SetupWindow.psm1:357 TechInfoCare.Setup.ps1:253
+#: modules/SetupWindow.psm1:369 TechInfoCare.Setup.ps1:253
 msgid "Instalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr "Instalar TechInfoCare requiere el permiso de Administrador, y se rechazó el aviso de Windows."
 
-#: modules/SetupWindow.psm1:359
+#: modules/SetupWindow.psm1:371
 msgid "Precisa do Administrador"
 msgstr "Se necesita el Administrador"
 
-#: modules/SetupWindow.psm1:360
+#: modules/SetupWindow.psm1:372
 msgid "Pedir de novo"
 msgstr "Pedir de nuevo"
 
-#: modules/SetupWindow.psm1:371
+#: modules/SetupWindow.psm1:383
 msgid "O instalador encontrou um erro"
 msgstr "El instalador encontró un error"
 
@@ -26606,7 +26643,7 @@ msgstr ""
 msgid "Já fechou?"
 msgstr "¿Ya lo cerraste?"
 
-#: TechInfoCare.Setup.ps1:401 TechInfoCare.Setup.ps1:617
+#: TechInfoCare.Setup.ps1:401 TechInfoCare.Setup.ps1:637
 msgid "Desinstalar o TechInfoCare?"
 msgstr "¿Desinstalar TechInfoCare?"
 
@@ -26631,68 +26668,73 @@ msgstr "TechInfoCare desinstalado."
 msgid "O TechInfoCare foi desinstalado em parte; o que ficou está acima."
 msgstr "TechInfoCare se desinstaló en parte; lo que quedó está arriba."
 
-#: TechInfoCare.Setup.ps1:497
+#. {0} = "$Root"
+#: TechInfoCare.Setup.ps1:506
+msgid "Pasta de instalação [{0}]"
+msgstr "Carpeta de instalación [{0}]"
+
+#: TechInfoCare.Setup.ps1:516
 msgid "Instalada agora"
 msgstr "Instalada ahora"
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:502
+#: TechInfoCare.Setup.ps1:521
 msgid "Instalar a versão {0} por cima mesmo assim?"
 msgstr "¿Instalar la versión {0} encima de todos modos?"
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:505
+#: TechInfoCare.Setup.ps1:524
 msgid "Atualizar o TechInfoCare para a versão {0}?"
 msgstr "¿Actualizar TechInfoCare a la versión {0}?"
 
-#: TechInfoCare.Setup.ps1:508
+#: TechInfoCare.Setup.ps1:527
 msgid "Instalar o TechInfoCare?"
 msgstr "¿Instalar TechInfoCare?"
 
-#: TechInfoCare.Setup.ps1:512 TechInfoCare.Setup.ps1:527
+#: TechInfoCare.Setup.ps1:531 TechInfoCare.Setup.ps1:546
 msgid "Nada foi instalado."
 msgstr "No se instaló nada."
 
-#: TechInfoCare.Setup.ps1:516
+#: TechInfoCare.Setup.ps1:535
 msgid "Criar também um atalho na Área de Trabalho?"
 msgstr "¿Crear también un acceso directo en el escritorio?"
 
-#: TechInfoCare.Setup.ps1:522
+#: TechInfoCare.Setup.ps1:541
 msgid "Ligar o monitor na bandeja? Ele abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Para desligar: Sobre o TechInfoCare > Monitor na bandeja."
 msgstr "¿Encender el monitor de la bandeja? Se abre con Windows y solo lee, avisando cuando la PC necesita cuidado. Para apagarlo: Acerca de TechInfoCare > Monitor de la bandeja."
 
-#: TechInfoCare.Setup.ps1:523
+#: TechInfoCare.Setup.ps1:542
 msgid "Ligar a manutenção agendada mensal? Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Para desligar: Manutenção > Manutenção agendada."
 msgstr "¿Encender el mantenimiento programado mensual? Cada día 1, a las 12 h, borra temporales de más de 7 días y guarda un informe. Para apagarlo: Mantenimiento > Mantenimiento programado."
 
-#: TechInfoCare.Setup.ps1:531
+#: TechInfoCare.Setup.ps1:550
 msgid "Copiando os arquivos..."
 msgstr "Copiando los archivos..."
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:543
+#: TechInfoCare.Setup.ps1:563
 msgid "TechInfoCare atualizado para a versão {0}."
 msgstr "TechInfoCare actualizado a la versión {0}."
 
 #. {0} = "$Root"
-#: TechInfoCare.Setup.ps1:543
+#: TechInfoCare.Setup.ps1:563
 msgid "TechInfoCare instalado em {0}."
 msgstr "TechInfoCare instalado en {0}."
 
-#: TechInfoCare.Setup.ps1:544
+#: TechInfoCare.Setup.ps1:564
 msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala."
 msgstr "Está en el menú Inicio y en Configuración > Aplicaciones, desde donde también se desinstala."
 
-#: TechInfoCare.Setup.ps1:552
+#: TechInfoCare.Setup.ps1:572
 msgid "Abrir o TechInfoCare agora?"
 msgstr "¿Abrir TechInfoCare ahora?"
 
-#: TechInfoCare.Setup.ps1:615
+#: TechInfoCare.Setup.ps1:635
 msgid "O TechInfoCare já está instalado nesta pasta. Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr "TechInfoCare ya está instalado en esta carpeta. Para actualizar, abre TechInfoCare-Setup.cmd de la carpeta de la versión nueva."
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: TechInfoCare.Setup.ps1:644
+#: TechInfoCare.Setup.ps1:664
 msgid "O instalador encontrou um erro: {0}"
 msgstr "El instalador encontró un error: {0}"
 
@@ -27486,6 +27528,36 @@ msgstr "Lenguaje Python"
 #: catalog:embutido catalog.json
 msgid "Editor de código da Microsoft"
 msgstr "Editor de código de Microsoft"
+
+#~ msgid "O Office não aparece ativado."
+#~ msgstr "Office no aparece activado."
+
+#~ msgid "Confira a conta ou a licença do Office: sem ativação ele entra em modo reduzido."
+#~ msgstr "Compruebe la cuenta o la licencia de Office: sin activación entra en modo reducido."
+
+#~ msgid "não ativado ou licença não confirmada"
+#~ msgstr "no activado o licencia no confirmada"
+
+#~ msgid "Office instalado, com {0} ponto(s) de atenção acima. Atualizações desligadas e falta de ativação são os mais importantes."
+#~ msgstr "Office instalado, con {0} punto(s) de atención arriba. Actualizaciones desactivadas y falta de activación son lo más importante."
+
+#~ msgid "ponto pede você"
+#~ msgstr "punto te necesita"
+
+#~ msgid "pontos pedem você"
+#~ msgstr "puntos te necesitan"
+
+#~ msgid "Ainda pede você: {0}"
+#~ msgstr "Todavía te necesita: {0}"
+
+#~ msgid "Ainda pedem você: {0}"
+#~ msgstr "Todavía te necesitan: {0}"
+
+#~ msgid "1 ponto pede atenção."
+#~ msgstr "1 punto pide atención."
+
+#~ msgid "{0} pontos pedem atenção."
+#~ msgstr "{0} puntos piden atención."
 
 #~ msgid "Latência, download e upload (usa cerca de 35 MB)"
 #~ msgstr "Latencia, descarga y subida (usa unos 35 MB)"
