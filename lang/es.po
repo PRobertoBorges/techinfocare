@@ -156,7 +156,7 @@ msgstr "Soporte de Windows"
 msgid "{0}. Clique para ver o que fazer."
 msgstr "{0}. Haz clic para ver qué hacer."
 
-#: modules/Agent.psm1:666 modules/Checkup.psm1:63 modules/Checkup.psm1:253 modules/Checkup.psm1:283
+#: modules/Agent.psm1:666 modules/Bench.psm1:579 modules/Bench.psm1:582 modules/Checkup.psm1:63
 msgid "Programas desatualizados"
 msgstr "Programas desactualizados"
 
@@ -174,8 +174,9 @@ msgid "programas têm"
 msgstr "programas tienen"
 
 #. {0} = "$($disk.Name)" | {1} = "$(Join-WinForgeList -Items $drives)"
+#. {0} = "$($item.Description)" | {1} = "$kind"
 #. {0} = "$(Format-WinForgeDateTime -When $latest.When)" | {1} = "$(if ($latest.Info.Name) { "$code $($latest.Info.Name)" } else { $code })"
-#: modules/Agent.psm1:675 modules/Checkup.psm1:83 modules/Reports.psm1:457
+#: modules/Agent.psm1:675 modules/Bench.psm1:643 modules/Checkup.psm1:83 modules/Reports.psm1:457
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
 
@@ -492,7 +493,7 @@ msgstr "Aceptar"
 #. {0} = (Get-WinForgeAuditRiskLabel -Risk $risk) | {1} = "$($summary.Counts[$risk])"
 #. {0} = "$($finding.Title)" | {1} = "$($finding.Evidence)"
 #. {0} = "$($names[0])" | {1} = "$(Get-WinForgeDiskFailingText -Disk $failing[0])"
-#: modules/Audit.psm1:79 modules/Audit.psm1:769 modules/Checkup.psm1:88 modules/Checkup.psm1:698
+#: modules/Audit.psm1:79 modules/Audit.psm1:769 modules/Bench.psm1:575 modules/Checkup.psm1:88
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
@@ -572,7 +573,8 @@ msgid "Planeje liberar espaço antes que vire urgência."
 msgstr "Planee liberar espacio antes de que se vuelva urgencia."
 
 #. {0} = "$letter"
-#: modules/Audit.psm1:192
+#. {0} = "$($disk.Letter)"
+#: modules/Audit.psm1:192 modules/Bench.psm1:600
 msgid "Espaço livre na unidade {0}"
 msgstr "Espacio libre en la unidad {0}"
 
@@ -707,7 +709,7 @@ msgstr "Vuelva a encender el firewall en todos los perfiles, salvo regla pensada
 msgid "Firewall ligado em todos os perfis."
 msgstr "Firewall encendido en todos los perfiles."
 
-#: modules/Audit.psm1:290 modules/Audit.psm1:297 modules/Audit.psm1:304 modules/Navigation.psm1:479
+#: modules/Audit.psm1:290 modules/Audit.psm1:297 modules/Audit.psm1:304 modules/Navigation.psm1:484
 msgid "Atualizações"
 msgstr "Actualizaciones"
 
@@ -933,7 +935,7 @@ msgstr "Las actualizaciones automáticas de Office están apagadas."
 msgid "Religue as atualizações do Office: documento malicioso explora falha já corrigida."
 msgstr "Vuelva a encender las actualizaciones de Office: un documento malicioso explota fallas ya corregidas."
 
-#: modules/Audit.psm1:484 modules/Audit.psm1:764
+#: modules/Audit.psm1:484 modules/Audit.psm1:764 modules/Bench.psm1:571
 msgid "Resumo por faixa de risco"
 msgstr "Resumen por banda de riesgo"
 
@@ -947,7 +949,7 @@ msgstr "{0} — {1}: {2}"
 msgid "Recomendação: {0}"
 msgstr "Recomendación: {0}"
 
-#: modules/Audit.psm1:758 modules/Navigation.psm1:333 modules/Reports.psm1:644
+#: modules/Audit.psm1:758 modules/Navigation.psm1:335 modules/Reports.psm1:644
 msgid "Auditoria por faixa de risco"
 msgstr "Auditoría por banda de riesgo"
 
@@ -956,7 +958,8 @@ msgid "Auditoria somente leitura: nada é alterado nesta tela. A recomendação 
 msgstr "Auditoría de solo lectura: nada se altera en esta pantalla. La recomendación de cada hallazgo dice qué hacer; corregir pasa por los flujos con plan y confirmación."
 
 #. {0} = (Get-WinForgeAuditRiskLabel -Risk $finding.Risk) | {1} = "$($finding.Area)"
-#: modules/Audit.psm1:768
+#. {0} = (Get-WinForgeAuditRiskLabel -Risk ([string]$item.Risk)) | {1} = "$($item.Title)"
+#: modules/Audit.psm1:768 modules/Bench.psm1:574 modules/Bench.psm1:642
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
 
@@ -1254,7 +1257,7 @@ msgstr "Otra carpeta o unidad"
 msgid "Uma pasta de outro disco, da rede ou do OneDrive"
 msgstr "Una carpeta de otro disco, de la red o de OneDrive"
 
-#: modules/Backup.psm1:604 modules/Backup.psm1:1407 modules/Backup.psm1:1536 modules/Cleanup.psm1:1401
+#: modules/Backup.psm1:604 modules/Backup.psm1:1407 modules/Backup.psm1:1536 modules/Bench.psm1:485
 msgid "Cancelar"
 msgstr "Cancelar"
 
@@ -1634,7 +1637,7 @@ msgstr "ninguna red restaurada{0}"
 msgid "{0} de {1}"
 msgstr "{0} de {1}"
 
-#: modules/Backup.psm1:1363 modules/Navigation.psm1:539
+#: modules/Backup.psm1:1363 modules/Navigation.psm1:544
 msgid "Restaurar a partir de um backup"
 msgstr "Restaurar desde una copia"
 
@@ -1730,7 +1733,7 @@ msgstr "Para reinstalar los programas falta el Instalador de aplicación (winget
 msgid "Reparar o Instalador de Aplicativo agora?"
 msgstr "¿Reparar el Instalador de aplicación ahora?"
 
-#: modules/Backup.psm1:1493 modules/Maintenance.psm1:917 modules/Navigation.psm1:450 modules/Network.psm1:1285
+#: modules/Backup.psm1:1493 modules/Maintenance.psm1:917 modules/Navigation.psm1:455 modules/Network.psm1:1285
 msgid "Reparar"
 msgstr "Reparar"
 
@@ -1847,6 +1850,272 @@ msgstr "Reinicio no iniciado. La restauración termina cuando reinicies el PC."
 msgid "Reinicie o PC para terminar a restauração."
 msgstr "Reinicia el PC para terminar la restauración."
 
+#: modules/Bench.psm1:82 modules/Maintenance.psm1:246 modules/Navigation.psm1:389 modules/Security.psm1:2442
+msgid "Verificar vírus"
+msgstr "Buscar virus"
+
+#: modules/Bench.psm1:83
+msgid "Atualiza o antivírus e faz a verificação rápida do Defender, pelo fluxo de Segurança"
+msgstr "Actualiza el antivirus y hace el examen rápido de Defender, por el flujo de Seguridad"
+
+#: modules/Bench.psm1:84 modules/Maintenance.psm1:246
+msgid "pela quarentena do Defender"
+msgstr "por la cuarentena de Defender"
+
+#: modules/Bench.psm1:89 modules/Maintenance.psm1:244 modules/Navigation.psm1:386 modules/Security.psm1:2120
+msgid "Atualizar o antivírus"
+msgstr "Actualizar el antivirus"
+
+#: modules/Bench.psm1:90
+msgid "Baixa a lista mais nova de vírus do Windows Defender, pelo fluxo de Segurança"
+msgstr "Descarga la lista más nueva de virus de Windows Defender, por el flujo de Seguridad"
+
+#: modules/Bench.psm1:91 modules/Maintenance.psm1:244 modules/Maintenance.psm1:272
+msgid "não precisa desfazer"
+msgstr "no hace falta deshacer"
+
+#: modules/Bench.psm1:99 modules/Cleanup.psm1:1523 modules/Maintenance.psm1:262 modules/Navigation.psm1:404
+msgid "Limpeza rápida"
+msgstr "Limpieza rápida"
+
+#: modules/Bench.psm1:100
+msgid "Apaga os temporários do usuário e do Windows pelo fluxo de Limpeza; a Lixeira, só se você confirmar lá"
+msgstr "Borra los temporales del usuario y de Windows por el flujo de Limpieza; la Papelera, solo si lo confirmas allí"
+
+#: modules/Bench.psm1:101 modules/Maintenance.psm1:248 modules/Maintenance.psm1:262 modules/Maintenance.psm1:274
+msgid "não dá para desfazer"
+msgstr "no se puede deshacer"
+
+#: modules/Bench.psm1:108
+msgid "Desligar recurso antigo do Windows"
+msgstr "Desactivar una característica antigua de Windows"
+
+#: modules/Bench.psm1:109
+msgid "Abre os recursos opcionais para desligar o item antigo achado, com o aviso e a confirmação daquele fluxo"
+msgstr "Abre las características opcionales para desactivar el elemento antiguo encontrado, con el aviso y la confirmación de ese flujo"
+
+#: modules/Bench.psm1:110
+msgid "religar o recurso, se um programa antigo precisar"
+msgstr "volver a activar la característica, si un programa antiguo la necesita"
+
+#: modules/Bench.psm1:116 modules/Maintenance.psm1:256 modules/Maintenance.psm1:763 modules/Maintenance.psm1:985
+msgid "Atualizar programas"
+msgstr "Actualizar programas"
+
+#. {0} = "$OutdatedCount"
+#: modules/Bench.psm1:117
+msgid "Abre a lista do winget para você escolher quais dos {0} programas com versão nova atualizar"
+msgstr "Abre la lista de winget para que elijas cuáles de los {0} programas con versión nueva actualizar"
+
+#: modules/Bench.psm1:118 modules/Maintenance.psm1:256
+msgid "reinstalar a versão anterior, quando existir"
+msgstr "reinstalar la versión anterior, cuando exista"
+
+#: modules/Bench.psm1:123 modules/Maintenance.psm1:239 modules/Startup.psm1:1006
+msgid "Revisar o que abre com o Windows"
+msgstr "Revisar lo que se abre con Windows"
+
+#. {0} = "$StartupEnabled"
+#: modules/Bench.psm1:124
+msgid "São {0} itens ligados na inicialização; abre a revisão para desligar o que não precisa"
+msgstr "Son {0} elementos activados en el inicio; abre la revisión para desactivar lo que no hace falta"
+
+#: modules/Bench.psm1:125 modules/Maintenance.psm1:239 modules/Maintenance.psm1:277
+msgid "pelo Histórico de mudanças"
+msgstr "por el historial de cambios"
+
+#. {0} = (Get-WinForgeAuditRiskLabel -Risk $risk) | {1} = "$beforeCount" | {2} = "$afterCount"
+#: modules/Bench.psm1:241
+msgid "Achados {0}: de {1} para {2}."
+msgstr "Hallazgos {0}: de {1} a {2}."
+
+#: modules/Bench.psm1:246
+msgid "Programas desatualizados: de {0} para {1}."
+msgstr "Programas desactualizados: de {0} a {1}."
+
+#: modules/Bench.psm1:247
+msgid "Itens ligados na inicialização: de {0} para {1}."
+msgstr "Elementos activados en el inicio: de {0} a {1}."
+
+#. {0} = (Format-WinForgeBytes -Bytes $beforeCleanup) | {1} = (Format-WinForgeBytes -Bytes $afterCleanup)
+#: modules/Bench.psm1:265
+msgid "Temporários e Lixeira na prévia: de {0} para {1}."
+msgstr "Temporales y Papelera en la vista previa: de {0} a {1}."
+
+#. {0} = ("{0:N0}" -f [double]$beforeFree) | {1} = ("{0:N0}" -f [double]$afterFree)
+#: modules/Bench.psm1:274
+msgid "Espaço livre no disco mais cheio: de {0}% para {1}%."
+msgstr "Espacio libre en el disco más lleno: de {0}% a {1}%."
+
+#. {0} = "$id" | {1} = (Get-WinForgeAuditRiskLabel -Risk $beforeRisk) | {2} = (Get-WinForgeAuditRiskLabel -Risk $afterRisk)
+#: modules/Bench.psm1:290
+msgid "Achado {0}: de {1} para {2}."
+msgstr "Hallazgo {0}: de {1} a {2}."
+
+#: modules/Bench.psm1:296
+msgid "Nada mudou nos números comparados desde a última bancada."
+msgstr "Nada cambió en los números comparados desde el último banco de trabajo."
+
+#: modules/Bench.psm1:355
+msgid "o winget só existe no Windows"
+msgstr "winget solo existe en Windows"
+
+#: modules/Bench.psm1:361 modules/Bench.psm1:366
+msgid "o winget não está disponível"
+msgstr "winget no está disponible"
+
+#: modules/Bench.psm1:379
+msgid "o winget não conseguiu listar as atualizações"
+msgstr "winget no pudo listar las actualizaciones"
+
+#: modules/Bench.psm1:468
+msgid "Plano de ação da bancada"
+msgstr "Plan de acción del banco de trabajo"
+
+#: modules/Bench.psm1:469
+msgid "Confira o plano antes de executar: desmarque o que você não quer fazer. Cada item abre o fluxo dele, com a confirmação de lá. Nada roda sem a sua aprovação."
+msgstr "Revisa el plan antes de ejecutarlo: desmarca lo que no quieras hacer. Cada elemento abre su flujo, con la confirmación de allí. Nada se ejecuta sin tu aprobación."
+
+#. {0} = "$($item.Description)" | {1} = (Get-WinForgeAuditRiskLabel -Risk ([string]$item.Risk)) | {2} = "$($item.Undo)"
+#. {0} = "$($Item.Description)" | {1} = "$($Item.Risk)" | {2} = "$($Item.Undo)"
+#: modules/Bench.psm1:477 modules/Maintenance.psm1:290
+msgid "{0} · Risco: {1} · Desfazer: {2}"
+msgstr "{0} · Riesgo: {1} · Deshacer: {2}"
+
+#: modules/Bench.psm1:484
+msgid "Plano de ação da bancada: marcado entra na execução"
+msgstr "Plan de acción del banco de trabajo: lo marcado entra en la ejecución"
+
+#: modules/Bench.psm1:485 modules/Maintenance.psm1:324 modules/Tweaks.psm1:4177
+msgid "Aprovar o plano"
+msgstr "Aprobar el plan"
+
+#: modules/Bench.psm1:562 modules/Navigation.psm1:338
+msgid "Modo Bancada"
+msgstr "Modo Banco de Trabajo"
+
+#: modules/Bench.psm1:563
+msgid "Bancada somente leitura: auditoria, programas desatualizados, prévia de limpeza e inicialização, sem alterar nada. A consulta ao winget só lista; ela pode atualizar o cache do catálogo da fonte e aceita o acordo da fonte."
+msgstr "Banco de trabajo de solo lectura: auditoría, programas desactualizados, vista previa de limpieza e inicio, sin alterar nada. La consulta a winget solo lista; puede actualizar la caché del catálogo de la fuente y acepta el acuerdo de la fuente."
+
+#. {0} = "$($outdated.Problem)"
+#: modules/Bench.psm1:579
+msgid "Não foi possível listar: {0}."
+msgstr "No se pudo listar: {0}."
+
+#. {0} = "$(@($outdated.Packages).Count)"
+#: modules/Bench.psm1:582
+msgid "{0} programa(s) com versão nova no winget (só listados, nada foi atualizado)."
+msgstr "{0} programa(s) con versión nueva en winget (solo listados, nada se actualizó)."
+
+#. {0} = "$($package.Versao)" | {1} = "$($package.Disponivel)"
+#: modules/Bench.psm1:584
+msgid "{0} → {1}"
+msgstr "{0} → {1}"
+
+#. {0} = "$([int]$outdated.Held)"
+#: modules/Bench.psm1:587
+msgid "{0} programa(s) com versão nova ficaram de fora: estão marcados para não atualizar."
+msgstr "{0} programa(s) con versión nueva quedaron fuera: están marcados para no actualizarse."
+
+#. {0} = (Format-WinForgeBytes -Bytes $cleanup.UserTempBytes)
+#: modules/Bench.psm1:592
+msgid "temporários do usuário {0}"
+msgstr "temporales del usuario {0}"
+
+#. {0} = (Format-WinForgeBytes -Bytes $cleanup.WindowsTempBytes)
+#: modules/Bench.psm1:593
+msgid "temporários do Windows {0}"
+msgstr "temporales de Windows {0}"
+
+#. {0} = (Format-WinForgeBytes -Bytes $cleanup.UpdateCacheBytes)
+#: modules/Bench.psm1:594
+msgid "cache do Windows Update {0}"
+msgstr "caché de Windows Update {0}"
+
+#. {0} = (Format-WinForgeBytes -Bytes $cleanup.RecycleBytes) | {1} = "$($cleanup.RecycleCount)"
+#: modules/Bench.psm1:595
+msgid "Lixeira {0} ({1} item(ns))"
+msgstr "Papelera {0} ({1} elemento(s))"
+
+#: modules/Bench.psm1:596
+msgid "Prévia de limpeza (só totais, nada foi apagado)"
+msgstr "Vista previa de limpieza (solo totales, nada se borró)"
+
+#: modules/Bench.psm1:597
+msgid "Não foi possível ler os totais agora."
+msgstr "No se pudieron leer los totales ahora."
+
+#. {0} = (Format-WinForgeBytes -Bytes $disk.FreeBytes) | {1} = (Format-WinForgeBytes -Bytes $disk.SizeBytes) | {2} = ("{0:N0}" -f [double]$disk.FreePercent)
+#: modules/Bench.psm1:601
+msgid "{0} livres de {1} ({2}%)."
+msgstr "{0} libres de {1} ({2}%)."
+
+#: modules/Bench.psm1:604
+msgid "Abre com o Windows"
+msgstr "Se abre con Windows"
+
+#. {0} = "$($startup.Enabled)" | {1} = "$($startup.Total)"
+#: modules/Bench.psm1:605
+msgid "{0} de {1} itens ligados na inicialização."
+msgstr "{0} de {1} elementos activados en el inicio."
+
+#: modules/Bench.psm1:608 modules/Diagnostics.psm1:1073 modules/Startup.psm1:288 modules/Startup.psm1:1192
+msgid "Inicialização"
+msgstr "Inicio"
+
+#: modules/Bench.psm1:619
+msgid "Comparação com a última bancada"
+msgstr "Comparación con el último banco de trabajo"
+
+#: modules/Bench.psm1:622
+msgid "Melhorou"
+msgstr "Mejoró"
+
+#: modules/Bench.psm1:622
+msgid "Piorou"
+msgstr "Empeoró"
+
+#: modules/Bench.psm1:622
+msgid "Igual"
+msgstr "Igual"
+
+#: modules/Bench.psm1:629
+msgid "O snapshot da bancada não foi gravado; a comparação da próxima vez fica sem esta referência."
+msgstr "La instantánea del banco de trabajo no se guardó; la comparación de la próxima vez queda sin esta referencia."
+
+#: modules/Bench.psm1:635
+msgid "Plano de ação"
+msgstr "Plan de acción"
+
+#: modules/Bench.psm1:637
+msgid "Nada no plano de ação: nenhum achado de Médio para cima, programa desatualizado ou limpeza grande."
+msgstr "Nada en el plan de acción: ningún hallazgo de Medio en adelante, programa desactualizado ni limpieza grande."
+
+#: modules/Bench.psm1:641
+msgid "executável pelo plano aprovável"
+msgstr "ejecutable por el plan aprobable"
+
+#: modules/Bench.psm1:641 modules/WindowsUpdate.psm1:2273 modules/WindowsUpdate.psm1:2333
+msgid "manual"
+msgstr "manual"
+
+#: modules/Bench.psm1:647
+msgid "Perfil Servidor: o plano fica só como recomendação, sem execução a partir da bancada."
+msgstr "Perfil Servidor: el plan queda solo como recomendación, sin ejecución desde el banco de trabajo."
+
+#: modules/Bench.psm1:655
+msgid "Executar itens do plano de ação agora, com aprovação item a item?"
+msgstr "¿Ejecutar ahora elementos del plan de acción, con aprobación elemento a elemento?"
+
+#: modules/Bench.psm1:662
+msgid "Nada foi executado. O plano fica como recomendação."
+msgstr "Nada se ejecutó. El plan queda como recomendación."
+
+#: modules/Bench.psm1:668
+msgid "Plano não aprovado: nada foi executado."
+msgstr "Plan no aprobado: nada se ejecutó."
+
 #: modules/Checkup.psm1:58 modules/Checkup.psm1:113 modules/Checkup.psm1:120 modules/Checkup.psm1:124
 msgid "Espaço no disco"
 msgstr "Espacio en disco"
@@ -1919,7 +2188,7 @@ msgstr "haz una copia de tus archivos y mira Diagnóstico > Salud de los discos"
 msgid "Saúde do disco"
 msgstr "Salud del disco"
 
-#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:339 modules/Reports.psm1:378
+#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:344 modules/Reports.psm1:378
 msgid "Saúde dos discos"
 msgstr "Salud de los discos"
 
@@ -2531,7 +2800,7 @@ msgstr "{0}; Windows lo borraría para siempre, así que quedó donde estaba"
 msgid "tem {0} e passa do limite da Lixeira desta unidade ({1}): o Windows apagaria em definitivo, então ficou onde estava"
 msgstr "tiene {0} y pasa el límite de la Papelera de esta unidad ({1}): Windows lo borraría para siempre, así que quedó donde estaba"
 
-#: modules/Cleanup.psm1:545 modules/Navigation.psm1:398
+#: modules/Cleanup.psm1:545 modules/Navigation.psm1:403
 msgid "Limpeza"
 msgstr "Limpieza"
 
@@ -2705,7 +2974,7 @@ msgstr "Limpiar temporales del usuario"
 msgid "Limpar temporários do Windows"
 msgstr "Limpiar temporales de Windows"
 
-#: modules/Cleanup.psm1:1216 modules/Cleanup.psm1:1221 modules/Cleanup.psm1:1368 modules/Navigation.psm1:408
+#: modules/Cleanup.psm1:1216 modules/Cleanup.psm1:1221 modules/Cleanup.psm1:1368 modules/Navigation.psm1:413
 msgid "Esvaziar a Lixeira"
 msgstr "Vaciar la Papelera de reciclaje"
 
@@ -2813,10 +3082,6 @@ msgstr "Nada que limpiar"
 #: modules/Cleanup.psm1:1455 modules/Cleanup.psm1:1656 modules/Cleanup.psm1:1679 modules/Cleanup.psm1:2246
 msgid "{0} liberados"
 msgstr "{0} liberados"
-
-#: modules/Cleanup.psm1:1523 modules/Maintenance.psm1:262 modules/Navigation.psm1:399 TechInfoCare.Agent.ps1:500
-msgid "Limpeza rápida"
-msgstr "Limpieza rápida"
 
 #: modules/Cleanup.psm1:1537
 msgid "Limpa os temporários do usuário e do Windows; seus arquivos pessoais não são tocados."
@@ -3029,7 +3294,7 @@ msgstr "elemento menor"
 msgid "itens menores"
 msgstr "elementos menores"
 
-#: modules/Cleanup.psm1:1930 modules/Cleanup.psm1:2114 modules/Navigation.psm1:411
+#: modules/Cleanup.psm1:1930 modules/Cleanup.psm1:2114 modules/Navigation.psm1:416
 msgid "Limpar a pasta Downloads"
 msgstr "Limpiar la carpeta Descargas"
 
@@ -3495,7 +3760,7 @@ msgstr "Reinicio solicitado por TechInfoCare antes de la limpieza de los compone
 msgid "Reinicialização não iniciada. Depois de reiniciar, rode a limpeza de novo."
 msgstr "Reinicio no iniciado. Después de reiniciar, ejecuta la limpieza de nuevo."
 
-#: modules/Cleanup.psm1:2504 modules/Maintenance.psm1:248 modules/Maintenance.psm1:1033 modules/Navigation.psm1:426
+#: modules/Cleanup.psm1:2504 modules/Maintenance.psm1:248 modules/Maintenance.psm1:1033 modules/Navigation.psm1:431
 msgid "Limpar componentes do Windows"
 msgstr "Limpiar componentes de Windows"
 
@@ -3635,7 +3900,7 @@ msgstr "se va en Limpieza > Limpieza personalizada (Volcados de memoria de falla
 msgid "Medindo o que pode ser liberado"
 msgstr "Midiendo lo que se puede liberar"
 
-#: modules/Cleanup.psm1:2910 modules/Navigation.psm1:402
+#: modules/Cleanup.psm1:2910 modules/Navigation.psm1:407
 msgid "Analisar uso de espaço"
 msgstr "Analizar el uso del espacio"
 
@@ -3749,7 +4014,7 @@ msgstr "Abrir la Limpieza personalizada"
 msgid "Ocorreu um erro ao analisar o espaço: {0}"
 msgstr "Ocurrió un error al analizar el espacio: {0}"
 
-#: modules/Cleanup.psm1:3073 modules/Navigation.psm1:405
+#: modules/Cleanup.psm1:3073 modules/Navigation.psm1:410
 msgid "Limpeza personalizada"
 msgstr "Limpieza personalizada"
 
@@ -3896,7 +4161,7 @@ msgstr "Menú Inicio"
 msgid "Menu Iniciar (todos os usuários)"
 msgstr "Menú Inicio (todos los usuarios)"
 
-#: modules/CleanupTools.psm1:119 modules/Maintenance.psm1:264 modules/Maintenance.psm1:857 modules/Navigation.psm1:417
+#: modules/CleanupTools.psm1:119 modules/Maintenance.psm1:264 modules/Maintenance.psm1:857 modules/Navigation.psm1:422
 msgid "Remover atalhos quebrados"
 msgstr "Quitar accesos directos rotos"
 
@@ -4040,7 +4305,7 @@ msgstr "¿Dónde buscar?"
 msgid "Cole o caminho da pasta (ENTER cancela)"
 msgstr "Pega la ruta de la carpeta (ENTER cancela)"
 
-#: modules/CleanupTools.psm1:566 modules/Navigation.psm1:420
+#: modules/CleanupTools.psm1:566 modules/Navigation.psm1:425
 msgid "Encontrar arquivos duplicados"
 msgstr "Buscar archivos duplicados"
 
@@ -4341,7 +4606,7 @@ msgstr "No se pudieron buscar los restos: {0}."
 msgid "a do Windows"
 msgstr "la de Windows"
 
-#: modules/CleanupTools.psm1:1297 modules/CleanupTools.psm1:1382 modules/Navigation.psm1:429
+#: modules/CleanupTools.psm1:1297 modules/CleanupTools.psm1:1382 modules/Navigation.psm1:434
 msgid "Apagar o espaço livre"
 msgstr "Borrar el espacio libre"
 
@@ -5142,7 +5407,7 @@ msgstr "No activado"
 msgid "Não foi possível conferir"
 msgstr "No se pudo comprobar"
 
-#: modules/Diagnostics.psm1:516 modules/Navigation.psm1:324
+#: modules/Diagnostics.psm1:516 modules/Navigation.psm1:326
 msgid "Sobre este PC"
 msgstr "Acerca de este PC"
 
@@ -5299,7 +5564,7 @@ msgstr "Liberar espacio"
 msgid "a placa de vídeo está sem o driver do fabricante"
 msgstr "la tarjeta gráfica no tiene el controlador del fabricante"
 
-#: modules/Diagnostics.psm1:743 modules/Drivers.psm1:50 modules/Navigation.psm1:483
+#: modules/Diagnostics.psm1:743 modules/Drivers.psm1:50 modules/Navigation.psm1:488
 msgid "Atualizar drivers"
 msgstr "Actualizar controladores"
 
@@ -5517,7 +5782,7 @@ msgstr "Puertos"
 msgid "Leitor de cartão"
 msgstr "Lector de tarjetas"
 
-#: modules/Diagnostics.psm1:895 modules/Navigation.psm1:342
+#: modules/Diagnostics.psm1:895 modules/Navigation.psm1:347
 msgid "Dispositivos com problema"
 msgstr "Dispositivos con problemas"
 
@@ -5597,7 +5862,7 @@ msgstr "ningún dispositivo con un problema activo"
 msgid "Não foi possível consultar os dispositivos: {0}"
 msgstr "No se pudieron consultar los dispositivos: {0}"
 
-#: modules/Diagnostics.psm1:990 modules/Navigation.psm1:336
+#: modules/Diagnostics.psm1:990 modules/Navigation.psm1:341
 msgid "Discos e espaço livre"
 msgstr "Discos y espacio libre"
 
@@ -5622,13 +5887,9 @@ msgstr "Desactivada"
 msgid "Sem efeito: a hibernação está desligada, e a Inicialização Rápida depende dela"
 msgstr "Sin efecto: la hibernación está apagada, y el Inicio rápido depende de ella"
 
-#: modules/Diagnostics.psm1:1065 modules/Navigation.psm1:360
+#: modules/Diagnostics.psm1:1065 modules/Navigation.psm1:365
 msgid "Tempo ligado e energia"
 msgstr "Tiempo encendido y energía"
-
-#: modules/Diagnostics.psm1:1073 modules/Startup.psm1:288 modules/Startup.psm1:1192 modules/Startup.psm1:1196
-msgid "Inicialização"
-msgstr "Inicio"
 
 #: modules/Diagnostics.psm1:1080
 msgid "Inicialização: desconhecida (o Windows não informou quando o PC foi ligado)."
@@ -5998,7 +6259,7 @@ msgstr "Con batería"
 msgid "Na tomada"
 msgstr "Con cargador"
 
-#: modules/Diagnostics.psm1:2442 modules/Navigation.psm1:345
+#: modules/Diagnostics.psm1:2442 modules/Navigation.psm1:350
 msgid "Saúde da bateria"
 msgstr "Salud de la batería"
 
@@ -6181,7 +6442,7 @@ msgstr "{0}, el {1}"
 msgid "{0}, a última em {1}"
 msgstr "{0}, la última el {1}"
 
-#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:351 modules/Reports.psm1:654
+#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:356 modules/Reports.psm1:654
 msgid "Eventos críticos (7 dias)"
 msgstr "Eventos críticos (7 días)"
 
@@ -6427,7 +6688,7 @@ msgstr "Causa más probable: {0}. {1}"
 msgid "Isto não quer dizer que não haja telas azuis. Abra o Visualizador de Eventos (eventvwr.msc) para conferir."
 msgstr "Esto no quiere decir que no haya habido pantallas azules. Abre el Visor de eventos (eventvwr.msc) para comprobarlo."
 
-#: modules/Diagnostics.psm1:3233 modules/Navigation.psm1:348
+#: modules/Diagnostics.psm1:3233 modules/Navigation.psm1:353
 msgid "Teste de memória"
 msgstr "Prueba de memoria"
 
@@ -6767,7 +7028,7 @@ msgstr "Abrir la página de controladores de AMD"
 msgid "a página de drivers da AMD"
 msgstr "la página de controladores de AMD"
 
-#: modules/Drivers.psm1:334 modules/Navigation.psm1:486
+#: modules/Drivers.psm1:334 modules/Navigation.psm1:491
 msgid "Ferramentas do fabricante"
 msgstr "Herramientas del fabricante"
 
@@ -7490,7 +7751,7 @@ msgstr "Avisa cuando el disco se llena, la protección se desactiva o el disco e
 msgid "Ligar"
 msgstr "Activar"
 
-#: modules/Home.psm1:1150 modules/Launcher.psm1:604 modules/Navigation.psm1:303 modules/Schedule.psm1:575
+#: modules/Home.psm1:1150 modules/Launcher.psm1:604 modules/Navigation.psm1:305 modules/Schedule.psm1:575
 msgid "Manutenção agendada"
 msgstr "Mantenimiento programado"
 
@@ -7889,7 +8150,7 @@ msgstr "{0} de {1} programas no volvieron al estado anterior"
 msgid "programas marcados como estavam antes"
 msgstr "programas marcados como estaban antes"
 
-#: modules/Journal.psm1:664 modules/Navigation.psm1:315
+#: modules/Journal.psm1:664 modules/Navigation.psm1:317
 msgid "Histórico de mudanças"
 msgstr "Historial de cambios"
 
@@ -8068,7 +8329,7 @@ msgstr "El acceso directo ya existe"
 msgid "Criar o atalho do TechInfoCare agora?"
 msgstr "¿Crear ahora el acceso directo de TechInfoCare?"
 
-#: modules/Launcher.psm1:328 modules/Navigation.psm1:638
+#: modules/Launcher.psm1:328 modules/Navigation.psm1:643
 msgid "Criar atalho"
 msgstr "Crear acceso directo"
 
@@ -8294,7 +8555,7 @@ msgstr "También está en este PC ({0}). Nada de él fue eliminado ni desactivad
 msgid "Outras contas deste PC ({0}) podem alterar os arquivos do TechInfoCare, que roda como Administrador: se mais alguém usa este PC, extraia o TechInfoCare de novo em Arquivos de Programas e crie o atalho de lá."
 msgstr "Otras cuentas de este PC ({0}) pueden cambiar los archivos de TechInfoCare, que se ejecuta como Administrador: si alguien más usa este PC, extrae TechInfoCare de nuevo en Archivos de programa y crea el acceso directo desde allí."
 
-#: modules/Launcher.psm1:753 modules/Navigation.psm1:646 gui/MainWindow.Pages.ps1:541
+#: modules/Launcher.psm1:753 modules/Navigation.psm1:651 gui/MainWindow.Pages.ps1:541
 msgid "Idioma"
 msgstr "Idioma"
 
@@ -8352,7 +8613,7 @@ msgstr "monitor de inicio"
 msgid "tarefa de manutenção mensal"
 msgstr "tarea de mantenimiento mensual"
 
-#: modules/Launcher.psm1:830 modules/Launcher.psm1:886 modules/Navigation.psm1:629
+#: modules/Launcher.psm1:830 modules/Launcher.psm1:886 modules/Navigation.psm1:634
 msgid "Versão e pastas"
 msgstr "Versión y carpetas"
 
@@ -8519,7 +8780,7 @@ msgstr "¿Qué optimización?"
 msgid "Otimização (1 = rápida, 2 = recomendada, 3 = completa, X = cancelar; ENTER = recomendada)"
 msgstr "Optimización (1 = rápida, 2 = recomendada, 3 = completa, X = cancelar; ENTER = recomendada)"
 
-#: modules/Maintenance.psm1:233 modules/Navigation.psm1:312 modules/Navigation.psm1:597 modules/Tweaks.psm1:3181
+#: modules/Maintenance.psm1:233 modules/Navigation.psm1:314 modules/Navigation.psm1:602 modules/Tweaks.psm1:3181
 msgid "Criar ponto de restauração"
 msgstr "Crear punto de restauración"
 
@@ -8535,7 +8796,7 @@ msgstr "bajo; usa espacio en disco"
 msgid "é a volta: Restauração do Sistema"
 msgstr "es la vuelta: Restaurar sistema"
 
-#: modules/Maintenance.psm1:235 modules/Navigation.psm1:519 modules/Software.psm1:3557 modules/Software.psm1:3569
+#: modules/Maintenance.psm1:235 modules/Navigation.psm1:524 modules/Software.psm1:3557 modules/Software.psm1:3569
 msgid "Desinstalar programas"
 msgstr "Desinstalar programas"
 
@@ -8551,7 +8812,7 @@ msgstr "medio; desinstalar puede llevarse datos del programa"
 msgid "reinstalar o programa"
 msgstr "reinstalar el programa"
 
-#: modules/Maintenance.psm1:237 modules/Navigation.psm1:522 modules/PreinstalledApps.psm1:241 modules/PreinstalledApps.psm1:257
+#: modules/Maintenance.psm1:237 modules/Navigation.psm1:527 modules/PreinstalledApps.psm1:241 modules/PreinstalledApps.psm1:257
 msgid "Remover aplicativos do Windows"
 msgstr "Quitar aplicaciones de Windows"
 
@@ -8567,10 +8828,6 @@ msgstr "medio; una aplicación retirada que se quita no vuelve"
 msgid "pela Microsoft Store, quando existir"
 msgstr "por la Microsoft Store, cuando exista"
 
-#: modules/Maintenance.psm1:239 modules/Startup.psm1:1006
-msgid "Revisar o que abre com o Windows"
-msgstr "Revisar lo que se abre con Windows"
-
 #: modules/Maintenance.psm1:239
 msgid "Mostra o que abre com o Windows; marcado continua abrindo"
 msgstr "Muestra qué se abre con Windows; marcado sigue abriéndose"
@@ -8578,10 +8835,6 @@ msgstr "Muestra qué se abre con Windows; marcado sigue abriéndose"
 #: modules/Maintenance.psm1:239
 msgid "baixo; desligar algo pode atrasar um programa"
 msgstr "bajo; desactivar algo puede retrasar un programa"
-
-#: modules/Maintenance.psm1:239 modules/Maintenance.psm1:277
-msgid "pelo Histórico de mudanças"
-msgstr "por el historial de cambios"
 
 #: modules/Maintenance.psm1:241
 msgid "Uma pasta por vez: limpar, abrir no Explorador ou procurar duplicados"
@@ -8595,25 +8848,13 @@ msgstr "bajo; nada sale sin que elijas"
 msgid "o que sair vai para a Lixeira"
 msgstr "lo que salga va a la Papelera"
 
-#: modules/Maintenance.psm1:244 modules/Navigation.psm1:381 modules/Security.psm1:2120 modules/Security.psm1:2138
-msgid "Atualizar o antivírus"
-msgstr "Actualizar el antivirus"
-
-#: modules/Maintenance.psm1:244 modules/Navigation.psm1:383
+#: modules/Maintenance.psm1:244 modules/Navigation.psm1:388
 msgid "Baixa a lista mais nova de vírus do Windows Defender"
 msgstr "Descarga la lista más reciente de virus de Windows Defender"
 
 #: modules/Maintenance.psm1:244 modules/Maintenance.psm1:258 modules/Maintenance.psm1:264
 msgid "baixo"
 msgstr "bajo"
-
-#: modules/Maintenance.psm1:244 modules/Maintenance.psm1:272
-msgid "não precisa desfazer"
-msgstr "no hace falta deshacer"
-
-#: modules/Maintenance.psm1:246 modules/Navigation.psm1:384 modules/Security.psm1:2442 modules/Security.psm1:2467
-msgid "Verificar vírus"
-msgstr "Buscar virus"
 
 #: modules/Maintenance.psm1:246
 msgid "Atualiza o antivírus e faz a verificação rápida do Defender"
@@ -8623,10 +8864,6 @@ msgstr "Actualiza el antivirus y hace el examen rápido de Defender"
 msgid "baixo; uma ameaça achada pode ser posta em quarentena"
 msgstr "bajo; una amenaza encontrada puede ponerse en cuarentena"
 
-#: modules/Maintenance.psm1:246
-msgid "pela quarentena do Defender"
-msgstr "por la cuarentena de Defender"
-
 #: modules/Maintenance.psm1:248
 msgid "Remove versões antigas de componentes do Windows (DISM)"
 msgstr "Quita versiones antiguas de componentes de Windows (DISM)"
@@ -8635,11 +8872,7 @@ msgstr "Quita versiones antiguas de componentes de Windows (DISM)"
 msgid "médio; atualizações recentes continuam desinstaláveis"
 msgstr "medio; las actualizaciones recientes se pueden seguir desinstalando"
 
-#: modules/Maintenance.psm1:248 modules/Maintenance.psm1:262 modules/Maintenance.psm1:274
-msgid "não dá para desfazer"
-msgstr "no se puede deshacer"
-
-#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:1051 modules/Navigation.psm1:450 modules/Repair.psm1:746
+#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:1051 modules/Navigation.psm1:455 modules/Repair.psm1:746
 msgid "Reparar o Windows"
 msgstr "Reparar Windows"
 
@@ -8671,7 +8904,7 @@ msgstr "medio; puede pedir reiniciar"
 msgid "desinstalar a atualização ou pelo ponto de restauração"
 msgstr "desinstalar la actualización o usar el punto de restauración"
 
-#: modules/Maintenance.psm1:254 modules/Navigation.psm1:465 modules/Repair.psm1:1576
+#: modules/Maintenance.psm1:254 modules/Navigation.psm1:470 modules/Repair.psm1:1576
 msgid "Detectar dispositivos e drivers"
 msgstr "Detectar dispositivos y controladores"
 
@@ -8687,10 +8920,6 @@ msgstr "medio; un controlador nuevo puede dar problemas"
 msgid "reverter o driver no Gerenciador de Dispositivos"
 msgstr "revertir el controlador en el Administrador de dispositivos"
 
-#: modules/Maintenance.psm1:256 modules/Maintenance.psm1:763 modules/Maintenance.psm1:985 modules/Maintenance.psm1:987
-msgid "Atualizar programas"
-msgstr "Actualizar programas"
-
 #: modules/Maintenance.psm1:256
 msgid "Atualiza os programas que você escolher antes da parte automática"
 msgstr "Actualiza los programas que elijas antes de la parte automática"
@@ -8698,10 +8927,6 @@ msgstr "Actualiza los programas que elijas antes de la parte automática"
 #: modules/Maintenance.psm1:256
 msgid "médio; versão nova pode mudar o programa"
 msgstr "medio; una versión nueva puede cambiar el programa"
-
-#: modules/Maintenance.psm1:256
-msgid "reinstalar a versão anterior, quando existir"
-msgstr "reinstalar la versión anterior, cuando exista"
 
 #: modules/Maintenance.psm1:258 modules/Maintenance.psm1:1005 modules/Software.psm1:2751
 msgid "Atualizar os navegadores"
@@ -8715,11 +8940,11 @@ msgstr "Actualiza Edge, Chrome y Firefox, los que estén instalados"
 msgid "não dá para desfazer pelo TechInfoCare"
 msgstr "no se puede deshacer por TechInfoCare"
 
-#: modules/Maintenance.psm1:260 modules/Maintenance.psm1:1009 modules/Navigation.psm1:498 modules/Software.psm1:2825
+#: modules/Maintenance.psm1:260 modules/Maintenance.psm1:1009 modules/Navigation.psm1:503 modules/Software.psm1:2825
 msgid "Atualizar aplicativos da Microsoft Store"
 msgstr "Actualizar aplicaciones de Microsoft Store"
 
-#: modules/Maintenance.psm1:260 modules/Navigation.psm1:500
+#: modules/Maintenance.psm1:260 modules/Navigation.psm1:505
 msgid "Pede à Microsoft Store as atualizações dos aplicativos"
 msgstr "Pide a Microsoft Store que actualice las aplicaciones"
 
@@ -8751,7 +8976,7 @@ msgstr "Las carpetas de programas ya desinstalados, las que elijas, van a la Pap
 msgid "médio; uma pasta pode ter dados seus"
 msgstr "medio; una carpeta puede tener datos tuyos"
 
-#: modules/Maintenance.psm1:268 modules/Navigation.psm1:572 modules/Network.psm1:641 modules/Network.psm1:646
+#: modules/Maintenance.psm1:268 modules/Navigation.psm1:577 modules/Network.psm1:641 modules/Network.psm1:646
 msgid "Reparar a rede"
 msgstr "Reparar la red"
 
@@ -8763,7 +8988,7 @@ msgstr "Limpia el DNS; rehace la red (Winsock y TCP/IP) solo si internet está f
 msgid "alto se refizer a rede: pode afetar VPN e pedir reinício"
 msgstr "alto si rehace la red: puede afectar una VPN y pedir reiniciar"
 
-#: modules/Maintenance.psm1:270 modules/Navigation.psm1:459 modules/Repair.psm1:1231 modules/Repair.psm1:1260
+#: modules/Maintenance.psm1:270 modules/Navigation.psm1:464 modules/Repair.psm1:1231 modules/Repair.psm1:1260
 msgid "Procurar erros no disco"
 msgstr "Buscar errores en el disco"
 
@@ -8779,7 +9004,7 @@ msgstr "medio; la comprobación puede llevar minutos"
 msgid "não dá para desfazer a verificação"
 msgstr "la comprobación no se puede deshacer"
 
-#: modules/Maintenance.psm1:272 modules/Maintenance.psm1:274 modules/Maintenance.psm1:887 modules/Navigation.psm1:462
+#: modules/Maintenance.psm1:272 modules/Maintenance.psm1:274 modules/Maintenance.psm1:887 modules/Navigation.psm1:467
 msgid "Otimizar o disco do sistema"
 msgstr "Optimizar el disco del sistema"
 
@@ -8811,11 +9036,6 @@ msgstr "Cada ajuste viene marcado si ya está en uso; marcas qué aplicar o desh
 msgid "médio; alguns ajustes pedem reinício"
 msgstr "medio; algunos ajustes piden reiniciar"
 
-#. {0} = "$($Item.Description)" | {1} = "$($Item.Risk)" | {2} = "$($Item.Undo)"
-#: modules/Maintenance.psm1:290
-msgid "{0} · Risco: {1} · Desfazer: {2}"
-msgstr "{0} · Riesgo: {1} · Deshacer: {2}"
-
 #. {0} = "$LevelLabel"
 #: modules/Maintenance.psm1:312
 msgid "Plano da otimização {0}"
@@ -8829,10 +9049,6 @@ msgstr "Revisa el plan antes de ejecutar: desmarca lo que no quieres hacer. Nada
 #: modules/Maintenance.psm1:323
 msgid "Plano da otimização {0}: marcado entra na execução"
 msgstr "Plan de la optimización {0}: lo marcado se ejecuta"
-
-#: modules/Maintenance.psm1:324 modules/Tweaks.psm1:4177
-msgid "Aprovar o plano"
-msgstr "Aprobar el plan"
 
 #: modules/Maintenance.psm1:341 modules/Maintenance.psm1:382
 msgid "Plano do Otimizar"
@@ -9357,7 +9573,7 @@ msgstr " y 1 omitido"
 msgid " e {0} ignoradas"
 msgstr " y {0} omitidos"
 
-#: modules/Maintenance.psm1:1800 modules/Navigation.psm1:297 modules/Repair.psm1:1515
+#: modules/Maintenance.psm1:1800 modules/Navigation.psm1:299 modules/Repair.psm1:1515
 msgid "Otimizar"
 msgstr "Optimizar"
 
@@ -9592,7 +9808,7 @@ msgstr "Ningún paso pidió atención."
 msgid "Etapa sem nome"
 msgstr "Paso sin nombre"
 
-#: modules/Maintenance.psm1:2342 modules/Maintenance.psm1:2375 modules/Maintenance.psm1:2408 modules/Navigation.psm1:306
+#: modules/Maintenance.psm1:2342 modules/Maintenance.psm1:2375 modules/Maintenance.psm1:2408 modules/Navigation.psm1:308
 msgid "Histórico de manutenções"
 msgstr "Historial de mantenimientos"
 
@@ -9691,1915 +9907,1927 @@ msgstr "Escribe el número y presiona Enter. 0 sale de TechInfoCare."
 msgid "  Saindo do TechInfoCare..."
 msgstr "  Saliendo de TechInfoCare..."
 
-#: modules/Navigation.psm1:296
+#: modules/Navigation.psm1:298
 msgid "Manutenção"
 msgstr "Mantenimiento"
 
-#: modules/Navigation.psm1:296
+#: modules/Navigation.psm1:298
 msgid "Cuide do PC e volte atrás se algo der errado."
 msgstr "Cuida el PC y deshaz los cambios si algo sale mal."
 
-#: modules/Navigation.psm1:297
+#: modules/Navigation.psm1:299
 msgid "Otimizar agora"
 msgstr "Optimizar ahora"
 
-#: modules/Navigation.psm1:297 modules/Navigation.psm1:300 modules/Navigation.psm1:303 modules/Navigation.psm1:306
+#: modules/Navigation.psm1:299 modules/Navigation.psm1:302 modules/Navigation.psm1:305 modules/Navigation.psm1:308
 msgid "Cuidar do PC"
 msgstr "Cuidar el PC"
 
-#: modules/Navigation.psm1:298
+#: modules/Navigation.psm1:300
 msgid "manutenção recomendada completa rápida leve profunda windows acelerar lento tudo guiada limpeza reparo atualizar"
 msgstr "mantenimiento recomendado completo rapido rápida leve profundo windows acelerar lento lenta todo guiado limpieza reparacion actualizar"
 
-#: modules/Navigation.psm1:299
+#: modules/Navigation.psm1:301
 msgid "Rápida, recomendada ou completa; você escolhe ao começar"
 msgstr "Rápida, recomendada o completa; eliges al empezar"
 
-#: modules/Navigation.psm1:299
+#: modules/Navigation.psm1:301
 msgid "A manutenção do PC em três níveis: a rápida, em minutos; a recomendada, para todo mês; e a completa, com o reparo e as revisões"
 msgstr "El mantenimiento del PC en tres niveles: la rápida, en minutos; la recomendada, para cada mes; y la completa, con la reparación y las revisiones"
 
-#: modules/Navigation.psm1:301
+#: modules/Navigation.psm1:303
 msgid "escanear examinar scan check-up checkup diagnóstico um clique corrigir problemas saúde"
 msgstr "escanear examinar scan chequeo checkup diagnostico un clic corregir problemas salud check-up"
 
-#: modules/Navigation.psm1:302
+#: modules/Navigation.psm1:304
 msgid "Confere o PC e corrige num clique o que é seguro"
 msgstr "Revisa el PC y corrige con un clic lo que es seguro"
 
-#: modules/Navigation.psm1:302
+#: modules/Navigation.psm1:304
 msgid "Confere o PC em uma passada e corrige, num clique, o que é seguro"
 msgstr "Revisa el PC de una pasada y corrige con un clic lo que es seguro"
 
-#: modules/Navigation.psm1:304
+#: modules/Navigation.psm1:306
 msgid "automática mensal tarefa sozinha agendar"
 msgstr "automatico mensual tarea solo programar"
 
-#: modules/Navigation.psm1:305
+#: modules/Navigation.psm1:307
 msgid "Limpeza leve e relatório todo mês, sem abrir o TechInfoCare"
 msgstr "Limpieza ligera e informe cada mes, sin abrir TechInfoCare"
 
-#: modules/Navigation.psm1:305
+#: modules/Navigation.psm1:307
 msgid "Uma limpeza leve e um relatório todo mês, sem você abrir o TechInfoCare"
 msgstr "Una limpieza ligera y un informe cada mes, sin que abras TechInfoCare"
 
-#: modules/Navigation.psm1:307
+#: modules/Navigation.psm1:309
 msgid "última manutenção tendência espaço duração falhas atenção"
 msgstr "ultimo mantenimiento tendencia espacio duracion fallas atencion"
 
-#: modules/Navigation.psm1:308
+#: modules/Navigation.psm1:310
 msgid "A última manutenção e a variação de espaço das anteriores"
 msgstr "Último mantenimiento y cómo varió el espacio en los previos"
 
-#: modules/Navigation.psm1:308
+#: modules/Navigation.psm1:310
 msgid "A última manutenção, o que pediu atenção nela e a variação de espaço das anteriores"
 msgstr "El último mantenimiento, lo que pidió atención y cómo cambió el espacio en los anteriores"
 
-#: modules/Navigation.psm1:309 modules/Shortcuts.psm1:35
+#: modules/Navigation.psm1:311 modules/Shortcuts.psm1:35
 msgid "Agendador de Tarefas"
 msgstr "Programador de tareas"
 
-#: modules/Navigation.psm1:310
+#: modules/Navigation.psm1:312
 msgid "taskschd agendar tarefas"
 msgstr "taskschd programar tareas"
 
-#: modules/Navigation.psm1:311
+#: modules/Navigation.psm1:313
 msgid "Abre o Agendador de Tarefas, onde fica a tarefa do TechInfoCare"
 msgstr "Abre el Programador de tareas, con la tarea de TechInfoCare"
 
-#: modules/Navigation.psm1:311
+#: modules/Navigation.psm1:313
 msgid "Abre o Agendador de Tarefas do Windows, onde a tarefa do TechInfoCare aparece"
 msgstr "Abre el Programador de tareas de Windows, donde aparece la tarea de TechInfoCare"
 
-#: modules/Navigation.psm1:312 modules/Navigation.psm1:315 modules/Navigation.psm1:318
+#: modules/Navigation.psm1:314 modules/Navigation.psm1:317 modules/Navigation.psm1:320
 msgid "Se algo der errado"
 msgstr "Si algo sale mal"
 
-#: modules/Navigation.psm1:313 modules/Navigation.psm1:598
+#: modules/Navigation.psm1:315 modules/Navigation.psm1:603
 msgid "backup segurança voltar atrás proteção do sistema"
 msgstr "copia de seguridad respaldo volver atras backup protección del sistema"
 
-#: modules/Navigation.psm1:314
+#: modules/Navigation.psm1:316
 msgid "Guarda o Windows de agora, para voltar a ele depois"
 msgstr "Guarda Windows como está ahora, para volver a él después"
 
-#: modules/Navigation.psm1:314
+#: modules/Navigation.psm1:316
 msgid "Guarda o estado do Windows de agora, para voltar a ele depois"
 msgstr "Guarda el estado actual de Windows para volver a él más tarde"
 
-#: modules/Navigation.psm1:316
+#: modules/Navigation.psm1:318
 msgid "desfazer voltar atrás reverter restaurar registro backup central de resgate mudanças feitas"
 msgstr "deshacer volver atras revertir restaurar registro copia centro de rescate cambios hechos backup"
 
-#: modules/Navigation.psm1:317
+#: modules/Navigation.psm1:319
 msgid "O que o TechInfoCare mudou no PC; desfaça o que tiver volta"
 msgstr "Lo que TechInfoCare cambió en el PC; deshaz lo reversible"
 
-#: modules/Navigation.psm1:318 modules/Navigation.psm1:471 modules/Shortcuts.psm1:28
+#: modules/Navigation.psm1:320 modules/Navigation.psm1:476 modules/Shortcuts.psm1:28
 msgid "Restauração do Sistema"
 msgstr "Restaurar sistema"
 
-#: modules/Navigation.psm1:319
+#: modules/Navigation.psm1:321
 msgid "voltar desfazer rstrui restore"
 msgstr "volver deshacer rstrui restaurar restore"
 
-#: modules/Navigation.psm1:320 modules/Navigation.psm1:473
+#: modules/Navigation.psm1:322 modules/Navigation.psm1:478
 msgid "Abre a janela que volta o PC a um ponto de restauração"
 msgstr "Abre la ventana para volver a un punto de restauración"
 
-#: modules/Navigation.psm1:320 modules/Navigation.psm1:473
+#: modules/Navigation.psm1:322 modules/Navigation.psm1:478
 msgid "Abre a janela do Windows que volta o PC a um ponto de restauração"
 msgstr "Abre la ventana de Windows que devuelve el PC a un punto de restauración"
 
-#: modules/Navigation.psm1:323
+#: modules/Navigation.psm1:325
 msgid "Diagnóstico"
 msgstr "Diagnóstico"
 
-#: modules/Navigation.psm1:323
+#: modules/Navigation.psm1:325
 msgid "Veja como o PC está antes de mexer em qualquer coisa."
 msgstr "Mira cómo está el PC antes de tocar nada."
 
-#: modules/Navigation.psm1:324
+#: modules/Navigation.psm1:326
 msgid "Ver detalhes"
 msgstr "Ver detalles"
 
-#: modules/Navigation.psm1:324 modules/Navigation.psm1:327 modules/Navigation.psm1:330 modules/Navigation.psm1:333
+#: modules/Navigation.psm1:326 modules/Navigation.psm1:329 modules/Navigation.psm1:332 modules/Navigation.psm1:335
 msgid "Visão geral"
 msgstr "Vista general"
 
-#: modules/Navigation.psm1:325
+#: modules/Navigation.psm1:327
 msgid "qual é o meu windows ver a memória do pc cpu ram processador memória gpu placa de vídeo hardware especificações configuração xmp winver"
 msgstr "que windows tengo cpu ram procesador memoria gpu tarjeta grafica tarjeta de video hardware especificaciones configuracion xmp winver"
 
-#: modules/Navigation.psm1:326
+#: modules/Navigation.psm1:328
 msgid "Windows, processador, memória, vídeo e discos"
 msgstr "Windows, procesador, memoria, video y discos"
 
-#: modules/Navigation.psm1:326
+#: modules/Navigation.psm1:328
 msgid "Windows, processador, memória, placa de vídeo, discos e Secure Boot"
 msgstr "Windows, procesador, memoria, tarjeta gráfica, discos y Secure Boot"
 
-#: modules/Navigation.psm1:328
+#: modules/Navigation.psm1:330
 msgid "fim do suporte windows 10 windows 11 atualizações de segurança esu requisitos tpm compatível upgrade versão 24h2 25h2"
 msgstr "fin del soporte windows 10 windows 11 actualizaciones de seguridad esu requisitos tpm compatible actualizar version 24h2 25h2 upgrade"
 
-#: modules/Navigation.psm1:329
+#: modules/Navigation.psm1:331
 msgid "Até quando há atualizações e se dá para ir ao Windows 11"
 msgstr "Hasta cuándo recibe actualizaciones y si admite Windows 11"
 
-#: modules/Navigation.psm1:329
+#: modules/Navigation.psm1:331
 msgid "Até quando este Windows recebe atualizações de segurança e se o PC pode ir para o Windows 11"
 msgstr "Hasta cuándo recibe este Windows actualizaciones de seguridad y si el PC puede pasar a Windows 11"
 
-#: modules/Navigation.psm1:330 modules/Reports.psm1:879
+#: modules/Navigation.psm1:332 modules/Reports.psm1:879
 msgid "Exportar relatório"
 msgstr "Exportar informe"
 
-#: modules/Navigation.psm1:331
+#: modules/Navigation.psm1:333
 msgid "salvar html txt relatório laudo"
 msgstr "guardar html txt informe reporte"
 
-#: modules/Navigation.psm1:332
+#: modules/Navigation.psm1:334
 msgid "Salva o estado do PC em HTML e texto, para guardar ou mandar"
 msgstr "El estado del PC en HTML y texto, para guardar o enviar"
 
-#: modules/Navigation.psm1:332
+#: modules/Navigation.psm1:334
 msgid "Salva o estado do PC em HTML e em texto, para guardar ou mandar a quem vai ajudar"
 msgstr "Guarda el estado del PC en HTML y en texto, para guardarlo o enviarlo a quien te ayude"
 
-#: modules/Navigation.psm1:334
+#: modules/Navigation.psm1:336
 msgid "auditoria risco crítico alto servidor office somente leitura laudo conformidade vulnerabilidade"
 msgstr "auditoría riesgo crítico alto servidor office solo lectura informe cumplimiento vulnerabilidad"
 
-#: modules/Navigation.psm1:335
+#: modules/Navigation.psm1:337
 msgid "Somente leitura: achados de Crítico a OK, com recomendação"
 msgstr "Solo lectura: hallazgos de Crítico a OK, con recomendación"
 
-#: modules/Navigation.psm1:335
+#: modules/Navigation.psm1:337
 msgid "Auditoria somente leitura do sistema, discos, proteção, atualizações e Office, com cada achado numa faixa de risco e a recomendação; nada é alterado"
 msgstr "Auditoría de solo lectura del sistema, discos, protección, actualizaciones y Office, con cada hallazgo en una banda de riesgo y su recomendación; nada se altera"
 
-#: modules/Navigation.psm1:336 modules/Navigation.psm1:339 modules/Navigation.psm1:342 modules/Navigation.psm1:345
+#: modules/Navigation.psm1:339
+msgid "bancada técnico atendimento diagnóstico completo desatualizados prévia limpeza inicialização plano de ação antes depois comparação"
+msgstr "banco trabajo técnico atención diagnóstico completo desactualizados vista previa limpieza inicio plan acción antes después comparación"
+
+#: modules/Navigation.psm1:340
+msgid "Somente leitura: auditoria, desatualizados, prévia de limpeza e plano de ação"
+msgstr "Solo lectura: auditoría, desactualizados, vista previa de limpieza y plan de acción"
+
+#: modules/Navigation.psm1:340
+msgid "Uma tela de bancada somente leitura: auditoria por faixa de risco, programas desatualizados só listados, prévia de limpeza só com totais, espaço livre, inicialização, comparação antes/depois e plano de ação aprovável item a item"
+msgstr "Una pantalla de banco de trabajo de solo lectura: auditoría por franja de riesgo, programas desactualizados solo listados, vista previa de limpieza solo con totales, espacio libre, inicio, comparación antes/después y plan de acción aprobable elemento a elemento"
+
+#: modules/Navigation.psm1:341 modules/Navigation.psm1:344 modules/Navigation.psm1:347 modules/Navigation.psm1:350
 msgid "Hardware"
 msgstr "Hardware"
 
-#: modules/Navigation.psm1:337
+#: modules/Navigation.psm1:342
 msgid "armazenamento ssd hdd hd cheio capacidade unidade"
 msgstr "almacenamiento ssd hdd disco duro lleno capacidad unidad"
 
-#: modules/Navigation.psm1:338
+#: modules/Navigation.psm1:343
 msgid "SSD ou HDD, espaço livre e uso de cada unidade"
 msgstr "SSD o HDD, espacio libre y uso de cada unidad"
 
-#: modules/Navigation.psm1:340
+#: modules/Navigation.psm1:345
 msgid "smart temperatura desgaste ssd hdd hd falha"
 msgstr "smart temperatura desgaste ssd hdd disco duro falla"
 
-#: modules/Navigation.psm1:341
+#: modules/Navigation.psm1:346
 msgid "Estado, temperatura, desgaste e erros de cada disco"
 msgstr "Estado, temperatura, desgaste y errores de cada disco"
 
-#: modules/Navigation.psm1:343
+#: modules/Navigation.psm1:348
 msgid "driver drivers erro hardware câmera webcam som áudio microfone fone impressora teclado mouse bluetooth pendrive usb reconhecido tela piscando"
 msgstr "driver drivers controlador controladores error hardware camara webcam sonido audio microfono auriculares impresora teclado mouse raton bluetooth pendrive usb reconocido pantalla parpadea"
 
-#: modules/Navigation.psm1:344
+#: modules/Navigation.psm1:349
 msgid "Drivers e hardware com erro"
 msgstr "Controladores y hardware con errores"
 
-#: modules/Navigation.psm1:346
+#: modules/Navigation.psm1:351
 msgid "notebook laptop carga ciclos desgaste energia"
 msgstr "notebook portatil laptop carga ciclos desgaste energia"
 
-#: modules/Navigation.psm1:347
+#: modules/Navigation.psm1:352
 msgid "Capacidade de hoje e de fábrica, ciclos e carga atual"
 msgstr "Capacidad actual y de fábrica, ciclos y carga actual"
 
-#: modules/Navigation.psm1:347
+#: modules/Navigation.psm1:352
 msgid "Capacidade de hoje comparada à de fábrica, ciclos de carga e carga atual"
 msgstr "Capacidad de hoy comparada con la de fábrica, ciclos de carga y carga actual"
 
-#: modules/Navigation.psm1:349
+#: modules/Navigation.psm1:354
 msgid "ram memória mdsched pente defeito tela azul memtest teste"
 msgstr "ram memoria mdsched modulo defecto pantalla azul memtest prueba probar"
 
-#: modules/Navigation.psm1:350
+#: modules/Navigation.psm1:355
 msgid "Testa a memória (RAM) no próximo reinício"
 msgstr "Prueba la memoria (RAM) en el próximo reinicio"
 
-#: modules/Navigation.psm1:350
+#: modules/Navigation.psm1:355
 msgid "Testa a memória (RAM) no próximo reinício; o resultado aparece depois"
 msgstr "Prueba la memoria (RAM) en el próximo reinicio; el resultado aparece después"
 
-#: modules/Navigation.psm1:351 modules/Navigation.psm1:354 modules/Navigation.psm1:357 modules/Navigation.psm1:360
+#: modules/Navigation.psm1:356 modules/Navigation.psm1:359 modules/Navigation.psm1:362 modules/Navigation.psm1:365
 msgid "Funcionamento do Windows"
 msgstr "Funcionamiento de Windows"
 
-#: modules/Navigation.psm1:352
+#: modules/Navigation.psm1:357
 msgid "erro tela azul preta travou travando travamento queda de energia falha log reiniciando reiniciou reinício inesperado desliga sozinho desligando desligou visualizador de eventos eventvwr"
 msgstr "error pantalla azul negra se colgo congelado cuelgue corte de energia falla registro reiniciando se reinicio reinicio inesperado apagando se apago se apaga solo log visor de eventos eventvwr"
 
-#: modules/Navigation.psm1:353
+#: modules/Navigation.psm1:358
 msgid "Quedas de energia, tela azul, erros de disco e de hardware"
 msgstr "Apagones, pantalla azul, errores de disco y de hardware"
 
-#: modules/Navigation.psm1:355
+#: modules/Navigation.psm1:360
 msgid "tela azul tela preta bsod bugcheck stop code erro travou reiniciou reiniciando reinicia sozinho reinício inesperado minidump"
 msgstr "pantalla azul pantalla negra bsod bugcheck stop code error se colgo se reinicio se reinicia reiniciando solo reinicio inesperado minidump"
 
-#: modules/Navigation.psm1:356
+#: modules/Navigation.psm1:361
 msgid "Dos últimos 90 dias, com a causa provável"
 msgstr "De los últimos 90 días, con la causa probable"
 
-#: modules/Navigation.psm1:356
+#: modules/Navigation.psm1:361
 msgid "As telas azuis (ou pretas) dos últimos 90 dias, com a causa provável e o que fazer"
 msgstr "Las pantallas azules (o negras) de los últimos 90 días, con la causa probable y qué hacer"
 
-#: modules/Navigation.psm1:358
+#: modules/Navigation.psm1:363
 msgid "reiniciar reboot restart"
 msgstr "reiniciar reinicio reboot restart"
 
-#: modules/Navigation.psm1:359
+#: modules/Navigation.psm1:364
 msgid "O que espera um reinício e se ele é mesmo necessário"
 msgstr "Qué espera un reinicio y si de verdad hace falta"
 
-#: modules/Navigation.psm1:359
+#: modules/Navigation.psm1:364
 msgid "O que está esperando um reinício, se ele é mesmo necessário, e reiniciar quando quiser"
 msgstr "Lo que espera un reinicio, si de verdad hace falta, y reiniciar cuando quieras"
 
-#: modules/Navigation.psm1:361
+#: modules/Navigation.psm1:366
 msgid "boot lento ligar demora inicialização rápida hibernar hibernação energia uptime"
 msgstr "arranque lento encender tarda inicio rapido hibernar hibernacion energia tiempo encendido boot uptime"
 
-#: modules/Navigation.psm1:362
+#: modules/Navigation.psm1:367
 msgid "Tempo ligado, Inicialização Rápida e hibernação"
 msgstr "Tiempo encendido, Inicio rápido e hibernación"
 
-#: modules/Navigation.psm1:362
+#: modules/Navigation.psm1:367
 msgid "Quanto tempo o PC está ligado, Inicialização Rápida e hibernação"
 msgstr "Cuánto tiempo lleva encendido el PC, Inicio rápido e hibernación"
 
-#: modules/Navigation.psm1:363 modules/Shortcuts.psm1:27
+#: modules/Navigation.psm1:368 modules/Shortcuts.psm1:27
 msgid "Monitor de Confiabilidade"
 msgstr "Monitor de confiabilidad"
 
-#: modules/Navigation.psm1:363 modules/Navigation.psm1:366 modules/Navigation.psm1:471 modules/Navigation.psm1:474
+#: modules/Navigation.psm1:368 modules/Navigation.psm1:371 modules/Navigation.psm1:476 modules/Navigation.psm1:479
 msgid "Ferramentas do Windows"
 msgstr "Herramientas de Windows"
 
-#: modules/Navigation.psm1:364
+#: modules/Navigation.psm1:369
 msgid "falhas travamentos histórico confiabilidade perfmon"
 msgstr "fallas cuelgues historial confiabilidad perfmon"
 
-#: modules/Navigation.psm1:365
+#: modules/Navigation.psm1:370
 msgid "Abre o histórico de falhas do Windows"
 msgstr "Abre el historial de fallas de Windows"
 
-#: modules/Navigation.psm1:366 modules/Shortcuts.psm1:26
+#: modules/Navigation.psm1:371 modules/Shortcuts.psm1:26
 msgid "Gerenciador de Dispositivos"
 msgstr "Administrador de dispositivos"
 
-#: modules/Navigation.psm1:367
+#: modules/Navigation.psm1:372
 msgid "devmgmt drivers"
 msgstr "devmgmt drivers controladores"
 
-#: modules/Navigation.psm1:368
+#: modules/Navigation.psm1:373
 msgid "Abre o Gerenciador de Dispositivos do Windows"
 msgstr "Abre el Administrador de dispositivos de Windows"
 
-#: modules/Navigation.psm1:371 modules/Reports.psm1:653 modules/Reports.psm1:1187 modules/Reports.psm1:1190
+#: modules/Navigation.psm1:376 modules/Reports.psm1:653 modules/Reports.psm1:1187 modules/Reports.psm1:1190
 msgid "Segurança"
 msgstr "Seguridad"
 
-#: modules/Navigation.psm1:371
+#: modules/Navigation.psm1:376
 msgid "Veja se o PC está protegido e rode a verificação do Windows."
 msgstr "Mira si el PC está protegido y usa el análisis de Windows."
 
-#: modules/Navigation.psm1:372 modules/Security.psm1:670
+#: modules/Navigation.psm1:377 modules/Security.psm1:670
 msgid "Estado da proteção"
 msgstr "Estado de la protección"
 
-#: modules/Navigation.psm1:372
+#: modules/Navigation.psm1:377
 msgid "Ver a proteção"
 msgstr "Ver la protección"
 
-#: modules/Navigation.psm1:373
+#: modules/Navigation.psm1:378
 msgid "vírus malware defender firewall antivírus proteção ameaça"
 msgstr "virus malware defender firewall antivirus proteccion amenaza"
 
-#: modules/Navigation.psm1:374
+#: modules/Navigation.psm1:379
 msgid "Antivírus, firewall e ameaças ativas"
 msgstr "Antivirus, firewall y amenazas activas"
 
-#: modules/Navigation.psm1:374
+#: modules/Navigation.psm1:379
 msgid "Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas"
 msgstr "Antivirus, firmas, firewall, actualizaciones pendientes y amenazas activas"
 
-#: modules/Navigation.psm1:375 modules/Security.psm1:3354
+#: modules/Navigation.psm1:380 modules/Security.psm1:3354
 msgid "Auditoria de segurança"
 msgstr "Auditoría de seguridad"
 
-#: modules/Navigation.psm1:376
+#: modules/Navigation.psm1:381
 msgid "Senhas, acesso remoto, criptografia e mais, com uma nota"
 msgstr "Contraseñas, acceso remoto, cifrado y más, con una nota"
 
-#: modules/Navigation.psm1:376
+#: modules/Navigation.psm1:381
 msgid "Além do antivírus e do firewall, confere senhas, acesso remoto e criptografia, e dá uma nota"
 msgstr "Además del antivirus y el firewall, revisa contraseñas, acceso remoto y cifrado, y da una nota"
 
-#: modules/Navigation.psm1:377
+#: modules/Navigation.psm1:382
 msgid "nota uac smartscreen bitlocker criptografia secure boot remota rdp convidado senha entrada automática exclusões exceções"
 msgstr "nota puntuacion uac smartscreen bitlocker cifrado secure boot remoto rdp invitado contrasena inicio de sesion automatico exclusiones excepciones"
 
-#: modules/Navigation.psm1:378 modules/Security.psm1:3590 modules/Security.psm1:3684
+#: modules/Navigation.psm1:383 modules/Security.psm1:3590 modules/Security.psm1:3684
 msgid "Chave de recuperação do BitLocker"
 msgstr "Clave de recuperación de BitLocker"
 
-#: modules/Navigation.psm1:379
+#: modules/Navigation.psm1:384
 msgid "bitlocker chave recuperação criptografia bloqueado recovery key 48 números"
 msgstr "bitlocker clave recuperacion cifrado bloqueado recovery key 48 numeros"
 
-#: modules/Navigation.psm1:380
+#: modules/Navigation.psm1:385
 msgid "Se o disco está criptografado; mostra a chave na tela"
 msgstr "Si el disco está cifrado; muestra la clave en pantalla"
 
-#: modules/Navigation.psm1:380
+#: modules/Navigation.psm1:385
 msgid "Mostra se o disco está criptografado e a chave de recuperação só na tela, para anotar fora do PC"
 msgstr "Muestra si el disco está cifrado y la clave de recuperación solo en pantalla, para anotarla fuera del PC"
 
-#: modules/Navigation.psm1:382
+#: modules/Navigation.psm1:387
 msgid "atualizar assinaturas do antivírus vírus malware definições atualizar defender"
 msgstr "actualizar firmas del antivirus virus malware definiciones actualizar defender"
 
-#: modules/Navigation.psm1:383
+#: modules/Navigation.psm1:388
 msgid "Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas)"
 msgstr "Descarga de Windows Defender la lista más reciente de virus conocidos (las firmas)"
 
-#: modules/Navigation.psm1:384 modules/Navigation.psm1:387 modules/Navigation.psm1:390 modules/Navigation.psm1:393
+#: modules/Navigation.psm1:389 modules/Navigation.psm1:392 modules/Navigation.psm1:395 modules/Navigation.psm1:398
 msgid "Procurar ameaças"
 msgstr "Buscar amenazas"
 
-#: modules/Navigation.psm1:385
+#: modules/Navigation.psm1:390
 msgid "vírus antivírus malware ransomware trojan scan escanear examinar varredura assinaturas um clique verificação rápida"
 msgstr "virus antivirus malware ransomware troyano scan escanear examinar analisis firmas un clic analisis rapido trojan"
 
-#: modules/Navigation.psm1:386
+#: modules/Navigation.psm1:391
 msgid "Atualiza e faz a verificação rápida do Windows Defender"
 msgstr "Actualiza y hace el análisis rápido de Windows Defender"
 
-#: modules/Navigation.psm1:386
+#: modules/Navigation.psm1:391
 msgid "Atualiza o antivírus e faz a verificação rápida do Windows Defender, em alguns minutos"
 msgstr "Actualiza el antivirus y hace el análisis rápido de Windows Defender, en pocos minutos"
 
-#: modules/Navigation.psm1:387 modules/Security.psm1:2154 modules/Security.psm1:2192
+#: modules/Navigation.psm1:392 modules/Security.psm1:2154 modules/Security.psm1:2192
 msgid "Verificação completa de vírus"
 msgstr "Análisis completo de virus"
 
-#: modules/Navigation.psm1:388
+#: modules/Navigation.psm1:393
 msgid "vírus malware ransomware trojan scan antivírus escanear examinar horas"
 msgstr "virus malware ransomware troyano scan antivirus escanear examinar horas trojan"
 
-#: modules/Navigation.psm1:389
+#: modules/Navigation.psm1:394
 msgid "O Defender examina todos os arquivos; pode levar horas"
 msgstr "Defender examina todos los archivos; puede tardar horas"
 
-#: modules/Navigation.psm1:389
+#: modules/Navigation.psm1:394
 msgid "Atualiza o antivírus e o Windows Defender examina todos os arquivos; pode levar horas"
 msgstr "Actualiza el antivirus y Windows Defender examina todos los archivos; puede tardar horas"
 
-#: modules/Navigation.psm1:390 modules/Security.psm1:2330 modules/Security.psm1:2364
+#: modules/Navigation.psm1:395 modules/Security.psm1:2330 modules/Security.psm1:2364
 msgid "Verificar uma pasta"
 msgstr "Analizar una carpeta"
 
-#: modules/Navigation.psm1:391
+#: modules/Navigation.psm1:396
 msgid "vírus malware scan arquivo suspeito suspeita baixado download pendrive pen drive usb cartão de memória"
 msgstr "virus malware scan archivo sospechoso sospechosa descargado descarga download pendrive memoria usb tarjeta de memoria sd"
 
-#: modules/Navigation.psm1:392
+#: modules/Navigation.psm1:397
 msgid "O Defender examina uma pasta, um arquivo ou um pendrive"
 msgstr "Defender examina una carpeta, un archivo o un pendrive"
 
-#: modules/Navigation.psm1:392
+#: modules/Navigation.psm1:397
 msgid "Atualiza o antivírus e o Windows Defender examina só a pasta, o arquivo ou o pendrive que você indicar"
 msgstr "Actualiza el antivirus y Windows Defender examina solo la carpeta, el archivo o el pendrive que indiques"
 
-#: modules/Navigation.psm1:394
+#: modules/Navigation.psm1:399
 msgid "windows security defender firewall vírus offline proteção quarentena histórico"
 msgstr "seguridad de windows defender firewall virus sin conexion proteccion cuarentena historial security offline"
 
-#: modules/Navigation.psm1:395
+#: modules/Navigation.psm1:400
 msgid "Abre o aplicativo do Windows, com a verificação offline"
 msgstr "Abre la aplicación de Windows, con el análisis sin conexión"
 
-#: modules/Navigation.psm1:395
+#: modules/Navigation.psm1:400
 msgid "Abre o aplicativo do Windows, com a verificação offline e o histórico de proteção"
 msgstr "Abre la aplicación de Windows, con el análisis sin conexión y el historial de protección"
 
-#: modules/Navigation.psm1:398
+#: modules/Navigation.psm1:403
 msgid "Libere espaço, do mais seguro ao mais profundo."
 msgstr "Libera espacio, de lo más seguro a lo más profundo."
 
-#: modules/Navigation.psm1:399
+#: modules/Navigation.psm1:404
 msgid "Limpar agora"
 msgstr "Limpiar ahora"
 
-#: modules/Navigation.psm1:400
+#: modules/Navigation.psm1:405
 msgid "limpar o computador limpar o pc liberar espaço sem espaço pouco espaço lixo lento temp tmp temporários arquivos apagar limpeza de disco clean cleanup cleaner disk cleanmgr"
 msgstr "limpiar el ordenador limpiar el pc liberar espacio sin espacio poco espacio basura lento temp tmp temporales archivos borrar limpieza de disco liberador de espacio en disco clean cleanup cleaner disk cleanmgr"
 
-#: modules/Navigation.psm1:401
+#: modules/Navigation.psm1:406
 msgid "Temporários do usuário e do Windows, e a Lixeira se quiser"
 msgstr "Temporales del usuario y Windows, y la Papelera si quieres"
 
-#: modules/Navigation.psm1:401
+#: modules/Navigation.psm1:406
 msgid "Temporários do usuário e do Windows e, se você quiser, a Lixeira"
 msgstr "Archivos temporales del usuario y de Windows y, si quieres, la Papelera de reciclaje"
 
-#: modules/Navigation.psm1:403
+#: modules/Navigation.psm1:408
 msgid "disco cheio hd cheio o que ocupa espaço maiores pastas tamanho armazenamento ocupa windows.old hiberfil hibernação pagefile memória virtual swapfile"
 msgstr "disco lleno que ocupa espacio carpetas mas grandes tamano almacenamiento ocupa windows.old hiberfil hibernacion pagefile memoria virtual swapfile"
 
-#: modules/Navigation.psm1:404
+#: modules/Navigation.psm1:409
 msgid "O que ocupa o disco e quanto a limpeza libera"
 msgstr "Qué ocupa el disco y cuánto libera la limpieza"
 
-#: modules/Navigation.psm1:404
+#: modules/Navigation.psm1:409
 msgid "Mostra o que a limpeza libera, as maiores pastas do perfil e os arquivos grandes do sistema"
 msgstr "Muestra lo que libera la limpieza, las carpetas más grandes del perfil y los archivos grandes del sistema"
 
-#: modules/Navigation.psm1:406
+#: modules/Navigation.psm1:411
 msgid "escolher lista tamanhos temporários do usuário temporários do windows cache navegador relatórios de erro otimização de entrega delivery optimization despejo memória dump"
 msgstr "elegir lista tamanos temporales del usuario temporales de windows cache navegador informes de error optimizacion de distribucion delivery optimization volcado memoria dump"
 
-#: modules/Navigation.psm1:407
+#: modules/Navigation.psm1:412
 msgid "Escolha item por item, vendo o tamanho de cada um"
 msgstr "Elige elemento por elemento, viendo el tamaño de cada uno"
 
-#: modules/Navigation.psm1:407
+#: modules/Navigation.psm1:412
 msgid "Você marca numa lista, com o tamanho de cada item: temporários, caches, despejos de falhas, Lixeira"
 msgstr "Marcas en una lista, con el tamaño de cada elemento: temporales, cachés, volcados de fallas, Papelera"
 
-#: modules/Navigation.psm1:409
+#: modules/Navigation.psm1:414
 msgid "limpar a lixeira lixo excluídos apagados"
 msgstr "limpiar la papelera basura eliminados borrados"
 
-#: modules/Navigation.psm1:410
+#: modules/Navigation.psm1:415
 msgid "Apaga de vez o que está na Lixeira, em todas as unidades"
 msgstr "Vacía para siempre la Papelera de todas las unidades"
 
-#: modules/Navigation.psm1:410
+#: modules/Navigation.psm1:415
 msgid "Remove em definitivo o que está na Lixeira, de todas as unidades"
 msgstr "Elimina para siempre lo que está en la Papelera de reciclaje, en todas las unidades"
 
-#: modules/Navigation.psm1:412
+#: modules/Navigation.psm1:417
 msgid "baixados arquivos antigos apagar excluir remover"
 msgstr "descargados archivos antiguos borrar eliminar quitar"
 
-#: modules/Navigation.psm1:413
+#: modules/Navigation.psm1:418
 msgid "Prévia e filtro por idade antes de apagar"
 msgstr "Vista previa y filtro por antigüedad antes de borrar"
 
-#: modules/Navigation.psm1:413
+#: modules/Navigation.psm1:418
 msgid "Você vê uma prévia, filtra por idade e escolhe entre a Lixeira e a exclusão"
 msgstr "Ves una vista previa, filtras por antigüedad y eliges entre la Papelera y eliminar"
 
-#: modules/Navigation.psm1:414 modules/Shortcuts.psm1:17
+#: modules/Navigation.psm1:419 modules/Shortcuts.psm1:17
 msgid "Configurações de armazenamento"
 msgstr "Configuración de almacenamiento"
 
-#: modules/Navigation.psm1:415
+#: modules/Navigation.psm1:420
 msgid "sensor de armazenamento configurações espaço"
 msgstr "sensor de almacenamiento configuracion espacio"
 
-#: modules/Navigation.psm1:416
+#: modules/Navigation.psm1:421
 msgid "Abre a página Armazenamento, nas Configurações"
 msgstr "Abre la página Almacenamiento, en Configuración"
 
-#: modules/Navigation.psm1:416
+#: modules/Navigation.psm1:421
 msgid "Abre Armazenamento, nas Configurações do Windows, onde ficam os arquivos temporários e o Sensor de Armazenamento"
 msgstr "Abre Almacenamiento, en la Configuración de Windows, donde están los archivos temporales y el Sensor de almacenamiento"
 
-#: modules/Navigation.psm1:417 modules/Navigation.psm1:420 modules/Navigation.psm1:423
+#: modules/Navigation.psm1:422 modules/Navigation.psm1:425 modules/Navigation.psm1:428
 msgid "Arrumar o que sobrou"
 msgstr "Ordenar lo que sobró"
 
-#: modules/Navigation.psm1:418
+#: modules/Navigation.psm1:423
 msgid "atalho quebrado inválido lnk ícone não abre"
 msgstr "acceso directo roto invalido lnk icono no abre"
 
-#: modules/Navigation.psm1:419
+#: modules/Navigation.psm1:424
 msgid "Atalhos que apontam para o que não existe mais"
 msgstr "Accesos directos que apuntan a lo que ya no existe"
 
-#: modules/Navigation.psm1:419
+#: modules/Navigation.psm1:424
 msgid "Atalhos que apontam para o que não existe mais; eles vão para a Lixeira"
 msgstr "Accesos directos que apuntan a lo que ya no existe; van a la Papelera de reciclaje"
 
-#: modules/Navigation.psm1:421
+#: modules/Navigation.psm1:426
 msgid "duplicado duplicados cópia cópias repetidos iguais fotos espaço"
 msgstr "duplicado duplicados copia copias repetidos iguales fotos espacio"
 
-#: modules/Navigation.psm1:422
+#: modules/Navigation.psm1:427
 msgid "Arquivos iguais numa pasta; você escolhe o que sai"
 msgstr "Archivos iguales en una carpeta; eliges qué sale"
 
-#: modules/Navigation.psm1:422
+#: modules/Navigation.psm1:427
 msgid "Arquivos iguais (mesmo conteúdo) numa pasta; você escolhe o que vai para a Lixeira"
 msgstr "Archivos iguales (mismo contenido) en una carpeta; eliges lo que va a la Papelera"
 
-#: modules/Navigation.psm1:424
+#: modules/Navigation.psm1:429
 msgid "sobras resíduos desinstalado pastas vazias appdata program files revo"
 msgstr "sobras residuos desinstalado carpetas vacias appdata program files revo"
 
-#: modules/Navigation.psm1:425
+#: modules/Navigation.psm1:430
 msgid "Pastas de programas que o TechInfoCare desinstalou"
 msgstr "Carpetas de programas que TechInfoCare desinstaló"
 
-#: modules/Navigation.psm1:425
+#: modules/Navigation.psm1:430
 msgid "Pastas que sobraram de programas desinstalados pelo TechInfoCare; você escolhe o que vai para a Lixeira"
 msgstr "Carpetas que dejaron programas desinstalados por TechInfoCare; eliges lo que va a la Papelera"
 
-#: modules/Navigation.psm1:426 modules/Navigation.psm1:429
+#: modules/Navigation.psm1:431 modules/Navigation.psm1:434
 msgid "Avançado"
 msgstr "Avanzado"
 
-#: modules/Navigation.psm1:427
+#: modules/Navigation.psm1:432
 msgid "winsxs dism component store atualizações antigas espaço"
 msgstr "winsxs dism almacen de componentes actualizaciones antiguas espacio component store"
 
-#: modules/Navigation.psm1:428
+#: modules/Navigation.psm1:433
 msgid "Versões antigas que as atualizações deixaram"
 msgstr "Versiones antiguas que dejan las actualizaciones"
 
-#: modules/Navigation.psm1:428
+#: modules/Navigation.psm1:433
 msgid "Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram"
 msgstr "Elimina de la carpeta WinSxS, con DISM, versiones antiguas de componentes reemplazados por actualizaciones"
 
-#: modules/Navigation.psm1:430
+#: modules/Navigation.psm1:435
 msgid "cipher apagar com segurança vender doar sobrescrever definitivo"
 msgstr "cipher borrar de forma segura vender donar sobrescribir definitivo"
 
-#: modules/Navigation.psm1:431
+#: modules/Navigation.psm1:436
 msgid "Impede recuperar o que já foi apagado do disco"
 msgstr "Impide recuperar lo que ya se borró del disco"
 
-#: modules/Navigation.psm1:431
+#: modules/Navigation.psm1:436
 msgid "Sobrescreve o espaço livre do disco: o que já foi apagado não pode mais ser trazido de volta"
 msgstr "Sobrescribe el espacio libre del disco: lo que ya se borró no se puede recuperar"
 
-#: modules/Navigation.psm1:434
+#: modules/Navigation.psm1:439
 msgid "Desempenho"
 msgstr "Rendimiento"
 
-#: modules/Navigation.psm1:434
+#: modules/Navigation.psm1:439
 msgid "Deixe o PC mais leve agora e veja o que está pesando."
 msgstr "Aligera el PC ahora y mira qué lo está frenando."
 
-#: modules/Navigation.psm1:435 modules/Performance.psm1:224 TechInfoCare.Agent.ps1:499
+#: modules/Navigation.psm1:440 modules/Performance.psm1:224 TechInfoCare.Agent.ps1:499
 msgid "Acelerar agora"
 msgstr "Acelerar ahora"
 
-#: modules/Navigation.psm1:435
+#: modules/Navigation.psm1:440
 msgid "Acelerar"
 msgstr "Acelerar"
 
-#: modules/Navigation.psm1:435 modules/Navigation.psm1:438
+#: modules/Navigation.psm1:440 modules/Navigation.psm1:443
 msgid "Deixar o PC mais leve"
 msgstr "Aligerar el PC"
 
-#: modules/Navigation.psm1:436
+#: modules/Navigation.psm1:441
 msgid "lento lentidão trava travando congela turbo boost otimizar rápido pc"
 msgstr "lento lenta lentitud se cuelga congelada colgada se congela turbo boost optimizar rapido pc"
 
-#: modules/Navigation.psm1:437
+#: modules/Navigation.psm1:442
 msgid "Apaga os temporários e mostra o que está pesando"
 msgstr "Borra los temporales y muestra lo que está pesando"
 
-#: modules/Navigation.psm1:437
+#: modules/Navigation.psm1:442
 msgid "Apaga os seus temporários e mostra os programas que mais pesam agora, num clique"
 msgstr "Borra tus temporales y muestra los programas que más pesan ahora, con un clic"
 
-#: modules/Navigation.psm1:438 modules/Performance.psm1:1029
+#: modules/Navigation.psm1:443 modules/Performance.psm1:1029
 msgid "Programas pesando agora"
 msgstr "Programas que pesan ahora"
 
-#: modules/Navigation.psm1:439
+#: modules/Navigation.psm1:444
 msgid "processos processo pesados pesado cpu processador memória ram cheia liberar limpar otimizar memória travando lento fechar encerrar uso alto disco 100% esquentando quente temperatura superaquecendo superaquecimento ventoinha cooler barulho"
 msgstr "procesos proceso pesados pesado cpu procesador memoria ram llena liberar limpiar optimizar memoria se cuelga lento cerrar finalizar uso alto disco 100% calentando caliente temperatura sobrecalentamiento ventilador cooler ruido"
 
-#: modules/Navigation.psm1:440
+#: modules/Navigation.psm1:445
 msgid "O que mais usa processador e memória agora"
 msgstr "Lo que más usa procesador y memoria ahora"
 
-#: modules/Navigation.psm1:440
+#: modules/Navigation.psm1:445
 msgid "O que mais usa o processador e a memória neste momento; você pode fechar o que quiser"
 msgstr "Lo que más usa el procesador y la memoria en este momento; puedes cerrar lo que quieras"
 
-#: modules/Navigation.psm1:441 modules/Navigation.psm1:530 modules/Startup.psm1:1003
+#: modules/Navigation.psm1:446 modules/Navigation.psm1:535 modules/Startup.psm1:1003
 msgid "Gerenciar inicialização"
 msgstr "Administrar el inicio"
 
-#: modules/Navigation.psm1:441 modules/Navigation.psm1:444
+#: modules/Navigation.psm1:446 modules/Navigation.psm1:449
 msgid "Para o PC continuar leve"
 msgstr "Para que el PC siga ligero"
 
-#: modules/Navigation.psm1:442 modules/Navigation.psm1:531
+#: modules/Navigation.psm1:447 modules/Navigation.psm1:536
 msgid "programas que abrem sozinhos iniciam abrem junto boot demora para ligar msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows"
 msgstr "programas que se abren solos inician abren junto arranque tarda en encender msconfig boot desactivar reactivar lento lenta lentitud inicio abrir iniciar con windows startup"
 
-#: modules/Navigation.psm1:443 modules/Navigation.psm1:532
+#: modules/Navigation.psm1:448 modules/Navigation.psm1:537
 msgid "O que abre junto com o Windows; desligue o que não precisa"
 msgstr "Lo que se abre con Windows; desactiva lo que no necesitas"
 
-#: modules/Navigation.psm1:443 modules/Navigation.psm1:532
+#: modules/Navigation.psm1:448 modules/Navigation.psm1:537
 msgid "O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início"
 msgstr "Lo que se abre junto con Windows; desactivar lo que no hace falta deja el PC ligero desde el inicio"
 
-#: modules/Navigation.psm1:444 modules/Shortcuts.psm1:36
+#: modules/Navigation.psm1:449 modules/Shortcuts.psm1:36
 msgid "Gerenciador de Tarefas"
 msgstr "Administrador de tareas"
 
-#: modules/Navigation.psm1:445
+#: modules/Navigation.psm1:450
 msgid "taskmgr task manager ctrl shift esc processos desempenho"
 msgstr "taskmgr administrador de tareas ctrl shift esc procesos rendimiento task manager"
 
-#: modules/Navigation.psm1:446
+#: modules/Navigation.psm1:451
 msgid "Abre o Gerenciador de Tarefas do Windows"
 msgstr "Abre el Administrador de tareas de Windows"
 
-#: modules/Navigation.psm1:446
+#: modules/Navigation.psm1:451
 msgid "Abre o Gerenciador de Tarefas do Windows; os gráficos de uso ficam na aba Desempenho"
 msgstr "Abre el Administrador de tareas de Windows; los gráficos de uso están en la pestaña Rendimiento"
 
-#: modules/Navigation.psm1:449 modules/WindowsUpdate.psm1:978
+#: modules/Navigation.psm1:454 modules/WindowsUpdate.psm1:978
 msgid "Reparo"
 msgstr "Reparación"
 
-#: modules/Navigation.psm1:449
+#: modules/Navigation.psm1:454
 msgid "Conserte o Windows, o disco, os dispositivos e a impressão."
 msgstr "Repara Windows, el disco, los dispositivos y la impresión."
 
-#: modules/Navigation.psm1:450 modules/Navigation.psm1:453 modules/Navigation.psm1:456
+#: modules/Navigation.psm1:455 modules/Navigation.psm1:458 modules/Navigation.psm1:461
 msgid "Arquivos do Windows"
 msgstr "Archivos de Windows"
 
-#: modules/Navigation.psm1:451
+#: modules/Navigation.psm1:456
 msgid "dism sfc corrigir consertar arquivos corrompidos corrupção erro windows travando instável tela azul"
 msgstr "dism sfc corregir reparar archivos danados corrupcion error windows se cuelga inestable pantalla azul"
 
-#: modules/Navigation.psm1:452
+#: modules/Navigation.psm1:457
 msgid "Conserta arquivos do Windows; leva de 20 a 60 minutos"
 msgstr "Repara archivos de Windows; tarda de 20 a 60 minutos"
 
-#: modules/Navigation.psm1:452
+#: modules/Navigation.psm1:457
 msgid "Conserta arquivos danificados do Windows (com o DISM e o SFC); costuma levar de 20 a 60 minutos e não apaga nada seu"
 msgstr "Repara archivos dañados de Windows (con DISM y SFC); suele tardar de 20 a 60 minutos y no borra nada tuyo"
 
-#: modules/Navigation.psm1:453 modules/Repair.psm1:695
+#: modules/Navigation.psm1:458 modules/Repair.psm1:695
 msgid "Reparar os componentes do Windows"
 msgstr "Reparar los componentes de Windows"
 
-#: modules/Navigation.psm1:454
+#: modules/Navigation.psm1:459
 msgid "dism reparar imagem e componentes corrompida componente store restorehealth cleanup-image update com erro atualização falhando travado travada falhou"
 msgstr "dism reparar imagen y componentes imagen danada almacen de componentes restorehealth cleanup-image actualizacion con error fallando atascada fallo store update"
 
-#: modules/Navigation.psm1:455
+#: modules/Navigation.psm1:460
 msgid "Restaura a base do Windows pela internet; 10 a 30 minutos"
 msgstr "Restaura la base de Windows por internet; de 10 a 30 minutos"
 
-#: modules/Navigation.psm1:455
+#: modules/Navigation.psm1:460
 msgid "Restaura os arquivos-base do Windows pela internet (o DISM, com o Windows Update); leva de 10 a 30 minutos"
 msgstr "Restaura los archivos base de Windows por internet (DISM, con Windows Update); tarda de 10 a 30 minutos"
 
-#: modules/Navigation.psm1:456 modules/Repair.psm1:764
+#: modules/Navigation.psm1:461 modules/Repair.psm1:764
 msgid "Verificar os arquivos do Windows"
 msgstr "Comprobar los archivos de Windows"
 
-#: modules/Navigation.psm1:457
+#: modules/Navigation.psm1:462
 msgid "sfc scannow arquivos do sistema corrompidos arquivos protegidos integridade verificar integridade cbs"
 msgstr "sfc scannow archivos del sistema danados archivos protegidos integridad comprobar integridad cbs"
 
-#: modules/Navigation.psm1:458
+#: modules/Navigation.psm1:463
 msgid "Confere e conserta os arquivos protegidos; 5 a 20 minutos"
 msgstr "Revisa y repara los archivos protegidos; de 5 a 20 minutos"
 
-#: modules/Navigation.psm1:458
+#: modules/Navigation.psm1:463
 msgid "Confere os arquivos protegidos do Windows e conserta os danificados (o SFC); leva de 5 a 20 minutos"
 msgstr "Comprueba los archivos protegidos de Windows y repara los dañados (SFC); tarda de 5 a 20 minutos"
 
-#: modules/Navigation.psm1:459 modules/Navigation.psm1:462 modules/Navigation.psm1:465 modules/Navigation.psm1:468
+#: modules/Navigation.psm1:464 modules/Navigation.psm1:467 modules/Navigation.psm1:470 modules/Navigation.psm1:473
 msgid "Disco e dispositivos"
 msgstr "Disco y dispositivos"
 
-#: modules/Navigation.psm1:460
+#: modules/Navigation.psm1:465
 msgid "chkdsk verificar o sistema de arquivos erros setores defeituosos bad sector verificar hd com problema ntfs fsutil disco corrompido"
 msgstr "chkdsk comprobar el sistema de archivos disco errores sectores defectuosos bad sector comprobar disco duro con problemas ntfs fsutil disco danado"
 
-#: modules/Navigation.psm1:461
+#: modules/Navigation.psm1:466
 msgid "Confere a organização dos arquivos, sem reiniciar o PC"
 msgstr "Comprueba la organización de los archivos, sin reiniciar"
 
-#: modules/Navigation.psm1:461
+#: modules/Navigation.psm1:466
 msgid "Confere o sistema de arquivos sem reiniciar (o CHKDSK); se o reparo precisar de um reinício, pergunta antes"
 msgstr "Comprueba el sistema de archivos sin reiniciar (CHKDSK); si hace falta reparar al reiniciar, pregunta antes"
 
-#: modules/Navigation.psm1:463
+#: modules/Navigation.psm1:468
 msgid "trim ssd desfragmentar desfragmentação hdd defrag otimizar a unidade do sistema disco lento"
 msgstr "trim ssd desfragmentar desfragmentacion hdd defrag optimizar la unidad del sistema disco lento"
 
-#: modules/Navigation.psm1:464
+#: modules/Navigation.psm1:469
 msgid "O que o Windows já faz toda semana, feito agora"
 msgstr "Lo que Windows ya hace cada semana, hecho ahora"
 
-#: modules/Navigation.psm1:464
+#: modules/Navigation.psm1:469
 msgid "O que o Windows já faz sozinho toda semana (o TRIM num SSD, desfragmentar num HD), feito agora"
 msgstr "Lo que Windows ya hace solo cada semana (el TRIM en un SSD, desfragmentar en un disco duro), hecho ahora"
 
-#: modules/Navigation.psm1:466
+#: modules/Navigation.psm1:471
 msgid "driver drivers hardware novo pnp pnputil usb não reconhecido dispositivo não reconhecido"
 msgstr "driver drivers controlador hardware nuevo pnp pnputil usb no reconocido dispositivo no reconocido"
 
-#: modules/Navigation.psm1:467
+#: modules/Navigation.psm1:472
 msgid "Procura hardware novo e instala os drivers disponíveis"
 msgstr "Busca hardware nuevo e instala los controladores disponibles"
 
-#: modules/Navigation.psm1:467
+#: modules/Navigation.psm1:472
 msgid "Procura hardware novo e instala os drivers que já estejam disponíveis"
 msgstr "Busca hardware nuevo e instala los controladores que ya estén disponibles"
 
-#: modules/Navigation.psm1:468 modules/Repair.psm1:1756
+#: modules/Navigation.psm1:473 modules/Repair.psm1:1756
 msgid "Destravar a impressão"
 msgstr "Desbloquear la impresión"
 
-#: modules/Navigation.psm1:469
+#: modules/Navigation.psm1:474
 msgid "impressora não imprime impressora não funciona impressora parada fila de impressão travada presa documento preso cancelar impressão spooler spool"
 msgstr "impresora no imprime impresora no funciona impresora parada cola de impresión atascada bloqueada documento atascado cancelar impresión spooler spool"
 
-#: modules/Navigation.psm1:470
+#: modules/Navigation.psm1:475
 msgid "Reinicia o serviço de impressão; apagar a fila é escolha sua"
 msgstr "Reinicia la impresión; vaciar la cola es decisión tuya"
 
-#: modules/Navigation.psm1:470
+#: modules/Navigation.psm1:475
 msgid "Para a impressora que não imprime: reinicia o serviço de impressão (o Spooler) e, se você escolher, esvazia a fila"
 msgstr "Para la impresora que no imprime: reinicia el servicio de impresión (Cola de impresión) y, si lo eliges, vacía la cola"
 
-#: modules/Navigation.psm1:472
+#: modules/Navigation.psm1:477
 msgid "voltar rstrui desfazer"
 msgstr "volver rstrui deshacer"
 
-#: modules/Navigation.psm1:474 modules/Shortcuts.psm1:29
+#: modules/Navigation.psm1:479 modules/Shortcuts.psm1:29
 msgid "Recuperação"
 msgstr "Recuperación"
 
-#: modules/Navigation.psm1:475
+#: modules/Navigation.psm1:480
 msgid "restaurar pc restaurar o pc restaurar este pc reinstalar formatar inicialização avançada modo de segurança reset"
 msgstr "restablecer pc restablecer el pc restablecer este pc restablecer este equipo reinstalar formatear inicio avanzado modo seguro reset"
 
-#: modules/Navigation.psm1:476
+#: modules/Navigation.psm1:481
 msgid "Abre a Recuperação: restaurar o PC e inicialização avançada"
 msgstr "Abre la Recuperación: restablecer el PC e inicio avanzado"
 
-#: modules/Navigation.psm1:476
+#: modules/Navigation.psm1:481
 msgid "Abre a Recuperação do Windows: restaurar o PC e a inicialização avançada"
 msgstr "Abre la Recuperación de Windows: restablecer el PC y el inicio avanzado"
 
-#: modules/Navigation.psm1:479
+#: modules/Navigation.psm1:484
 msgid "Windows, drivers, Microsoft Store e programas."
 msgstr "Windows, controladores, Microsoft Store y programas."
 
-#: modules/Navigation.psm1:480 modules/WindowsUpdate.psm1:1619
+#: modules/Navigation.psm1:485 modules/WindowsUpdate.psm1:1619
 msgid "Instalar atualizações do Windows"
 msgstr "Instalar actualizaciones de Windows"
 
-#: modules/Navigation.psm1:480 modules/WindowsUpdate.psm1:2492
+#: modules/Navigation.psm1:485 modules/WindowsUpdate.psm1:2492
 msgid "Procurar atualizações"
 msgstr "Buscar actualizaciones"
 
-#: modules/Navigation.psm1:480 modules/Navigation.psm1:483 modules/Navigation.psm1:486 modules/Navigation.psm1:489
+#: modules/Navigation.psm1:485 modules/Navigation.psm1:488 modules/Navigation.psm1:491 modules/Navigation.psm1:494
 msgid "Windows e drivers"
 msgstr "Windows y controladores"
 
-#: modules/Navigation.psm1:481
+#: modules/Navigation.psm1:486
 msgid "baixar instalar atualizar windows update pendentes progresso reiniciar atualização atualizações pendente kb cumulativa segurança patch desatualizado pc"
 msgstr "descargar instalar actualizar windows update pendientes progreso reiniciar actualizacion actualizaciones pendiente kb acumulativa seguridad parche desactualizado pc patch"
 
-#: modules/Navigation.psm1:482
+#: modules/Navigation.psm1:487
 msgid "Procura, baixa e instala aqui mesmo as atualizações"
 msgstr "Busca, descarga e instala aquí mismo las actualizaciones"
 
-#: modules/Navigation.psm1:482
+#: modules/Navigation.psm1:487
 msgid "Procura, baixa e instala aqui mesmo as atualizações pendentes, com o progresso na tela"
 msgstr "Busca, descarga e instala aquí mismo las actualizaciones pendientes, con el progreso en pantalla"
 
-#: modules/Navigation.psm1:484
+#: modules/Navigation.psm1:489
 msgid "driver drivers placa de vídeo som rede wifi bluetooth chipset desatualizado opcionais"
 msgstr "driver drivers controlador tarjeta grafica tarjeta de video sonido red wifi bluetooth chipset desactualizado opcionales"
 
-#: modules/Navigation.psm1:485
+#: modules/Navigation.psm1:490
 msgid "Drivers do Windows Update; você marca quais instalar"
 msgstr "Controladores de Windows Update; marcas cuáles instalar"
 
-#: modules/Navigation.psm1:485
+#: modules/Navigation.psm1:490
 msgid "Procura drivers no Windows Update e instala os que você marcar; os opcionais vêm desmarcados"
 msgstr "Busca controladores en Windows Update e instala los que marques; los opcionales vienen sin marcar"
 
-#: modules/Navigation.psm1:487
+#: modules/Navigation.psm1:492
 msgid "dell lenovo hp intel nvidia amd geforce radeon fabricante bios firmware support assistant command update"
 msgstr "dell lenovo hp intel nvidia amd geforce radeon fabricante bios firmware support assistant command update"
 
-#: modules/Navigation.psm1:488
+#: modules/Navigation.psm1:493
 msgid "O programa oficial do fabricante para drivers e BIOS"
 msgstr "El programa oficial del fabricante para controladores y BIOS"
 
-#: modules/Navigation.psm1:488
+#: modules/Navigation.psm1:493
 msgid "Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS"
 msgstr "Indica el programa oficial del fabricante del PC y de la tarjeta gráfica, que encuentra controladores y BIOS"
 
-#: modules/Navigation.psm1:489 modules/Repair.psm1:795 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
+#: modules/Navigation.psm1:494 modules/Repair.psm1:795 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
 msgid "Corrigir o Windows Update"
 msgstr "Reparar Windows Update"
 
-#: modules/Navigation.psm1:490
+#: modules/Navigation.psm1:495
 msgid "o windows não atualiza windows update não funciona não consigo atualizar erro falha falhou falhando travado atualização travada preso parado cache softwaredistribution catroot2 resetar redefinir consertar"
 msgstr "windows no se actualiza windows update no funciona no puedo actualizar error falla fallo fallando atascada actualizacion atascada trabada detenida cache softwaredistribution catroot2 restablecer reparar"
 
-#: modules/Navigation.psm1:491
+#: modules/Navigation.psm1:496
 msgid "Quando as atualizações falham: refaz o cache e os serviços"
 msgstr "Si las actualizaciones fallan: rehace caché y servicios"
 
-#: modules/Navigation.psm1:491
+#: modules/Navigation.psm1:496
 msgid "Quando as atualizações falham ou travam: refaz o cache do Windows Update e religa os serviços"
 msgstr "Cuando las actualizaciones fallan o se atascan: rehace la caché de Windows Update y reactiva los servicios"
 
-#: modules/Navigation.psm1:492 modules/Navigation.psm1:495 modules/Navigation.psm1:498
+#: modules/Navigation.psm1:497 modules/Navigation.psm1:500 modules/Navigation.psm1:503
 msgid "Programas e aplicativos"
 msgstr "Programas y aplicaciones"
 
-#: modules/Navigation.psm1:493
+#: modules/Navigation.psm1:498
 msgid "winget atualizar programas apps upgrade todos tudo desatualizado desatualizados navegador chrome firefox"
 msgstr "winget actualizar programas apps upgrade todos todo desactualizado desactualizados navegador chrome firefox"
 
-#: modules/Navigation.psm1:494
+#: modules/Navigation.psm1:499
 msgid "Os que têm versão nova; você escolhe quais"
 msgstr "Los que tienen versión nueva; eliges cuáles"
 
-#: modules/Navigation.psm1:494
+#: modules/Navigation.psm1:499
 msgid "Mostra os programas com versão nova no winget e atualiza os que você escolher"
 msgstr "Muestra los programas con versión nueva en winget y actualiza los que elijas"
 
-#: modules/Navigation.psm1:495 modules/Software.psm1:2150
+#: modules/Navigation.psm1:500 modules/Software.psm1:2150
 msgid "Manter programas na versão atual"
 msgstr "Mantener programas en la versión actual"
 
-#: modules/Navigation.psm1:496
+#: modules/Navigation.psm1:501
 msgid "não atualizar segurar bloquear travar fixar congelar versão antiga pin winget pausar atualização de programa"
 msgstr "no actualizar retener bloquear fijar congelar versión antigua anclar pin winget pausar actualización de programa"
 
-#: modules/Navigation.psm1:497
+#: modules/Navigation.psm1:502
 msgid "Marque os programas que o TechInfoCare não deve atualizar"
 msgstr "Marca los programas que TechInfoCare no debe actualizar"
 
-#: modules/Navigation.psm1:497
+#: modules/Navigation.psm1:502
 msgid "Marque os programas que devem ficar na versão de agora: eles saem das atualizações do TechInfoCare"
 msgstr "Marca los programas que deben quedarse en la versión actual: salen de las actualizaciones de TechInfoCare"
 
-#: modules/Navigation.psm1:499
+#: modules/Navigation.psm1:504
 msgid "loja aplicativos apps"
 msgstr "tienda aplicaciones apps"
 
-#: modules/Navigation.psm1:500
+#: modules/Navigation.psm1:505
 msgid "Pede à Microsoft Store as atualizações dos aplicativos e abre a lista para acompanhar"
 msgstr "Pide a Microsoft Store las actualizaciones de las aplicaciones y abre la lista para seguirlas"
 
-#: modules/Navigation.psm1:501 modules/Security.psm1:725 modules/Security.psm1:726 modules/Security.psm1:732
+#: modules/Navigation.psm1:506 modules/Security.psm1:725 modules/Security.psm1:726 modules/Security.psm1:732
 msgid "Windows Update"
 msgstr "Windows Update"
 
-#: modules/Navigation.psm1:502
+#: modules/Navigation.psm1:507
 msgid "windows update atualizar configurações patch desatualizado verificar pausar adiar desativar atualizações"
 msgstr "windows update actualizar configuracion parche desactualizado buscar pausar posponer desactivar actualizaciones patch"
 
-#: modules/Navigation.psm1:503
+#: modules/Navigation.psm1:508
 msgid "Abre o Windows Update nas Configurações do Windows"
 msgstr "Abre Windows Update en la Configuración de Windows"
 
-#: modules/Navigation.psm1:504 modules/Shortcuts.psm1:13
+#: modules/Navigation.psm1:509 modules/Shortcuts.psm1:13
 msgid "Atualizações opcionais"
 msgstr "Actualizaciones opcionales"
 
-#: modules/Navigation.psm1:505
+#: modules/Navigation.psm1:510
 msgid "opcionais prévia preview recursos"
 msgstr "opcionales vista previa preliminar caracteristicas preview"
 
-#: modules/Navigation.psm1:506
+#: modules/Navigation.psm1:511
 msgid "Abre as opcionais: drivers e prévias da próxima atualização"
 msgstr "Abre las opcionales: controladores y versiones preliminares"
 
-#: modules/Navigation.psm1:506
+#: modules/Navigation.psm1:511
 msgid "Abre nas Configurações do Windows as opcionais: drivers e prévias da próxima atualização"
 msgstr "Abre en la Configuración de Windows las opcionales: controladores y versiones preliminares de la próxima actualización"
 
-#: modules/Navigation.psm1:509
+#: modules/Navigation.psm1:514
 msgid "Programas"
 msgstr "Programas"
 
-#: modules/Navigation.psm1:509
+#: modules/Navigation.psm1:514
 msgid "Instale, remova e organize o que roda no PC."
 msgstr "Instala, quita y organiza lo que se ejecuta en el PC."
 
-#: modules/Navigation.psm1:510 modules/Software.psm1:3797 modules/Software.psm1:3813
+#: modules/Navigation.psm1:515 modules/Software.psm1:3797 modules/Software.psm1:3813
 msgid "Instalar programas essenciais"
 msgstr "Instalar programas esenciales"
 
-#: modules/Navigation.psm1:510
+#: modules/Navigation.psm1:515
 msgid "Escolher"
 msgstr "Elegir"
 
-#: modules/Navigation.psm1:510 modules/Navigation.psm1:513 modules/Navigation.psm1:516 modules/Navigation.psm1:519
+#: modules/Navigation.psm1:515 modules/Navigation.psm1:518 modules/Navigation.psm1:521 modules/Navigation.psm1:524
 msgid "Instalar e remover"
 msgstr "Instalar y quitar"
 
-#: modules/Navigation.psm1:511
+#: modules/Navigation.psm1:516
 msgid "instalar baixar navegador chrome firefox 7zip 7-zip vlc pdf acrobat libreoffice zoom git aplicativos discord steam vscode code python node nodejs java jdk powershell notepad everything powertoys"
 msgstr "instalar descargar navegador chrome firefox 7zip 7-zip vlc pdf acrobat libreoffice zoom git aplicaciones discord steam vscode code python node nodejs java jdk powershell notepad everything powertoys"
 
-#: modules/Navigation.psm1:512
+#: modules/Navigation.psm1:517
 msgid "Navegadores, leitor de PDF, 7-Zip, VLC e outros comuns"
 msgstr "Navegadores, lector de PDF, 7-Zip, VLC y otros comunes"
 
-#: modules/Navigation.psm1:512
+#: modules/Navigation.psm1:517
 msgid "Escolha numa lista de programas comuns, como navegadores, leitor de PDF, 7-Zip e VLC"
 msgstr "Elige en una lista de programas comunes, como navegadores, lector de PDF, 7-Zip y VLC"
 
-#: modules/Navigation.psm1:513 modules/Software.psm1:3059
+#: modules/Navigation.psm1:518 modules/Software.psm1:3059
 msgid "Buscar e instalar programas"
 msgstr "Buscar e instalar programas"
 
-#: modules/Navigation.psm1:514
+#: modules/Navigation.psm1:519
 msgid "pesquisar procurar instalar baixar winget app"
 msgstr "buscar instalar descargar winget app"
 
-#: modules/Navigation.psm1:515
+#: modules/Navigation.psm1:520
 msgid "Procura um programa pelo nome e instala o que você marcar"
 msgstr "Busca un programa por el nombre e instala lo que marques"
 
-#: modules/Navigation.psm1:516 modules/Software.psm1:2950
+#: modules/Navigation.psm1:521 modules/Software.psm1:2950
 msgid "Listar programas instalados"
 msgstr "Ver programas instalados"
 
-#: modules/Navigation.psm1:517
+#: modules/Navigation.psm1:522
 msgid "winget lista programas apps instalados"
 msgstr "winget lista programas apps instalados"
 
-#: modules/Navigation.psm1:518
+#: modules/Navigation.psm1:523
 msgid "Os programas instalados e quantos têm versão nova"
 msgstr "Los programas instalados y cuántos tienen versión nueva"
 
-#: modules/Navigation.psm1:518
+#: modules/Navigation.psm1:523
 msgid "Conta os programas instalados e quantos têm versão nova, com a lista completa do winget"
 msgstr "Cuenta los programas instalados y cuántos tienen versión nueva, con la lista completa de winget"
 
-#: modules/Navigation.psm1:520
+#: modules/Navigation.psm1:525
 msgid "remover apagar excluir tirar programa tirar programas tirar um programa app uninstall"
 msgstr "quitar borrar eliminar app programa desinstalar uninstall"
 
-#: modules/Navigation.psm1:521
+#: modules/Navigation.psm1:526
 msgid "Lista os programas e remove os que você marcar"
 msgstr "Muestra los programas y quita los que marques"
 
-#: modules/Navigation.psm1:523
+#: modules/Navigation.psm1:528
 msgid "bloatware pré-instalados candy crush xbox spotify tiktok teams clima notícias cortana bing linkedin office copilot outlook"
 msgstr "bloatware preinstaladas candy crush xbox spotify tiktok teams tiempo clima noticias cortana bing linkedin office copilot outlook"
 
-#: modules/Navigation.psm1:524
+#: modules/Navigation.psm1:529
 msgid "Os aplicativos que vêm com o PC; remove só os marcados"
 msgstr "Las aplicaciones que trae el PC; quita solo las marcadas"
 
-#: modules/Navigation.psm1:524
+#: modules/Navigation.psm1:529
 msgid "Mostra os aplicativos que vêm com o PC e remove só os que você marcar"
 msgstr "Muestra las aplicaciones que vienen con el PC y quita solo las que marques"
 
-#: modules/Navigation.psm1:525 modules/Software.psm1:1887 modules/Software.psm1:1915 modules/Software.psm1:1932
+#: modules/Navigation.psm1:530 modules/Software.psm1:1887 modules/Software.psm1:1915 modules/Software.psm1:1932
 msgid "Reparar o Instalador de Aplicativo"
 msgstr "Reparar el Instalador de aplicación"
 
-#: modules/Navigation.psm1:526
+#: modules/Navigation.psm1:531
 msgid "winget não encontrado não reconhecido sumiu falta app installer registrar consertar"
 msgstr "winget no encontrado no reconocido desapareció falta instalador de aplicación app installer registrar reparar"
 
-#: modules/Navigation.psm1:527
+#: modules/Navigation.psm1:532
 msgid "Registra de novo o winget quando ele some do PC"
 msgstr "Vuelve a registrar winget cuando desaparece del PC"
 
-#: modules/Navigation.psm1:527
+#: modules/Navigation.psm1:532
 msgid "Registra de novo o winget para esta conta, como a Microsoft indica; se não resolver, abre a Microsoft Store"
 msgstr "Vuelve a registrar winget para esta cuenta, como indica Microsoft; si no se resuelve, abre Microsoft Store"
 
-#: modules/Navigation.psm1:530 modules/Navigation.psm1:533
+#: modules/Navigation.psm1:535 modules/Navigation.psm1:538
 msgid "Inicialização e recursos"
 msgstr "Inicio y características"
 
-#: modules/Navigation.psm1:533 modules/WindowsFeatures.psm1:228 modules/WindowsFeatures.psm1:240 modules/WindowsFeatures.psm1:246
+#: modules/Navigation.psm1:538 modules/WindowsFeatures.psm1:228 modules/WindowsFeatures.psm1:240 modules/WindowsFeatures.psm1:246
 msgid "Recursos opcionais do Windows"
 msgstr "Características opcionales de Windows"
 
-#: modules/Navigation.psm1:534
+#: modules/Navigation.psm1:539
 msgid "wsl hyper-v sandbox virtualização net framework telnet smb smb1 powershell ativar desativar"
 msgstr "wsl hyper-v sandbox virtualizacion net framework telnet smb smb1 powershell activar desactivar"
 
-#: modules/Navigation.psm1:535
+#: modules/Navigation.psm1:540
 msgid "Liga ou desliga WSL, Hyper-V, Windows Sandbox, .NET 3.5..."
 msgstr "Activa o desactiva WSL, Hyper-V, Sandbox, .NET 3.5..."
 
-#: modules/Navigation.psm1:535
+#: modules/Navigation.psm1:540
 msgid "Liga ou desliga recursos como WSL, Hyper-V, Windows Sandbox e .NET 3.5"
 msgstr "Activa o desactiva características como WSL, Hyper-V, Windows Sandbox y .NET 3.5"
 
-#: modules/Navigation.psm1:536 modules/Navigation.psm1:539
+#: modules/Navigation.psm1:541 modules/Navigation.psm1:544
 msgid "Backup e formatação"
 msgstr "Copia de seguridad y formateo"
 
-#: modules/Navigation.psm1:537
+#: modules/Navigation.psm1:542
 msgid "fazer backup dos meus arquivos fotos documentos formatar reinstalar windows drivers wifi pendrive exportar lista"
 msgstr "hacer copia de mis archivos fotos documentos formatear reinstalar windows controladores drivers wifi pendrive exportar lista copia de seguridad respaldo"
 
-#: modules/Navigation.psm1:538
+#: modules/Navigation.psm1:543
 msgid "Programas, drivers e ajustes; fotos e documentos à parte"
 msgstr "Programas, controladores, ajustes; fotos y documentos aparte"
 
-#: modules/Navigation.psm1:538
+#: modules/Navigation.psm1:543
 msgid "Guarda a lista de programas, os drivers e os ajustes; fotos e documentos você copia à parte"
 msgstr "Guarda la lista de programas, los controladores y los ajustes; las fotos y documentos los copias aparte"
 
-#: modules/Navigation.psm1:540
+#: modules/Navigation.psm1:545
 msgid "formatar reinstalar windows drivers wifi importar"
 msgstr "formatear reinstalar windows controladores drivers wifi importar"
 
-#: modules/Navigation.psm1:541
+#: modules/Navigation.psm1:546
 msgid "Reinstala programas e drivers e reaplica os ajustes"
 msgstr "Reinstala programas y controladores, y reaplica los ajustes"
 
-#: modules/Navigation.psm1:541
+#: modules/Navigation.psm1:546
 msgid "Reinstala os programas e os drivers e reaplica os ajustes de um backup do TechInfoCare"
 msgstr "Reinstala los programas y controladores y vuelve a aplicar los ajustes de una copia de TechInfoCare"
 
-#: modules/Navigation.psm1:542 modules/Shortcuts.psm1:19
+#: modules/Navigation.psm1:547 modules/Shortcuts.psm1:19
 msgid "Aplicativos instalados"
 msgstr "Aplicaciones instaladas"
 
-#: modules/Navigation.psm1:543
+#: modules/Navigation.psm1:548
 msgid "remover desinstalar lista apps"
 msgstr "quitar desinstalar lista apps"
 
-#: modules/Navigation.psm1:544
+#: modules/Navigation.psm1:549
 msgid "Abre a lista completa nas Configurações, para desinstalar"
 msgstr "Abre la lista completa en Configuración, para desinstalar"
 
-#: modules/Navigation.psm1:544
+#: modules/Navigation.psm1:549
 msgid "Abre nas Configurações do Windows, em Aplicativos, a lista completa, com a opção de desinstalar"
 msgstr "Abre la lista completa en la Configuración de Windows, en Aplicaciones, con la opción de desinstalar"
 
-#: modules/Navigation.psm1:545 modules/Shortcuts.psm1:25
+#: modules/Navigation.psm1:550 modules/Shortcuts.psm1:25
 msgid "Programas e Recursos"
 msgstr "Programas y características"
 
-#: modules/Navigation.psm1:546
+#: modules/Navigation.psm1:551
 msgid "painel de controle appwiz desinstalar clássico"
 msgstr "panel de control appwiz desinstalar clasico"
 
-#: modules/Navigation.psm1:547
+#: modules/Navigation.psm1:552
 msgid "Abre o painel de controle clássico, para programas antigos"
 msgstr "Abre el panel de control clásico, para programas antiguos"
 
-#: modules/Navigation.psm1:548 modules/Shortcuts.psm1:18
+#: modules/Navigation.psm1:553 modules/Shortcuts.psm1:18
 msgid "Aplicativos de inicialização"
 msgstr "Aplicaciones de arranque"
 
-#: modules/Navigation.psm1:549
+#: modules/Navigation.psm1:554
 msgid "iniciar inicialização abrir boot startup"
 msgstr "inicio arranque abrir boot startup"
 
-#: modules/Navigation.psm1:550
+#: modules/Navigation.psm1:555
 msgid "Abre nas Configurações o que abre junto com o Windows"
 msgstr "Abre en Configuración lo que se abre con Windows"
 
-#: modules/Navigation.psm1:550
+#: modules/Navigation.psm1:555
 msgid "Abre nas Configurações do Windows, em Aplicativos, Inicialização, o que abre junto com o Windows"
 msgstr "Abre en la Configuración de Windows, en Aplicaciones, Inicio, lo que se abre junto con Windows"
 
-#: modules/Navigation.psm1:553
+#: modules/Navigation.psm1:558
 msgid "Veja, teste, meça e conserte a conexão."
 msgstr "Mira, prueba, mide y repara la conexión."
 
-#: modules/Navigation.psm1:554 modules/Network.psm1:1954
+#: modules/Navigation.psm1:559 modules/Network.psm1:1954
 msgid "Informações de rede"
 msgstr "Información de red"
 
-#: modules/Navigation.psm1:554 modules/Navigation.psm1:557 modules/Navigation.psm1:560 modules/Navigation.psm1:563
+#: modules/Navigation.psm1:559 modules/Navigation.psm1:562 modules/Navigation.psm1:565 modules/Navigation.psm1:568
 msgid "Ver e testar"
 msgstr "Ver y probar"
 
-#: modules/Navigation.psm1:555
+#: modules/Navigation.psm1:560
 msgid "ip gateway adaptador mac endereço internet dns meu público ipconfig placa proxy ssid banda canal"
 msgstr "ip puerta de enlace gateway adaptador mac direccion internet dns mi publica ipconfig tarjeta proxy ssid banda canal"
 
-#: modules/Navigation.psm1:556
+#: modules/Navigation.psm1:561
 msgid "Adaptadores, Wi-Fi, IP, DNS, gateway, proxy e IP público"
 msgstr "Adaptadores, Wi-Fi, IP, DNS, gateway, proxy e IP pública"
 
-#: modules/Navigation.psm1:556
+#: modules/Navigation.psm1:561
 msgid "Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público"
 msgstr "Adaptadores, red Wi-Fi, IP, DNS, puerta de enlace, proxy e IP pública"
 
-#: modules/Navigation.psm1:557 modules/Network.psm1:688 modules/Network.psm1:1870
+#: modules/Navigation.psm1:562 modules/Network.psm1:688 modules/Network.psm1:1870
 msgid "Testar a conexão"
 msgstr "Probar la conexión"
 
-#: modules/Navigation.psm1:557
+#: modules/Navigation.psm1:562
 msgid "Testar agora"
 msgstr "Probar ahora"
 
-#: modules/Navigation.psm1:558
+#: modules/Navigation.psm1:563
 msgid "ping testar conectividade latência perda de pacotes sem internet não tem internet não tenho internet não entra na internet internet parou site não abre página não carrega conexão teste lag alto jogo roteador"
 msgstr "ping probar la conectividad latencia perdida de paquetes sin internet no hay internet no tengo internet el sitio no abre la página no carga conexion prueba lag alto juego router"
 
-#: modules/Navigation.psm1:559
+#: modules/Navigation.psm1:564
 msgid "Se a internet responde e se a conexão está estável"
 msgstr "Si internet responde y si la conexión es estable"
 
-#: modules/Navigation.psm1:559
+#: modules/Navigation.psm1:564
 msgid "Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados"
 msgstr "Dice si internet responde (el ping) y si la conexión es estable o pierde datos"
 
-#: modules/Navigation.psm1:560 modules/Network.psm1:1694
+#: modules/Navigation.psm1:565 modules/Network.psm1:1694
 msgid "Testar velocidade da internet"
 msgstr "Probar la velocidad de internet"
 
-#: modules/Navigation.psm1:561
+#: modules/Navigation.psm1:566
 msgid "speedtest internet lenta wifi download upload mbps banda teste"
 msgstr "speedtest internet lenta wifi descarga subida mbps ancho de banda prueba download upload"
 
-#: modules/Navigation.psm1:562
+#: modules/Navigation.psm1:567
 msgid "Latência, download e upload (usa cerca de 35 MB)"
 msgstr "Latencia, descarga y subida (usa unos 35 MB)"
 
-#: modules/Navigation.psm1:563 modules/NetworkTools.psm1:1160
+#: modules/Navigation.psm1:568 modules/NetworkTools.psm1:1160
 msgid "Relatório de Wi-Fi"
 msgstr "Informe de Wi-Fi"
 
-#: modules/Navigation.psm1:564
+#: modules/Navigation.psm1:569
 msgid "wlan quedas desconexoes sinal wireless wifi wi-fi sem fio caindo cai caiu desconectando instável fraco"
 msgstr "wlan caidas desconexiones senal inalambrica wifi wi-fi se cae se corta desconectando inestable debil wireless"
 
-#: modules/Navigation.psm1:565
+#: modules/Navigation.psm1:570
 msgid "Relatório do Windows com as quedas do Wi-Fi recentes"
 msgstr "Informe de Windows con las caídas recientes del Wi-Fi"
 
-#: modules/Navigation.psm1:565
+#: modules/Navigation.psm1:570
 msgid "Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias"
 msgstr "Genera el informe de Windows con las sesiones y las caídas del Wi-Fi de los últimos días"
 
-#: modules/Navigation.psm1:566 modules/NetworkTools.psm1:1322
+#: modules/Navigation.psm1:571 modules/NetworkTools.psm1:1322
 msgid "Senha do Wi-Fi"
 msgstr "Contraseña del Wi-Fi"
 
-#: modules/Navigation.psm1:567
+#: modules/Navigation.psm1:572
 msgid "senha wifi wi-fi chave rede sem fio password esqueci visitante"
 msgstr "contrasena clave wifi wi-fi red inalambrica password olvide visitante"
 
-#: modules/Navigation.psm1:568
+#: modules/Navigation.psm1:573
 msgid "Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela"
 msgstr "Muestra la clave de una red Wi-Fi guardada, solo en pantalla"
 
-#: modules/Navigation.psm1:569 modules/NetworkTools.psm1:1565
+#: modules/Navigation.psm1:574 modules/NetworkTools.psm1:1565
 msgid "Acertar a data e a hora"
 msgstr "Ajustar la fecha y la hora"
 
-#: modules/Navigation.psm1:569 modules/Navigation.psm1:572 modules/Navigation.psm1:575 modules/Navigation.psm1:578
+#: modules/Navigation.psm1:574 modules/Navigation.psm1:577 modules/Navigation.psm1:580 modules/Navigation.psm1:583
 msgid "Consertar e configurar"
 msgstr "Reparar y configurar"
 
-#: modules/Navigation.psm1:570
+#: modules/Navigation.psm1:575
 msgid "relógio hora errada data errada horário sincronizar ntp w32time fuso relógio atrasado adiantado erro de certificado"
 msgstr "reloj hora incorrecta fecha incorrecta horario sincronizar ntp w32time zona horaria reloj atrasado adelantado error de certificado"
 
-#: modules/Navigation.psm1:571
+#: modules/Navigation.psm1:576
 msgid "Sincroniza o relógio do PC com o servidor de hora agora"
 msgstr "Sincroniza ahora el reloj del PC con el servidor de hora"
 
-#: modules/Navigation.psm1:571
+#: modules/Navigation.psm1:576
 msgid "Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft"
 msgstr "Pide a Windows que sincronice el reloj ahora y comprueba la hora en un servidor de Microsoft"
 
-#: modules/Navigation.psm1:573
+#: modules/Navigation.psm1:578
 msgid "reparar rede e dns internet não funciona o wifi não funciona site não abre página não carrega conecta conectar sem conexão caiu queda wifi wi-fi fio winsock flushdns ipconfig reset renovar reiniciar redefinir dhcp netsh roteador"
 msgstr "reparar red y dns internet no funciona el wifi no funciona el sitio no abre la página no carga conecta conectar sin conexion se cayo caida wifi wi-fi cable winsock flushdns ipconfig reset renovar reiniciar restablecer dhcp netsh router"
 
-#: modules/Navigation.psm1:574
+#: modules/Navigation.psm1:579
 msgid "Refaz as configurações de rede; IP e DNS fixos ficam"
 msgstr "Rehace la configuración de red; IP y DNS fijos se mantienen"
 
-#: modules/Navigation.psm1:574
+#: modules/Navigation.psm1:579
 msgid "Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos"
 msgstr "Para cuando internet no funciona: rehace la configuración de red; la IP y el DNS fijos se mantienen"
 
-#: modules/Navigation.psm1:575 modules/NetworkTools.psm1:721 modules/NetworkTools.psm1:1053
+#: modules/Navigation.psm1:580 modules/NetworkTools.psm1:721 modules/NetworkTools.psm1:1053
 msgid "Trocar o servidor DNS"
 msgstr "Cambiar el servidor DNS"
 
-#: modules/Navigation.psm1:576
+#: modules/Navigation.psm1:581
 msgid "cloudflare google quad9 1.1.1.1 8.8.8.8 1.1.1.3 lento sites família filtro adulto controle parental bloquear"
 msgstr "cloudflare google quad9 1.1.1.1 8.8.8.8 1.1.1.3 lento sitios familia filtro adultos control parental bloquear sites"
 
-#: modules/Navigation.psm1:577
+#: modules/Navigation.psm1:582
 msgid "Mede o DNS e troca por Cloudflare, Google ou Quad9"
 msgstr "Mide el DNS y cambia a Cloudflare, Google o Quad9"
 
-#: modules/Navigation.psm1:577
+#: modules/Navigation.psm1:582
 msgid "Mede o tempo de resposta e troca para Cloudflare, Google, Quad9 ou o filtro para famílias"
 msgstr "Mide el tiempo de respuesta y cambia a Cloudflare, Google, Quad9 o el filtro para familias"
 
-#: modules/Navigation.psm1:578 modules/NetworkTools.psm1:1003 modules/NetworkTools.psm1:1023
+#: modules/Navigation.psm1:583 modules/NetworkTools.psm1:1003 modules/NetworkTools.psm1:1023
 msgid "Desfazer a troca de DNS"
 msgstr "Deshacer el cambio de DNS"
 
-#: modules/Navigation.psm1:579
+#: modules/Navigation.psm1:584
 msgid "voltar restaurar dns original automatico"
 msgstr "volver restaurar dns original automatico"
 
-#: modules/Navigation.psm1:580
+#: modules/Navigation.psm1:585
 msgid "Devolve o DNS de antes da troca feita pelo TechInfoCare"
 msgstr "Devuelve el DNS de antes del cambio hecho por TechInfoCare"
 
-#: modules/Navigation.psm1:580
+#: modules/Navigation.psm1:585
 msgid "Devolve o DNS que o PC usava antes da troca feita pelo TechInfoCare"
 msgstr "Devuelve el DNS que el PC usaba antes del cambio hecho por TechInfoCare"
 
-#: modules/Navigation.psm1:583 modules/Navigation.psm1:1243
+#: modules/Navigation.psm1:588 modules/Navigation.psm1:1248
 msgid "Ajustes do Windows"
 msgstr "Ajustes de Windows"
 
-#: modules/Navigation.psm1:584
+#: modules/Navigation.psm1:589
 msgid "Mudanças reversíveis, com backup do valor original."
 msgstr "Cambios reversibles, con copia del valor original."
 
-#: modules/Navigation.psm1:585 modules/Tweaks.psm1:3754
+#: modules/Navigation.psm1:590 modules/Tweaks.psm1:3754
 msgid "Aplicar ajustes recomendados"
 msgstr "Aplicar ajustes recomendados"
 
-#: modules/Navigation.psm1:586
+#: modules/Navigation.psm1:591
 msgid "extensão extensões publicidade anúncios propaganda sugestões"
 msgstr "extensión extensiones publicidad anuncios sugerencias"
 
-#: modules/Navigation.psm1:587
+#: modules/Navigation.psm1:592
 msgid "Extensões à vista e menos dicas e sugestões; você escolhe"
 msgstr "Muestra extensiones, menos consejos y sugerencias; tú eliges"
 
-#: modules/Navigation.psm1:587
+#: modules/Navigation.psm1:592
 msgid "Mostra as extensões de arquivos e tira dicas, sugestões e o ID de publicidade; você escolhe quais"
 msgstr "Muestra las extensiones de archivo y quita consejos, sugerencias y el id. de publicidad; eliges cuáles"
 
-#: modules/Navigation.psm1:588 modules/Tweaks.psm1:4193
+#: modules/Navigation.psm1:593 modules/Tweaks.psm1:4193
 msgid "Perfis de ajustes"
 msgstr "Perfiles de ajustes"
 
-#: modules/Navigation.psm1:589
+#: modules/Navigation.psm1:594
 msgid "perfil essencial trabalho jogos privacidade notebook conjunto telemetria rastreamento"
 msgstr "perfil esencial trabajo juegos privacidad portatil notebook conjunto telemetria rastreo"
 
-#: modules/Navigation.psm1:590
+#: modules/Navigation.psm1:595
 msgid "Essencial, Trabalho, Jogos, Privacidade e Notebook"
 msgstr "Esencial, Trabajo, Juegos, Privacidad y Portátil"
 
-#: modules/Navigation.psm1:590
+#: modules/Navigation.psm1:595
 msgid "Conjuntos prontos: Essencial, Trabalho, Jogos, Privacidade e Notebook; você escolhe o que aplicar"
 msgstr "Conjuntos listos: Esencial, Trabajo, Juegos, Privacidad y Portátil; eliges qué aplicar"
 
-#: modules/Navigation.psm1:591 modules/Tweaks.psm1:5559
+#: modules/Navigation.psm1:596 modules/Tweaks.psm1:5559
 msgid "Teclas que trocam o idioma do teclado"
 msgstr "Teclas que cambian el idioma del teclado"
 
-#: modules/Navigation.psm1:591 modules/Navigation.psm1:594 modules/Tweaks.psm1:1314 modules/Tweaks.psm1:1634
+#: modules/Navigation.psm1:596 modules/Navigation.psm1:599 modules/Tweaks.psm1:1314 modules/Tweaks.psm1:1634
 msgid "Notificações e teclado"
 msgstr "Notificaciones y teclado"
 
-#: modules/Navigation.psm1:592
+#: modules/Navigation.psm1:597
 msgid "alt shift ctrl trocar mudar idioma teclado layout abnt abnt2 internacional muda troca sozinho"
 msgstr "alt shift ctrl cambiar idioma teclado distribucion latinoamericano espanol internacional cambia solo layout"
 
-#: modules/Navigation.psm1:593
+#: modules/Navigation.psm1:598
 msgid "Alt + Shift, Ctrl + Shift, as duas ou nenhuma"
 msgstr "Alt + Shift, Ctrl + Shift, las dos o ninguna"
 
-#: modules/Navigation.psm1:593
+#: modules/Navigation.psm1:598
 msgid "Escolhe as teclas que trocam o idioma e o teclado: Alt + Shift, Ctrl + Shift, as duas ou nenhuma"
 msgstr "Elige las teclas que cambian el idioma y el teclado: Alt + Shift, Ctrl + Shift, las dos o ninguna"
 
-#: modules/Navigation.psm1:594 modules/Shortcuts.psm1:24
+#: modules/Navigation.psm1:599 modules/Shortcuts.psm1:24
 msgid "Notificações e Não incomodar"
 msgstr "Notificaciones y No molestar"
 
-#: modules/Navigation.psm1:595
+#: modules/Navigation.psm1:600
 msgid "assistente de foco silenciar avisos notificação concentração quiet hours"
 msgstr "asistente de concentracion silenciar avisos notificacion concentracion horas de silencio quiet hours"
 
-#: modules/Navigation.psm1:596
+#: modules/Navigation.psm1:601
 msgid "Abre as notificações e o Não incomodar nas Configurações"
 msgstr "Abre las notificaciones y No molestar en Configuración"
 
-#: modules/Navigation.psm1:596
+#: modules/Navigation.psm1:601
 msgid "Abre nas Configurações do Windows as notificações e o Não incomodar (assistente de foco)"
 msgstr "Abre en la Configuración de Windows las notificaciones y No molestar (asistente de concentración)"
 
-#: modules/Navigation.psm1:599
+#: modules/Navigation.psm1:604
 msgid "Um ponto para voltar atrás se algo der errado"
 msgstr "Un punto al que volver si algo sale mal"
 
-#: modules/Navigation.psm1:600 modules/Tweaks.psm1:4517
+#: modules/Navigation.psm1:605 modules/Tweaks.psm1:4517
 msgid "Exportar ajustes aplicados"
 msgstr "Exportar ajustes aplicados"
 
-#: modules/Navigation.psm1:601
+#: modules/Navigation.psm1:606
 msgid "salvar backup levar outro pc"
 msgstr "guardar copia llevar otro pc backup"
 
-#: modules/Navigation.psm1:602
+#: modules/Navigation.psm1:607
 msgid "Salva os ajustes aplicados, para repetir em outro PC"
 msgstr "Guarda los ajustes aplicados, para repetirlos en otro PC"
 
-#: modules/Navigation.psm1:602
+#: modules/Navigation.psm1:607
 msgid "Salva em um arquivo os ajustes aplicados neste PC, para repetir em outro"
 msgstr "Guarda en un archivo los ajustes aplicados en este PC, para repetirlos en otro"
 
-#: modules/Navigation.psm1:603 modules/Tweaks.psm1:4618 modules/Tweaks.psm1:4677
+#: modules/Navigation.psm1:608 modules/Tweaks.psm1:4618 modules/Tweaks.psm1:4677
 msgid "Importar ajustes"
 msgstr "Importar ajustes"
 
-#: modules/Navigation.psm1:604
+#: modules/Navigation.psm1:609
 msgid "restaurar carregar arquivo outro pc"
 msgstr "restaurar cargar archivo otro pc"
 
-#: modules/Navigation.psm1:605
+#: modules/Navigation.psm1:610
 msgid "Aplica ajustes de um arquivo exportado; você escolhe quais"
 msgstr "Aplica ajustes de un archivo exportado; eliges cuáles"
 
-#: modules/Navigation.psm1:605
+#: modules/Navigation.psm1:610
 msgid "Aplica ajustes de um arquivo exportado antes, depois de você escolher quais"
 msgstr "Aplica ajustes de un archivo exportado antes, después de que elijas cuáles"
 
-#: modules/Navigation.psm1:606 modules/Tweaks.psm1:5065
+#: modules/Navigation.psm1:611 modules/Tweaks.psm1:5065
 msgid "Desfazer ajustes do TechInfoCare"
 msgstr "Deshacer ajustes de TechInfoCare"
 
-#: modules/Navigation.psm1:607
+#: modules/Navigation.psm1:612
 msgid "reverter voltar padrão original normal tudo"
 msgstr "revertir volver predeterminado original normal todo"
 
-#: modules/Navigation.psm1:608
+#: modules/Navigation.psm1:613
 msgid "Desfaz tudo o que o TechInfoCare aplicou, usando o backup"
 msgstr "Deshace lo que aplicó TechInfoCare, con la copia de seguridad"
 
-#: modules/Navigation.psm1:608
+#: modules/Navigation.psm1:613
 msgid "Desfaz tudo o que o TechInfoCare aplicou aqui e na Personalização, usando o backup"
 msgstr "Deshace todo lo que TechInfoCare aplicó aquí y en Personalización, usando la copia"
 
-#: modules/Navigation.psm1:614
+#: modules/Navigation.psm1:619
 msgid "Personalização"
 msgstr "Personalización"
 
-#: modules/Navigation.psm1:615
+#: modules/Navigation.psm1:620
 msgid "Barra de tarefas, área de trabalho, cores, tela de bloqueio."
 msgstr "Barra de tareas, escritorio, colores y pantalla de bloqueo."
 
-#: modules/Navigation.psm1:616
+#: modules/Navigation.psm1:621
 msgid "Cor de destaque"
 msgstr "Color de énfasis"
 
-#: modules/Navigation.psm1:616 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1441 modules/Tweaks.psm1:1449
+#: modules/Navigation.psm1:621 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1441 modules/Tweaks.psm1:1449
 msgid "Cores e transparência"
 msgstr "Colores y transparencia"
 
-#: modules/Navigation.psm1:617
+#: modules/Navigation.psm1:622
 msgid "cor accent azul verde roxo vermelho rosa laranja cinza automática colorir"
 msgstr "color enfasis acento azul verde morado rojo rosa naranja gris automatico colorear accent"
 
-#: modules/Navigation.psm1:618
+#: modules/Navigation.psm1:623
 msgid "Abre as Cores do Windows, onde se escolhe a cor"
 msgstr "Abre los Colores de Windows, donde se elige el color"
 
-#: modules/Navigation.psm1:618
+#: modules/Navigation.psm1:623
 msgid "Abre nas Configurações do Windows as Cores, onde se escolhe a cor de destaque"
 msgstr "Abre en la Configuración de Windows los Colores, donde se elige el color de énfasis"
 
-#: modules/Navigation.psm1:619 modules/Shortcuts.psm1:22
+#: modules/Navigation.psm1:624 modules/Shortcuts.psm1:22
 msgid "Tela de bloqueio do Windows"
 msgstr "Pantalla de bloqueo de Windows"
 
-#: modules/Navigation.psm1:619 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1511 modules/Tweaks.psm1:1515
+#: modules/Navigation.psm1:624 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1511 modules/Tweaks.psm1:1515
 msgid "Tela de bloqueio"
 msgstr "Pantalla de bloqueo"
 
-#: modules/Navigation.psm1:620
+#: modules/Navigation.psm1:625
 msgid "imagem foto destaque do windows spotlight tela de bloqueio lock screen"
 msgstr "imagen foto contenido destacado de windows spotlight bloqueo pantalla de bloqueo lock screen"
 
-#: modules/Navigation.psm1:621
+#: modules/Navigation.psm1:626
 msgid "Abre a tela de bloqueio: a imagem e o que aparece nela"
 msgstr "Abre la pantalla de bloqueo: la imagen y lo que aparece"
 
-#: modules/Navigation.psm1:621
+#: modules/Navigation.psm1:626
 msgid "Abre nas Configurações do Windows a tela de bloqueio: a imagem e o que aparece nela"
 msgstr "Abre en la Configuración de Windows la pantalla de bloqueo: la imagen y lo que aparece en ella"
 
-#: modules/Navigation.psm1:622 modules/Shortcuts.psm1:21
+#: modules/Navigation.psm1:627 modules/Shortcuts.psm1:21
 msgid "Personalização do Windows"
 msgstr "Personalización de Windows"
 
-#: modules/Navigation.psm1:623
+#: modules/Navigation.psm1:628
 msgid "papel de parede tela de fundo temas fonte wallpaper"
 msgstr "fondo de pantalla fondo temas fuente wallpaper"
 
-#: modules/Navigation.psm1:624
+#: modules/Navigation.psm1:629
 msgid "Abre a tela de fundo, os temas, as cores e as fontes"
 msgstr "Abre el fondo, los temas, los colores y las fuentes"
 
-#: modules/Navigation.psm1:624
+#: modules/Navigation.psm1:629
 msgid "Abre nas Configurações do Windows a tela de fundo, os temas, as cores e as fontes"
 msgstr "Abre en la Configuración de Windows el fondo, los temas, los colores y las fuentes"
 
-#: modules/Navigation.psm1:627
+#: modules/Navigation.psm1:632
 msgid "Sobre o TechInfoCare"
 msgstr "Acerca de TechInfoCare"
 
-#: modules/Navigation.psm1:628
+#: modules/Navigation.psm1:633
 msgid "A versão, o suporte e as preferências do TechInfoCare."
 msgstr "La versión, el soporte y las preferencias de TechInfoCare."
 
-#: modules/Navigation.psm1:629 modules/Navigation.psm1:632 modules/Navigation.psm1:635
+#: modules/Navigation.psm1:634 modules/Navigation.psm1:637 modules/Navigation.psm1:640
 msgid "Versão e dados"
 msgstr "Versión y datos"
 
-#: modules/Navigation.psm1:630
+#: modules/Navigation.psm1:635
 msgid "build powershell instalar techinfocare desinstalar techinfocare instalação"
 msgstr "build powershell instalar techinfocare desinstalar techinfocare instalación"
 
-#: modules/Navigation.psm1:631
+#: modules/Navigation.psm1:636
 msgid "A versão aberta, a pasta dela e onde ficam os logs"
 msgstr "La versión en uso, su carpeta y sus registros"
 
-#: modules/Navigation.psm1:631
+#: modules/Navigation.psm1:636
 msgid "Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios"
 msgstr "Qué versión está abierta, desde qué carpeta, si está instalada y dónde están los registros e informes"
 
-#: modules/Navigation.psm1:632 modules/Shortcuts.psm1:40 TechInfoCare.Gui.ps1:882
+#: modules/Navigation.psm1:637 modules/Shortcuts.psm1:40 TechInfoCare.Gui.ps1:882
 msgid "Pasta de logs e relatórios"
 msgstr "Carpeta de registros e informes"
 
-#: modules/Navigation.psm1:633
+#: modules/Navigation.psm1:638
 msgid "log arquivo txt html"
 msgstr "log logs archivo txt html"
 
-#: modules/Navigation.psm1:634
+#: modules/Navigation.psm1:639
 msgid "Abre a pasta com os logs e os relatórios gerados"
 msgstr "Abre la carpeta con los registros y los informes generados"
 
-#: modules/Navigation.psm1:635 modules/Reports.psm1:1358
+#: modules/Navigation.psm1:640 modules/Reports.psm1:1358
 msgid "Pacote de suporte"
 msgstr "Paquete de soporte"
 
-#: modules/Navigation.psm1:636
+#: modules/Navigation.psm1:641
 msgid "suporte ajuda log logs zip problema erro bug enviar mandar técnico"
 msgstr "soporte ayuda registro registros log zip problema error bug enviar tecnico"
 
-#: modules/Navigation.psm1:637
+#: modules/Navigation.psm1:642
 msgid "Logs, verificação e versões num zip, para quem vai ajudar"
 msgstr "Registros, revisión y versiones en un zip, para quien ayude"
 
-#: modules/Navigation.psm1:637
+#: modules/Navigation.psm1:642
 msgid "Junta logs, verificação e versões num zip para mandar a quem vai ajudar"
 msgstr "Junta registros, revisión y versiones en un zip para enviar a quien va a ayudar"
 
-#: modules/Navigation.psm1:638 modules/Navigation.psm1:641 modules/Navigation.psm1:646
+#: modules/Navigation.psm1:643 modules/Navigation.psm1:646 modules/Navigation.psm1:651
 msgid "Integração com o Windows"
 msgstr "Integración con Windows"
 
-#: modules/Navigation.psm1:639
+#: modules/Navigation.psm1:644
 msgid "fixar barra tarefas"
 msgstr "anclar barra de tareas"
 
-#: modules/Navigation.psm1:640
+#: modules/Navigation.psm1:645
 msgid "Põe o TechInfoCare na Área de Trabalho ou no Menu Iniciar"
 msgstr "Pone TechInfoCare en el escritorio o en el menú Inicio"
 
-#: modules/Navigation.psm1:640
+#: modules/Navigation.psm1:645
 msgid "Coloca o TechInfoCare, com o ícone dele, na Área de Trabalho ou no Menu Iniciar"
 msgstr "Pone TechInfoCare, con su icono, en el escritorio o en el menú Inicio"
 
-#: modules/Navigation.psm1:642
+#: modules/Navigation.psm1:647
 msgid "bandeja ícone relógio alertas avisos notificação notificações techinfocare segundo plano vigiar"
 msgstr "bandeja icono reloj alertas avisos notificación notificaciones techinfocare segundo plano vigilar"
 
-#: modules/Navigation.psm1:643
+#: modules/Navigation.psm1:648
 msgid "Avisa perto do relógio quando algo no PC pede atenção"
 msgstr "Avisa junto al reloj cuando algo en el PC necesita atención"
 
-#: modules/Navigation.psm1:643
+#: modules/Navigation.psm1:648
 msgid "Avisa, perto do relógio, quando o disco enche ou falha, a proteção desliga ou falta manutenção"
 msgstr "Avisa, junto al reloj, cuando el disco se llena o falla, la protección se desactiva o falta mantenimiento"
 
-#: modules/Navigation.psm1:648
+#: modules/Navigation.psm1:653
 msgid "Português, inglês ou espanhol; ou o idioma do Windows"
 msgstr "Portugués, inglés o español; o el idioma de Windows"
 
-#: modules/Navigation.psm1:648
+#: modules/Navigation.psm1:653
 msgid "Português, inglês ou espanhol; no automático, o mesmo idioma do Windows"
 msgstr "Portugués, inglés o español; en automático, el mismo idioma de Windows"
 
-#: modules/Navigation.psm1:662
+#: modules/Navigation.psm1:667
 msgid "Cuidar"
 msgstr "Cuidar"
 
-#: modules/Navigation.psm1:663
+#: modules/Navigation.psm1:668
 msgid "Consertar"
 msgstr "Reparar"
 
-#: modules/Navigation.psm1:664
+#: modules/Navigation.psm1:669
 msgid "Proteger"
 msgstr "Proteger"
 
-#: modules/Navigation.psm1:665
+#: modules/Navigation.psm1:670
 msgid "Configurar"
 msgstr "Configurar"
 
-#: modules/Navigation.psm1:961
+#: modules/Navigation.psm1:966
 msgid "extensao tipo exe pdf nome do arquivo"
 msgstr "extension tipo exe pdf nombre del archivo"
 
-#: modules/Navigation.psm1:962
+#: modules/Navigation.psm1:967
 msgid "ocultos ocultas escondidos escondidas invisiveis pastas"
 msgstr "ocultos ocultas escondidos escondidas invisibles carpetas"
 
-#: modules/Navigation.psm1:963
+#: modules/Navigation.psm1:968
 msgid "iniciar alinhar centralizar windows 11"
 msgstr "inicio alinear centrar windows 11"
 
-#: modules/Navigation.psm1:964
+#: modules/Navigation.psm1:969
 msgid "botao direito mostrar mais opcoes windows 11"
 msgstr "clic derecho mostrar mas opciones windows 11"
 
-#: modules/Navigation.psm1:965
+#: modules/Navigation.psm1:970
 msgid "dark mode theme tema escuro noite aparencia cores modo claro tema claro light mode"
 msgstr "modo oscuro tema oscuro noche apariencia colores dark mode theme modo claro tema claro light mode"
 
-#: modules/Navigation.psm1:966
+#: modules/Navigation.psm1:971
 msgid "efeitos acrilico visual leve desempenho"
 msgstr "efectos acrilico visual ligero rendimiento"
 
-#: modules/Navigation.psm1:967
+#: modules/Navigation.psm1:972
 msgid "hora relogio"
 msgstr "hora reloj"
 
-#: modules/Navigation.psm1:968
+#: modules/Navigation.psm1:973
 msgid "noticias clima painel windows 11"
 msgstr "noticias tiempo clima panel windows 11"
 
-#: modules/Navigation.psm1:969
+#: modules/Navigation.psm1:974
 msgid "ia inteligencia artificial assistente windows 11"
 msgstr "ia inteligencia artificial asistente windows 11"
 
-#: modules/Navigation.psm1:970
+#: modules/Navigation.psm1:975
 msgid "anuncios propaganda sugestoes notificacoes telemetria"
 msgstr "anuncios publicidad sugerencias notificaciones telemetria"
 
-#: modules/Navigation.psm1:971
+#: modules/Navigation.psm1:976
 msgid "bloqueio lock screen spotlight anuncios"
 msgstr "bloqueo pantalla de bloqueo spotlight anuncios lock screen"
 
-#: modules/Navigation.psm1:972
+#: modules/Navigation.psm1:977
 msgid "acesso rapido recentes frequentes historico privacidade arquivos abertos"
 msgstr "acceso rapido recientes frecuentes historial privacidad archivos abiertos"
 
-#: modules/Navigation.psm1:973
+#: modules/Navigation.psm1:978
 msgid "anuncios propaganda onedrive microsoft 365 avisos sincronizacao"
 msgstr "anuncios publicidad onedrive microsoft 365 avisos sincronizacion"
 
-#: modules/Navigation.psm1:974
+#: modules/Navigation.psm1:979
 msgid "pesquisa busca destaques ilustracoes noticias datas"
 msgstr "busqueda resaltados ilustraciones noticias fechas"
 
-#: modules/Navigation.psm1:975
+#: modules/Navigation.psm1:980
 msgid "sensor armazenamento espaco disco cheio limpeza automatica lixeira temporarios"
 msgstr "sensor almacenamiento espacio disco lleno limpieza automatica papelera temporales"
 
-#: modules/Navigation.psm1:976
+#: modules/Navigation.psm1:981
 msgid "segundo plano aplicativos memoria bateria windows 10"
 msgstr "segundo plano aplicaciones memoria bateria windows 10"
 
-#: modules/Navigation.psm1:977
+#: modules/Navigation.psm1:982
 msgid "publicidade anuncios rastreamento telemetria privacidade"
 msgstr "publicidad anuncios rastreo telemetria privacidad"
 
-#: modules/Navigation.psm1:978
+#: modules/Navigation.psm1:983
 msgid "pesquisa web internet busca menu iniciar"
 msgstr "busqueda web internet menu inicio"
 
-#: modules/Navigation.psm1:979
+#: modules/Navigation.psm1:984
 msgid "ia captura de tela historico privacidade copilot"
 msgstr "ia captura de pantalla historial privacidad copilot"
 
-#: modules/Navigation.psm1:980
+#: modules/Navigation.psm1:985
 msgid "jogo jogos gamer xbox gravacao fps"
 msgstr "juego juegos gamer xbox grabacion fps"
 
-#: modules/Navigation.psm1:981
+#: modules/Navigation.psm1:986
 msgid "inicializacao rapida hibrida desligar lento boot"
 msgstr "inicio rapido hibrido apagar lento arranque boot"
 
-#: modules/Navigation.psm1:982
+#: modules/Navigation.psm1:987
 msgid "plano de energia alto desempenho velocidade"
 msgstr "plan de energia alto rendimiento velocidad"
 
-#: modules/Navigation.psm1:983
+#: modules/Navigation.psm1:988
 msgid "pcie pci express placa de video ssd travamento energia"
 msgstr "pcie pci express tarjeta grafica tarjeta de video ssd cuelgue energia"
 
-#: modules/Navigation.psm1:984
+#: modules/Navigation.psm1:989
 msgid "suspender tela apagar dormir energia"
 msgstr "suspender pantalla apagar dormir energia"
 
-#: modules/Navigation.psm1:985
+#: modules/Navigation.psm1:990
 msgid "hiberfil espaco disco hibernar"
 msgstr "hiberfil espacio disco hibernar"
 
-#: modules/Navigation.psm1:986
+#: modules/Navigation.psm1:991
 msgid "este computador meu pc acesso rapido explorador abrir"
 msgstr "este equipo mi pc acceso rapido explorador abrir"
 
-#: modules/Navigation.psm1:987
+#: modules/Navigation.psm1:992
 msgid "finalizar tarefa travado travou fechar programa windows 11"
 msgstr "finalizar tarea colgado se colgo cerrar programa windows 11"
 
-#: modules/Navigation.psm1:988
+#: modules/Navigation.psm1:993
 msgid "reproducao automatica autorun pendrive usb seguranca"
 msgstr "reproduccion automatica autorun pendrive usb seguridad"
 
-#: modules/Navigation.psm1:989
+#: modules/Navigation.psm1:994
 msgid "caixa busca pesquisar lupa esconder espaco"
 msgstr "cuadro busqueda buscar lupa ocultar espacio"
 
-#: modules/Navigation.psm1:990
+#: modules/Navigation.psm1:995
 msgid "multitarefa desktops virtuais esconder"
 msgstr "multitarea escritorios virtuales ocultar desktops"
 
-#: modules/Navigation.psm1:991
+#: modules/Navigation.psm1:996
 msgid "recomendados recomendacoes menu iniciar sugestoes windows 11"
 msgstr "recomendados recomendaciones menu inicio sugerencias windows 11"
 
-#: modules/Navigation.psm1:992
+#: modules/Navigation.psm1:997
 msgid "experiencias personalizadas privacidade dados de diagnostico anuncios"
 msgstr "experiencias personalizadas privacidad datos de diagnostico anuncios"
 
-#: modules/Navigation.psm1:993
+#: modules/Navigation.psm1:998
 msgid "feedback opiniao pesquisa avaliacao notificacoes"
 msgstr "comentarios opinion encuesta valoracion notificaciones feedback"
 
-#: modules/Navigation.psm1:994
+#: modules/Navigation.psm1:999
 msgid "historico de atividades linha do tempo timeline privacidade"
 msgstr "historial de actividades escala de tiempo timeline privacidad"
 
-#: modules/Navigation.psm1:995
+#: modules/Navigation.psm1:1000
 msgid "telemetria dados de diagnostico privacidade coleta envio microsoft"
 msgstr "telemetria datos de diagnostico privacidad recopilacion envio microsoft"
 
-#: modules/Navigation.psm1:996
+#: modules/Navigation.psm1:1001
 msgid "rastreamento programas mais usados menu iniciar privacidade"
 msgstr "rastreo programas mas usados menu inicio privacidad"
 
-#: modules/Navigation.psm1:997
+#: modules/Navigation.psm1:1002
 msgid "voz fala ditado reconhecimento privacidade cortana"
 msgstr "voz habla dictado reconocimiento privacidad cortana"
 
-#: modules/Navigation.psm1:998
+#: modules/Navigation.psm1:1003
 msgid "digitacao teclado caneta escrita dicionario privacidade"
 msgstr "escritura teclado lapiz escritura a mano diccionario privacidad"
 
-#: modules/Navigation.psm1:999
+#: modules/Navigation.psm1:1004
 msgid "otimizacao de entrega p2p compartilhar atualizacoes banda internet"
 msgstr "optimizacion de distribucion p2p compartir actualizaciones ancho de banda internet"
 
-#: modules/Navigation.psm1:1000
+#: modules/Navigation.psm1:1005
 msgid "windows update novidades antecipadas antes previa preview instabilidade recursos assim que saem"
 msgstr "windows update novedades anticipadas antes vista previa inestabilidad caracteristicas apenas salen preview"
 
-#: modules/Navigation.psm1:1001
+#: modules/Navigation.psm1:1006
 msgid "hags placa de video gpu jogos latencia agendamento"
 msgstr "hags tarjeta grafica gpu juegos latencia programacion"
 
-#: modules/Navigation.psm1:1002
+#: modules/Navigation.psm1:1007
 msgid "agrupar combinar desagrupar botoes janelas rotulos nomes windows 11"
 msgstr "agrupar combinar desagrupar botones ventanas etiquetas nombres windows 11"
 
-#: modules/Navigation.psm1:1003
+#: modules/Navigation.psm1:1008
 msgid "lixeira icone area de trabalho esconder remover"
 msgstr "papelera icono escritorio ocultar quitar"
 
-#: modules/Navigation.psm1:1004
+#: modules/Navigation.psm1:1009
 msgid "este computador meu icone area de trabalho"
 msgstr "este equipo mi pc icono escritorio"
 
-#: modules/Navigation.psm1:1005
+#: modules/Navigation.psm1:1010
 msgid "cor de destaque colorir barra iniciar"
 msgstr "color de enfasis colorear barra inicio"
 
-#: modules/Navigation.psm1:1006
+#: modules/Navigation.psm1:1011
 msgid "cor de destaque colorir janelas bordas titulo"
 msgstr "color de enfasis colorear ventanas bordes titulo"
 
-#: modules/Navigation.psm1:1007
+#: modules/Navigation.psm1:1012
 msgid "bloqueio lock screen clima noticias cotacoes widgets"
 msgstr "bloqueo pantalla de bloqueo tiempo noticias cotizaciones widgets lock screen"
 
-#: modules/Navigation.psm1:1008
+#: modules/Navigation.psm1:1013
 msgid "bloqueio lock screen avisos notificacoes privacidade"
 msgstr "bloqueo pantalla de bloqueo avisos notificaciones privacidad lock screen"
 
-#: modules/Navigation.psm1:1009
+#: modules/Navigation.psm1:1014
 msgid "avisos notificacoes silenciar desativar toast balao"
 msgstr "avisos notificaciones silenciar desactivar toast globo"
 
-#: modules/Navigation.psm1:1010
+#: modules/Navigation.psm1:1015
 msgid "teclas de aderencia shift cinco vezes acessibilidade jogos filtragem alternancia"
 msgstr "teclas especiales shift cinco veces accesibilidad juegos teclas filtro teclas de alternancia"
 
-#: modules/Navigation.psm1:1011
+#: modules/Navigation.psm1:1016
 msgid "area de transferencia copiar colar windows v historico"
 msgstr "portapapeles copiar pegar windows v historial"
 
-#: modules/Navigation.psm1:1012
+#: modules/Navigation.psm1:1017
 msgid "modo de jogo jogos gamer desempenho fps"
 msgstr "modo de juego juegos gamer rendimiento fps"
 
-#: modules/Navigation.psm1:1013
+#: modules/Navigation.psm1:1018
 msgid "mouse aceleracao precisao do ponteiro mira jogos fps"
 msgstr "mouse raton aceleracion precision del puntero mira juegos fps"
 
-#: modules/Navigation.psm1:1194
+#: modules/Navigation.psm1:1199
 msgid "Aparência do TechInfoCare"
 msgstr "Apariencia de TechInfoCare"
 
-#: modules/Navigation.psm1:1195
+#: modules/Navigation.psm1:1200
 msgid "Claro, escuro ou automático, acompanhando o tema do Windows"
 msgstr "Claro, oscuro o automático, siguiendo el tema de Windows"
 
-#: modules/Navigation.psm1:1196
+#: modules/Navigation.psm1:1201
 msgid "tema modo escuro claro noturno cores automatico"
 msgstr "tema modo oscuro claro nocturno colores automatico"
 
-#: modules/Navigation.psm1:1201 modules/Reports.psm1:607 modules/Reports.psm1:610 modules/Reports.psm1:755
+#: modules/Navigation.psm1:1206 modules/Reports.psm1:607 modules/Reports.psm1:610 modules/Reports.psm1:755
 msgid "Saúde do PC"
 msgstr "Salud del PC"
 
-#: modules/Navigation.psm1:1202
+#: modules/Navigation.psm1:1207
 msgid "A nota de 0 a 100, o que pesa nela e o que fazer"
 msgstr "La nota de 0 a 100, lo que pesa en ella y qué hacer"
 
-#: modules/Navigation.psm1:1203
+#: modules/Navigation.psm1:1208
 msgid "nota de saude estado do pc pontuacao resumo"
 msgstr "nota de salud estado del pc puntuacion resumen"
 
-#: modules/Navigation.psm1:1229
+#: modules/Navigation.psm1:1234
 msgid "ativar desativar ligar desligar"
 msgstr "activar desactivar encender apagar"
 
-#: modules/Navigation.psm1:1331 TechInfoCare.Gui.ps1:756 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
+#: modules/Navigation.psm1:1336 TechInfoCare.Gui.ps1:756 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
 msgid "Início"
 msgstr "Inicio"
 
-#: modules/Navigation.psm1:1331
+#: modules/Navigation.psm1:1336
 msgid "O estado do PC, a nota de saúde e os atalhos mais procurados."
 msgstr "El estado del PC, la nota de salud y los accesos más buscados."
 
-#: modules/Navigation.psm1:2181
+#: modules/Navigation.psm1:2186
 msgid "Ir para a página"
 msgstr "Ir a la página"
 
-#: modules/Navigation.psm1:2224
+#: modules/Navigation.psm1:2229
 msgid "Continue digitando: a busca começa na segunda letra"
 msgstr "Sigue escribiendo: la búsqueda empieza en la segunda letra"
 
 #. {0} = "$text"
-#: modules/Navigation.psm1:2228
+#: modules/Navigation.psm1:2233
 msgid "Nada encontrado para '{0}'"
 msgstr "No se encontró nada para '{0}'"
 
 #. {0} = "$(Format-WinForgeSearchQuote -Text $Corrected)" | {1} = "$text"
-#: modules/Navigation.psm1:2230
+#: modules/Navigation.psm1:2235
 msgid "'{0}' (você digitou '{1}')"
 msgstr "'{0}' (escribiste '{1}')"
 
-#: modules/Navigation.psm1:2231
+#: modules/Navigation.psm1:2236
 msgid "Enter abre"
 msgstr "Enter abre"
 
-#: modules/Navigation.psm1:2231
+#: modules/Navigation.psm1:2236
 msgid "Enter abre o primeiro"
 msgstr "Enter abre el primero"
 
-#: modules/Navigation.psm1:2232
+#: modules/Navigation.psm1:2237
 msgid "Enter seleciona"
 msgstr "Enter selecciona"
 
-#: modules/Navigation.psm1:2232
+#: modules/Navigation.psm1:2237
 msgid "Enter seleciona o primeiro"
 msgstr "Enter selecciona el primero"
 
-#: modules/Navigation.psm1:2235
+#: modules/Navigation.psm1:2240
 msgid "o mais próximo"
 msgstr "el más cercano"
 
 #. {0} = "$Shown"
-#: modules/Navigation.psm1:2235
+#: modules/Navigation.psm1:2240
 msgid "os {0} mais próximos"
 msgstr "los {0} más cercanos"
 
 #. {0} = "$what" | {1} = "$closest" | {2} = "$enter"
-#: modules/Navigation.psm1:2236
+#: modules/Navigation.psm1:2241
 msgid "Nada tem todas as palavras de {0}; {1} · {2}"
 msgstr "Nada tiene todas las palabras de {0}; {1} · {2}"
 
 #. {0} = "$what" | {1} = "$enter"
-#: modules/Navigation.psm1:2239
+#: modules/Navigation.psm1:2244
 msgid "1 resultado para {0} · {1}"
 msgstr "1 resultado para {0} · {1}"
 
 #. {0} = "$Shown" | {1} = "$Total" | {2} = "$what" | {3} = "$enter"
-#: modules/Navigation.psm1:2240
+#: modules/Navigation.psm1:2245
 msgid "Mostrando os {0} melhores de {1} resultados para {2} · {3}"
 msgstr "Mostrando los {0} mejores de {1} resultados para {2} · {3}"
 
 #. {0} = "$Total" | {1} = "$what" | {2} = "$enter"
-#: modules/Navigation.psm1:2242
+#: modules/Navigation.psm1:2247
 msgid "{0} resultados para {1} · {2}"
 msgstr "{0} resultados para {1} · {2}"
 
-#: modules/Navigation.psm1:2249
+#: modules/Navigation.psm1:2254
 msgid "pc lento"
 msgstr "pc lento"
 
-#: modules/Navigation.psm1:2249
+#: modules/Navigation.psm1:2254
 msgid "sem espaço"
 msgstr "sin espacio"
 
-#: modules/Navigation.psm1:2249
+#: modules/Navigation.psm1:2254
 msgid "internet lenta"
 msgstr "internet lenta"
 
-#: modules/Navigation.psm1:2249 modules/Security.psm1:1153
+#: modules/Navigation.psm1:2254 modules/Security.psm1:1153
 msgid "vírus"
 msgstr "virus"
 
 #. {0} = "$(($Index + 1) % 10)"
-#: modules/Navigation.psm1:2264
+#: modules/Navigation.psm1:2269
 msgid "Ctrl+{0}"
 msgstr "Ctrl+{0}"
 
@@ -24173,10 +24401,6 @@ msgstr "Rehace la caché de Windows Update: las actualizaciones instaladas se qu
 #: modules/WindowsUpdate.psm1:2273
 msgid "O serviço {0} está desativado: ele volta para o padrão do Windows ({1})."
 msgstr "El servicio {0} está deshabilitado: vuelve al valor predeterminado de Windows ({1})."
-
-#: modules/WindowsUpdate.psm1:2273 modules/WindowsUpdate.psm1:2333
-msgid "manual"
-msgstr "manual"
 
 #: modules/WindowsUpdate.psm1:2273 modules/WindowsUpdate.psm1:2333
 msgid "automático"
