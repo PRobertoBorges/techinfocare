@@ -55,6 +55,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.outlook-addins-enable" = "Mutation"
     "diagnostics.disks"          = "Read"
     "diagnostics.disk-health"    = "Read"
+    "diagnostics.disk-speed"     = "Mutation"
     "diagnostics.devices"        = "Read"
     "diagnostics.battery"        = "Read"
     "diagnostics.memory-test"    = "Mutation"
@@ -420,6 +421,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.disk-health" -Label (Get-WinForgeText 'Saúde dos discos') -Group (Get-WinForgeText 'Hardware') -Admin `
             -Keywords (Get-WinForgeText 'smart temperatura desgaste ssd hdd hd falha') `
             -Description (Get-WinForgeText 'Estado, temperatura, desgaste e erros de cada disco') -Command "Show-WinForgeDiskHealth"),
+        (New-WinForgeNavItem -Id "diagnostics.disk-speed" -Label (Get-WinForgeText 'Velocidade do disco') -Group (Get-WinForgeText 'Hardware') `
+            -Keywords (Get-WinForgeText 'velocidade disco ssd nvme hdd leitura escrita mbps iops benchmark lento teste') `
+            -Description (Get-WinForgeText 'Leitura, escrita e aleatório 4K com arquivo temporário de 1 GB') -Detail (Get-WinForgeText 'Mede leitura e escrita sequencial e aleatória 4K gravando um arquivo temporário de 1 GB, apagado no fim, com confirmação') -Command "Measure-WinForgeDiskSpeed"),
         (New-WinForgeNavItem -Id "diagnostics.devices" -Label (Get-WinForgeText 'Dispositivos com problema') -Group (Get-WinForgeText 'Hardware') `
             -Keywords (Get-WinForgeText 'driver drivers erro hardware câmera webcam som áudio microfone fone impressora teclado mouse bluetooth pendrive usb reconhecido tela piscando') `
             -Description (Get-WinForgeText 'Drivers e hardware com erro') -Command "Show-WinForgeProblemDevices"),
