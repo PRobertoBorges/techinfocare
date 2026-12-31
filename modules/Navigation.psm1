@@ -37,6 +37,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.about"          = "Read"
     "diagnostics.windows-support" = "Read"
     "diagnostics.report"         = "Read"
+    "diagnostics.audit"          = "Read"
     "diagnostics.disks"          = "Read"
     "diagnostics.disk-health"    = "Read"
     "diagnostics.devices"        = "Read"
@@ -140,6 +141,7 @@ $script:WinForgeCommandAccess = @{
     "Initialize-WinForgeGuiHost"          = "Read"
     "Export-WinForgeReport"               = "Read"
     "Get-WinForgeCheckReport"             = "Read"
+    "Show-WinForgeAudit"                  = "Read"
 }
 
 
@@ -328,6 +330,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.report" -Label (Get-WinForgeText 'Exportar relatório') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'salvar html txt relatório laudo') `
             -Description (Get-WinForgeText 'Salva o estado do PC em HTML e texto, para guardar ou mandar') -Detail (Get-WinForgeText 'Salva o estado do PC em HTML e em texto, para guardar ou mandar a quem vai ajudar') -Command "Invoke-WinForgeReport"),
+        (New-WinForgeNavItem -Id "diagnostics.audit" -Label (Get-WinForgeText 'Auditoria por faixa de risco') -Group (Get-WinForgeText 'Visão geral') `
+            -Keywords (Get-WinForgeText 'auditoria risco crítico alto servidor office somente leitura laudo conformidade vulnerabilidade') `
+            -Description (Get-WinForgeText 'Somente leitura: achados de Crítico a OK, com recomendação') -Detail (Get-WinForgeText 'Auditoria somente leitura do sistema, discos, proteção, atualizações e Office, com cada achado numa faixa de risco e a recomendação; nada é alterado') -Command "Show-WinForgeAudit"),
         (New-WinForgeNavItem -Id "diagnostics.disks" -Label (Get-WinForgeText 'Discos e espaço livre') -Group (Get-WinForgeText 'Hardware') `
             -Keywords (Get-WinForgeText 'armazenamento ssd hdd hd cheio capacidade unidade') `
             -Description (Get-WinForgeText 'SSD ou HDD, espaço livre e uso de cada unidade') -Command "Show-WinForgeDisks"),

@@ -28,6 +28,7 @@
         'Startup',
         'Hardware',
         'Security',
+        'Audit',
         'Reports',
         'Tweaks',
         'Backup',

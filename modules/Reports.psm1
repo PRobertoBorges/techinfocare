@@ -639,6 +639,9 @@ function Get-WinForgeReportSections {
     $sections = @()
 
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Pontos de atenção') -Build { Get-WinForgeReportAttentionItems }
+    # A auditoria por faixa de risco (Fase 3, lote 10) logo depois do resumo: quem recebe o relatório vê o
+    # grave primeiro. Somente leitura, com o mascaramento do lote 9 sobre a seção inteira.
+    $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Auditoria por faixa de risco') -Build { Get-WinForgeAuditReportItems }
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Sistema') -Build { Get-WinForgeReportSystemItems }
     $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Hardware') -Build { Get-WinForgeReportHardwareItems }
 
