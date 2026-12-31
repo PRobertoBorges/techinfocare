@@ -564,7 +564,7 @@ function Get-WinForgeNavigation {
             -Description (Get-WinForgeText 'Se a internet responde e se a conexão está estável') -Detail (Get-WinForgeText 'Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados') -Command "Test-WinForgePing"),
         (New-WinForgeNavItem -Id "network.speed" -Label (Get-WinForgeText 'Testar velocidade da internet') -Group (Get-WinForgeText 'Ver e testar') `
             -Keywords (Get-WinForgeText 'speedtest internet lenta wifi download upload mbps banda teste') `
-            -Description (Get-WinForgeText 'Latência, download e upload (usa cerca de 35 MB)') -Command "Test-WinForgeInternetSpeed"),
+            -Description (Get-WinForgeText 'Latência, jitter, download e upload (usa cerca de 150 MB)') -Command "Test-WinForgeInternetSpeed"),
         (New-WinForgeNavItem -Id "network.wifi-report" -Label (Get-WinForgeText 'Relatório de Wi-Fi') -Group (Get-WinForgeText 'Ver e testar') -Admin `
             -Keywords (Get-WinForgeText 'wlan quedas desconexoes sinal wireless wifi wi-fi sem fio caindo cai caiu desconectando instável fraco') `
             -Description (Get-WinForgeText 'Relatório do Windows com as quedas do Wi-Fi recentes') -Detail (Get-WinForgeText 'Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias') -Command "Show-WinForgeWifiReport"),

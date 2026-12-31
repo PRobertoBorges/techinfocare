@@ -1417,7 +1417,7 @@ function Measure-WinForgeSpeedLatency {
     param (
         [Parameter(Mandatory)]$Client,
         [Parameter(Mandatory)][string]$BaseUrl,
-        [int]$Samples = 3
+        [int]$Samples = 10
     )
 
     $times = New-Object System.Collections.Generic.List[double]
@@ -1448,7 +1448,21 @@ function Measure-WinForgeSpeedLatency {
     if ($times.Count -eq 0) { return $null }
 
     $sorted = @($times | Sort-Object)
-    return [Math]::Round($sorted[[int][Math]::Floor($sorted.Count / 2)], 0)
+    return [PSCustomObject]@{
+        LatencyMs = [Math]::Round($sorted[[int][Math]::Floor($sorted.Count / 2)], 0)
+        JitterMs  = Get-WinForgeJitterMs -Samples $times.ToArray()
+    }
+}
+
+
+function Get-WinForgeJitterMs {
+    # Jitter: quanto a latencia varia de um pedido para o outro (media das diferencas entre amostras vizinhas),
+    # como no speed.cloudflare.com. Menos de duas amostras nao tem variacao para medir: $null.
+    param ([AllowEmptyCollection()][double[]]$Samples = @())
+
+    if (@($Samples).Count -lt 2) { return $null }
+    $diffs = for ($i = 1; $i -lt $Samples.Count; $i++) { [Math]::Abs($Samples[$i] - $Samples[$i - 1]) }
+    return [Math]::Round((@($diffs) | Measure-Object -Average).Average, 0)
 }
 
 
@@ -1507,8 +1521,8 @@ function Measure-WinForgeDownload {
     # Baixa dados do Cloudflare até o limite de bytes ou de tempo e devolve a velocidade em Mbps (a do trecho depois do
     # arranque da conexão: Get-WinForgeSteadyMbps). Bytes e Seconds são os do download inteiro.
     param (
-        [int64]$MaxBytes = 25000000,
-        [int]$MaxSeconds = 12,
+        [int64]$MaxBytes = 100000000,
+        [int]$MaxSeconds = 15,
         [string]$BaseUrl = "https://speed.cloudflare.com/__down"
     )
 
@@ -1517,7 +1531,7 @@ function Measure-WinForgeDownload {
     $stream = $null
 
     try {
-        $latency = Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl
+        $latencyInfo = Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl
         $request = $client.GetAsync("${BaseUrl}?bytes=$MaxBytes", [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
         Wait-WinForgeTask -Task $request -TimeoutSeconds 30
         $response = $request.Result
@@ -1554,6 +1568,13 @@ function Measure-WinForgeDownload {
 
             $total += $received
             $samples.Add([PSCustomObject]@{ Seconds = $stopwatch.Elapsed.TotalSeconds; Bytes = $total })
+
+            # Numero ao vivo, como no fast.com: a barra mostra a velocidade do momento, nao so o fim.
+            if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
+                $nowMbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
+                $percent = [int][Math]::Min(59, [Math]::Max(1, 59 * [Math]::Max($total / [double]$MaxBytes, $stopwatch.Elapsed.TotalSeconds / $MaxSeconds)))
+                Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'download: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+            }
         }
 
         $stopwatch.Stop()
@@ -1562,7 +1583,8 @@ function Measure-WinForgeDownload {
             Bytes     = $total
             Seconds   = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
             Mbps      = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
-            LatencyMs = $latency
+            LatencyMs = $(if ($null -ne $latencyInfo) { $latencyInfo.LatencyMs } else { $null })
+            JitterMs  = $(if ($null -ne $latencyInfo) { $latencyInfo.JitterMs } else { $null })
         }
     }
     finally {
@@ -1577,8 +1599,8 @@ function Measure-WinForgeUpload {
     # Envia blocos de 1 MB ao Cloudflare até o limite de tempo; conexões lentas fazem poucos envios, rápidas fazem vários.
     param (
         [int]$ChunkBytes = 1000000,
-        [int]$MaxSeconds = 8,
-        [int]$MaxChunks = 12,
+        [int]$MaxSeconds = 10,
+        [int]$MaxChunks = 50,
         [string]$Url = "https://speed.cloudflare.com/__up",
         [string]$WarmupUrl = "https://speed.cloudflare.com/__down?bytes=0"
     )
@@ -1615,6 +1637,11 @@ function Measure-WinForgeUpload {
                 $response = $post.Result
                 Assert-WinForgeSpeedResponse -Response $response
                 $total += $ChunkBytes
+                if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
+                    $nowMbps = Get-WinForgeMbps -Bytes $total -Seconds $stopwatch.Elapsed.TotalSeconds
+                    $percent = [int][Math]::Min(99, 60 + 39 * [Math]::Max($total / [double]($ChunkBytes * $MaxChunks), $stopwatch.Elapsed.TotalSeconds / $MaxSeconds))
+                    Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'upload: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+                }
             }
             catch {
                 # Um envio que falha depois de outros que deram certo encerra a medição com o que já foi enviado. Se o primeiro
@@ -1704,14 +1731,14 @@ function Test-WinForgeInternetSpeed {
     # Uma medida aproximada: não substitui o teste da operadora, mas mostra gargalos claros.
     Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Mede a latência e a velocidade até o servidor da Cloudflare mais próximo.')
 
-    # Numa conexão limitada (celular roteado, chip, rede marcada como limitada), os 35 MB saem da franquia: o padrão vira Não.
+    # Numa conexão limitada (celular roteado, chip, rede marcada como limitada), os 150 MB saem da franquia: o padrão vira Não.
     $metered = Test-WinForgeMeteredConnection
 
     if ($metered) {
-        Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 35 MB da sua franquia.')
+        Write-WinForgeStatus -Type Warning -Notice -Passing -Message (Get-WinForgeText 'A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 150 MB da sua franquia.')
     }
     else {
-        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O teste usa até cerca de 35 MB de dados. Evite em conexões com franquia (4G/5G).')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O teste usa até cerca de 150 MB de dados. Evite em conexões com franquia (4G/5G).')
     }
 
     Write-Host ""
@@ -1775,6 +1802,11 @@ function Test-WinForgeInternetSpeed {
             if ($null -ne $latency) {
                 $latencyText = "$(Format-WinForgeNumber -Value $latency -Decimals 0) ms"
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Latência') -Value $latencyText
+            }
+
+            $jitter = $(if ($null -ne $download) { Get-WinForgeJsonValue -Object $download -Name "JitterMs" -Default $null } else { $null })
+            if ($null -ne $jitter) {
+                Write-WinForgeKeyValue -Label (Get-WinForgeText 'Jitter (variação da latência)') -Value "$(Format-WinForgeNumber -Value $jitter -Decimals 0) ms"
             }
 
             # Vírgula decimal, como no resto do TechInfoCare ("94 Mbps", "8,5 Mbps"). Quanto foi baixado e em quanto tempo fica

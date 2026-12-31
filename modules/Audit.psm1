@@ -772,7 +772,8 @@ function Show-WinForgeAudit {
         }
     }
 
-    return $findings
+    # Sem retorno: a janela despejaria os objetos crus (Id/Area/Risk) nos detalhes tecnicos.
+    # Quem precisa dos achados usa Invoke-WinForgeAudit ou o cache acima.
 }
 
 

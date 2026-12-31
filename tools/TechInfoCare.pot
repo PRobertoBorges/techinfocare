@@ -3103,7 +3103,7 @@ msgstr ""
 msgid " (uma pasta não pôde ser medida)"
 msgstr ""
 
-#: modules/Cleanup.psm1:1553 modules/Network.psm1:1770 modules/Network.psm1:1771
+#: modules/Cleanup.psm1:1553 modules/Network.psm1:1797 modules/Network.psm1:1798
 msgid "não foi possível medir"
 msgstr ""
 
@@ -6698,7 +6698,7 @@ msgstr ""
 msgid "Último teste"
 msgstr ""
 
-#: modules/Diagnostics.psm1:3247 modules/Network.psm1:754 modules/Network.psm1:1768 modules/Reports.psm1:1208
+#: modules/Diagnostics.psm1:3247 modules/Network.psm1:754 modules/Network.psm1:1795 modules/Reports.psm1:1208
 msgid "Resultado"
 msgstr ""
 
@@ -11057,7 +11057,7 @@ msgstr ""
 msgid "Veja, teste, meça e conserte a conexão."
 msgstr ""
 
-#: modules/Navigation.psm1:559 modules/Network.psm1:1954
+#: modules/Navigation.psm1:559 modules/Network.psm1:1986
 msgid "Informações de rede"
 msgstr ""
 
@@ -11077,7 +11077,7 @@ msgstr ""
 msgid "Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público"
 msgstr ""
 
-#: modules/Navigation.psm1:562 modules/Network.psm1:688 modules/Network.psm1:1870
+#: modules/Navigation.psm1:562 modules/Network.psm1:688 modules/Network.psm1:1902
 msgid "Testar a conexão"
 msgstr ""
 
@@ -11097,7 +11097,7 @@ msgstr ""
 msgid "Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados"
 msgstr ""
 
-#: modules/Navigation.psm1:565 modules/Network.psm1:1694
+#: modules/Navigation.psm1:565 modules/Network.psm1:1721
 msgid "Testar velocidade da internet"
 msgstr ""
 
@@ -11106,7 +11106,7 @@ msgid "speedtest internet lenta wifi download upload mbps banda teste"
 msgstr ""
 
 #: modules/Navigation.psm1:567
-msgid "Latência, download e upload (usa cerca de 35 MB)"
+msgid "Latência, jitter, download e upload (usa cerca de 150 MB)"
 msgstr ""
 
 #: modules/Navigation.psm1:568 modules/NetworkTools.psm1:1160
@@ -12077,11 +12077,11 @@ msgstr ""
 msgid "Quad9 DNS"
 msgstr ""
 
-#: modules/Network.psm1:703 modules/Network.psm1:1699
+#: modules/Network.psm1:703 modules/Network.psm1:1726
 msgid "O PC não está ligado a nenhuma rede: ligue o Wi-Fi ou conecte o cabo (e confira o modo avião)."
 msgstr ""
 
-#: modules/Network.psm1:704 modules/Network.psm1:1700 modules/Network.psm1:1999
+#: modules/Network.psm1:704 modules/Network.psm1:1727 modules/Network.psm1:2031
 msgid "o PC não está ligado a nenhuma rede"
 msgstr ""
 
@@ -12197,7 +12197,7 @@ msgstr ""
 msgid "Funciona"
 msgstr ""
 
-#: modules/Network.psm1:1114 modules/Network.psm1:2066
+#: modules/Network.psm1:1114 modules/Network.psm1:2098
 msgid "Proxy"
 msgstr ""
 
@@ -12456,305 +12456,319 @@ msgstr ""
 msgid "Falha durante o reparo de rede: {0}"
 msgstr ""
 
-#: modules/Network.psm1:1665
-msgid "Internet lenta: vídeos em HD podem travar e downloads demoram."
-msgstr ""
-
-#: modules/Network.psm1:1666
-msgid "Boa para vídeo em HD, aulas e chamadas de vídeo."
-msgstr ""
-
-#: modules/Network.psm1:1667
-msgid "Boa para vídeo em 4K e vários aparelhos ao mesmo tempo."
-msgstr ""
-
-#: modules/Network.psm1:1668
-msgid "Internet rápida."
-msgstr ""
-
-#: modules/Network.psm1:1671
-msgid "A latência está alta: jogos online e chamadas podem atrasar."
-msgstr ""
-
-#: modules/Network.psm1:1674
-msgid "Se você contratou mais que isso, repita o teste com cabo, perto do roteador; se continuar abaixo, fale com a operadora."
-msgstr ""
-
-#: modules/Network.psm1:1705
-msgid "Mede a latência e a velocidade até o servidor da Cloudflare mais próximo."
-msgstr ""
-
-#: modules/Network.psm1:1711
-msgid "A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 35 MB da sua franquia."
-msgstr ""
-
-#: modules/Network.psm1:1714
-msgid "O teste usa até cerca de 35 MB de dados. Evite em conexões com franquia (4G/5G)."
-msgstr ""
-
-#: modules/Network.psm1:1719
-msgid "Iniciar o teste agora?"
-msgstr ""
-
-#: modules/Network.psm1:1719
-msgid "Testar"
-msgstr ""
-
-#: modules/Network.psm1:1739 modules/Network.psm1:1749 modules/Network.psm1:1760
+#: modules/Network.psm1:1576 modules/Network.psm1:1643 modules/Network.psm1:1766 modules/Network.psm1:1776
 msgid "Testando a velocidade"
 msgstr ""
 
-#: modules/Network.psm1:1739
+#. {0} = "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)"
+#: modules/Network.psm1:1576
+msgid "download: {0}"
+msgstr ""
+
+#. {0} = "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)"
+#: modules/Network.psm1:1643
+msgid "upload: {0}"
+msgstr ""
+
+#: modules/Network.psm1:1692
+msgid "Internet lenta: vídeos em HD podem travar e downloads demoram."
+msgstr ""
+
+#: modules/Network.psm1:1693
+msgid "Boa para vídeo em HD, aulas e chamadas de vídeo."
+msgstr ""
+
+#: modules/Network.psm1:1694
+msgid "Boa para vídeo em 4K e vários aparelhos ao mesmo tempo."
+msgstr ""
+
+#: modules/Network.psm1:1695
+msgid "Internet rápida."
+msgstr ""
+
+#: modules/Network.psm1:1698
+msgid "A latência está alta: jogos online e chamadas podem atrasar."
+msgstr ""
+
+#: modules/Network.psm1:1701
+msgid "Se você contratou mais que isso, repita o teste com cabo, perto do roteador; se continuar abaixo, fale com a operadora."
+msgstr ""
+
+#: modules/Network.psm1:1732
+msgid "Mede a latência e a velocidade até o servidor da Cloudflare mais próximo."
+msgstr ""
+
+#: modules/Network.psm1:1738
+msgid "A conexão com a internet é limitada (plano de dados): o teste usa até cerca de 150 MB da sua franquia."
+msgstr ""
+
+#: modules/Network.psm1:1741
+msgid "O teste usa até cerca de 150 MB de dados. Evite em conexões com franquia (4G/5G)."
+msgstr ""
+
+#: modules/Network.psm1:1746
+msgid "Iniciar o teste agora?"
+msgstr ""
+
+#: modules/Network.psm1:1746
+msgid "Testar"
+msgstr ""
+
+#: modules/Network.psm1:1766
 msgid "latência e download (até 15 s)"
 msgstr ""
 
 #. {0} = "$downloadProblem"
-#: modules/Network.psm1:1746
+#: modules/Network.psm1:1773
 msgid "O download falhou: {0}."
 msgstr ""
 
-#: modules/Network.psm1:1749
+#: modules/Network.psm1:1776
 msgid "upload (até 8 s)"
 msgstr ""
 
 #. {0} = "$uploadProblem"
-#: modules/Network.psm1:1756
+#: modules/Network.psm1:1783
 msgid "O upload falhou: {0}."
 msgstr ""
 
-#: modules/Network.psm1:1764 modules/Network.psm1:1841 modules/Network.psm1:1861
+#: modules/Network.psm1:1791 modules/Network.psm1:1873 modules/Network.psm1:1893
 msgid "Verifique a conexão, o DNS, o firewall, a VPN ou um bloqueio do endereço de teste."
 msgstr ""
 
 #. {0} = "$downloadProblem"
-#: modules/Network.psm1:1765
+#: modules/Network.psm1:1792
 msgid "não foi possível medir: {0}"
 msgstr ""
 
-#: modules/Network.psm1:1777
+#: modules/Network.psm1:1804
 msgid "Latência"
 msgstr ""
 
-#: modules/Network.psm1:1784 modules/Network.psm1:1788
+#: modules/Network.psm1:1809
+msgid "Jitter (variação da latência)"
+msgstr ""
+
+#: modules/Network.psm1:1816 modules/Network.psm1:1820
 msgid "Download"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $download.Bytes)" | {1} = "$(Format-WinForgeNumber -Value $download.Seconds -Decimals 2)"
-#: modules/Network.psm1:1785
+#: modules/Network.psm1:1817
 msgid "      {0} baixados em {1} s"
 msgstr ""
 
-#: modules/Network.psm1:1793 modules/Network.psm1:1797
+#: modules/Network.psm1:1825 modules/Network.psm1:1829
 msgid "Upload"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $upload.Bytes)" | {1} = "$(Format-WinForgeNumber -Value $upload.Seconds -Decimals 2)"
-#: modules/Network.psm1:1794
+#: modules/Network.psm1:1826
 msgid "      {0} enviados em {1} s"
 msgstr ""
 
 #. {0} = "$downloadProblem"
-#: modules/Network.psm1:1808
+#: modules/Network.psm1:1840
 msgid "o download falhou: {0}"
 msgstr ""
 
-#: modules/Network.psm1:1809
+#: modules/Network.psm1:1841
 msgid "O download não foi medido"
 msgstr ""
 
 #. {0} = "$uploadText" | {1} = "$(([string]$downloadProblem).Trim().TrimEnd('.'))"
-#: modules/Network.psm1:1810
+#: modules/Network.psm1:1842
 msgid "Upload de {0}; o download falhou: {1}."
 msgstr ""
 
 #. {0} = "$uploadProblem"
-#: modules/Network.psm1:1814
+#: modules/Network.psm1:1846
 msgid "o upload falhou: {0}"
 msgstr ""
 
 #. {0} = "$downloadText"
-#: modules/Network.psm1:1815 modules/Network.psm1:1832
+#: modules/Network.psm1:1847 modules/Network.psm1:1864
 msgid "{0} de download"
 msgstr ""
 
 #. {0} = "$(([string]$uploadProblem).Trim().TrimEnd('.'))"
-#: modules/Network.psm1:1816
+#: modules/Network.psm1:1848
 msgid "O upload não foi medido: {0}."
 msgstr ""
 
-#: modules/Network.psm1:1820
+#: modules/Network.psm1:1852
 msgid "Uma das medições retornou zero. Repita o teste ou verifique a conexão."
 msgstr ""
 
-#: modules/Network.psm1:1821
+#: modules/Network.psm1:1853
 msgid "uma das medições retornou zero"
 msgstr ""
 
 #. {0} = "$(if ($latencyText) { (Get-WinForgeText 'latência {0}, ' "$latencyText") })" | {1} = "$downloadText" | {2} = "$uploadText"
-#: modules/Network.psm1:1825
+#: modules/Network.psm1:1857
 msgid "{0}download {1}, upload {2}"
 msgstr ""
 
 #. {0} = "$latencyText"
-#: modules/Network.psm1:1825
+#: modules/Network.psm1:1857
 msgid "latência {0}, "
 msgstr ""
 
 #. {0} = "$uploadText" | {1} = "$(if ($latencyText) { (Get-WinForgeText ' e latência de {0}' "$latencyText") })" | {2} = "$(@($meaning | ForEach-Object { $_.Message }) -join ' ')"
-#: modules/Network.psm1:1833
+#: modules/Network.psm1:1865
 msgid "Upload de {0}{1}. {2}"
 msgstr ""
 
 #. {0} = "$latencyText"
-#: modules/Network.psm1:1833
+#: modules/Network.psm1:1865
 msgid " e latência de {0}"
 msgstr ""
 
 #. {0} = "$problem"
-#: modules/Network.psm1:1840
+#: modules/Network.psm1:1872
 msgid "O teste de velocidade falhou: {0}."
 msgstr ""
 
-#: modules/Network.psm1:1858
+#: modules/Network.psm1:1890
 msgid "Não foi possível medir a velocidade"
 msgstr ""
 
-#: modules/Network.psm1:1924
+#: modules/Network.psm1:1956
 msgid "Wi-Fi 6E"
 msgstr ""
 
 #. {0} = "$($Wifi.Channel)"
-#: modules/Network.psm1:1933
+#: modules/Network.psm1:1965
 msgid "canal {0}"
 msgstr ""
 
-#: modules/Network.psm1:1945
+#: modules/Network.psm1:1977
 msgid "Pública (o PC não aparece para os outros aparelhos da rede)"
 msgstr ""
 
-#: modules/Network.psm1:1946
+#: modules/Network.psm1:1978
 msgid "Privada (o PC aparece para os outros aparelhos da rede)"
 msgstr ""
 
-#: modules/Network.psm1:1947
+#: modules/Network.psm1:1979
 msgid "Domínio (rede da empresa)"
 msgstr ""
 
-#: modules/Network.psm1:1997
+#: modules/Network.psm1:2029
 msgid "Adaptadores"
 msgstr ""
 
-#: modules/Network.psm1:1998
+#: modules/Network.psm1:2030
 msgid "Nenhum adaptador ativo encontrado (Wi-Fi desligado, cabo solto ou modo avião)."
 msgstr ""
 
-#: modules/Network.psm1:2009
+#: modules/Network.psm1:2041
 msgid "Adaptador"
 msgstr ""
 
-#: modules/Network.psm1:2012
+#: modules/Network.psm1:2044
 msgid "Velocidade do link"
 msgstr ""
 
-#: modules/Network.psm1:2020
+#: modules/Network.psm1:2052
 msgid "Rede Wi-Fi"
 msgstr ""
 
-#: modules/Network.psm1:2021
+#: modules/Network.psm1:2053
 msgid "Sinal"
 msgstr ""
 
-#: modules/Network.psm1:2023
+#: modules/Network.psm1:2055
 msgid "Conexão Wi-Fi"
 msgstr ""
 
-#: modules/Network.psm1:2031
+#: modules/Network.psm1:2063
 msgid "Tipo de rede"
 msgstr ""
 
-#: modules/Network.psm1:2041
+#: modules/Network.psm1:2073
 msgid "Nenhum endereço"
 msgstr ""
 
-#: modules/Network.psm1:2045
+#: modules/Network.psm1:2077
 msgid "O sinal do Wi-Fi está fraco: aproxime o PC do roteador ou use cabo."
 msgstr ""
 
-#: modules/Network.psm1:2056
+#: modules/Network.psm1:2088
 msgid "O Windows não informou a configuração IP (endereços, gateway e DNS)."
 msgstr ""
 
-#: modules/Network.psm1:2060
+#: modules/Network.psm1:2092
 msgid "Para ver a rede Wi-Fi e o sinal, ative a Localização em Configurações, Privacidade e segurança, Localização."
 msgstr ""
 
-#: modules/Network.psm1:2063
+#: modules/Network.psm1:2095
 msgid "Internet"
 msgstr ""
 
-#: modules/Network.psm1:2066 modules/Reports.psm1:620
+#: modules/Network.psm1:2098 modules/Reports.psm1:620
 msgid "Nenhum"
 msgstr ""
 
-#: modules/Network.psm1:2070
+#: modules/Network.psm1:2102
 msgid "Sem adaptador de rede ativo; a consulta do IP público foi ignorada."
 msgstr ""
 
-#: modules/Network.psm1:2073
+#: modules/Network.psm1:2105
 msgid "Consultar o IP público em api.ipify.org? O serviço externo vê o endereço da sua conexão; o resultado só aparece nesta tela."
 msgstr ""
 
-#: modules/Network.psm1:2074
+#: modules/Network.psm1:2106
 msgid "Consultar"
 msgstr ""
 
-#: modules/Network.psm1:2074
+#: modules/Network.psm1:2106
 msgid "Não consultar"
 msgstr ""
 
-#: modules/Network.psm1:2075
+#: modules/Network.psm1:2107
 msgid "IP público não consultado."
 msgstr ""
 
-#: modules/Network.psm1:2084
+#: modules/Network.psm1:2116
 msgid "IP público"
 msgstr ""
 
 #. {0} = "$publicIp"
-#: modules/Network.psm1:2084
+#: modules/Network.psm1:2116
 msgid "{0} (consultado em api.ipify.org)"
 msgstr ""
 
-#: modules/Network.psm1:2087
+#: modules/Network.psm1:2119
 msgid "A consulta do IP público devolveu algo que não é um endereço IP (comum em Wi-Fi com página de login, como o de hotel)."
 msgstr ""
 
-#: modules/Network.psm1:2091
+#: modules/Network.psm1:2123
 msgid "Não foi possível consultar o IP público (sem internet ou bloqueio)."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Network.psm1:2096
+#: modules/Network.psm1:2128
 msgid "Ocorreu um erro ao listar informações de rede: {0}"
 msgstr ""
 
-#: modules/Network.psm1:2120
+#: modules/Network.psm1:2152
 msgid "IPv4"
 msgstr ""
 
-#: modules/Network.psm1:2121
+#: modules/Network.psm1:2153
 msgid "IPv6"
 msgstr ""
 
-#: modules/Network.psm1:2122
+#: modules/Network.psm1:2154
 msgid "Gateway"
 msgstr ""
 
-#: modules/Network.psm1:2129
+#: modules/Network.psm1:2161
 msgid "DNS IPv4"
 msgstr ""
 
-#: modules/Network.psm1:2129
+#: modules/Network.psm1:2161
 msgid "DNS IPv6"
 msgstr ""
 

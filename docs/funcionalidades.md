@@ -1,4 +1,4 @@
-# TechInfoCare — mapa de funcionalidades
+﻿# TechInfoCare — mapa de funcionalidades
 
 O mapa do que o **TechInfoCare**, da 2HBorges, faz na versão 4 (**em desenvolvimento, ainda não lançada**), conferido contra a tabela de navegação do código: cada função, o que ela faz, onde aparece e com quem conversa. No fim, o que fica de fora de propósito, e por quê. O TechInfoCare é um fork do WinForge 6.0.1 (© 2026 Guilherme Henn, GNU GPL, versão 3 somente); o crédito completo fica no [README](../README.pt-BR.md#origem-e-licença).
 
@@ -179,7 +179,7 @@ _Veja, teste, meça e conserte a conexão, do mais simples ao que mexe mais. Na 
 |---|---|---|---|
 | Informações de rede | Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público | Ver e testar | — |
 | Testar a conexão | Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados | Ver e testar | — |
-| Testar velocidade da internet | Latência, download e upload (usa cerca de 35 MB) | Ver e testar | — |
+| Testar velocidade da internet | Latência, jitter, download e upload (usa cerca de 150 MB) | Ver e testar | — |
 | Relatório de Wi-Fi | Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias | Ver e testar | Sim |
 | Senha do Wi-Fi | Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela e nunca em arquivo ou log; no perfil Servidor, não é mostrada | Ver e testar | Sim |
 | Acertar a data e a hora | Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft | Consertar e configurar | Sim |

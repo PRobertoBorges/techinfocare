@@ -635,7 +635,7 @@ function Show-WinForgeBench {
     Write-WinForgeSection -Title (Get-WinForgeText 'Plano de ação')
     if ($plan.Count -eq 0) {
         Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Nada no plano de ação: nenhum achado de Médio para cima, programa desatualizado ou limpeza grande.')
-        return $plan
+        return
     }
     foreach ($item in $plan) {
         $kind = $(if ($item.Executable) { (Get-WinForgeText 'executável pelo plano aprovável') } else { (Get-WinForgeText 'manual') })
@@ -645,7 +645,7 @@ function Show-WinForgeBench {
 
     if ($profile -eq "Servidor") {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Perfil Servidor: o plano fica só como recomendação, sem execução a partir da bancada.')
-        return $plan
+        return
     }
 
     if (@($plan | Where-Object { $_.Executable }).Count -eq 0) { return $plan }
@@ -660,17 +660,17 @@ function Show-WinForgeBench {
     }
     if (-not $execute) {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada foi executado. O plano fica como recomendação.')
-        return $plan
+        return
     }
 
     $approved = Read-WinForgeBenchPlanApproval -Items $plan
     if ($null -eq $approved) {
         Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Plano não aprovado: nada foi executado.')
-        return $plan
+        return
     }
 
     [void](Invoke-WinForgeBenchPlan -Items $plan -ApprovedIds @($approved))
-    return $plan
+    return
 }
 
 

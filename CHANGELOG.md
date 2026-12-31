@@ -2,6 +2,7 @@
 
 O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
 
+- Ajustes do teste no BRGS (lote 13): auditoria e Modo Bancada não despejam mais os objetos crus nos detalhes técnicos; teste de velocidade no padrão do speed.cloudflare.com — latência com 10 amostras e jitter, download de até 100 MB e upload de até 50 MB com número ao vivo na barra de progresso (o teste usa até cerca de 150 MB, avisado antes da confirmação).
 - Correção do teste no BRGS (31/12/2026): referências a tipos nativos `[WinForge.*]` viraram `[TechInfoCare.*]`, o namespace em que são compilados; sem isso qualquer ação na janela falhava com "Não é possível localizar o tipo [WinForge.GuiText]". Teste de regressão novo.
 ## Não lançado — TechInfoCare 4
 
