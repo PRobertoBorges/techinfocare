@@ -7,13 +7,13 @@
 # TechInfoCare-Setup.cmd da pasta dela.
 #
 # Os arquivos do TechInfoCare são os da raiz (TechInfoCare*.cmd, TechInfoCare.*.ps1, README*.md, CHANGELOG.md, LICENSE e o
-# SHA256SUMS.txt do zip) e os das pastas modules, gui, lang, assets e brand. Os padrões WinForge.* entram só para a
+# SHA256SUMS.txt e o MANIFEST.sha256 do zip, e o TechInfoCare.cer público quando a cópia é assinada) e os das pastas modules, gui, lang, assets e brand. Os padrões WinForge.* entram só para a
 # troca/desinstalação reconhecerem arquivos de uma cópia antiga na mesma pasta. Só eles são trocados ou apagados: o que a pessoa
 # puser na pasta fica. O tools\New-TechInfoCarePackage.ps1 monta o zip da versão com esta mesma lista.
 
 $script:WinForgeUninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TechInfoCare"
 $script:WinForgePackageFolders = @("modules", "gui", "lang", "assets", "brand")
-$script:WinForgePackageRootFiles = @("TechInfoCare*.cmd", "TechInfoCare.*.ps1", "WinForge.cmd", "WinForge-*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt")
+$script:WinForgePackageRootFiles = @("TechInfoCare*.cmd", "TechInfoCare.*.ps1", "WinForge.cmd", "WinForge-*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt", "MANIFEST.sha256", "TechInfoCare.cer")
 $script:WinForgePublisher = "2HBorges"
 # Fica na pasta do TechInfoCare só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no começo
 # dos scripts que abrem o TechInfoCare, que rodam sem os módulos: com a marca presente, eles não abrem e mandam reinstalar
@@ -365,6 +365,26 @@ function Install-WinForgeFiles {
         return $result
     }
 
+    # Integridade antes de tocar em qualquer arquivo: com manifesto na cópia nova, todos os arquivos dela conferem
+    # agora, ou nada é instalado. Sem manifesto (clone de desenvolvimento), segue com o aviso no log de confiança e
+    # sem desbloquear arquivo nenhum no fim: desbloqueio só depois de o manifesto conferir inteiro.
+    $integrity = Test-WinForgePackageIntegrity -Root $from
+    $manifestVerified = ($integrity.Status -eq "Ok")
+
+    if ($integrity.Status -eq "Failed") {
+        $detail = $(if ([string]::IsNullOrWhiteSpace([string]$integrity.Detail)) { "manifesto ilegivel" } else { [string]$integrity.Detail })
+        Write-WinForgeTrustLog -Message "INSTALACAO-RECUSADA integridade detalhe=$detail origem=$from"
+        $result.Error = (Get-WinForgeText 'a conferência de integridade da cópia nova falhou ({0}); nada foi instalado' "$detail")
+        return $result
+    }
+
+    if ($integrity.Status -eq "MissingManifest") {
+        Write-WinForgeTrustLog -Message "INSTALACAO-SEM-MANIFESTO origem=$from (clone de desenvolvimento ou copia antiga)"
+    }
+    else {
+        Write-WinForgeTrustLog -Message "INSTALACAO-INTEGRIDADE-OK arquivos-conferidos=$($integrity.Checked) origem=$from"
+    }
+
     if ((Test-WinForgePathInside -Path $backup -Folder $to) -or (Test-WinForgePathInside -Path $backup -Folder $from)) {
         $result.Error = (Get-WinForgeText 'a pasta da cópia de segurança não pode ficar dentro da pasta do TechInfoCare')
         return $result
@@ -436,10 +456,14 @@ function Install-WinForgeFiles {
             if ($expected -ne $actual) { throw (Get-WinForgeText 'o arquivo {0} não foi gravado como devia' "$relative") }
         }
 
-        # A marca de "baixado da internet" faria o Windows perguntar antes de cada script. Sem a linha de cada arquivo no
-        # log detalhado do instalador: só o que falhar.
-        foreach ($relative in $newFiles) {
-            try { Unblock-File -LiteralPath (Join-Path $to $relative) -ErrorAction Stop -Verbose:$false } catch { Write-Verbose "Desbloqueio: $($_.Exception.Message)" }
+        # A marca de "baixado da internet" faria o Windows perguntar antes de cada script. O desbloqueio é por arquivo
+        # instalado, nunca da pasta inteira, e só quando o manifesto da cópia nova conferiu inteiro antes da cópia:
+        # sem manifesto, nada é desbloqueado (o Bypass de processo cobre a cópia não assinada, e a assinada roda
+        # AllSigned). Sem a linha de cada arquivo no log detalhado do instalador: só o que falhar.
+        if ($manifestVerified) {
+            foreach ($relative in $newFiles) {
+                try { Unblock-File -LiteralPath (Join-Path $to $relative) -ErrorAction Stop -Verbose:$false } catch { Write-Verbose "Desbloqueio: $($_.Exception.Message)" }
+            }
         }
 
         $result.Ok = $true
@@ -552,7 +576,7 @@ function Register-WinForgeInstall {
     )
 
     $setup = Join-Path $Root "TechInfoCare.Setup.ps1"
-    $uninstall = "$(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgePowerShellPath)) -NoProfile -ExecutionPolicy Bypass -File $(ConvertTo-WinForgeCommandLineArgument -Value $setup) -Uninstall"
+    $uninstall = "$(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgePowerShellPath)) $(Get-WinForgeLaunchArguments -ScriptPath $setup -ExtraArguments '-Uninstall')"
 
     if (-not (Test-Path -LiteralPath $script:WinForgeUninstallKey)) { [void](New-Item -Path $script:WinForgeUninstallKey -Force -ErrorAction Stop) }
 
@@ -741,7 +765,7 @@ function Open-WinForgeCopy {
             return
         }
 
-        $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value (Join-Path $Root 'TechInfoCare.Gui.ps1'))"
+        $arguments = Get-WinForgeLaunchArguments -ScriptPath (Join-Path $Root 'TechInfoCare.Gui.ps1') -STA -Hidden
         if ($Page -match '^[a-z]+$') { $arguments += " -Page $Page" }
 
         Start-Process -FilePath (Get-WinForgePowerShellPath) -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $Root -ErrorAction Stop

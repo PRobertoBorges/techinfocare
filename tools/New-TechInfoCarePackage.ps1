@@ -5,29 +5,47 @@
 
 <#
 .SYNOPSIS
-    Monta o TechInfoCare.zip de uma versão, como ele é publicado.
+    Monta o pacote de distribuição do TechInfoCare: ZIP reproduzível, MANIFEST.sha256 e SHA256SUMS.
 
 .DESCRIPTION
-    - Leva só os arquivos que o TechInfoCare instala, troca e desinstala (Get-WinForgePackageFiles, do Install.psm1): os da
-      raiz (TechInfoCare*.cmd, TechInfoCare.*.ps1, README*.md, CHANGELOG.md e LICENSE) e as pastas modules, gui, lang e assets,
-      dentro de uma pasta TechInfoCare. As ferramentas, a pasta docs e os arquivos do git ficam de fora.
-    - O CHANGELOG.md do zip traz as cinco versões mais recentes e o link para o histórico completo, no GitHub.
-    - O SHA256SUMS.txt do zip é feito dos arquivos como eles estão no zip (com o CHANGELOG curto), e não da pasta.
-    - Com o git, só vai o que está nele: um arquivo que não é do repositório numa dessas pastas (um .bak, um certificado,
-      a sobra de um teste) para a montagem, em vez de ser publicado junto. Um zip que não terminou de ser montado sai.
-    - No fim, mostra o SHA-256 do zip, que vai na página da versão: é ele que Verificar nova versão confere.
+    - Leva só os arquivos que o TechInfoCare instala, troca e desinstala (Get-WinForgePackageFiles, do Install.psm1):
+      os da raiz (TechInfoCare*.cmd, TechInfoCare.*.ps1, README*.md, CHANGELOG.md, LICENSE e, numa cópia assinada, o
+      TechInfoCare.cer público) e as pastas modules, gui, lang, assets e brand, dentro de uma pasta TechInfoCare.
+      Ficam de fora .git, tools, tests e docs: o ZIP é do produto. O fonte completo sob GPL acompanha o produto nos
+      próprios scripts (eles são o fonte) com a LICENSE, e o repositório inteiro fica acessível pelo endereço dos
+      READMEs.
+    - MANIFEST.sha256 (dentro do ZIP): o SHA-256 de cada arquivo do produto como ele está no ZIP (com o CHANGELOG
+      curto). É ele que a instalação confere inteiro antes de copiar e que a abertura confere nos arquivos críticos.
+      Ele é gerado aqui, depois da assinatura dos scripts, para cobrir os scripts já assinados.
+    - SHA256SUMS.txt (dentro do ZIP): o SHA-256 de todos os arquivos do ZIP, incluindo o do MANIFEST.sha256, para
+      conferência externa do manifesto sem abrir o produto.
+    - Ao lado do ZIP, na mesma pasta: uma cópia do MANIFEST.sha256 e um SHA256SUMS.txt externo com o hash do ZIP e o
+      do manifesto. É esse hash do ZIP que vai publicado junto do download.
+    - Reproduzível: entradas em ordem fixa e data fixa (-EntryTimestamp), sem depender da data dos arquivos no disco.
+      Mesmos arquivos de entrada, mesmo ZIP, mesmo SHA-256.
+    - Com o git, só vai o que está nele: um arquivo que não é do repositório numa dessas pastas (um .bak, a sobra de
+      um teste) para a montagem. As exceções são os gerados TechInfoCare.cer (o certificado público exportado pela
+      assinatura) e MANIFEST.sha256/SHA256SUMS.txt antigos, que são refeitos aqui. Um ZIP que não terminou sai.
+    - A versão 4.0.0 ainda está em desenvolvimento e o nome padrão diz isso: dist\TechInfoCare-4.0.0-dev.zip.
 
-    Para uma versão assinada, rode antes o tools\Sign-TechInfoCare.ps1: as assinaturas ficam dentro dos scripts.
+    Para uma versão assinada, rode antes o tools\Sign-TechInfoCare.ps1 no PC do certificado: as assinaturas ficam
+    dentro dos scripts, e este empacotamento gera o manifesto sobre eles já assinados. Passo a passo em
+    docs\confianca-e-assinatura.md.
 
 .PARAMETER Destination
-    O zip a gravar. Padrão: dist\TechInfoCare.zip, na pasta do repositório (fora do git, pelo .gitignore).
+    O ZIP a gravar. Padrão: dist\TechInfoCare-<versão>-dev.zip, na pasta do repositório (fora do git, pelo .gitignore).
+
+.PARAMETER EntryTimestamp
+    A data gravada em cada entrada do ZIP, para o pacote ser reproduzível. Padrão fixo; não use a data de hoje.
 
 .EXAMPLE
     .\tools\New-TechInfoCarePackage.ps1
 #>
 [CmdletBinding()]
 param (
-    [string]$Destination
+    [string]$Destination,
+
+    [string]$EntryTimestamp = "2026-12-30T00:00:00Z"
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,17 +57,20 @@ $root = Split-Path -Parent $PSScriptRoot
 Import-Module (Join-Path $root "modules/Core.psm1") -Force -DisableNameChecking -WarningAction SilentlyContinue
 Import-Module (Join-Path $root "modules/Install.psm1") -Force -DisableNameChecking -WarningAction SilentlyContinue
 
-if ([string]::IsNullOrWhiteSpace($Destination)) { $Destination = Join-Path (Join-Path $root "dist") "TechInfoCare.zip" }
+$build = Get-WinForgeBuild
+if ([string]::IsNullOrWhiteSpace($Destination)) { $Destination = Join-Path (Join-Path $root "dist") "TechInfoCare-$build-dev.zip" }
 $Destination = [System.IO.Path]::GetFullPath($Destination)
+$entryTime = [System.DateTimeOffset]::Parse($EntryTimestamp, [System.Globalization.CultureInfo]::InvariantCulture)
 
-# Arquivos que o Windows cria sozinho numa pasta (miniaturas, aparência da pasta) e o SHA256SUMS.txt de uma assinatura
-# antiga, que é refeito abaixo com o conteúdo do zip.
-$skip = @("Thumbs.db", "desktop.ini", "SHA256SUMS.txt")
-$files = @(Get-WinForgePackageFiles -Root $root | Where-Object { $skip -notcontains [System.IO.Path]::GetFileName($_) })
+# Arquivos que o Windows cria sozinho numa pasta (miniaturas, aparência da pasta) e os de conferência de uma
+# montagem antiga, refeitos abaixo com o conteúdo do zip.
+$skip = @("Thumbs.db", "desktop.ini", "SHA256SUMS.txt", "MANIFEST.sha256")
+$files = @(Get-WinForgePackageFiles -Root $root | Where-Object { $skip -notcontains [System.IO.Path]::GetFileName($_) } | Sort-Object)
 
 if ($files.Count -eq 0 -or $files -notcontains "CHANGELOG.md") { throw "A pasta $root não tem os arquivos do TechInfoCare." }
 
-# Só o que está no git vai no zip. Sem o git (o código baixado como zip, sem a pasta .git), não há com o que conferir.
+# Só o que está no git vai no zip, fora o certificado público gerado pela assinatura. Sem o git (o código baixado
+# como zip, sem a pasta .git), não há com o que conferir.
 $git = Get-Command -Name git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $tracked = @()
 
@@ -59,7 +80,7 @@ if ($null -ne $git) {
 }
 
 if ($tracked.Count -gt 0) {
-    $outside = @($files | Where-Object { $tracked -notcontains $_.Replace('\', '/') })
+    $outside = @($files | Where-Object { $_ -ne "TechInfoCare.cer" -and $tracked -notcontains $_.Replace('\', '/') })
     if ($outside.Count -gt 0) { throw "Arquivos que não estão no git, nas pastas do pacote (apague-os ou ponha no git antes de montar): $($outside -join ', ')" }
 }
 else {
@@ -82,11 +103,35 @@ function Get-WinForgePackageChangelog {
 
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $sha = [System.Security.Cryptography.SHA256]::Create()
-$sums = New-Object System.Collections.Generic.List[string]
 $folder = Split-Path -Parent $Destination
 
 if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder) }
 if (Test-Path -LiteralPath $Destination) { Remove-Item -LiteralPath $Destination -Force }
+
+# Os bytes de cada arquivo como vão no zip, e o hash deles: o manifesto e o SHA256SUMS nascem daqui, não do disco.
+$contents = New-Object System.Collections.Generic.List[object]
+
+foreach ($relative in $files) {
+    $path = Join-Path $root $relative
+    $bytes = [System.IO.File]::ReadAllBytes($path)
+    # No zip e no manifesto, a barra é sempre "/": com "\", alguns programas de descompactar criariam nomes com a
+    # barra no meio, e o manifesto confere igual em qualquer sistema.
+    $name = $relative.Replace('\', '/')
+
+    if ($name -eq "CHANGELOG.md") { $bytes = $utf8.GetBytes((Get-WinForgePackageChangelog -Text $utf8.GetString($bytes))) }
+
+    $hash = ([System.BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
+    $contents.Add([PSCustomObject]@{ Name = $name; Bytes = $bytes; Sha256 = $hash })
+}
+
+$manifestText = (($contents | ForEach-Object { "$($_.Sha256)  $($_.Name)" }) -join "`r`n") + "`r`n"
+$manifestBytes = [System.Text.Encoding]::ASCII.GetBytes($manifestText)
+$manifestHash = ([System.BitConverter]::ToString($sha.ComputeHash($manifestBytes)) -replace '-', '').ToLowerInvariant()
+
+$sums = New-Object System.Collections.Generic.List[string]
+foreach ($item in $contents) { $sums.Add("$($item.Sha256)  $($item.Name)") }
+$sums.Add("$manifestHash  MANIFEST.sha256")
+$sumsText = (($sums | Sort-Object { $_.Substring(66) }) -join "`r`n") + "`r`n"
 
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -95,26 +140,17 @@ $zip = [System.IO.Compression.ZipFile]::Open($Destination, [System.IO.Compressio
 $built = $false
 
 try {
-    foreach ($relative in $files) {
-        $path = Join-Path $root $relative
-        $bytes = [System.IO.File]::ReadAllBytes($path)
-        # No zip, a barra é sempre "/": com "\", alguns programas de descompactar criariam nomes com a barra no meio.
-        $name = $relative.Replace('\', '/')
+    $entries = @($contents.ToArray()) + @(
+        [PSCustomObject]@{ Name = "MANIFEST.sha256"; Bytes = $manifestBytes; Sha256 = $manifestHash },
+        [PSCustomObject]@{ Name = "SHA256SUMS.txt"; Bytes = [System.Text.Encoding]::ASCII.GetBytes($sumsText); Sha256 = "" }
+    ) | Sort-Object -Property Name
 
-        if ($name -eq "CHANGELOG.md") { $bytes = $utf8.GetBytes((Get-WinForgePackageChangelog -Text $utf8.GetString($bytes))) }
-
-        $entry = $zip.CreateEntry("TechInfoCare/$name", [System.IO.Compression.CompressionLevel]::Optimal)
-        $entry.LastWriteTime = (Get-Item -LiteralPath $path).LastWriteTime
+    foreach ($item in $entries) {
+        $entry = $zip.CreateEntry("TechInfoCare/$($item.Name)", [System.IO.Compression.CompressionLevel]::Optimal)
+        $entry.LastWriteTime = $entryTime
         $stream = $entry.Open()
-        try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
-
-        $sums.Add(("{0}  {1}" -f ([System.BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant(), $name))
+        try { $stream.Write($item.Bytes, 0, $item.Bytes.Length) } finally { $stream.Dispose() }
     }
-
-    $entry = $zip.CreateEntry("TechInfoCare/SHA256SUMS.txt", [System.IO.Compression.CompressionLevel]::Optimal)
-    $bytes = [System.Text.Encoding]::ASCII.GetBytes((($sums -join "`r`n") + "`r`n"))
-    $stream = $entry.Open()
-    try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
 
     $built = $true
 }
@@ -127,8 +163,19 @@ finally {
 }
 
 $hash = (Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash.ToLowerInvariant()
+$fileCount = $contents.Count + 2
 
-Write-Host ("TechInfoCare {0}: {1} arquivos em {2}" -f (Get-WinForgeBuild), ($files.Count + 1), $Destination) -ForegroundColor Green
-Write-Host ("SHA-256 do zip (vai na página da versão): {0}" -f $hash) -ForegroundColor Cyan
+# Ao lado do zip: o manifesto e o SHA256SUMS externo (hash do zip e do manifesto), para publicar e conferir sem
+# abrir o pacote.
+$manifestPath = Join-Path $folder "MANIFEST.sha256"
+$sumsPath = Join-Path $folder "SHA256SUMS.txt"
+[System.IO.File]::WriteAllBytes($manifestPath, $manifestBytes)
+$externalSums = "$hash  $(Split-Path -Leaf $Destination)`r`n$manifestHash  MANIFEST.sha256`r`n"
+[System.IO.File]::WriteAllText($sumsPath, $externalSums, [System.Text.Encoding]::ASCII)
 
-[PSCustomObject]@{ Path = $Destination; Files = ($files.Count + 1); Sha256 = $hash; Build = (Get-WinForgeBuild) }
+Write-Host ("TechInfoCare {0} (em desenvolvimento): {1} arquivos em {2}" -f $build, $fileCount, $Destination) -ForegroundColor Green
+Write-Host ("SHA-256 do zip: {0}" -f $hash) -ForegroundColor Cyan
+Write-Host ("SHA-256 do MANIFEST.sha256: {0}" -f $manifestHash) -ForegroundColor Cyan
+Write-Host ("Conferência externa ao lado do zip: {0} e {1}" -f $sumsPath, $manifestPath) -ForegroundColor Cyan
+
+[PSCustomObject]@{ Path = $Destination; Files = $fileCount; Sha256 = $hash; Build = $build; ManifestPath = $manifestPath; ManifestSha256 = $manifestHash; SumsPath = $sumsPath }

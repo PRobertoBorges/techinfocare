@@ -118,9 +118,12 @@ function Get-WinForgeLaunchDefinition {
         $iconLocation = "$icon,0"
     }
 
+    # Sem -WindowStyle Hidden nos argumentos: o atalho já nasce minimizado (WindowStyle 7 no .lnk, em Shell.psm1) e o
+    # console nem chega a aparecer. Janela oculta de verdade fica onde não há atalho: reabertura elevada, monitor e
+    # tarefa. A política vem do helper único: assinado roda AllSigned, sem assinatura Bypass só neste processo.
     return [PSCustomObject]@{
         Executable       = $executable
-        Arguments        = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $guiScript)"
+        Arguments        = Get-WinForgeLaunchArguments -ScriptPath $guiScript -STA
         WorkingDirectory = $Root
         IconLocation     = $iconLocation
         HasIcon          = ($null -ne $icon)

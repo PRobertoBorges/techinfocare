@@ -5,44 +5,180 @@
 
 <#
 .SYNOPSIS
-    Assina digitalmente (Authenticode) todos os scripts do TechInfoCare.
+    Assina digitalmente (Authenticode) os scripts do TechInfoCare com o certificado de assinatura de código do PC.
 
 .DESCRIPTION
-    Use com um certificado de assinatura de código emitido por uma autoridade confiável
-    (por exemplo, o Open Source Code Signing da Certum). Scripts assinados reduzem avisos do SmartScreen/Defender
-    e permitem usar ExecutionPolicy AllSigned. Certificado autoassinado só funciona nos PCs
-    onde ele for instalado como confiável.
+    Para rodar no PC onde está o certificado (a chave privada fica só lá). Sem parâmetro, lista os certificados de
+    assinatura de código da conta (Cert:\CurrentUser\My), pede a escolha pelo número e a confirmação antes de assinar.
+    Com -CertificateThumbprint, usa direto o certificado desse thumbprint (ainda confirma, salvo -Yes).
 
-    Depois de assinar, monte o zip com o tools\New-TechInfoCarePackage.ps1: é ele que grava o SHA256SUMS.txt, a partir dos
-    arquivos como eles ficam no zip (com o CHANGELOG curto). Um SHA256SUMS.txt feito da pasta listaria também as
-    ferramentas e os documentos, que não vão para o PC, e o CHANGELOG inteiro.
+    - Assina só os scripts do produto: TechInfoCare.*.ps1 da raiz, modules\*.psm1/*.psd1 e gui\*.ps1. É o conjunto que
+      o -ExecutionPolicy AllSigned confere na abertura. Ferramentas, testes e documentos ficam de fora.
+    - SHA-256 e carimbo de tempo de servidor público gratuito (padrão: http://timestamp.digicert.com; alternativa
+      pública: http://timestamp.sectigo.com). O carimbo faz a assinatura continuar válida depois de o certificado
+      vencer. Sem carimbo, o script avisa e falha: assinatura sem carimbo não serve para distribuir.
+    - Depois de assinar, confere cada arquivo com Get-AuthenticodeSignature: só passa com Status Valid e carimbo.
+      Qualquer falha lista os arquivos e encerra com erro, sem dizer que deu certo.
+    - Exporta só o certificado público (.cer) para TechInfoCare.cer na raiz, para instalar como confiável nas outras
+      máquinas e para ir no pacote. Nunca exporta, copia ou mostra a chave privada, e nenhuma senha entra neste
+      script: se o certificado pedir PIN ou senha, quem pede é o Windows, na tela dele.
+    - O MANIFEST.sha256 não é assinado aqui (ele não é script): ele é gerado depois, no empacotamento
+      (tools\New-TechInfoCarePackage.ps1), sobre os scripts já assinados, e o hash dele vai no SHA256SUMS.txt.
+
+    O que a assinatura resolve e o que não resolve (SmartScreen, reputação, GPO) está em docs\confianca-e-assinatura.md,
+    com o passo a passo completo. Assinar de novo por cima de uma assinatura anterior troca a assinatura.
+
+.PARAMETER Root
+    A pasta do TechInfoCare a assinar. Padrão: a pasta do repositório (a de cima de tools).
+
+.PARAMETER CertificateThumbprint
+    O thumbprint do certificado de assinatura de código, sem espaços. Sem ele, o script lista e pergunta.
+
+.PARAMETER TimestampServer
+    O servidor público de carimbo de tempo. Padrão: http://timestamp.digicert.com
+
+.PARAMETER Yes
+    Não pede a confirmação final. Use só depois de conferir o certificado mostrado numa rodada anterior.
 
 .EXAMPLE
-    $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Select-Object -First 1
-    .\tools\Sign-TechInfoCare.ps1 -Certificate $cert
-#>
-[CmdletBinding()]
-param (
-    [Parameter(Mandatory)]
-    [System.Security.Cryptography.X509Certificates.X509Certificate2]$Certificate,
+    .\tools\Sign-TechInfoCare.ps1
 
-    [string]$TimestampServer = "http://timestamp.digicert.com"
+.EXAMPLE
+    .\tools\Sign-TechInfoCare.ps1 -WhatIf
+#>
+[CmdletBinding(SupportsShouldProcess)]
+param (
+    [string]$Root = "",
+
+    [string]$CertificateThumbprint = "",
+
+    [string]$TimestampServer = "http://timestamp.digicert.com",
+
+    [switch]$Yes
 )
 
-$root = Split-Path -Parent $PSScriptRoot
-# O Windows PowerShell 5.1 ignora o -Include junto do -LiteralPath: a extensão é conferida aqui.
-$files = Get-ChildItem -LiteralPath $root -Recurse -File |
-    Where-Object { $_.Extension -in ".ps1", ".psm1", ".psd1" -and $_.FullName -notmatch "[\\/]\.git[\\/]" }
+$ErrorActionPreference = "Stop"
+Set-StrictMode -Version Latest
+
+if ([string]::IsNullOrWhiteSpace($Root)) { $Root = Split-Path -Parent $PSScriptRoot }
+$Root = [System.IO.Path]::GetFullPath($Root)
+
+if (-not (Test-Path -LiteralPath (Join-Path $Root "TechInfoCare.Gui.ps1") -PathType Leaf)) {
+    throw "A pasta $Root não parece ser a do TechInfoCare (falta o TechInfoCare.Gui.ps1)."
+}
+
+# Os certificados de assinatura de código da conta. A chave privada não sai daqui: o objeto do certificado é usado
+# pelo Windows para assinar, e só a parte pública é exportada no fim.
+$certificates = @(Get-ChildItem -Path Cert:\CurrentUser\My -CodeSigningCert -ErrorAction Stop |
+    Where-Object { $_.HasPrivateKey } |
+    Sort-Object -Property NotAfter -Descending)
+
+if ($certificates.Count -eq 0) {
+    throw "Nenhum certificado de assinatura de código com chave privada em Cert:\CurrentUser\My. Rode este script no PC e na conta onde o certificado está instalado."
+}
+
+$certificate = $null
+
+if (-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
+    $wanted = ($CertificateThumbprint -replace '\s', '').ToUpperInvariant()
+    $certificate = @($certificates | Where-Object { $_.Thumbprint.ToUpperInvariant() -eq $wanted }) | Select-Object -First 1
+    if ($null -eq $certificate) { throw "Não achei certificado de assinatura de código com o thumbprint $wanted em Cert:\CurrentUser\My." }
+}
+elseif ($certificates.Count -eq 1) {
+    $certificate = $certificates[0]
+}
+else {
+    Write-Host "Certificados de assinatura de código nesta conta:"
+    for ($i = 0; $i -lt $certificates.Count; $i++) {
+        $item = $certificates[$i]
+        Write-Host ("  {0}. {1}" -f ($i + 1), $item.Subject)
+        Write-Host ("     Thumbprint: {0}  Vence em: {1}" -f $item.Thumbprint, $item.NotAfter.ToString("dd/MM/yyyy"))
+    }
+
+    $choice = Read-Host "Digite o número do certificado"
+    $index = 0
+    if (-not [int]::TryParse($choice, [ref]$index) -or $index -lt 1 -or $index -gt $certificates.Count) {
+        throw "Escolha inválida: '$choice'. Nada foi assinado."
+    }
+    $certificate = $certificates[$index - 1]
+}
+
+if ($certificate.NotAfter -lt (Get-Date)) {
+    throw "O certificado $($certificate.Subject) venceu em $($certificate.NotAfter.ToString('dd/MM/yyyy')). Nada foi assinado."
+}
+
+# Só os scripts do produto, na ordem da pasta: raiz, módulos e janela.
+$files = @()
+$files += @(Get-ChildItem -LiteralPath $Root -Filter "TechInfoCare.*.ps1" -File | Sort-Object Name)
+$files += @(Get-ChildItem -LiteralPath (Join-Path $Root "modules") -File | Where-Object { $_.Extension -in @(".psm1", ".psd1") } | Sort-Object Name)
+$files += @(Get-ChildItem -LiteralPath (Join-Path $Root "gui") -Filter "*.ps1" -File | Sort-Object Name)
+
+if ($files.Count -eq 0) { throw "Nenhum script do produto encontrado em $Root." }
+
+Write-Host ""
+Write-Host "Certificado: $($certificate.Subject)"
+Write-Host "Thumbprint : $($certificate.Thumbprint)"
+Write-Host "Vence em   : $($certificate.NotAfter.ToString('dd/MM/yyyy'))"
+Write-Host "Pasta      : $Root"
+Write-Host "Arquivos   : $($files.Count) scripts (raiz, modules e gui)"
+Write-Host "Carimbo    : $TimestampServer"
+Write-Host ""
+
+if (-not $Yes -and -not $WhatIfPreference) {
+    $answer = Read-Host "Assinar estes $($files.Count) arquivos com este certificado? Digite S para assinar"
+    if ($answer.Trim().ToUpperInvariant() -ne "S") { throw "Cancelado. Nada foi assinado." }
+}
+
+$failures = New-Object System.Collections.Generic.List[string]
 
 foreach ($file in $files) {
-    $result = Set-AuthenticodeSignature -FilePath $file.FullName -Certificate $Certificate -TimestampServer $TimestampServer -HashAlgorithm SHA256
+    $relative = $file.FullName.Substring($Root.Length + 1)
 
-    if ($result.Status -eq "Valid") {
-        Write-Host "[OK] $($file.Name)" -ForegroundColor Green
+    if (-not $PSCmdlet.ShouldProcess($relative, "Assinar (Authenticode SHA-256 com carimbo de tempo)")) { continue }
+
+    try {
+        $result = Set-AuthenticodeSignature -FilePath $file.FullName -Certificate $certificate -TimestampServer $TimestampServer -HashAlgorithm SHA256 -ErrorAction Stop
+    }
+    catch {
+        $failures.Add("$relative (erro ao assinar: $($_.Exception.Message))")
+        Write-Host "[FALHA] $relative" -ForegroundColor Red
+        continue
+    }
+
+    # Conferência pós-assinatura, lendo de volta: válido e com carimbo de tempo, ou conta como falha.
+    $check = Get-AuthenticodeSignature -LiteralPath $file.FullName
+    if ($check.Status -eq "Valid" -and $null -ne $check.TimeStamperCertificate) {
+        Write-Host "[OK] $relative" -ForegroundColor Green
+    }
+    elseif ($check.Status -eq "Valid") {
+        $failures.Add("$relative (assinado sem carimbo de tempo; confira a internet e o servidor $TimestampServer)")
+        Write-Host "[FALHA] $relative (sem carimbo de tempo)" -ForegroundColor Red
     }
     else {
-        Write-Host "[FALHA] $($file.Name): $($result.StatusMessage)" -ForegroundColor Red
+        $failures.Add("$relative ($($check.Status): $($check.StatusMessage))")
+        Write-Host "[FALHA] $relative ($($check.Status))" -ForegroundColor Red
     }
 }
 
-Write-Host "Agora monte o zip: .\tools\New-TechInfoCarePackage.ps1 (ele grava o SHA256SUMS.txt)." -ForegroundColor Cyan
+if ($WhatIfPreference) {
+    Write-Host "WhatIf: nada foi assinado nem exportado." -ForegroundColor Cyan
+    return
+}
+
+if ($failures.Count -gt 0) {
+    Write-Host ""
+    Write-Host "A assinatura NÃO terminou bem em $($failures.Count) arquivo(s):" -ForegroundColor Red
+    foreach ($failure in $failures) { Write-Host "  - $failure" -ForegroundColor Red }
+    throw "Assinatura incompleta. Não monte o pacote desta pasta até todos os scripts conferirem Valid com carimbo."
+}
+
+# Só a parte pública: o .cer vai no pacote e é o que se instala como confiável nas outras máquinas.
+$cerPath = Join-Path $Root "TechInfoCare.cer"
+[void](Export-Certificate -Cert $certificate -FilePath $cerPath -Type CERT -Force -ErrorAction Stop)
+
+Write-Host ""
+Write-Host "Assinados e conferidos: $($files.Count) arquivos." -ForegroundColor Green
+Write-Host "Certificado público exportado: $cerPath (só a parte pública; a chave privada não sai deste PC)."
+Write-Host "Agora monte o pacote: .\tools\New-TechInfoCarePackage.ps1 (ele gera o MANIFEST.sha256 sobre os scripts assinados e o SHA256SUMS.txt)." -ForegroundColor Cyan
+
+[PSCustomObject]@{ Root = $Root; Files = $files.Count; Thumbprint = $certificate.Thumbprint; Subject = $certificate.Subject; CerPath = $cerPath }

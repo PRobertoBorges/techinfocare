@@ -902,6 +902,13 @@ function Assert-WinForgeProfileAllows {
 
     $profile = Get-WinForgeProfile
 
+    if ($Surface -in @("Agent", "Setup")) {
+        # Monitor e instalador não mostram o aviso nem consomem o marcador: quem avisa é a janela ou o console, onde
+        # a pessoa está olhando. Aqui fica só o registro.
+        Write-WinForgeTrustLog -Message "SEM-ASSINATURA assinatura=$status superficie=$Surface (aviso fica para a janela/console)"
+        return ""
+    }
+
     if ($profile -eq "Servidor") {
         Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=$Name"
         throw (Get-WinForgeProfileRefusalText -Name $Name)
@@ -1661,6 +1668,361 @@ function Get-WinForgeNativePowerShellPath {
 }
 
 
+# ---------------------------------------------------------------------------
+# Lançamento e confiança (TechInfoCare 4, Fase 2, lote 5; item 6 da auditoria)
+# ---------------------------------------------------------------------------
+# A decisão de política de execução existe num lugar só (Get-WinForgeLaunchPolicy), e toda reabertura interna monta a
+# linha de comando por Get-WinForgeLaunchArguments. As regras:
+#   - script de entrada com assinatura Authenticode válida: o processo novo roda com -ExecutionPolicy AllSigned, sem
+#     Bypass e sem desbloquear arquivo nenhum. É o modo assinado de primeira classe: com o certificado confiável
+#     instalado na máquina, o Windows confere cada script (entrada, módulos e partes da janela, todos assinados pelo
+#     tools\Sign-TechInfoCare.ps1) antes de rodar.
+#   - script sem assinatura válida: -ExecutionPolicy Bypass, mas só neste processo e só para o script próprio que vai
+#     ser aberto. Sem assinatura, é inevitável: a política padrão do Windows (Restricted, ou RemoteSigned com a marca
+#     de "baixado da internet") barraria o próprio programa, e não existe política intermediária que rode script local
+#     não assinado sem afrouxar a máquina inteira. Bypass de processo não grava nada na máquina e morre com ele.
+#   - -RequireSigned (ou TECHINFOCARE_REQUIRE_SIGNED=1): sem assinatura válida, não roda. É a trava para quem só quer
+#     a cópia assinada (Assert-WinForgeTrust).
+#   - MANIFEST.sha256 (gerado no empacotamento) lista o SHA-256 de cada arquivo do produto. Na instalação a
+#     conferência é inteira, antes de copiar; na abertura, só os arquivos críticos (lançadores, módulos e janela,
+#     poucos MB: o hash leva fração de segundo). Arquivo alterado ou faltando para a abertura com mensagem clara.
+#     Sem manifesto (clone de desenvolvimento), a abertura segue com aviso no log: travar o desenvolvimento não protege
+#     ninguém, e o -RequireSigned continua valendo. O manifesto não é uma assinatura: quem altera um arquivo pode
+#     refazer o manifesto. Ele pega download cortado, cópia pela metade e alteração distraída; a prova de origem é a
+#     assinatura, e o hash do manifesto vai no SHA256SUMS.txt para conferência externa.
+#   - Nada aqui desbloqueia pasta inteira. O Unblock-File que restou é por arquivo instalado, só depois de o
+#     manifesto da cópia nova conferir inteiro (modules\Install.psm1).
+
+$script:WinForgeManifestName = "MANIFEST.sha256"
+$script:WinForgeTrustChecked = $false
+
+function Get-WinForgeManifestName {
+    return $script:WinForgeManifestName
+}
+
+
+function Write-WinForgeTrustLog {
+    # O registro das decisões de confiança em logs\confianca.log (assinatura, manifesto, recusas). Falha em silêncio:
+    # log não pode derrubar a abertura, menos ainda a recusa que ele registra.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "confianca.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Confiança: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Get-WinForgeSignatureStatus {
+    <#
+    O estado da assinatura Authenticode de um arquivo: "Valid" quando assinado e íntegro, o estado que o Windows
+    devolve nos outros casos (NotSigned, HashMismatch, NotTrusted...) e "Unknown" quando não dá para ler (arquivo
+    faltando, fora do Windows, cmdlet ausente). -StatusOverride é para teste, sem certificado de verdade.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Path,
+        [AllowEmptyString()][string]$StatusOverride = ""
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($StatusOverride)) { return $StatusOverride.Trim() }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return "Unknown" }
+
+    try {
+        $command = Get-Command -Name Get-AuthenticodeSignature -ErrorAction SilentlyContinue
+        if ($null -eq $command) { return "Unknown" }
+        return [string](Get-AuthenticodeSignature -LiteralPath $Path -ErrorAction Stop).Status
+    }
+    catch {
+        Write-Verbose "Assinatura de $(Split-Path -Leaf $Path): $($_.Exception.Message)"
+        return "Unknown"
+    }
+}
+
+
+function Get-WinForgeLaunchPolicy {
+    <#
+    A política de execução para abrir o script próprio ScriptPath num processo novo: AllSigned com assinatura válida,
+    Bypass (só neste processo, só para este script) sem ela. Devolve Policy, Signed, SignatureStatus e Reason. Quem
+    monta linha de comando usa Get-WinForgeLaunchArguments; os lançadores .cmd fazem a mesma conta antes dos módulos
+    (a sonda deles devolve o estado e eles escolhem a mesma política).
+    #>
+    param (
+        [Parameter(Mandatory)][string]$ScriptPath,
+        [AllowEmptyString()][string]$SignatureStatus = ""
+    )
+
+    $status = Get-WinForgeSignatureStatus -Path $ScriptPath -StatusOverride $SignatureStatus
+    $signed = ($status -eq "Valid")
+
+    return [PSCustomObject]@{
+        Policy          = $(if ($signed) { "AllSigned" } else { "Bypass" })
+        Signed          = $signed
+        SignatureStatus = $status
+        Reason          = $(if ($signed) { "assinatura valida: AllSigned, sem Bypass" } else { "sem assinatura valida ($status): Bypass so neste processo, so para o script proprio" })
+    }
+}
+
+
+function Get-WinForgeLaunchArguments {
+    <#
+    A linha de argumentos para abrir um script do próprio TechInfoCare num PowerShell novo, com a política de
+    Get-WinForgeLaunchPolicy. -STA para a janela e o monitor, -Hidden quando não há console para mostrar (a janela, o
+    monitor e a tarefa: o atalho da janela não usa, ele já nasce minimizado no .lnk), -NonInteractive para a tarefa
+    limitada e -ExtraArguments para o resto da linha (já montado por quem chama, com os valores protegidos).
+    #>
+    param (
+        [Parameter(Mandatory)][string]$ScriptPath,
+        [switch]$STA,
+        [switch]$Hidden,
+        [switch]$NonInteractive,
+        [AllowEmptyString()][string]$ExtraArguments = "",
+        [AllowEmptyString()][string]$SignatureStatus = ""
+    )
+
+    $policy = Get-WinForgeLaunchPolicy -ScriptPath $ScriptPath -SignatureStatus $SignatureStatus
+    $arguments = "-NoProfile"
+    if ($NonInteractive) { $arguments += " -NonInteractive" }
+    $arguments += " -ExecutionPolicy $($policy.Policy)"
+    if ($STA) { $arguments += " -STA" }
+    if ($Hidden) { $arguments += " -WindowStyle Hidden" }
+    $arguments += " -File $(ConvertTo-WinForgeCommandLineArgument -Value $ScriptPath)"
+    if (-not [string]::IsNullOrWhiteSpace($ExtraArguments)) { $arguments += " $ExtraArguments" }
+
+    return $arguments
+}
+
+
+function Test-WinForgeRequireSigned {
+    # Se esta abertura exige assinatura válida: o parâmetro -RequireSigned da entrada ou TECHINFOCARE_REQUIRE_SIGNED=1
+    # (a configuração para atalho, tarefa e monitor, que herdam o ambiente). WINFORGE_REQUIRE_SIGNED vale como reserva.
+    param ([switch]$RequireSigned)
+
+    if ($RequireSigned) { return $true }
+    return (([string]$env:TECHINFOCARE_REQUIRE_SIGNED).Trim() -eq "1" -or ([string]$env:WINFORGE_REQUIRE_SIGNED).Trim() -eq "1")
+}
+
+
+function Test-WinForgeCriticalPackageFile {
+    # Os arquivos conferidos na abertura: lançadores e entradas da raiz, módulos e a janela. É o que roda; o resto
+    # (textos, imagens, traduções) é conferido inteiro na instalação.
+    param ([Parameter(Mandatory)][string]$RelativePath)
+
+    $path = $RelativePath.Replace('\', '/')
+    return ($path -match '^TechInfoCare[^/]*\.(ps1|cmd)$' -or $path -match '^modules/[^/]+\.(psm1|psd1)$' -or $path -match '^gui/[^/]+\.(ps1|xaml)$')
+}
+
+
+function Read-WinForgePackageManifest {
+    <#
+    O MANIFEST.sha256 da pasta Root como lista de itens (Path relativo com "/", Sha256), ou $null sem o arquivo.
+    Linha fora do formato, caminho que sai da pasta (../, absoluto) ou repetido: lança, porque manifesto que não se lê
+    inteiro não confere nada.
+    #>
+    param ([Parameter(Mandatory)][string]$Root)
+
+    $manifestPath = Join-Path $Root $script:WinForgeManifestName
+    if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { return $null }
+
+    $items = New-Object System.Collections.Generic.List[object]
+    $seen = @{}
+
+    foreach ($line in @([System.IO.File]::ReadAllLines($manifestPath, [System.Text.Encoding]::UTF8))) {
+        if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith("#")) { continue }
+
+        $match = [regex]::Match($line.Trim(), '^([0-9a-fA-F]{64})[ \t]+\*?(.+)$')
+        if (-not $match.Success) { throw "manifesto ilegivel: $line" }
+
+        $relative = $match.Groups[2].Value.Trim().Replace('\', '/')
+        if ($relative -match '(^|/)\.\.(/|$)' -or $relative.StartsWith("/") -or $relative -match '^[A-Za-z]:') { throw "manifesto com caminho fora da pasta: $relative" }
+        if ($seen.ContainsKey($relative.ToLowerInvariant())) { throw "manifesto com arquivo repetido: $relative" }
+        $seen[$relative.ToLowerInvariant()] = $true
+
+        $items.Add([PSCustomObject]@{ Path = $relative; Sha256 = $match.Groups[1].Value.ToLowerInvariant() })
+    }
+
+    if ($items.Count -eq 0) { throw "manifesto vazio" }
+    return , $items.ToArray()
+}
+
+
+function New-WinForgePackageManifestText {
+    # O texto do MANIFEST.sha256 dos arquivos Files (relativos a Root), na ordem dada: "<sha256>  <caminho com />".
+    # O empacotamento monta o mesmo texto dos bytes que vão no zip (tools\New-TechInfoCarePackage.ps1); aqui é a
+    # mesma conta sobre os arquivos do disco, para teste e conferência manual.
+    param (
+        [Parameter(Mandatory)][string]$Root,
+        [Parameter(Mandatory)][string[]]$Files
+    )
+
+    $lines = foreach ($relative in $Files) {
+        $path = $Root
+        foreach ($part in ($relative.Replace('\', '/') -split '/')) { $path = Join-Path $path $part }
+        $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+        "$hash  $($relative.Replace('\', '/'))"
+    }
+
+    return (($lines -join "`r`n") + "`r`n")
+}
+
+
+function Test-WinForgePackageIntegrity {
+    <#
+    Confere os arquivos da pasta Root contra o MANIFEST.sha256 dela. -CriticalOnly confere só os críticos (a abertura);
+    sem ele, todos (a instalação). Devolve Status (Ok, MissingManifest ou Failed), Checked, Missing, Mismatched e
+    Detail. Sem manifesto não é falha aqui: quem chama decide (instalação e abertura avisam e seguem; ver o cabeçalho
+    desta seção).
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Root,
+        [switch]$CriticalOnly
+    )
+
+    $result = [PSCustomObject]@{ Status = "MissingManifest"; Checked = 0; Missing = @(); Mismatched = @(); Detail = "" }
+
+    try {
+        $items = Read-WinForgePackageManifest -Root $Root
+    }
+    catch {
+        $result.Status = "Failed"
+        $result.Detail = $_.Exception.Message
+        return $result
+    }
+
+    if ($null -eq $items) { return $result }
+
+    $missing = New-Object System.Collections.Generic.List[string]
+    $mismatched = New-Object System.Collections.Generic.List[string]
+
+    foreach ($item in $items) {
+        if ($CriticalOnly -and -not (Test-WinForgeCriticalPackageFile -RelativePath $item.Path)) { continue }
+
+        $result.Checked++
+        $path = $Root
+        foreach ($part in ($item.Path -split '/')) { $path = Join-Path $path $part }
+
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $missing.Add($item.Path); continue }
+
+        try {
+            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+            if ($actual -ne $item.Sha256) { $mismatched.Add($item.Path) }
+        }
+        catch {
+            Write-Verbose "Integridade de $($item.Path): $($_.Exception.Message)"
+            $mismatched.Add($item.Path)
+        }
+    }
+
+    $result.Missing = @($missing)
+    $result.Mismatched = @($mismatched)
+    $result.Status = $(if ($missing.Count -eq 0 -and $mismatched.Count -eq 0) { "Ok" } else { "Failed" })
+
+    $parts = @()
+    foreach ($path in $result.Mismatched) { $parts += (Get-WinForgeText '{0} (alterado)' "$path") }
+    foreach ($path in $result.Missing) { $parts += (Get-WinForgeText '{0} (faltando)' "$path") }
+    $result.Detail = ($parts -join "; ")
+
+    return $result
+}
+
+
+function Assert-WinForgeTrust {
+    <#
+    A trava de abertura, chamada uma vez por entrada depois dos módulos: -RequireSigned sem assinatura válida recusa,
+    e manifesto presente com arquivo crítico alterado ou faltando recusa. Sem manifesto, avisa no log e segue (clone
+    de desenvolvimento). TECHINFOCARE_SKIP_INTEGRITY=1 pula só a conferência do manifesto, para quem está mexendo nos
+    arquivos de uma cópia instalada; fica registrado no log e não pula o -RequireSigned. Lança com a mensagem pronta
+    para a tela; quem chama mostra e encerra sem rodar ação nenhuma.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$Root,
+        [Parameter(Mandatory)][string]$ScriptPath,
+        [switch]$RequireSigned,
+        [AllowEmptyString()][string]$SignatureStatus = ""
+    )
+
+    if ($script:WinForgeTrustChecked) { return }
+    $script:WinForgeTrustChecked = $true
+
+    $status = Get-WinForgeSignatureStatus -Path $ScriptPath -StatusOverride $SignatureStatus
+
+    if ((Test-WinForgeRequireSigned -RequireSigned:$RequireSigned) -and $status -ne "Valid") {
+        Write-WinForgeTrustLog -Message "RECUSADO RequireSigned assinatura=$status script=$(Split-Path -Leaf $ScriptPath)"
+        throw (Get-WinForgeText 'O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida ({0}). Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned.' "$status")
+    }
+
+    if (([string]$env:TECHINFOCARE_SKIP_INTEGRITY).Trim() -eq "1") {
+        Write-WinForgeTrustLog -Message "INTEGRIDADE-PULADA TECHINFOCARE_SKIP_INTEGRITY=1 assinatura=$status"
+        return
+    }
+
+    $integrity = Test-WinForgePackageIntegrity -Root $Root -CriticalOnly
+
+    if ($integrity.Status -eq "Failed") {
+        $detail = $(if ([string]::IsNullOrWhiteSpace([string]$integrity.Detail)) { "manifesto ilegivel" } else { [string]$integrity.Detail })
+        Write-WinForgeTrustLog -Message "RECUSADO integridade assinatura=$status detalhe=$detail"
+        throw (Get-WinForgeText 'A conferência de integridade do TechInfoCare falhou: {0}. Ele não vai rodar com arquivos alterados ou faltando. Extraia ou instale de novo a partir de uma cópia íntegra.' "$detail")
+    }
+
+    if ($integrity.Status -eq "MissingManifest") {
+        Write-WinForgeTrustLog -Message "SEM-MANIFESTO assinatura=$status (clone de desenvolvimento ou copia antiga; abertura segue)"
+    }
+    else {
+        Write-WinForgeTrustLog -Message "OK assinatura=$status criticos-conferidos=$($integrity.Checked)"
+    }
+}
+
+
+function Get-WinForgeUnsignedNotice {
+    <#
+    O aviso único de cópia sem assinatura: o texto para mostrar, ou "" quando não há o que mostrar (assinada, ou já
+    avisado nesta versão). O marcador fica na pasta de dados (aviso-assinatura-<versão>.json): uma vez por
+    instalação/versão, sem repetir a cada abertura. No perfil Servidor nada é gravado: no console o texto volta para
+    ser mostrado e registrado; na janela e no monitor, só o log (sem janela modal a cada abertura num servidor).
+    -DataPath, -ProfileName e -SignatureStatus são para teste.
+    #>
+    param (
+        [Parameter(Mandatory)][string]$ScriptPath,
+        [ValidateSet("Gui", "Console", "Agent", "Setup")][string]$Surface = "Console",
+        [AllowEmptyString()][string]$SignatureStatus = "",
+        [AllowEmptyString()][string]$DataPath = "",
+        [AllowEmptyString()][string]$ProfileName = ""
+    )
+
+    $status = Get-WinForgeSignatureStatus -Path $ScriptPath -StatusOverride $SignatureStatus
+    if ($status -eq "Valid") { return "" }
+
+    $profile = $(if ([string]::IsNullOrWhiteSpace($ProfileName)) { Get-WinForgeProfile } else { $ProfileName })
+    $text = Get-WinForgeText 'Esta cópia do TechInfoCare não tem assinatura digital. Ela funciona para uso próprio, mas o Windows pode mostrar avisos de segurança. A cópia assinada dispensa esses avisos nas máquinas com o certificado instalado. Este aviso aparece uma vez por versão.'
+
+    if ($profile -eq "Servidor") {
+        Write-WinForgeTrustLog -Message "SEM-ASSINATURA perfil=Servidor assinatura=$status superficie=$Surface (sem marcador gravado)"
+        return $(if ($Surface -eq "Console") { $text } else { "" })
+    }
+
+    if ([string]::IsNullOrWhiteSpace($DataPath)) { $DataPath = Get-WinForgeDataPath }
+    $marker = Join-Path $DataPath ("aviso-assinatura-{0}.json" -f $script:WinForgeBuild)
+    if (Test-Path -LiteralPath $marker -PathType Leaf) { return "" }
+
+    try {
+        if (-not (Test-Path -LiteralPath $DataPath)) { [void](New-Item -Path $DataPath -ItemType Directory -Force -ErrorAction Stop) }
+        $record = [ordered]@{ Versao = $script:WinForgeBuild; Assinatura = $status; AvisadoEm = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss", [System.Globalization.CultureInfo]::InvariantCulture) }
+        [System.IO.File]::WriteAllText($marker, ($record | ConvertTo-Json), [System.Text.Encoding]::UTF8)
+    }
+    catch {
+        # Sem gravar o marcador, o aviso volta na próxima abertura: melhor repetir uma vez que esconder sem ter mostrado.
+        Write-Verbose "Aviso de assinatura: marcador não gravado: $($_.Exception.Message)"
+    }
+
+    Write-WinForgeTrustLog -Message "SEM-ASSINATURA assinatura=$status superficie=$Surface aviso-unico-mostrado"
+    return $text
+}
+
+
 function Restart-WinForgeAsAdministrator {
     # Relança o script do console como Administrador (UAC) e encerra esta instância. Numa unidade de rede mapeada, pelo
     # caminho \\servidor\pasta (ConvertTo-WinForgeUncPath): a execução elevada não enxerga a letra da unidade.
@@ -1712,7 +2074,7 @@ function Restart-WinForgeAsAdministrator {
         $hostExecutable = "powershell.exe"
     }
 
-    $argumentText = "-NoProfile -ExecutionPolicy Bypass -File $(ConvertTo-WinForgeCommandLineArgument -Value (ConvertTo-WinForgeUncPath -Path $ScriptPath))"
+    $argumentText = Get-WinForgeLaunchArguments -ScriptPath (ConvertTo-WinForgeUncPath -Path $ScriptPath)
 
     if (@($ExtraArguments).Count -gt 0) {
         $argumentText += " " + (@($ExtraArguments) -join " ")

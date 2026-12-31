@@ -51,7 +51,7 @@ function Get-WinForgeAgentCommandLine {
 
     $script = Get-WinForgeAgentScriptPath -Root $Root
 
-    return "$(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgePowerShellPath)) -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $script)"
+    return "$(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgePowerShellPath)) $(Get-WinForgeLaunchArguments -ScriptPath $script -STA -Hidden)"
 }
 
 
@@ -125,7 +125,7 @@ function Start-WinForgeAgent {
     # Perfil Servidor: monitor desligado, sem abrir nem configurar persistência.
     [void](Assert-WinForgeMutationAllowed -Name "Start-WinForgeAgent")
 
-    $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgeAgentScriptPath -Root $Root))"
+    $arguments = Get-WinForgeLaunchArguments -ScriptPath (Get-WinForgeAgentScriptPath -Root $Root) -STA -Hidden
 
     try {
         if (Test-WinForgeAdministrator) {

@@ -100,7 +100,7 @@ function Get-WinForgeScheduleCommand {
         throw (Get-WinForgeText 'O arquivo TechInfoCare.Console.ps1 não foi encontrado em ''{0}''. Extraia a pasta inteira do TechInfoCare antes de agendar.' "$Root")
     }
 
-    $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $script) -Action ScheduledMaintenance"
+    $arguments = Get-WinForgeLaunchArguments -ScriptPath $script -Hidden -ExtraArguments "-Action ScheduledMaintenance"
 
     return (Get-WinForgeHiddenPowerShellCommand -Arguments $arguments -WorkingDirectory $Root -Build $Build -SystemRoot $SystemRoot)
 }
@@ -1498,7 +1498,7 @@ function Invoke-WinForgeLimited {
     $taskName = "$($script:WinForgeLimitedTaskPrefix)$id"
     $folder = Join-Path (Join-Path (Get-WinForgeDataPath) "run") $id
     $request = ConvertTo-WinForgeLimitedRunRequest -Folder $folder -FilePath $FilePath -Arguments $Arguments
-    $command = Get-WinForgeHiddenPowerShellCommand -Arguments "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $runner) -Request $request" -WorkingDirectory $root
+    $command = Get-WinForgeHiddenPowerShellCommand -Arguments (Get-WinForgeLaunchArguments -ScriptPath $runner -NonInteractive -Hidden -ExtraArguments "-Request $request") -WorkingDirectory $root
     $xml = New-WinForgeLimitedRunTaskXml -Executable $command.Executable -Arguments $command.Arguments -WorkingDirectory $command.WorkingDirectory -UserId $sid
 
     $state = @{
