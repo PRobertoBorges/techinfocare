@@ -364,7 +364,7 @@ msgstr "Monitor activado, pero no se abrió ahora"
 msgid "Ele abre sozinho na próxima vez que você entrar no Windows."
 msgstr "Se abre solo la próxima vez que inicies sesión en Windows."
 
-#: modules/Agent.psm1:907 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:396
+#: modules/Agent.psm1:907 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:457
 msgid "desligado"
 msgstr "desactivado"
 
@@ -610,11 +610,11 @@ msgstr "ajuste de TechInfoCare guardado"
 msgid "ajustes do TechInfoCare guardados"
 msgstr "ajustes de TechInfoCare guardados"
 
-#: modules/Backup.psm1:358 modules/Tweaks.psm1:4464
+#: modules/Backup.psm1:358 modules/Tweaks.psm1:4714
 msgid "ajuste"
 msgstr "ajuste"
 
-#: modules/Backup.psm1:358 modules/Tweaks.psm1:4464
+#: modules/Backup.psm1:358 modules/Tweaks.psm1:4714
 msgid "ajustes"
 msgstr "ajustes"
 
@@ -1205,7 +1205,7 @@ msgstr "Carpeta"
 msgid "Criado em"
 msgstr "Creada el"
 
-#: modules/Backup.psm1:1461 modules/Tweaks.psm1:4383
+#: modules/Backup.psm1:1461 modules/Tweaks.psm1:4627
 msgid "Computador de origem"
 msgstr "Equipo de origen"
 
@@ -2068,19 +2068,19 @@ msgstr "No se pudo leer la carpeta: {0}"
 msgid "um dia"
 msgstr "un día"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3841 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:4052 modules/NetworkTools.psm1:1498
 msgid "dia"
 msgstr "día"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3841 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:4052 modules/NetworkTools.psm1:1498
 msgid "dias"
 msgstr "días"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3837
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:4048
 msgid "hora"
 msgstr "hora"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3837
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:4048
 msgid "horas"
 msgstr "horas"
 
@@ -2717,7 +2717,7 @@ msgstr "Eliminar"
 msgid "Falha ao limpar Downloads: {0}"
 msgstr "No se pudo limpiar Descargas: {0}"
 
-#: modules/Cleanup.psm1:2139 modules/Tweaks.psm1:3763
+#: modules/Cleanup.psm1:2139 modules/Tweaks.psm1:3824
 msgid "em uso"
 msgstr "en uso"
 
@@ -2929,7 +2929,7 @@ msgstr "Las carpetas restantes quedaron como están."
 msgid "Organize a pasta na janela aberta e depois continue."
 msgstr "Ordena la carpeta en la ventana abierta y después continúa."
 
-#: modules/Cleanup.psm1:2380 modules/GuiHost.psm1:1621 modules/GuiHost.psm1:1665 modules/Maintenance.psm1:681
+#: modules/Cleanup.psm1:2380 modules/Core.psm1:1385 modules/GuiHost.psm1:1621 modules/GuiHost.psm1:1665
 msgid "Continuar"
 msgstr "Continuar"
 
@@ -3996,7 +3996,7 @@ msgstr "Mantenimiento, diagnóstico y ajustes de Windows"
 msgid "Sem Administrador"
 msgstr "Sin Administrador"
 
-#: modules/Console.psm1:288 modules/Tweaks.psm1:3989
+#: modules/Console.psm1:288 modules/Tweaks.psm1:4061
 msgid "Notebook"
 msgstr "Portátil"
 
@@ -4205,7 +4205,7 @@ msgstr "  Opción no válida. Escribe {0} y presiona Enter."
 msgid "Selecione os itens"
 msgstr "Selecciona los elementos"
 
-#: modules/Console.psm1:1719 modules/Tweaks.psm1:3840
+#: modules/Console.psm1:1719 modules/Tweaks.psm1:3904
 msgid "Pular"
 msgstr "Omitir"
 
@@ -4268,218 +4268,301 @@ msgstr "Perfil Técnico: '{0}' altera el sistema y necesita confirmación explí
 msgid "Perfil Técnico: '{0}' altera o sistema. Executar mesmo assim?"
 msgstr "Perfil Técnico: '{0}' altera el sistema. ¿Ejecutarla de todos modos?"
 
-#: modules/Core.psm1:1541 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
+#: modules/Core.psm1:1221
+msgid "O SMB 1.0 é um protocolo antigo e inseguro de arquivos em rede, usado por ataques como o WannaCry. Só um equipamento muito velho pode exigir, e só por pouco tempo."
+msgstr "SMB 1.0 es un protocolo antiguo e inseguro de archivos en red, usado por ataques como WannaCry. Solo un equipo muy viejo puede exigirlo, y solo por poco tiempo."
+
+#: modules/Core.psm1:1225
+msgid "O PowerShell 2.0 é antigo e não tem as proteções modernas contra programas maliciosos. Só ligue se um programa antigo exigir, e desligue depois."
+msgstr "PowerShell 2.0 es antiguo y no tiene las protecciones modernas contra programas maliciosos. Actívelo solo si un programa antiguo lo exige, y desactívelo después."
+
+#: modules/Core.psm1:1229
+msgid "O Telnet manda tudo sem criptografia, inclusive senhas. É ferramenta de diagnóstico antiga; no uso normal, não ligue."
+msgstr "Telnet envía todo sin cifrar, incluidas las contraseñas. Es una herramienta de diagnóstico antigua; en el uso normal, no lo active."
+
+#: modules/Core.psm1:1233
+msgid "O Hyper-V liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos, e as máquinas virtuais gastam memória e disco."
+msgstr "Hyper-V activa el hipervisor de Windows en cada inicio: puede interferir con VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de juegos, y las máquinas virtuales gastan memoria y disco."
+
+#: modules/Core.psm1:1237
+msgid "O WSL roda um Linux dentro do Windows e usa virtualização: pode atrapalhar emuladores e o antitrapaça de jogos, e cada Linux instalado ocupa disco."
+msgstr "WSL ejecuta un Linux dentro de Windows y usa virtualización: puede interferir con emuladores y el antitrampas de juegos, y cada Linux instalado ocupa disco."
+
+#: modules/Core.psm1:1241
+msgid "A Plataforma de Máquina Virtual liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos."
+msgstr "La Plataforma de Máquina Virtual activa el hipervisor de Windows en cada inicio: puede interferir con VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de juegos."
+
+#: modules/Core.psm1:1245
+msgid "A Plataforma do Hipervisor liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos."
+msgstr "La Plataforma del Hipervisor activa el hipervisor de Windows en cada inicio: puede interferir con VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de juegos."
+
+#: modules/Core.psm1:1249
+msgid "O Windows Sandbox usa virtualização e reserva memória e disco para a janela descartável; pode atrapalhar emuladores e o antitrapaça de jogos."
+msgstr "Windows Sandbox usa virtualización y reserva memoria y disco para la ventana desechable; puede interferir con emuladores y el antitrampas de juegos."
+
+#: modules/Core.psm1:1253
+msgid "O .NET Framework 3.5 é um componente antigo, baixado do Windows Update só para programas velhos. Sem um programa que exija, não ligue."
+msgstr ".NET Framework 3.5 es un componente antiguo, descargado de Windows Update solo para programas viejos. Sin un programa que lo exija, no lo active."
+
+#: modules/Core.psm1:1261
+msgid "Desligar a Inicialização Rápida faz o PC desligar por completo: ligar pode demorar mais, e voltar atrás religa a hibernação junto."
+msgstr "Desactivar el Inicio rápido hace que el PC se apague por completo: encender puede tardar más, y deshacerlo reactiva también la hibernación."
+
+#: modules/Core.psm1:1265
+msgid "O plano Alto desempenho gasta mais energia e esquenta mais o PC; em notebook, a bateria dura bem menos."
+msgstr "El plan Alto rendimiento gasta más energía y calienta más el PC; en un portátil, la batería dura mucho menos."
+
+#: modules/Core.psm1:1269
+msgid "Desligar a economia de energia PCI Express aumenta o consumo mesmo parado; em notebook, gasta a bateria em repouso."
+msgstr "Desactivar el ahorro de energía PCI Express aumenta el consumo incluso en reposo; en un portátil, gasta la batería en reposo."
+
+#: modules/Core.psm1:1273
+msgid "Com tela, suspensão e hibernação em Nunca, o PC não descansa sozinho: gasta energia, esquenta e, em notebook, pode acabar a bateria."
+msgstr "Con pantalla, suspensión e hibernación en Nunca, el PC no descansa solo: gasta energía, se calienta y, en un portátil, puede agotar la batería."
+
+#: modules/Core.psm1:1277
+msgid "Desativar a hibernação apaga o arquivo dela e desliga também a Inicialização Rápida; em notebook, você perde a proteção quando a bateria acaba."
+msgstr "Desactivar la hibernación borra su archivo y desactiva también el Inicio rápido; en un portátil, pierde la protección cuando se acaba la batería."
+
+#: modules/Core.psm1:1281
+msgid "O agendamento de GPU por hardware depende da placa e do driver: com driver incompatível pode travar jogos e a tela, e só vale depois de reiniciar."
+msgstr "La programación de GPU por hardware depende de la tarjeta y del controlador: con un controlador incompatible puede congelar juegos y la pantalla, y solo vale después de reiniciar."
+
+#: modules/Core.psm1:1285
+msgid "O Sensor de Armazenamento apaga sozinho temporários e o que está há mais de 30 dias na Lixeira; o que ele apagar não volta."
+msgstr "El Sensor de almacenamiento borra solo temporales y lo que lleva más de 30 días en la Papelera; lo que borre no vuelve."
+
+#: modules/Core.psm1:1295
+msgid "É ferramenta de programador, servidor ou administrador: instala runtimes, serviços ou utilitários que mudam o PC inteiro. No perfil Casa ela não é oferecida."
+msgstr "Es una herramienta de programador, servidor o administrador: instala runtimes, servicios o utilidades que cambian todo el PC. En el perfil Casa no se ofrece."
+
+#. {0} = "$shown"
+#: modules/Core.psm1:1374
+msgid "Perfil Casa: '{0}' é item de técnico (antigo, inseguro ou de servidor) e não é ligado neste perfil. Nada foi alterado. Para usar, abra no perfil Técnico, com o aviso e a confirmação registrados."
+msgstr "Perfil Casa: '{0}' es un elemento de técnico (antiguo, inseguro o de servidor) y no se activa en este perfil. No se cambió nada. Para usarlo, abra en el perfil Técnico, con el aviso y la confirmación registrados."
+
+#. {0} = "$shown" | {1} = "$($policy.Warning)"
+#: modules/Core.psm1:1384
+msgid "{0}: {1} Continuar mesmo assim?"
+msgstr "{0}: {1} ¿Continuar de todos modos?"
+
+#. {0} = "$shown"
+#: modules/Core.psm1:1387
+msgid "Cancelado: '{0}' não foi alterado."
+msgstr "Cancelado: '{0}' no se cambió."
+
+#: modules/Core.psm1:1752 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
 msgid "Automático"
 msgstr "Automático"
 
 #. {0} = "$path"
-#: modules/Core.psm1:2026
+#: modules/Core.psm1:2237
 msgid "{0} (alterado)"
 msgstr "{0} (modificado)"
 
 #. {0} = "$path"
-#: modules/Core.psm1:2027
+#: modules/Core.psm1:2238
 msgid "{0} (faltando)"
 msgstr "{0} (falta)"
 
 #. {0} = "$status"
-#: modules/Core.psm1:2056
+#: modules/Core.psm1:2267
 msgid "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida ({0}). Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned."
 msgstr "TechInfoCare se abrió con -RequireSigned, pero esta copia no tiene una firma digital válida ({0}). No se ejecutará. Usa la copia firmada o ábrelo sin -RequireSigned."
 
 #. {0} = "$detail"
-#: modules/Core.psm1:2069
+#: modules/Core.psm1:2280
 msgid "A conferência de integridade do TechInfoCare falhou: {0}. Ele não vai rodar com arquivos alterados ou faltando. Extraia ou instale de novo a partir de uma cópia íntegra."
 msgstr "La comprobación de integridad de TechInfoCare falló: {0}. No se ejecutará con archivos modificados o que faltan. Vuelve a extraerlo o instalarlo desde una copia íntegra."
 
-#: modules/Core.psm1:2101
+#: modules/Core.psm1:2312
 msgid "Esta cópia do TechInfoCare não tem assinatura digital. Ela funciona para uso próprio, mas o Windows pode mostrar avisos de segurança. A cópia assinada dispensa esses avisos nas máquinas com o certificado instalado. Este aviso aparece uma vez por versão."
 msgstr "Esta copia de TechInfoCare no tiene firma digital. Funciona para uso propio, pero Windows puede mostrar avisos de seguridad. La copia firmada evita esos avisos en los equipos con el certificado instalado. Este aviso aparece una vez por versión."
 
-#: modules/Core.psm1:2156
+#: modules/Core.psm1:2367
 msgid "  O TechInfoCare precisa da permissão de Administrador para cuidar do PC."
 msgstr "  TechInfoCare necesita el permiso de Administrador para cuidar el PC."
 
-#: modules/Core.psm1:2157
+#: modules/Core.psm1:2368
 msgid "  Clique em Sim no aviso do Windows: o TechInfoCare continua numa janela nova."
 msgstr "  Haz clic en Sí en el aviso de Windows: TechInfoCare sigue en una ventana nueva."
 
-#: modules/Core.psm1:2164
+#: modules/Core.psm1:2375
 msgid "  Não foi possível identificar o caminho do script principal."
 msgstr "  No se pudo identificar la ruta del script principal."
 
-#: modules/Core.psm1:2165
+#: modules/Core.psm1:2376
 msgid "  Execute o TechInfoCare a partir de um arquivo .ps1 salvo."
 msgstr "  Ejecuta TechInfoCare desde un archivo .ps1 guardado."
 
-#: modules/Core.psm1:2190
+#: modules/Core.psm1:2401
 msgid "  Sem a permissão de Administrador, o TechInfoCare não pode continuar no terminal."
 msgstr "  Sin el permiso de Administrador, TechInfoCare no puede seguir en la terminal."
 
-#: modules/Core.psm1:2191
+#: modules/Core.psm1:2402
 msgid "  Abra o TechInfoCare-Console.cmd de novo e clique em Sim no aviso do Windows."
 msgstr "  Abre TechInfoCare-Console.cmd de nuevo y haz clic en Sí en el aviso de Windows."
 
 #. {0} = "$($script:WinForgeBuild)" | {1} = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::Invarian | {2} = "$env:COMPUTERNAME" | {3} = "$($PSVersionTable.PSVersion)"
-#: modules/Core.psm1:2929
+#: modules/Core.psm1:3140
 msgid "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 msgstr "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 
-#: modules/Core.psm1:2930
+#: modules/Core.psm1:3141
 msgid "o log não pôde ser aberto"
 msgstr "no se pudo abrir el registro"
 
-#: modules/Core.psm1:2989
+#: modules/Core.psm1:3200
 msgid "[fora do log]"
 msgstr "[fuera del registro]"
 
 #. {0} = "$Value"
-#: modules/Core.psm1:3156
+#: modules/Core.psm1:3367
 msgid "o valor {0} não cabe num DWORD do registro"
 msgstr "el valor {0} no cabe en un DWORD del registro"
 
-#: modules/Core.psm1:3553
+#: modules/Core.psm1:3764
 msgid "o TechInfoCare está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do TechInfoCare"
 msgstr "TechInfoCare está abierto en un PowerShell de 32 bits, que ve otra parte del registro y de las carpetas del sistema; ciérralo y ábrelo de nuevo desde el acceso directo de TechInfoCare"
 
 #. {0} = "$head" | {1} = "$last"
-#: modules/Core.psm1:3751
+#: modules/Core.psm1:3962
 msgid "{0} e {1}"
 msgstr "{0} y {1}"
 
 #. {0} = "$($list[0..2] -join ', ')" | {1} = "$(Format-WinForgeNumber -Value ($list.Count - 3))"
 #. {0} = "$(@($list[0..5]) -join ', ')" | {1} = "$($list.Count - 6)"
 #. {0} = "$(@($Names | Select-Object -First 3) -join ', ')" | {1} = "$($Names.Count - 3)"
-#: modules/Core.psm1:3767 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
+#: modules/Core.psm1:3978 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
 msgid "{0} e mais {1}"
 msgstr "{0} y {1} más"
 
 #. {0} = "$Verb" | {1} = "$(Join-WinForgeList -Items $Names)"
-#: modules/Core.psm1:3782
+#: modules/Core.psm1:3993
 msgid "{0} {1}?"
 msgstr "¿{0} {1}?"
 
 #. {0} = "$Verb" | {1} = "$($Names.Count)" | {2} = "$Many"
-#: modules/Core.psm1:3785
+#: modules/Core.psm1:3996
 msgid "{0} os {1} {2} marcados?"
 msgstr "¿{0} lo marcado ({1} {2})?"
 
-#: modules/Core.psm1:3827
+#: modules/Core.psm1:4038
 msgid "com data no futuro"
 msgstr "con fecha en el futuro"
 
-#: modules/Core.psm1:3829
+#: modules/Core.psm1:4040
 msgid "agora há pouco"
 msgstr "hace un momento"
 
-#: modules/Core.psm1:3833 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:4044 modules/WindowsUpdate.psm1:570
 msgid "minuto"
 msgstr "minuto"
 
-#: modules/Core.psm1:3833 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:4044 modules/WindowsUpdate.psm1:570
 msgid "minutos"
 msgstr "minutos"
 
-#: modules/Core.psm1:3845
+#: modules/Core.psm1:4056
 msgid "mês"
 msgstr "mes"
 
-#: modules/Core.psm1:3845
+#: modules/Core.psm1:4056
 msgid "meses"
 msgstr "meses"
 
-#: modules/Core.psm1:3849
+#: modules/Core.psm1:4060
 msgid "ano"
 msgstr "año"
 
-#: modules/Core.psm1:3849
+#: modules/Core.psm1:4060
 msgid "anos"
 msgstr "años"
 
 #. {0} = "$amount" | {1} = "$word"
-#: modules/Core.psm1:3854
+#: modules/Core.psm1:4065
 msgid "há {0} {1}"
 msgstr "hace {0} {1}"
 
-#: modules/Core.psm1:3893
+#: modules/Core.psm1:4104
 msgid "Não há itens para escolher."
 msgstr "No hay elementos para elegir."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3912
+#: modules/Core.psm1:4123
 msgid "O intervalo '{0}' está invertido."
 msgstr "El intervalo '{0}' está invertido."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3923
+#: modules/Core.psm1:4134
 msgid "'{0}' não é um número nem um intervalo válido."
 msgstr "'{0}' no es un número ni un intervalo válido."
 
 #. {0} = "$value" | {1} = "$Maximum"
-#: modules/Core.psm1:3928
+#: modules/Core.psm1:4139
 msgid "O número {0} está fora da lista (1 a {1})."
 msgstr "El número {0} está fuera de la lista (1 a {1})."
 
 #. {0} = "$FilePath"
-#: modules/Core.psm1:3977 modules/Core.psm1:4133
+#: modules/Core.psm1:4188 modules/Core.psm1:4344
 msgid "O programa '{0}' não foi encontrado neste PC."
 msgstr "No se encontró el programa '{0}' en este PC."
 
 #. {0} = "$FilePath" | {1} = "$($Arguments -join ' ')" | {2} = "$exitCode"
-#: modules/Core.psm1:4000
+#: modules/Core.psm1:4211
 msgid "Comando '{0} {1}' finalizou com código {2}."
 msgstr "El comando '{0} {1}' terminó con el código {2}."
 
-#: modules/Core.psm1:4124
+#: modules/Core.psm1:4335
 msgid "não feche o TechInfoCare até terminar"
 msgstr "no cierres TechInfoCare hasta que termine"
 
 #. {0} = "$($item.Name)"
-#: modules/Core.psm1:4213
+#: modules/Core.psm1:4424
 msgid "Há itens em uso em '{0}'."
 msgstr "Hay elementos en uso en '{0}'."
 
-#: modules/Core.psm1:4264
+#: modules/Core.psm1:4475
 msgid "não foi possível criar uma pasta temporária protegida"
 msgstr "no se pudo crear una carpeta temporal protegida"
 
 #. {0} = "$limit"
 #. {0} = "$TimeoutSeconds"
 #. {0} = "$([int]$limit.TotalSeconds)"
-#: modules/Core.psm1:4542 modules/Core.psm1:4592 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
+#: modules/Core.psm1:4753 modules/Core.psm1:4803 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:259
 msgid "o Windows não respondeu em {0} segundos"
 msgstr "Windows no respondió en {0} segundos"
 
-#: modules/Core.psm1:4598
+#: modules/Core.psm1:4809
 msgid "o Windows não respondeu"
 msgstr "Windows no respondió"
 
-#: modules/Core.psm1:4966
+#: modules/Core.psm1:5177
 msgid "O Explorer do Windows não pôde ser encerrado."
 msgstr "No se pudo cerrar el Explorador de Windows."
 
 #. {0} = "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"
-#: modules/Core.psm1:4987
+#: modules/Core.psm1:5198
 msgid "o Windows não o abriu de novo sozinho, e aberto pelo TechInfoCare ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer"
 msgstr "Windows no lo volvió a abrir solo, y abierto por TechInfoCare sería de la cuenta {0}; para recuperarlo, pulsa Ctrl + Shift + Esc y, en el Administrador de tareas, usa Ejecutar nueva tarea con explorer"
 
-#: modules/Core.psm1:5008
+#: modules/Core.psm1:5219
 msgid "O Explorer do Windows não reiniciou no tempo esperado."
 msgstr "El Explorador de Windows no se reinició en el tiempo esperado."
 
-#: modules/Core.psm1:5034
+#: modules/Core.psm1:5245
 msgid "powercfg.exe não foi encontrado."
 msgstr "No se encontró powercfg.exe."
 
-#: modules/Core.psm1:5081
+#: modules/Core.psm1:5292
 msgid "Não foi possível definir o plano de energia como Alto desempenho."
 msgstr "No se pudo establecer el plan de energía en Alto rendimiento."
 
-#: modules/Core.psm1:5219
+#: modules/Core.psm1:5430
 msgid "Não foi possível ler o registro da última manutenção."
 msgstr "No se pudo leer el registro del último mantenimiento."
 
-#: modules/Core.psm1:5676
+#: modules/Core.psm1:5887
 msgid "A mudança foi feita, mas não entrou no Histórico de mudanças: o arquivo dele está em uso ou não pôde ser gravado."
 msgstr "El cambio se hizo, pero no se pudo añadir al Historial de cambios: su archivo está en uso o no se pudo guardar."
 
@@ -4805,7 +4888,7 @@ msgstr "la configuración en el Registro está incompleta o dañada"
 msgid "o Windows está removendo o dispositivo"
 msgstr "Windows está quitando el dispositivo"
 
-#: modules/Diagnostics.psm1:837 modules/Startup.psm1:838 modules/Tweaks.psm1:4601
+#: modules/Diagnostics.psm1:837 modules/Startup.psm1:838 modules/Tweaks.psm1:4858
 msgid "desativado"
 msgstr "desactivado"
 
@@ -6051,7 +6134,7 @@ msgstr "La tarjeta gráfica y la BIOS pueden tener versiones más nuevas en el p
 msgid "Ver as ferramentas do fabricante"
 msgstr "Ver las herramientas del fabricante"
 
-#: modules/Drivers.psm1:100 modules/Tweaks.psm1:5258
+#: modules/Drivers.psm1:100 modules/Tweaks.psm1:5519
 msgid "Recomendados"
 msgstr "Recomendados"
 
@@ -6349,7 +6432,7 @@ msgstr "herramienta indicada"
 msgid "ferramentas indicadas"
 msgstr "herramientas indicadas"
 
-#: modules/Drivers.psm1:439 modules/Software.psm1:3788
+#: modules/Drivers.psm1:439 modules/Software.psm1:3800
 msgid "a instalação não devolveu resultado"
 msgstr "la instalación no devolvió ningún resultado"
 
@@ -6943,7 +7026,7 @@ msgstr "Crear"
 msgid "Avisa quando o disco enche, a proteção desliga ou o disco começa a falhar"
 msgstr "Avisa cuando el disco se llena, la protección se desactiva o el disco empieza a fallar"
 
-#: modules/Home.psm1:1146 modules/Repair.psm1:1844 modules/WindowsFeatures.psm1:262 modules/WindowsFeatures.psm1:293
+#: modules/Home.psm1:1146 modules/Repair.psm1:1844 modules/WindowsFeatures.psm1:310 modules/WindowsFeatures.psm1:347
 msgid "Ligar"
 msgstr "Activar"
 
@@ -7010,7 +7093,7 @@ msgstr "No se pudo instalar ({0}). No cambió nada: TechInfoCare sigue en la ver
 
 #. {0} = "$($outcome.Error)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:885 modules/Software.psm1:3839
+#: modules/Install.psm1:885 modules/Software.psm1:3861
 msgid "Não foi possível instalar: {0}."
 msgstr "No se pudo instalar: {0}."
 
@@ -7244,7 +7327,7 @@ msgstr "{0} de {1} elementos no volvieron a su estado anterior"
 msgid "inicialização como estava antes"
 msgstr "inicio como estaba antes"
 
-#: modules/Journal.psm1:471 modules/Journal.psm1:514 modules/Tweaks.psm1:2834
+#: modules/Journal.psm1:471 modules/Journal.psm1:514 modules/Tweaks.psm1:2844
 msgid "ajuste desconhecido"
 msgstr "ajuste desconocido"
 
@@ -7256,7 +7339,7 @@ msgstr "el ajuste ya estaba deshecho"
 msgid "o Windows protege esta configuração e não deixa o TechInfoCare desfazê-la"
 msgstr "Windows protege esta configuración y no deja que TechInfoCare la deshaga"
 
-#: modules/Journal.psm1:506 modules/Tweaks.psm1:4941 modules/Tweaks.psm1:4961 modules/Tweaks.psm1:4975
+#: modules/Journal.psm1:506 modules/Tweaks.psm1:5202 modules/Tweaks.psm1:5222 modules/Tweaks.psm1:5236
 msgid "ajuste desfeito"
 msgstr "ajuste deshecho"
 
@@ -7268,7 +7351,7 @@ msgstr "ajuste deshecho con los valores predeterminados de Windows (los valores 
 msgid "o ajuste já estava como antes"
 msgstr "el ajuste ya estaba como antes"
 
-#: modules/Journal.psm1:529 modules/Tweaks.psm1:2883 modules/Tweaks.psm1:4758
+#: modules/Journal.psm1:529 modules/Tweaks.psm1:2893 modules/Tweaks.psm1:5019
 msgid "o Windows protege esta configuração e não deixa o TechInfoCare mudá-la"
 msgstr "Windows protege esta configuración y no deja que TechInfoCare la cambie"
 
@@ -7316,11 +7399,11 @@ msgstr "característica activada de nuevo"
 msgid "recurso desligado de novo"
 msgstr "característica desactivada de nuevo"
 
-#: modules/Journal.psm1:612 modules/Tweaks.psm1:5093
+#: modules/Journal.psm1:612 modules/Tweaks.psm1:5354
 msgid "o TechInfoCare está elevado com outra conta; desfaça com a conta de quem usa o PC"
 msgstr "TechInfoCare está elevado con otra cuenta; deshaz el cambio con la cuenta de quien usa el PC"
 
-#: modules/Journal.psm1:618 modules/Journal.psm1:655 modules/Tweaks.psm1:5100
+#: modules/Journal.psm1:618 modules/Journal.psm1:655 modules/Tweaks.psm1:5361
 msgid "esta mudança não tem como ser desfeita"
 msgstr "este cambio no se puede deshacer"
 
@@ -7394,7 +7477,7 @@ msgstr "Ninguno de los cambios anotados se puede deshacer desde aquí; los ajust
 msgid "O que desfazer?"
 msgstr "¿Qué deshacer?"
 
-#: modules/Journal.psm1:737 modules/Journal.psm1:750 modules/Tweaks.psm1:3856 modules/Tweaks.psm1:3861
+#: modules/Journal.psm1:737 modules/Journal.psm1:750 modules/Tweaks.psm1:3920 modules/Tweaks.psm1:3925
 msgid "Desfazer"
 msgstr "Deshacer"
 
@@ -7452,15 +7535,15 @@ msgstr "{0}; el cambio sigue en la lista para intentarlo de nuevo"
 msgid "{0} de {1} não foram desfeitas por completo"
 msgstr "{0} de {1} no se deshicieron por completo"
 
-#: modules/Journal.psm1:840 modules/Tweaks.psm1:4725
+#: modules/Journal.psm1:840 modules/Tweaks.psm1:4986
 msgid "Reiniciar o Explorador de Arquivos agora para ver a mudança?"
 msgstr "¿Reiniciar el Explorador de archivos ahora para ver el cambio?"
 
-#: modules/Journal.psm1:840 modules/Tweaks.psm1:3649
+#: modules/Journal.psm1:840 modules/Tweaks.psm1:3710
 msgid "Reiniciar o Explorador de Arquivos agora para ver as mudanças?"
 msgstr "¿Reiniciar el Explorador de archivos ahora para ver los cambios?"
 
-#: modules/Journal.psm1:844 modules/Tweaks.psm1:3652 modules/Tweaks.psm1:4732 modules/Tweaks.psm1:4952
+#: modules/Journal.psm1:844 modules/Tweaks.psm1:3713 modules/Tweaks.psm1:4993 modules/Tweaks.psm1:5213
 msgid "o Explorador não reiniciou"
 msgstr "el Explorador no se reinició"
 
@@ -7976,7 +8059,7 @@ msgstr "¿Qué optimización?"
 msgid "Otimização (1 = rápida, 2 = recomendada, 3 = completa, X = cancelar; ENTER = recomendada)"
 msgstr "Optimización (1 = rápida, 2 = recomendada, 3 = completa, X = cancelar; ENTER = recomendada)"
 
-#: modules/Maintenance.psm1:233 modules/Navigation.psm1:310 modules/Navigation.psm1:592 modules/Tweaks.psm1:3171
+#: modules/Maintenance.psm1:233 modules/Navigation.psm1:310 modules/Navigation.psm1:592 modules/Tweaks.psm1:3181
 msgid "Criar ponto de restauração"
 msgstr "Crear punto de restauración"
 
@@ -8256,7 +8339,7 @@ msgstr "TRIM en el SSD o desfragmentación en el disco duro, como decida Windows
 msgid "médio; num HD pode levar horas"
 msgstr "medio; en un disco duro puede llevar horas"
 
-#: modules/Maintenance.psm1:277 modules/Tweaks.psm1:3791 modules/Tweaks.psm1:3888
+#: modules/Maintenance.psm1:277 modules/Tweaks.psm1:3855 modules/Tweaks.psm1:3954
 msgid "Revisar os ajustes do Windows"
 msgstr "Revisar los ajustes de Windows"
 
@@ -8287,7 +8370,7 @@ msgstr "Revisa el plan antes de ejecutar: desmarca lo que no quieres hacer. Nada
 msgid "Plano da otimização {0}: marcado entra na execução"
 msgstr "Plan de la optimización {0}: lo marcado se ejecuta"
 
-#: modules/Maintenance.psm1:324
+#: modules/Maintenance.psm1:324 modules/Tweaks.psm1:4177
 msgid "Aprovar o plano"
 msgstr "Aprobar el plan"
 
@@ -8613,7 +8696,7 @@ msgstr "Duración: {0}."
 msgid "Opção (R = reiniciar agora, C = continuar sem reiniciar, X = cancelar; ENTER = reiniciar agora)"
 msgstr "Opción (R = reiniciar ahora, C = continuar sin reiniciar, X = cancelar; ENTER = reiniciar ahora)"
 
-#: modules/Maintenance.psm1:1390 modules/Maintenance.psm1:1428 modules/Tweaks.psm1:3472
+#: modules/Maintenance.psm1:1390 modules/Maintenance.psm1:1428 modules/Tweaks.psm1:3496
 msgid "Reiniciar agora"
 msgstr "Reiniciar ahora"
 
@@ -8641,7 +8724,7 @@ msgstr "La reparación del disco se ejecuta antes de que se abra Windows y puede
 msgid "Reiniciar o Windows agora? Salve o que estiver aberto antes."
 msgstr "¿Reiniciar Windows ahora? Guarda lo que tengas abierto antes."
 
-#: modules/Maintenance.psm1:1428 modules/Maintenance.psm1:1525 modules/Tweaks.psm1:3472
+#: modules/Maintenance.psm1:1428 modules/Maintenance.psm1:1525 modules/Tweaks.psm1:3496
 msgid "Depois"
 msgstr "Después"
 
@@ -8691,7 +8774,7 @@ msgstr "¿Reiniciar el Explorador de archivos ahora para ver los ajustes?"
 msgid "Reiniciar o Explorador"
 msgstr "Reiniciar el Explorador"
 
-#: modules/Maintenance.psm1:1528 modules/Tweaks.psm1:3480
+#: modules/Maintenance.psm1:1528 modules/Tweaks.psm1:3504
 msgid "Explorador reiniciado."
 msgstr "Explorador reiniciado."
 
@@ -10096,7 +10179,7 @@ msgstr "Programas"
 msgid "Instale, remova e organize o que roda no PC."
 msgstr "Instala, quita y organiza lo que se ejecuta en el PC."
 
-#: modules/Navigation.psm1:505 modules/Software.psm1:3785 modules/Software.psm1:3801
+#: modules/Navigation.psm1:505 modules/Software.psm1:3797 modules/Software.psm1:3813
 msgid "Instalar programas essenciais"
 msgstr "Instalar programas esenciales"
 
@@ -10188,7 +10271,7 @@ msgstr "Vuelve a registrar winget para esta cuenta, como indica Microsoft; si no
 msgid "Inicialização e recursos"
 msgstr "Inicio y características"
 
-#: modules/Navigation.psm1:528 modules/WindowsFeatures.psm1:186 modules/WindowsFeatures.psm1:198 modules/WindowsFeatures.psm1:204
+#: modules/Navigation.psm1:528 modules/WindowsFeatures.psm1:228 modules/WindowsFeatures.psm1:240 modules/WindowsFeatures.psm1:246
 msgid "Recursos opcionais do Windows"
 msgstr "Características opcionales de Windows"
 
@@ -10432,7 +10515,7 @@ msgstr "Ajustes de Windows"
 msgid "Mudanças reversíveis, com backup do valor original."
 msgstr "Cambios reversibles, con copia del valor original."
 
-#: modules/Navigation.psm1:580 modules/Tweaks.psm1:3693
+#: modules/Navigation.psm1:580 modules/Tweaks.psm1:3754
 msgid "Aplicar ajustes recomendados"
 msgstr "Aplicar ajustes recomendados"
 
@@ -10448,7 +10531,7 @@ msgstr "Muestra extensiones, menos consejos y sugerencias; tú eliges"
 msgid "Mostra as extensões de arquivos e tira dicas, sugestões e o ID de publicidade; você escolhe quais"
 msgstr "Muestra las extensiones de archivo y quita consejos, sugerencias y el id. de publicidad; eliges cuáles"
 
-#: modules/Navigation.psm1:583 modules/Tweaks.psm1:3998
+#: modules/Navigation.psm1:583 modules/Tweaks.psm1:4193
 msgid "Perfis de ajustes"
 msgstr "Perfiles de ajustes"
 
@@ -10464,7 +10547,7 @@ msgstr "Esencial, Trabajo, Juegos, Privacidad y Portátil"
 msgid "Conjuntos prontos: Essencial, Trabalho, Jogos, Privacidade e Notebook; você escolhe o que aplicar"
 msgstr "Conjuntos listos: Esencial, Trabajo, Juegos, Privacidad y Portátil; eliges qué aplicar"
 
-#: modules/Navigation.psm1:586 modules/Tweaks.psm1:5298
+#: modules/Navigation.psm1:586 modules/Tweaks.psm1:5559
 msgid "Teclas que trocam o idioma do teclado"
 msgstr "Teclas que cambian el idioma del teclado"
 
@@ -10504,7 +10587,7 @@ msgstr "Abre en la Configuración de Windows las notificaciones y No molestar (a
 msgid "Um ponto para voltar atrás se algo der errado"
 msgstr "Un punto al que volver si algo sale mal"
 
-#: modules/Navigation.psm1:595 modules/Tweaks.psm1:4273
+#: modules/Navigation.psm1:595 modules/Tweaks.psm1:4517
 msgid "Exportar ajustes aplicados"
 msgstr "Exportar ajustes aplicados"
 
@@ -10520,7 +10603,7 @@ msgstr "Guarda los ajustes aplicados, para repetirlos en otro PC"
 msgid "Salva em um arquivo os ajustes aplicados neste PC, para repetir em outro"
 msgstr "Guarda en un archivo los ajustes aplicados en este PC, para repetirlos en otro"
 
-#: modules/Navigation.psm1:598 modules/Tweaks.psm1:4374 modules/Tweaks.psm1:4427
+#: modules/Navigation.psm1:598 modules/Tweaks.psm1:4618 modules/Tweaks.psm1:4677
 msgid "Importar ajustes"
 msgstr "Importar ajustes"
 
@@ -10536,7 +10619,7 @@ msgstr "Aplica ajustes de un archivo exportado; eliges cuáles"
 msgid "Aplica ajustes de um arquivo exportado antes, depois de você escolher quais"
 msgstr "Aplica ajustes de un archivo exportado antes, después de que elijas cuáles"
 
-#: modules/Navigation.psm1:601 modules/Tweaks.psm1:4804
+#: modules/Navigation.psm1:601 modules/Tweaks.psm1:5065
 msgid "Desfazer ajustes do TechInfoCare"
 msgstr "Deshacer ajustes de TechInfoCare"
 
@@ -12395,7 +12478,7 @@ msgstr "Este PC puede no tener Wi-Fi, o el servicio de Wi-Fi está detenido."
 msgid "Relatório gerado."
 msgstr "Informe generado."
 
-#: modules/NetworkTools.psm1:1195 modules/Tweaks.psm1:4308 modules/Tweaks.psm1:4381
+#: modules/NetworkTools.psm1:1195 modules/Tweaks.psm1:4552 modules/Tweaks.psm1:4625
 msgid "Arquivo"
 msgstr "Archivo"
 
@@ -13578,7 +13661,7 @@ msgstr "La aplicación no se quitó"
 msgid "Nenhum aplicativo foi removido"
 msgstr "No se quitó ninguna aplicación"
 
-#: modules/PreinstalledApps.psm1:389 modules/Software.psm1:1289 modules/Tweaks.psm1:3674 modules/WindowsFeatures.psm1:415
+#: modules/PreinstalledApps.psm1:389 modules/Software.psm1:1289 modules/Tweaks.psm1:3735 modules/WindowsFeatures.psm1:476
 msgid "O motivo de cada um está no resumo."
 msgstr "El motivo de cada uno está en el resumen."
 
@@ -13597,11 +13680,11 @@ msgstr "no se quitaron"
 msgid "{0} de {1} {2}: {3}"
 msgstr "{0} de {1} {2}: {3}"
 
-#: modules/PreinstalledApps.psm1:394 modules/Software.psm1:1308 modules/WindowsFeatures.psm1:420 modules/WindowsUpdate.psm1:1570
+#: modules/PreinstalledApps.psm1:394 modules/Software.psm1:1308 modules/WindowsFeatures.psm1:481 modules/WindowsUpdate.psm1:1570
 msgid "o motivo está no resumo"
 msgstr "el motivo está en el resumen"
 
-#: modules/PreinstalledApps.psm1:394 modules/Software.psm1:1308 modules/WindowsFeatures.psm1:420
+#: modules/PreinstalledApps.psm1:394 modules/Software.psm1:1308 modules/WindowsFeatures.psm1:481
 msgid "o motivo de cada um está no resumo"
 msgstr "el motivo de cada uno está en el resumen"
 
@@ -14722,12 +14805,12 @@ msgstr "{0}, sin contadores de confiabilidad"
 msgid "Saúde: {0}{1}"
 msgstr "Salud: {0}{1}"
 
-#: modules/Reports.psm1:144 modules/Reports.psm1:150 modules/Tweaks.psm1:5242 gui/MainWindow.Tweaks.ps1:67
+#: modules/Reports.psm1:144 modules/Reports.psm1:150 modules/Tweaks.psm1:5503 gui/MainWindow.Tweaks.ps1:75
 msgid "Outra conta"
 msgstr "Otra cuenta"
 
 #. {0} = "$user"
-#: modules/Reports.psm1:144 modules/Tweaks.psm1:5242
+#: modules/Reports.psm1:144 modules/Tweaks.psm1:5503
 msgid "{0}: os ajustes do perfil do usuário ficam de fora"
 msgstr "{0}: los ajustes del perfil del usuario quedan fuera"
 
@@ -14802,7 +14885,7 @@ msgstr "Antivirus"
 msgid "protegido por {0}"
 msgstr "protegido por {0}"
 
-#: modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:395
+#: modules/Reports.psm1:270 modules/WindowsFeatures.psm1:394 modules/WindowsFeatures.psm1:456
 msgid "ligado"
 msgstr "activado"
 
@@ -15103,16 +15186,16 @@ msgstr "Paquete de soporte guardado"
 msgid "{0} está em {1}. Mande esse arquivo a quem vai ajudar."
 msgstr "{0} está en {1}. Envía ese archivo a quien va a ayudar."
 
-#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4317
+#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4561
 msgid "Mostrar o arquivo na pasta?"
 msgstr "¿Mostrar el archivo en la carpeta?"
 
-#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4317
+#: modules/Reports.psm1:1094 modules/Tweaks.psm1:4561
 msgid "Mostrar"
 msgstr "Mostrar"
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:1099 modules/Tweaks.psm1:4322
+#: modules/Reports.psm1:1099 modules/Tweaks.psm1:4566
 msgid "Não foi possível abrir a pasta: {0}"
 msgstr "No se pudo abrir la carpeta: {0}"
 
@@ -17725,7 +17808,7 @@ msgstr "El ID '{0}' contiene caracteres que no forman parte de un ID de winget."
 #. {0} = "$Text" | {1} = "$code"
 #. {0} = "$phrase" | {1} = "$code"
 #. {0} = "$text" | {1} = "$code"
-#: modules/Software.psm1:515 modules/Software.psm1:1074 modules/WindowsFeatures.psm1:167 modules/WindowsFeatures.psm1:174
+#: modules/Software.psm1:515 modules/Software.psm1:1074 modules/WindowsFeatures.psm1:209 modules/WindowsFeatures.psm1:216
 msgid "{0} — erro {1}"
 msgstr "{0} — error {1}"
 
@@ -18016,7 +18099,7 @@ msgstr "¿Comprobar de nuevo?"
 msgid "Conferir de novo"
 msgstr "Comprobar de nuevo"
 
-#: modules/Software.psm1:1023 modules/Startup.psm1:985 modules/Tweaks.psm1:3864
+#: modules/Software.psm1:1023 modules/Startup.psm1:985 modules/Tweaks.psm1:3930
 msgid "Deixar como está"
 msgstr "Dejar como está"
 
@@ -18202,7 +18285,7 @@ msgstr "Actualizaciones disponibles"
 #. {0} = "$($package.Versao)" | {1} = "$($package.Disponivel)"
 #. {0} = "$version" | {1} = "$($item.Disponivel)"
 #. {0} = "$exported" | {1} = "$where"
-#: modules/Software.psm1:1410 modules/Software.psm1:1632 modules/Software.psm1:2257 modules/Tweaks.psm1:4312
+#: modules/Software.psm1:1410 modules/Software.psm1:1632 modules/Software.psm1:2257 modules/Tweaks.psm1:4556
 msgid "{0} para {1}"
 msgstr "{0} a {1}"
 
@@ -18605,7 +18688,7 @@ msgstr "Qué debe quedarse en la versión actual"
 msgid "Salvar"
 msgstr "Guardar"
 
-#: modules/Software.psm1:2282 modules/Startup.psm1:1115 modules/Tweaks.psm1:3851 modules/Tweaks.psm1:3866
+#: modules/Software.psm1:2282 modules/Startup.psm1:1115 modules/Tweaks.psm1:3915 modules/Tweaks.psm1:3932
 msgid "você não mudou nada"
 msgstr "no cambiaste nada"
 
@@ -18951,11 +19034,11 @@ msgid "A busca não funcionou"
 msgstr "La búsqueda no funcionó"
 
 #. {0} = "$description"
-#: modules/Software.psm1:3142 modules/Software.psm1:3808
+#: modules/Software.psm1:3142 modules/Software.psm1:3826
 msgid "já instalado · {0}"
 msgstr "ya instalado · {0}"
 
-#: modules/Software.psm1:3147 modules/Software.psm1:3813
+#: modules/Software.psm1:3147 modules/Software.psm1:3835
 msgid "Alguns instaladores podem pedir para fechar programas abertos ou reiniciar o PC."
 msgstr "Algunos instaladores pueden pedir cerrar programas abiertos o reiniciar el PC."
 
@@ -19064,25 +19147,38 @@ msgstr "Para buscar restos, usa Limpieza > Restos de programas desinstalados."
 msgid "Não foi possível desinstalar: {0}."
 msgstr "No se pudo desinstalar: {0}."
 
+#. {0} = "$(Format-WinForgeCount -Count $hiddenCount -One (Get-WinForgeText 'ferramenta') -Many (Ge
+#: modules/Software.psm1:3833
+msgid "No perfil Casa, {0} de programador, servidor ou administrador não são oferecidas. Para instalar, use o perfil Técnico."
+msgstr "En el perfil Casa, {0} de programador, servidor o administrador no se ofrecen. Para instalarlas, use el perfil Técnico."
+
+#: modules/Software.psm1:3833
+msgid "ferramenta"
+msgstr "herramienta"
+
+#: modules/Software.psm1:3833
+msgid "ferramentas"
+msgstr "herramientas"
+
 #. {0} = "$(if ($already.Count -eq 1) { (Get-WinForgeText '1 programa da lista já está instalado: m
-#: modules/Software.psm1:3815
+#: modules/Software.psm1:3837
 msgid "{0} se houver versão nova."
 msgstr "{0} si hay una versión nueva."
 
-#: modules/Software.psm1:3815
+#: modules/Software.psm1:3837
 msgid "1 programa da lista já está instalado: marcado, ele é atualizado"
 msgstr "1 programa de la lista ya está instalado: marcado, se actualiza"
 
 #. {0} = "$($already.Count)"
-#: modules/Software.psm1:3815
+#: modules/Software.psm1:3837
 msgid "{0} programas da lista já estão instalados: marcados, eles são atualizados"
 msgstr "{0} programas de la lista ya están instalados: marcados, se actualizan"
 
-#: modules/Software.psm1:3818
+#: modules/Software.psm1:3840
 msgid "O que já estiver instalado é atualizado, se houver versão nova."
 msgstr "Lo que ya esté instalado se actualiza, si hay una versión nueva."
 
-#: modules/Software.psm1:3822
+#: modules/Software.psm1:3844
 msgid "Escolha os programas para instalar"
 msgstr "Elige los programas que quieres instalar"
 
@@ -19298,7 +19394,7 @@ msgstr "Marca los elementos que YA NO deben abrirse con Windows"
 msgid "Reativar"
 msgstr "Reactivar"
 
-#: modules/Startup.psm1:922 modules/Tweaks.psm1:4604
+#: modules/Startup.psm1:922 modules/Tweaks.psm1:4861
 msgid "Desativar"
 msgstr "Desactivar"
 
@@ -19326,7 +19422,7 @@ msgstr "Vuelven a abrirse"
 msgid "Aplicar estas mudanças na inicialização?"
 msgstr "¿Aplicar estos cambios en el inicio?"
 
-#: modules/Startup.psm1:985 modules/Tweaks.psm1:3443 modules/Tweaks.psm1:3855 modules/Tweaks.psm1:3861
+#: modules/Startup.psm1:985 modules/Tweaks.psm1:3467 modules/Tweaks.psm1:3919 modules/Tweaks.psm1:3925
 msgid "Aplicar"
 msgstr "Aplicar"
 
@@ -19629,7 +19725,7 @@ msgstr "Desactivar los anuncios en el Explorador"
 msgid "O Explorador para de mostrar avisos de produtos da Microsoft, como o OneDrive e o Microsoft 365."
 msgstr "El Explorador deja de mostrar avisos de productos de Microsoft, como OneDrive y Microsoft 365."
 
-#: modules/Tweaks.psm1:1441 modules/Tweaks.psm1:2343 modules/Tweaks.psm1:5152
+#: modules/Tweaks.psm1:1441 modules/Tweaks.psm1:2343 modules/Tweaks.psm1:5413
 msgid "Modo escuro"
 msgstr "Modo oscuro"
 
@@ -20559,1176 +20655,1263 @@ msgid "ajustes do perfil do usuário ficaram"
 msgstr "ajustes del perfil del usuario quedaron"
 
 #. {0} = "$($Tweak.Name)"
-#: modules/Tweaks.psm1:2439
+#: modules/Tweaks.psm1:2449
 msgid "O ajuste '{0}' não está disponível nesta versão do Windows."
 msgstr "El ajuste '{0}' no está disponible en esta versión de Windows."
 
 #. {0} = "$($Tweak.Name)"
-#: modules/Tweaks.psm1:2443 modules/Tweaks.psm1:2605 modules/Tweaks.psm1:2719
+#: modules/Tweaks.psm1:2453 modules/Tweaks.psm1:2615 modules/Tweaks.psm1:2729
 msgid "O ajuste '{0}' exige privilégios de Administrador."
 msgstr "El ajuste '{0}' requiere privilegios de Administrador."
 
 #. {0} = "$($Tweak.Name)"
-#: modules/Tweaks.psm1:2537
+#: modules/Tweaks.psm1:2547
 msgid "{0}: parte da tentativa pode ter ficado aplicada. O valor de antes continua guardado, e desfazer o ajuste volta a ele."
 msgstr "{0}: parte del intento puede haber quedado aplicada. El valor anterior sigue guardado, y deshacer el ajuste vuelve a él."
 
-#: modules/Tweaks.psm1:2569 modules/Tweaks.psm1:2579
+#: modules/Tweaks.psm1:2579 modules/Tweaks.psm1:2589
 msgid "Ajuste aplicado"
 msgstr "Ajuste aplicado"
 
-#: modules/Tweaks.psm1:2659
+#: modules/Tweaks.psm1:2669
 msgid "Ajuste retirado"
 msgstr "Ajuste quitado"
 
 #. {0} = "$id"
-#: modules/Tweaks.psm1:2836
+#: modules/Tweaks.psm1:2846
 msgid "Ajuste desconhecido: {0}"
 msgstr "Ajuste desconocido: {0}"
 
-#: modules/Tweaks.psm1:2841 modules/Tweaks.psm1:2894
+#: modules/Tweaks.psm1:2851 modules/Tweaks.psm1:2904
 msgid "Aplicando os ajustes"
 msgstr "Aplicando los ajustes"
 
 #. {0} = "$([string](Get-WinForgeTweakField -Entry $session -Name 'User' -Default ''))"
-#: modules/Tweaks.psm1:2847
+#: modules/Tweaks.psm1:2857
 msgid "O TechInfoCare está elevado com outra conta ({0}): os ajustes do perfil do usuário ficam de fora, para não mudar o perfil dessa conta. Para aplicá-los, abra o TechInfoCare sem trocar de conta no pedido de Administrador."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}): los ajustes del perfil del usuario quedan fuera, para no cambiar el perfil de esa cuenta. Para aplicarlos, abre TechInfoCare sin cambiar de cuenta en el pedido de Administrador."
 
-#: modules/Tweaks.psm1:2850
+#: modules/Tweaks.psm1:2860
 msgid "não aplicado: vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta"
 msgstr "no aplicado: vale para el perfil del usuario, y TechInfoCare está elevado con otra cuenta"
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:2851
+#: modules/Tweaks.psm1:2861
 msgid "{0}: não aplicado (vale para o perfil do usuário)."
 msgstr "{0}: no aplicado (vale para el perfil del usuario)."
 
-#: modules/Tweaks.psm1:2859
+#: modules/Tweaks.psm1:2869
 msgid "já estava aplicado"
 msgstr "ya estaba aplicado"
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:2861
+#: modules/Tweaks.psm1:2871
 msgid "{0}: já estava aplicado."
 msgstr "{0}: ya estaba aplicado."
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:2869
+#: modules/Tweaks.psm1:2879
 msgid "{0}: aplicado."
 msgstr "{0}: aplicado."
 
-#: modules/Tweaks.psm1:2875 modules/Tweaks.psm1:4716
+#: modules/Tweaks.psm1:2885 modules/Tweaks.psm1:4977
 msgid "o Windows não manteve o valor"
 msgstr "Windows no mantuvo el valor"
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:2876
+#: modules/Tweaks.psm1:2886
 msgid "{0}: o valor foi gravado, mas o Windows não o manteve (política da organização?)."
 msgstr "{0}: el valor se guardó, pero Windows no lo mantuvo (¿directiva de la organización?)."
 
-#: modules/Tweaks.psm1:3162 modules/Tweaks.psm1:3292
+#: modules/Tweaks.psm1:3172 modules/Tweaks.psm1:3302
 msgid "TechInfoCare - antes dos ajustes"
 msgstr "TechInfoCare - antes de los ajustes"
 
-#: modules/Tweaks.psm1:3167
+#: modules/Tweaks.psm1:3177
 msgid "Checkpoint-Computer não está disponível neste PowerShell. Use o Windows PowerShell 5.1."
 msgstr "Checkpoint-Computer no está disponible en este PowerShell. Usa Windows PowerShell 5.1."
 
-#: modules/Tweaks.psm1:3171
+#: modules/Tweaks.psm1:3181
 msgid "indisponível neste PowerShell"
 msgstr "no disponible en este PowerShell"
 
-#: modules/Tweaks.psm1:3179
+#: modules/Tweaks.psm1:3189
 msgid "A Restauração do Sistema está desligada por uma política deste PC (Diretiva de Grupo ou a empresa). Só quem administra o PC pode ligá-la."
 msgstr "Restaurar sistema está desactivado por una directiva de este PC (directiva de grupo o la empresa). Solo quien administra el PC puede activarlo."
 
-#: modules/Tweaks.psm1:3180
+#: modules/Tweaks.psm1:3190
 msgid "não criado; desligado por uma política deste PC"
 msgstr "no creado; desactivado por una directiva de este PC"
 
-#: modules/Tweaks.psm1:3200 modules/Tweaks.psm1:3227
+#: modules/Tweaks.psm1:3210 modules/Tweaks.psm1:3237
 msgid "Criando o ponto de restauração"
 msgstr "Creando el punto de restauración"
 
-#: modules/Tweaks.psm1:3200
+#: modules/Tweaks.psm1:3210
 msgid "o Windows está criando o ponto (pode levar um minuto)"
 msgstr "Windows está creando el punto (puede tardar un minuto)"
 
 #. {0} = "$script:WinForgeRestorePointMinutes"
-#: modules/Tweaks.psm1:3203
+#: modules/Tweaks.psm1:3213
 msgid "o Windows não respondeu em {0} minutos"
 msgstr "Windows no respondió en {0} minutos"
 
-#: modules/Tweaks.psm1:3215
+#: modules/Tweaks.psm1:3225
 msgid "Não foi possível criar o ponto de restauração: a Proteção do Sistema está desligada no disco do Windows."
 msgstr "No se pudo crear el punto de restauración: la Protección del sistema está desactivada en el disco de Windows."
 
-#: modules/Tweaks.psm1:3216
+#: modules/Tweaks.psm1:3226
 msgid "Uma política deste PC impede ligá-la por aqui; só quem administra o PC pode fazer isso."
 msgstr "Una directiva de este PC impide activarla desde aquí; solo quien administra el PC puede hacerlo."
 
 #. {0} = "$message"
-#: modules/Tweaks.psm1:3219
+#: modules/Tweaks.psm1:3229
 msgid "Não foi possível criar o ponto de restauração: {0}."
 msgstr "No se pudo crear el punto de restauración: {0}."
 
-#: modules/Tweaks.psm1:3222
+#: modules/Tweaks.psm1:3232
 msgid "não criado; a Proteção do Sistema está desligada"
 msgstr "no creado; la Protección del sistema está desactivada"
 
 #. {0} = "$message"
 #. {0} = ""
-#: modules/Tweaks.psm1:3222 modules/Tweaks.psm1:3386
+#: modules/Tweaks.psm1:3232 modules/Tweaks.psm1:3396
 msgid "não criado; {0}"
 msgstr "no creado; {0}"
 
-#: modules/Tweaks.psm1:3239
+#: modules/Tweaks.psm1:3249
 msgid "Ponto de restauração criado. Para voltar a ele, use Manutenção > Restauração do Sistema."
 msgstr "Punto de restauración creado. Para volver a él, usa Mantenimiento > Restaurar sistema."
 
-#: modules/Tweaks.psm1:3240 modules/Tweaks.psm1:3396
+#: modules/Tweaks.psm1:3250 modules/Tweaks.psm1:3406
 msgid "ponto de restauração criado"
 msgstr "punto de restauración creado"
 
 #. {0} = "$(Format-WinForgeRelativeTime -When $latestTime)"
-#: modules/Tweaks.psm1:3252
+#: modules/Tweaks.psm1:3262
 msgid "Já existe um ponto de restauração recente ({0}); o Windows cria no máximo um por dia."
 msgstr "Ya hay un punto de restauración reciente ({0}); Windows crea como máximo uno por día."
 
-#: modules/Tweaks.psm1:3253
+#: modules/Tweaks.psm1:3263
 msgid "já havia um ponto recente"
 msgstr "ya había un punto reciente"
 
-#: modules/Tweaks.psm1:3257
+#: modules/Tweaks.psm1:3267
 msgid "O Windows não criou um novo ponto de restauração."
 msgstr "Windows no creó un punto de restauración nuevo."
 
-#: modules/Tweaks.psm1:3263
+#: modules/Tweaks.psm1:3273
 msgid "Não há nenhum ponto de restauração neste PC."
 msgstr "No hay ningún punto de restauración en este PC."
 
 #. {0} = "$warningText"
-#: modules/Tweaks.psm1:3264 modules/Tweaks.psm1:3274
+#: modules/Tweaks.psm1:3274 modules/Tweaks.psm1:3284
 msgid "Aviso do Windows: {0}"
 msgstr "Aviso de Windows: {0}"
 
-#: modules/Tweaks.psm1:3267
+#: modules/Tweaks.psm1:3277
 msgid "não criado; não há nenhum ponto de restauração"
 msgstr "no creado; no hay ningún punto de restauración"
 
 #. {0} = "$(Format-WinForgeDateTime -When $latestTime)" | {1} = "$(Format-WinForgeRelativeTime -When $latestTime)"
-#: modules/Tweaks.psm1:3273
+#: modules/Tweaks.psm1:3283
 msgid "O ponto mais novo é de {0} ({1})."
 msgstr "El punto más nuevo es del {0} ({1})."
 
-#: modules/Tweaks.psm1:3276
+#: modules/Tweaks.psm1:3286
 msgid "não criado; o Windows não criou um novo ponto"
 msgstr "no creado; Windows no creó un punto nuevo"
 
-#: modules/Tweaks.psm1:3280
+#: modules/Tweaks.psm1:3290
 msgid "Ponto de restauração solicitado."
 msgstr "Punto de restauración solicitado."
 
-#: modules/Tweaks.psm1:3310
+#: modules/Tweaks.psm1:3320
 msgid "A Proteção do Sistema está desligada. Ligá-la (usa um pouco do disco) e criar o ponto?"
 msgstr "La Protección del sistema está desactivada. ¿Activarla (usa un poco de disco) y crear el punto?"
 
-#: modules/Tweaks.psm1:3310
+#: modules/Tweaks.psm1:3320
 msgid "Ligar e criar"
 msgstr "Activar y crear"
 
-#: modules/Tweaks.psm1:3319
+#: modules/Tweaks.psm1:3329
 msgid "Proteção do Sistema ativada."
 msgstr "Protección del sistema activada."
 
-#: modules/Tweaks.psm1:3324
+#: modules/Tweaks.psm1:3334
 msgid "Proteção do Sistema"
 msgstr "Protección del sistema"
 
 #. {0} = "$(Get-WinForgeSystemDrive)"
-#: modules/Tweaks.psm1:3324
+#: modules/Tweaks.psm1:3334
 msgid "ligada no disco {0}"
 msgstr "activada en la unidad {0}"
 
 #. {0} = "$why"
-#: modules/Tweaks.psm1:3335
+#: modules/Tweaks.psm1:3345
 msgid "Não foi possível ativar a Proteção do Sistema: {0}."
 msgstr "No se pudo activar la Protección del sistema: {0}."
 
-#: modules/Tweaks.psm1:3349
+#: modules/Tweaks.psm1:3359
 msgid "TechInfoCare - ponto criado manualmente"
 msgstr "TechInfoCare - punto creado manualmente"
 
-#: modules/Tweaks.psm1:3364
+#: modules/Tweaks.psm1:3374
 msgid "Criar um ponto de restauração exige privilégios de Administrador."
 msgstr "Crear un punto de restauración requiere privilegios de Administrador."
 
-#: modules/Tweaks.psm1:3383
+#: modules/Tweaks.psm1:3393
 msgid "o comando do ponto de restauração não existe neste PowerShell"
 msgstr "el comando del punto de restauración no existe en este PowerShell"
 
-#: modules/Tweaks.psm1:3383
+#: modules/Tweaks.psm1:3393
 msgid "o ponto de restauração não foi criado"
 msgstr "el punto de restauración no se creó"
 
-#: modules/Tweaks.psm1:3393
+#: modules/Tweaks.psm1:3403
 msgid "O ponto de restauração não foi criado"
 msgstr "El punto de restauración no se creó"
 
-#: modules/Tweaks.psm1:3398
+#: modules/Tweaks.psm1:3408
 msgid "Ponto de restauração criado"
 msgstr "Punto de restauración creado"
 
-#: modules/Tweaks.psm1:3398
+#: modules/Tweaks.psm1:3408
 msgid "Para voltar a ele, use Manutenção > Restauração do Sistema. O Windows guarda cada ponto por até 60 dias."
 msgstr "Para volver a él, usa Mantenimiento > Restaurar sistema. Windows guarda cada punto hasta 60 días."
 
-#: modules/Tweaks.psm1:3398
+#: modules/Tweaks.psm1:3408
 msgid "Para voltar a ele, use Manutenção > Restauração do Sistema."
 msgstr "Para volver a él, usa Mantenimiento > Restaurar sistema."
 
-#: modules/Tweaks.psm1:3420
+#: modules/Tweaks.psm1:3430
 msgid "Escolha os ajustes que deseja aplicar"
 msgstr "Elige los ajustes que quieres aplicar"
 
-#: modules/Tweaks.psm1:3427
+#: modules/Tweaks.psm1:3437
 msgid "Notebook detectado: os ajustes de energia que reduzem a bateria vêm desmarcados."
 msgstr "Portátil detectado: los ajustes de energía que reducen la batería vienen sin marcar."
 
-#: modules/Tweaks.psm1:3470
+#: modules/Tweaks.psm1:3463
+msgid "Os ajustes de energia, hibernação, GPU e estabilidade vêm desmarcados, com o aviso de cada um na descrição. Marque só os que você quer mesmo."
+msgstr "Los ajustes de energía, hibernación, GPU y estabilidad vienen desmarcados, con el aviso de cada uno en la descripción. Marque solo los que realmente quiere."
+
+#: modules/Tweaks.psm1:3494
 msgid "Reiniciar o Explorador fecha as janelas de pastas abertas e interrompe cópias de arquivos em andamento."
 msgstr "Reiniciar el Explorador cierra las ventanas de carpetas abiertas e interrumpe las copias de archivos en curso."
 
-#: modules/Tweaks.psm1:3474
+#: modules/Tweaks.psm1:3498
 msgid "As mudanças aparecem quando você sair e entrar de novo no Windows."
 msgstr "Los cambios aparecen cuando cierres sesión y vuelvas a entrar en Windows."
 
-#: modules/Tweaks.psm1:3474
+#: modules/Tweaks.psm1:3498
 msgid "A mudança aparece quando você sair e entrar de novo no Windows."
 msgstr "El cambio aparece cuando cierres sesión y vuelvas a entrar en Windows."
 
 #. {0} = "$reason"
-#: modules/Tweaks.psm1:3485
+#: modules/Tweaks.psm1:3509
 msgid "Não foi possível reiniciar o Explorador ({0}). Para ver as mudanças, saia do Windows e entre de novo."
 msgstr "No se pudo reiniciar el Explorador ({0}). Para ver los cambios, cierra sesión en Windows y vuelve a entrar."
 
-#: modules/Tweaks.psm1:3496
+#: modules/Tweaks.psm1:3520
 msgid "Para trazer o Explorador de volta (a barra de tarefas e a área de trabalho), tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer."
 msgstr "Para recuperar el Explorador (la barra de tareas y el escritorio), pulsa Ctrl + Shift + Esc y, en el Administrador de tareas, usa Ejecutar nueva tarea con explorer."
 
 #. {0} = "$($held[0])"
-#: modules/Tweaks.psm1:3542
+#: modules/Tweaks.psm1:3566
 msgid "Fica como está, porque uma política deste PC o controla: {0}. Para mudar mesmo assim, use a chave dele na página."
 msgstr "Se queda como está, porque una directiva de este PC lo controla: {0}. Para cambiarlo de todos modos, usa su interruptor en la página."
 
 #. {0} = "$(Join-WinForgeList -Items $held)"
-#: modules/Tweaks.psm1:3545
+#: modules/Tweaks.psm1:3569
 msgid "Ficam como estão, porque uma política deste PC os controla: {0}. Para mudar mesmo assim, use a chave de cada um na página."
 msgstr "Se quedan como están, porque una directiva de este PC los controla: {0}. Para cambiarlos de todos modos, usa el interruptor de cada uno en la página."
 
 #. {0} = "$(Join-WinForgeList -Items $ruled)"
-#: modules/Tweaks.psm1:3549
+#: modules/Tweaks.psm1:3573
 msgid "Uma política deste PC já decide, e o TechInfoCare não muda: {0}."
 msgstr "Una política de este PC ya decide, y TechInfoCare no cambia: {0}."
 
-#: modules/Tweaks.psm1:3567
+#: modules/Tweaks.psm1:3591
 msgid "Todos os ajustes recomendados já estão aplicados."
 msgstr "Todos los ajustes recomendados ya están aplicados."
 
-#: modules/Tweaks.psm1:3575
+#: modules/Tweaks.psm1:3599
 msgid "Escolha os ajustes recomendados que deseja aplicar"
 msgstr "Elige los ajustes recomendados que quieres aplicar"
 
-#: modules/Tweaks.psm1:3598
+#: modules/Tweaks.psm1:3629
 msgid "Sem Administrador, o ponto de restauração fica de fora; cada ajuste pode ser desfeito pela chave dele."
 msgstr "Sin Administrador, el punto de restauración queda fuera; cada ajuste se puede deshacer con su interruptor."
 
-#: modules/Tweaks.psm1:3600
+#: modules/Tweaks.psm1:3631
 msgid "Criar um ponto de restauração antes de aplicar?"
 msgstr "¿Crear un punto de restauración antes de aplicar?"
 
-#: modules/Tweaks.psm1:3600
+#: modules/Tweaks.psm1:3631
 msgid "Criar o ponto"
 msgstr "Crear el punto"
 
-#: modules/Tweaks.psm1:3600
+#: modules/Tweaks.psm1:3631
 msgid "Aplicar sem ele"
 msgstr "Aplicar sin él"
 
-#: modules/Tweaks.psm1:3609
+#: modules/Tweaks.psm1:3640
 msgid "Os ajustes ainda podem ser desfeitos pelo TechInfoCare. Deseja aplicá-los mesmo sem o ponto de restauração?"
 msgstr "TechInfoCare todavía puede deshacer los ajustes. ¿Quieres aplicarlos aun sin el punto de restauración?"
 
-#: modules/Tweaks.psm1:3609
+#: modules/Tweaks.psm1:3640
 msgid "Aplicar mesmo assim"
 msgstr "Aplicar de todos modos"
 
-#: modules/Tweaks.psm1:3610
+#: modules/Tweaks.psm1:3641
 msgid "Ajustes não aplicados."
 msgstr "Ajustes no aplicados."
 
-#: modules/Tweaks.psm1:3611
+#: modules/Tweaks.psm1:3642
 msgid "sem ponto de restauração"
 msgstr "sin punto de restauración"
 
-#: modules/Tweaks.psm1:3620 modules/Tweaks.psm1:3663 modules/Tweaks.psm1:3678
+#: modules/Tweaks.psm1:3676 modules/Tweaks.psm1:3724 modules/Tweaks.psm1:3739
 msgid "ajuste aplicado"
 msgstr "ajuste aplicado"
 
-#: modules/Tweaks.psm1:3620 modules/Tweaks.psm1:3663 modules/Tweaks.psm1:3678
+#: modules/Tweaks.psm1:3676 modules/Tweaks.psm1:3724 modules/Tweaks.psm1:3739
 msgid "ajustes aplicados"
 msgstr "ajustes aplicados"
 
-#: modules/Tweaks.psm1:3623
+#: modules/Tweaks.psm1:3679
 msgid "Nenhum ajuste foi aplicado."
 msgstr "No se aplicó ningún ajuste."
 
 #. {0} = "$appliedText" | {1} = "$($failed.Count)"
-#: modules/Tweaks.psm1:3623
+#: modules/Tweaks.psm1:3679
 msgid "{0}, {1} com problema."
 msgstr "{0}, {1} con problemas."
 
-#: modules/Tweaks.psm1:3627
+#: modules/Tweaks.psm1:3683
 msgid "Todos podem ser desfeitos em Ajustes do Windows > Desfazer ajustes do TechInfoCare."
 msgstr "Todos se pueden deshacer en Ajustes de Windows > Deshacer ajustes de TechInfoCare."
 
+#. {0} = "$Title" | {1} = "$($applied.Count)" | {2} = "$(@($Ids).Count)"
+#: modules/Tweaks.psm1:3687
+msgid "{0}: {1} de {2} ajustes do plano aplicados; desmarcados e recusados ficam no registro do plano (logs\\plano.log). Desfazer: pela chave de cada ajuste ou em Desfazer ajustes do TechInfoCare."
+msgstr "{0}: {1} de {2} ajustes del plan aplicados; los desmarcados y rechazados quedan en el registro del plan (logs\\plano.log). Deshacer: con el interruptor de cada ajuste o en Deshacer ajustes de TechInfoCare."
+
+#: modules/Tweaks.psm1:3688
+msgid "Plano de ajustes"
+msgstr "Plan de ajustes"
+
 #. {0} = "$($failed.Count)"
-#: modules/Tweaks.psm1:3632
+#: modules/Tweaks.psm1:3693
 msgid "nenhum ajuste foi aplicado ({0} com problema)"
 msgstr "no se aplicó ningún ajuste ({0} con problemas)"
 
 #. {0} = "$($failed.Count)" | {1} = "$(@($summary.Results).Count)"
-#: modules/Tweaks.psm1:3635
+#: modules/Tweaks.psm1:3696
 msgid "{0} de {1} com problema"
 msgstr "{0} de {1} con problemas"
 
 #. {0} = "$(if ($applied.Count -eq 1) { (Get-WinForgeText 'A mudança aparece') } else { (Get-WinFor
 #. {0} = "$(if ($done -eq 1) { (Get-WinForgeText 'A mudança aparece') } else { (Get-WinForgeText 'A
-#: modules/Tweaks.psm1:3658 modules/Tweaks.psm1:4958
+#: modules/Tweaks.psm1:3719 modules/Tweaks.psm1:5219
 msgid " {0} quando você sair e entrar de novo no Windows."
 msgstr " {0} cuando cierres sesión y vuelvas a entrar en Windows."
 
-#: modules/Tweaks.psm1:3658 modules/Tweaks.psm1:4958
+#: modules/Tweaks.psm1:3719 modules/Tweaks.psm1:5219
 msgid "A mudança aparece"
 msgstr "El cambio aparece"
 
-#: modules/Tweaks.psm1:3658 modules/Tweaks.psm1:4958
+#: modules/Tweaks.psm1:3719 modules/Tweaks.psm1:5219
 msgid "As mudanças aparecem"
 msgstr "Los cambios aparecen"
 
-#: modules/Tweaks.psm1:3667
+#: modules/Tweaks.psm1:3728
 msgid "não foi aplicado; o motivo está no resumo"
 msgstr "no se aplicó; el motivo está en el resumen"
 
-#: modules/Tweaks.psm1:3667
+#: modules/Tweaks.psm1:3728
 msgid "não foram aplicados; o motivo de cada um está no resumo"
 msgstr "no se aplicaron; el motivo de cada uno está en el resumen"
 
 #. {0} = "$($applied.Count)" | {1} = "$($applied.Count + $problems.Count)"
-#: modules/Tweaks.psm1:3668
+#: modules/Tweaks.psm1:3729
 msgid "{0} de {1} ajustes aplicados"
 msgstr "{0} de {1} ajustes aplicados"
 
-#: modules/Tweaks.psm1:3673
+#: modules/Tweaks.psm1:3734
 msgid "Nenhum ajuste foi aplicado"
 msgstr "No se aplicó ningún ajuste"
 
-#: modules/Tweaks.psm1:3674
+#: modules/Tweaks.psm1:3735
 msgid "O motivo está no resumo."
 msgstr "El motivo está en el resumen."
 
-#: modules/Tweaks.psm1:3679 modules/Tweaks.psm1:4731 modules/Tweaks.psm1:4976
+#: modules/Tweaks.psm1:3740 modules/Tweaks.psm1:4992 modules/Tweaks.psm1:5237
 msgid "O Explorador não reiniciou; a mudança aparece quando você sair e entrar de novo no Windows."
 msgstr "El Explorador no se reinició; el cambio aparece cuando cierres sesión y vuelvas a entrar en Windows."
 
-#: modules/Tweaks.psm1:3679 modules/Tweaks.psm1:4976
+#: modules/Tweaks.psm1:3740 modules/Tweaks.psm1:5237
 msgid "O Explorador não reiniciou; as mudanças aparecem quando você sair e entrar de novo no Windows."
 msgstr "El Explorador no se reinició; los cambios aparecen cuando cierres sesión y vuelvas a entrar en Windows."
 
 #. {0} = "$user"
-#: modules/Tweaks.psm1:3704
+#: modules/Tweaks.psm1:3765
 msgid "O TechInfoCare está elevado com outra conta ({0}): os ajustes recomendados valem para o perfil do usuário e mudariam o perfil dessa conta, não o seu."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}): los ajustes recomendados valen para el perfil del usuario y cambiarían el perfil de esa cuenta, no el tuyo."
 
-#: modules/Tweaks.psm1:3705 modules/Tweaks.psm1:4036
+#: modules/Tweaks.psm1:3766 modules/Tweaks.psm1:4231
 msgid "valem para o perfil do usuário, e o TechInfoCare está elevado com outra conta"
 msgstr "valen para el perfil del usuario, y TechInfoCare está elevado con otra cuenta"
 
-#: modules/Tweaks.psm1:3706
+#: modules/Tweaks.psm1:3767
 msgid "Os ajustes recomendados valem para a sua conta"
 msgstr "Los ajustes recomendados valen para tu cuenta"
 
 #. {0} = "$user"
-#: modules/Tweaks.psm1:3707
+#: modules/Tweaks.psm1:3768
 msgid "O TechInfoCare está elevado com outra conta ({0}). Para aplicá-los, abra o TechInfoCare de novo e recuse o pedido de Administrador."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}). Para aplicarlos, abre TechInfoCare de nuevo y rechaza el pedido de Administrador."
 
-#: modules/Tweaks.psm1:3721 modules/Tweaks.psm1:4042 modules/Tweaks.psm1:4047 modules/Tweaks.psm1:4403
+#: modules/Tweaks.psm1:3782 modules/Tweaks.psm1:4237 modules/Tweaks.psm1:4242 modules/Tweaks.psm1:4647
 msgid "nada a aplicar"
 msgstr "nada que aplicar"
 
-#: modules/Tweaks.psm1:3722 modules/Tweaks.psm1:4043 modules/Tweaks.psm1:4404
+#: modules/Tweaks.psm1:3783 modules/Tweaks.psm1:4238 modules/Tweaks.psm1:4648
 msgid "Uma política deste PC controla os ajustes que faltam"
 msgstr "Una directiva de este PC controla los ajustes que faltan"
 
-#: modules/Tweaks.psm1:3722
+#: modules/Tweaks.psm1:3783
 msgid "Os ajustes recomendados já estão aplicados"
 msgstr "Los ajustes recomendados ya están aplicados"
 
 #. {0} = "$why"
-#: modules/Tweaks.psm1:3732
+#: modules/Tweaks.psm1:3793
 msgid "Falha ao aplicar os ajustes: {0}."
 msgstr "No se pudieron aplicar los ajustes: {0}."
 
-#: modules/Tweaks.psm1:3763
+#: modules/Tweaks.psm1:3824
 msgid "não está em uso"
 msgstr "no está en uso"
 
-#: modules/Tweaks.psm1:3763
+#: modules/Tweaks.psm1:3824
 msgid "estado não identificado"
 msgstr "estado no identificado"
 
-#: modules/Tweaks.psm1:3770
+#: modules/Tweaks.psm1:3831
 msgid "avançado"
 msgstr "avanzado"
 
-#: modules/Tweaks.psm1:3814
+#: modules/Tweaks.psm1:3878
 msgid "lendo como o Windows está agora"
 msgstr "leyendo cómo está Windows ahora"
 
-#: modules/Tweaks.psm1:3826
+#: modules/Tweaks.psm1:3890
 msgid "Marcado fica em uso. Desmarcar o que está em uso desfaz."
 msgstr "Lo marcado queda en uso. Desmarcar lo que está en uso lo deshace."
 
-#: modules/Tweaks.psm1:3829
+#: modules/Tweaks.psm1:3893
 msgid "Com * é o que está em uso. Digite os números de tudo o que deve ficar em uso; o resto é desfeito. P deixa como está."
 msgstr "Con * está lo que está en uso. Escribe los números de todo lo que debe quedar en uso; el resto se deshace. P lo deja como está."
 
-#: modules/Tweaks.psm1:3840
+#: modules/Tweaks.psm1:3904
 msgid "Ajustes do Windows: marcado fica em uso"
 msgstr "Ajustes de Windows: lo marcado queda en uso"
 
-#: modules/Tweaks.psm1:3850 modules/Tweaks.psm1:3865
+#: modules/Tweaks.psm1:3914 modules/Tweaks.psm1:3931
 msgid "Nada foi mudado: os ajustes ficaram como estavam."
 msgstr "No se cambió nada: los ajustes quedaron como estaban."
 
-#: modules/Tweaks.psm1:3859
+#: modules/Tweaks.psm1:3923
 msgid "este ajuste"
 msgstr "este ajuste"
 
 #. {0} = "$Count"
-#: modules/Tweaks.psm1:3859
+#: modules/Tweaks.psm1:3923
 msgid "estes {0} ajustes"
 msgstr "estos {0} ajustes"
 
 #. {0} = "$(& $these $toApply.Count)"
-#: modules/Tweaks.psm1:3860
+#: modules/Tweaks.psm1:3924
 msgid "Aplicar {0}?"
 msgstr "¿Aplicar {0}?"
 
 #. {0} = "$(& $these $toRevert.Count)"
-#: modules/Tweaks.psm1:3860
+#: modules/Tweaks.psm1:3924
 msgid "Desfazer {0}?"
 msgstr "¿Deshacer {0}?"
 
 #. {0} = "$($toApply.Count)"
-#: modules/Tweaks.psm1:3860
+#: modules/Tweaks.psm1:3924
 msgid "Aplicar {0} e desfazer 1 ajuste?"
 msgstr "¿Aplicar {0} y deshacer 1 ajuste?"
 
 #. {0} = "$($toApply.Count)" | {1} = "$($toRevert.Count)"
-#: modules/Tweaks.psm1:3860
+#: modules/Tweaks.psm1:3924
 msgid "Aplicar {0} e desfazer {1} ajustes?"
 msgstr "¿Aplicar {0} y deshacer {1} ajustes?"
 
-#: modules/Tweaks.psm1:3861
+#: modules/Tweaks.psm1:3925
 msgid "Aplicar e desfazer"
 msgstr "Aplicar y deshacer"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Tweaks.psm1:3874
+#: modules/Tweaks.psm1:3940
 msgid "Não foi possível revisar os ajustes: {0}."
 msgstr "No se pudieron revisar los ajustes: {0}."
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:3915
+#: modules/Tweaks.psm1:3987
 msgid "{0}: continua em uso. Uma política ou outro programa pode estar impondo o valor."
 msgstr "{0}: sigue en uso. Una directiva u otro programa puede estar imponiendo el valor."
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:3919 modules/Tweaks.psm1:4898
+#: modules/Tweaks.psm1:3991 modules/Tweaks.psm1:5159
 msgid "{0}: desfeito."
 msgstr "{0}: deshecho."
 
-#: modules/Tweaks.psm1:3931
+#: modules/Tweaks.psm1:4003
 msgid "aplicado"
 msgstr "aplicado"
 
-#: modules/Tweaks.psm1:3931
+#: modules/Tweaks.psm1:4003
 msgid "aplicados"
 msgstr "aplicados"
 
-#: modules/Tweaks.psm1:3932
+#: modules/Tweaks.psm1:4004
 msgid "desfeito"
 msgstr "deshecho"
 
-#: modules/Tweaks.psm1:3932
+#: modules/Tweaks.psm1:4004
 msgid "desfeitos"
 msgstr "deshechos"
 
-#: modules/Tweaks.psm1:3933
+#: modules/Tweaks.psm1:4005
 msgid "com problema"
 msgstr "con problemas"
 
-#: modules/Tweaks.psm1:3959
+#: modules/Tweaks.psm1:4031
 msgid "Essencial"
 msgstr "Esencial"
 
-#: modules/Tweaks.psm1:3960
+#: modules/Tweaks.psm1:4032
 msgid "Extensões de arquivos visíveis e sem dicas, sugestões nem ID de publicidade"
 msgstr "Extensiones de archivo visibles y sin consejos, sugerencias ni id. de publicidad"
 
-#: modules/Tweaks.psm1:3966
+#: modules/Tweaks.psm1:4038
 msgid "Trabalho"
 msgstr "Trabajo"
 
-#: modules/Tweaks.psm1:3969
+#: modules/Tweaks.psm1:4041
 msgid "O Essencial e menos distrações: sem Widgets e sem web na busca, menu de contexto clássico e, onde existe, sem o botão do Copilot"
 msgstr "Lo Esencial y menos distracciones: sin Widgets ni web en la búsqueda, menú contextual clásico y, donde existe, sin el botón de Copilot"
 
-#: modules/Tweaks.psm1:3976
+#: modules/Tweaks.psm1:4048
 msgid "O Essencial e mais: Modo de Jogo, sem Game Bar, transparência, aceleração do mouse nem atalho das Teclas de Aderência, Alto desempenho e desligamento completo (em notebook, o Alto desempenho vem desmarcado)"
 msgstr "Lo Esencial y más: Modo de juego, sin Game Bar, transparencia, aceleración del mouse ni atajo de Teclas especiales, Alto rendimiento y apagado completo (en un portátil, Alto rendimiento viene sin marcar)"
 
-#: modules/Tweaks.psm1:3982
+#: modules/Tweaks.psm1:4054
 msgid "Privacidade"
 msgstr "Privacidad"
 
-#: modules/Tweaks.psm1:3983
+#: modules/Tweaks.psm1:4055
 msgid "O Essencial e o mínimo de dados enviados: sem histórico de atividades, rastreamento, fala online, web na busca nem Recall"
 msgstr "Lo Esencial y el mínimo de datos enviados: sin historial de actividades, rastreo, voz en línea, web en la búsqueda ni Recall"
 
-#: modules/Tweaks.psm1:3990
+#: modules/Tweaks.psm1:4062
 msgid "O Essencial e mais: sem Widgets, sem transparência e sem web na busca; não mexe nos planos de energia"
 msgstr "Lo Esencial y más: sin Widgets, sin transparencia y sin web en la búsqueda; no toca los planes de energía"
 
-#: modules/Tweaks.psm1:4005 modules/Tweaks.psm1:4434
+#: modules/Tweaks.psm1:4126 modules/Tweaks.psm1:4658
+msgid "ajuste desconhecido nesta versão do TechInfoCare"
+msgstr "ajuste desconocido en esta versión de TechInfoCare"
+
+#: modules/Tweaks.psm1:4130
+msgid "fora do plano neste perfil"
+msgstr "fuera del plan en este perfil"
+
+#: modules/Tweaks.psm1:4131
+msgid "não vale para este Windows"
+msgstr "no vale para este Windows"
+
+#: modules/Tweaks.psm1:4132 modules/Tweaks.psm1:4831 modules/Tweaks.psm1:5563
+msgid "vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta"
+msgstr "vale para el perfil del usuario, y TechInfoCare está elevado con otra cuenta"
+
+#: modules/Tweaks.psm1:4133
+msgid "já está aplicado"
+msgstr "ya está aplicado"
+
+#: modules/Tweaks.psm1:4134
+msgid "uma política deste PC o controla"
+msgstr "una política de este PC lo controla"
+
+#. {0} = "$($refused.Name)" | {1} = "$($refused.Reason)"
+#: modules/Tweaks.psm1:4155
+msgid "Fora do plano: {0} ({1})."
+msgstr "Fuera del plan: {0} ({1})."
+
+#: modules/Tweaks.psm1:4161
+msgid "Confira o plano antes de executar: desmarque o que você não quer fazer. Os itens de energia, hibernação, GPU e estabilidade vêm desmarcados, com o aviso de cada um. Nada roda sem a sua aprovação."
+msgstr "Revise el plan antes de ejecutar: desmarque lo que no quiere hacer. Los elementos de energía, hibernación, GPU y estabilidad vienen desmarcados, con el aviso de cada uno. Nada se ejecuta sin su aprobación."
+
+#: modules/Tweaks.psm1:4167
+msgid "baixo; muda só esta opção"
+msgstr "bajo; cambia solo esta opción"
+
+#. {0} = "$($item.Description)" | {1} = "$risk"
+#: modules/Tweaks.psm1:4171
+msgid "{0} · Risco: {1} · Desfazer: pela chave do ajuste ou em Desfazer ajustes do TechInfoCare"
+msgstr "{0} · Riesgo: {1} · Deshacer: con el interruptor del ajuste o en Deshacer ajustes de TechInfoCare"
+
+#: modules/Tweaks.psm1:4200 modules/Tweaks.psm1:4684
 msgid "Os ajustes de sistema exigem privilégios de Administrador."
 msgstr "Los ajustes del sistema requieren privilegios de Administrador."
 
-#: modules/Tweaks.psm1:4019
+#: modules/Tweaks.psm1:4214
 msgid "Qual perfil de ajustes?"
 msgstr "¿Qué perfil de ajustes?"
 
-#: modules/Tweaks.psm1:4020
+#: modules/Tweaks.psm1:4215
 msgid "Perfil (E, T, J, P, N ou X; ENTER = cancelar)"
 msgstr "Perfil (E, T, J, P, N o X; ENTER = cancelar)"
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:4037
+#: modules/Tweaks.psm1:4232
 msgid "Os ajustes do perfil {0} valem para a sua conta"
 msgstr "Los ajustes del perfil {0} valen para tu cuenta"
 
 #. {0} = "$([string](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name 'User' -Default
-#: modules/Tweaks.psm1:4038
+#: modules/Tweaks.psm1:4233
 msgid "O TechInfoCare está elevado com outra conta ({0}). Para aplicá-los, abra o TechInfoCare de novo e recuse o pedido de Administrador: Aplicar ajustes recomendados e as chaves não o pedem."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}). Para aplicarlos, abre TechInfoCare de nuevo y rechaza el pedido de Administrador: Aplicar ajustes recomendados y los interruptores no lo piden."
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:4046
+#: modules/Tweaks.psm1:4241
 msgid "Os ajustes do perfil {0} já estão aplicados (ou não valem para este Windows)."
 msgstr "Los ajustes del perfil {0} ya están aplicados (o no valen para este Windows)."
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:4048
+#: modules/Tweaks.psm1:4243
 msgid "O perfil {0} já está aplicado"
 msgstr "El perfil {0} ya está aplicado"
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:4051
-msgid "Perfil {0}: escolha os ajustes que deseja aplicar"
-msgstr "Perfil {0}: elige los ajustes que quieres aplicar"
+#: modules/Tweaks.psm1:4250
+msgid "Perfil {0}: confira o plano e aprove o que deseja aplicar"
+msgstr "Perfil {0}: revise el plan y apruebe lo que desea aplicar"
+
+#: modules/Tweaks.psm1:4253
+msgid "Operação cancelada. Nada foi aplicado."
+msgstr "Operación cancelada. No se aplicó nada."
+
+#: modules/Tweaks.psm1:4254
+msgid "plano não aprovado; nada foi aplicado"
+msgstr "plan no aprobado; no se aplicó nada"
 
 #. {0} = "$why"
-#: modules/Tweaks.psm1:4066
+#: modules/Tweaks.psm1:4266
 msgid "Falha ao aplicar o perfil: {0}."
 msgstr "No se pudo aplicar el perfil: {0}."
 
 #. {0} = "$Path"
-#: modules/Tweaks.psm1:4199 modules/Tweaks.psm1:4360
+#: modules/Tweaks.psm1:4405 modules/Tweaks.psm1:4604
 msgid "O arquivo não foi encontrado: {0}"
 msgstr "No se encontró el archivo: {0}"
 
-#: modules/Tweaks.psm1:4204
-msgid "O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais)."
-msgstr "El archivo no es una exportación de ajustes de TechInfoCare (es demasiado grande)."
+#: modules/Tweaks.psm1:4410
+msgid "O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais). Nada foi importado."
+msgstr "El archivo no es una exportación de ajustes de TechInfoCare (es demasiado grande). No se importó nada."
 
-#: modules/Tweaks.psm1:4211
-msgid "O arquivo não é um JSON válido."
-msgstr "El archivo no es un JSON válido."
+#: modules/Tweaks.psm1:4417
+msgid "O arquivo não é um JSON válido. Nada foi importado."
+msgstr "El archivo no es un JSON válido. No se importó nada."
 
-#: modules/Tweaks.psm1:4215
-msgid "O arquivo não é uma exportação de ajustes do TechInfoCare."
-msgstr "El archivo no es una exportación de ajustes de TechInfoCare."
+#: modules/Tweaks.psm1:4421 modules/Tweaks.psm1:4425
+msgid "O arquivo não é uma exportação de ajustes do TechInfoCare. Nada foi importado."
+msgstr "El archivo no es una exportación de ajustes de TechInfoCare. No se importó nada."
 
-#: modules/Tweaks.psm1:4283
+#: modules/Tweaks.psm1:4430
+msgid "A versão do arquivo de ajustes não é a que esta versão do TechInfoCare importa. Nada foi importado."
+msgstr "La versión del archivo de ajustes no es la que esta versión de TechInfoCare importa. No se importó nada."
+
+#: modules/Tweaks.psm1:4435
+msgid "O arquivo de ajustes está fora do formato (a lista de ajustes não é uma lista). Nada foi importado."
+msgstr "El archivo de ajustes está fuera de formato (la lista de ajustes no es una lista). No se importó nada."
+
+#: modules/Tweaks.psm1:4440
+msgid "O arquivo de ajustes traz itens demais para ser uma exportação do TechInfoCare. Nada foi importado."
+msgstr "El archivo de ajustes trae demasiados elementos para ser una exportación de TechInfoCare. No se importó nada."
+
+#: modules/Tweaks.psm1:4445
+msgid "O arquivo de ajustes traz um item fora do formato de ajuste do TechInfoCare. Nada foi importado."
+msgstr "El archivo de ajustes trae un elemento fuera del formato de ajuste de TechInfoCare. No se importó nada."
+
+#: modules/Tweaks.psm1:4452 modules/Tweaks.psm1:4455 modules/Tweaks.psm1:4466
+msgid "O arquivo de ajustes está fora do formato. Nada foi importado."
+msgstr "El archivo de ajustes está fuera de formato. No se importó nada."
+
+#: modules/Tweaks.psm1:4527
 msgid "Nenhum ajuste do TechInfoCare está aplicado neste PC; não há o que exportar."
 msgstr "No hay ningún ajuste de TechInfoCare aplicado en este PC; no hay nada que exportar."
 
-#: modules/Tweaks.psm1:4284
+#: modules/Tweaks.psm1:4528
 msgid "nada a exportar"
 msgstr "nada que exportar"
 
-#: modules/Tweaks.psm1:4285
+#: modules/Tweaks.psm1:4529
 msgid "Nenhum ajuste para exportar"
 msgstr "Ningún ajuste para exportar"
 
-#: modules/Tweaks.psm1:4285
+#: modules/Tweaks.psm1:4529
 msgid "Nenhum ajuste do TechInfoCare está aplicado neste PC."
 msgstr "No hay ningún ajuste de TechInfoCare aplicado en este PC."
 
 #. {0} = "$((Get-Date).ToString('yyyy-MM-dd-HHmm', [System.Globalization.CultureInfo]::InvariantCul
-#: modules/Tweaks.psm1:4290
+#: modules/Tweaks.psm1:4534
 msgid "TechInfoCare-ajustes-{0}.json"
 msgstr "TechInfoCare-ajustes-{0}.json"
 
-#: modules/Tweaks.psm1:4303
+#: modules/Tweaks.psm1:4547
 msgid "O Windows não deixou gravar em Documentos; o arquivo ficou em Downloads."
 msgstr "Windows no dejó guardar en Documentos; el archivo quedó en Descargas."
 
-#: modules/Tweaks.psm1:4306
+#: modules/Tweaks.psm1:4550
 msgid "ajuste exportado"
 msgstr "ajuste exportado"
 
-#: modules/Tweaks.psm1:4306
+#: modules/Tweaks.psm1:4550
 msgid "ajustes exportados"
 msgstr "ajustes exportados"
 
-#: modules/Tweaks.psm1:4310
+#: modules/Tweaks.psm1:4554
 msgid "Copie o arquivo para o outro PC e, nele, use Ajustes do Windows > Importar ajustes."
 msgstr "Copia el archivo al otro PC y, en él, usa Ajustes de Windows > Importar ajustes."
 
 #. {0} = "$where"
-#: modules/Tweaks.psm1:4313
+#: modules/Tweaks.psm1:4557
 msgid "Salvo em {0}. No outro PC, use Ajustes do Windows > Importar ajustes."
 msgstr "Guardado en {0}. En el otro PC, usa Ajustes de Windows > Importar ajustes."
 
 #. {0} = "$why"
-#: modules/Tweaks.psm1:4331
+#: modules/Tweaks.psm1:4575
 msgid "Não foi possível exportar: {0}."
 msgstr "No se pudo exportar: {0}."
 
-#: modules/Tweaks.psm1:4333
+#: modules/Tweaks.psm1:4577
 msgid "O arquivo não foi salvo"
 msgstr "El archivo no se guardó"
 
 #. {0} = "$Path"
-#: modules/Tweaks.psm1:4352
+#: modules/Tweaks.psm1:4596
 msgid "Informe o caminho completo do arquivo, com a unidade (por exemplo, D:\\TechInfoCare-ajustes.json): {0}"
 msgstr "Indica la ruta completa del archivo, con la unidad (por ejemplo, D:\\TechInfoCare-ajustes.json): {0}"
 
 #. {0} = "$Path"
-#: modules/Tweaks.psm1:4356
+#: modules/Tweaks.psm1:4600
 msgid "Isso é uma pasta; informe o arquivo exportado (.json) que está nela: {0}"
 msgstr "Eso es una carpeta; indique el archivo exportado (.json) que está en ella: {0}"
 
-#: modules/Tweaks.psm1:4382
+#: modules/Tweaks.psm1:4626
 msgid "Exportado em"
 msgstr "Exportado el"
 
-#: modules/Tweaks.psm1:4387
+#: modules/Tweaks.psm1:4631
 msgid "ajuste de outra versão do TechInfoCare será ignorado"
 msgstr "ajuste de otra versión de TechInfoCare se ignorará"
 
-#: modules/Tweaks.psm1:4387
+#: modules/Tweaks.psm1:4631
 msgid "ajustes de outra versão do TechInfoCare serão ignorados"
 msgstr "ajustes de otra versión de TechInfoCare se ignorarán"
 
-#: modules/Tweaks.psm1:4398
+#: modules/Tweaks.psm1:4642
 msgid "O arquivo não traz nenhum ajuste que esta versão do TechInfoCare conheça."
 msgstr "El archivo no trae ningún ajuste que esta versión de TechInfoCare conozca."
 
-#: modules/Tweaks.psm1:4399
+#: modules/Tweaks.psm1:4643
 msgid "o arquivo não traz ajustes conhecidos"
 msgstr "el archivo no trae ajustes conocidos"
 
-#: modules/Tweaks.psm1:4407
+#: modules/Tweaks.psm1:4651
 msgid "Nada a aplicar: os ajustes do arquivo já estão aplicados (ou não valem para este Windows)."
 msgstr "Nada que aplicar: los ajustes del archivo ya están aplicados (o no valen para este Windows)."
 
-#: modules/Tweaks.psm1:4411
-msgid "Escolha os ajustes do arquivo que deseja aplicar"
-msgstr "Elige los ajustes del archivo que quieres aplicar"
+#: modules/Tweaks.psm1:4660
+msgid "Confira o plano do arquivo importado e aprove o que deseja aplicar"
+msgstr "Revise el plan del archivo importado y apruebe lo que desea aplicar"
+
+#: modules/Tweaks.psm1:4663
+msgid "Operação cancelada. Nada foi importado."
+msgstr "Operación cancelada. No se importó nada."
+
+#: modules/Tweaks.psm1:4664
+msgid "plano não aprovado; nada foi importado"
+msgstr "plan no aprobado; no se importó nada"
 
 #. {0} = "$($content.ExportedAt)"
-#: modules/Tweaks.psm1:4462
+#: modules/Tweaks.psm1:4712
 msgid "Exportado em {0}"
 msgstr "Exportado el {0}"
 
-#: modules/Tweaks.psm1:4473
+#: modules/Tweaks.psm1:4723
 msgid "Outro arquivo"
 msgstr "Otro archivo"
 
-#: modules/Tweaks.psm1:4473
+#: modules/Tweaks.psm1:4723
 msgid "Informar o caminho completo de um arquivo exportado"
 msgstr "Indicar la ruta completa de un archivo exportado"
 
-#: modules/Tweaks.psm1:4476
+#: modules/Tweaks.psm1:4726
 msgid "Qual arquivo importar?"
 msgstr "¿Qué archivo importar?"
 
-#: modules/Tweaks.psm1:4477
+#: modules/Tweaks.psm1:4727
 msgid "Arquivo (número, O = outro, X = cancelar; ENTER = cancelar)"
 msgstr "Archivo (número, O = otro, X = cancelar; ENTER = cancelar)"
 
-#: modules/Tweaks.psm1:4486
+#: modules/Tweaks.psm1:4736
 msgid "Caminho completo do arquivo .json"
 msgstr "Ruta completa del archivo .json"
 
 #. {0} = "$reason"
-#: modules/Tweaks.psm1:4511
+#: modules/Tweaks.psm1:4761
 msgid "Não foi possível importar: {0}."
 msgstr "No se pudo importar: {0}."
 
-#: modules/Tweaks.psm1:4519
+#: modules/Tweaks.psm1:4769
 msgid "O arquivo não foi importado"
 msgstr "El archivo no se importó"
 
-#: modules/Tweaks.psm1:4558
+#: modules/Tweaks.psm1:4808
 msgid "Recurso"
 msgstr "Función"
 
-#: modules/Tweaks.psm1:4559
+#: modules/Tweaks.psm1:4809
 msgid "Estado atual"
 msgstr "Estado actual"
 
 #. {0} = "$($session.User)"
-#: modules/Tweaks.psm1:4573
+#: modules/Tweaks.psm1:4830
 msgid "O TechInfoCare está elevado com outra conta ({0}): este ajuste vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-lo, abra o TechInfoCare sem trocar de conta no pedido de Administrador."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}): este ajuste vale para el perfil del usuario y cambiaría el perfil de esa cuenta, no el tuyo. Para usarlo, abre TechInfoCare sin cambiar de cuenta en el pedido de Administrador."
 
-#: modules/Tweaks.psm1:4574 modules/Tweaks.psm1:5302
-msgid "vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta"
-msgstr "vale para el perfil del usuario, y TechInfoCare está elevado con otra cuenta"
-
-#: modules/Tweaks.psm1:4580
+#: modules/Tweaks.psm1:4837
 msgid "Uma política deste PC (da empresa ou de outro programa) decide esta opção, e o Windows ignora esta chave enquanto ela existir. Num PC da empresa, fale com o suporte de TI; senão, desfaça pelo programa que a gravou."
 msgstr "Una política de este PC (de la empresa o de otro programa) decide esta opción, y Windows ignora este interruptor mientras exista. En un PC de la empresa, habla con el soporte de TI; si no, deshazla en el programa que la creó."
 
-#: modules/Tweaks.psm1:4582
+#: modules/Tweaks.psm1:4839
 msgid "quem decide é uma política deste PC"
 msgstr "lo decide una política de este PC"
 
 #. {0} = "$feature"
-#: modules/Tweaks.psm1:4583 modules/Tweaks.psm1:4675 modules/Tweaks.psm1:4717 modules/Tweaks.psm1:4759
+#: modules/Tweaks.psm1:4840 modules/Tweaks.psm1:4936 modules/Tweaks.psm1:4978 modules/Tweaks.psm1:5020
 msgid "{0}: nada mudou"
 msgstr "{0}: no cambió nada"
 
 #. {0} = "$feature"
-#: modules/Tweaks.psm1:4589
+#: modules/Tweaks.psm1:4846
 msgid "'{0}' exige privilégios de Administrador."
 msgstr "'{0}' requiere privilegios de Administrador."
 
-#: modules/Tweaks.psm1:4600
+#: modules/Tweaks.psm1:4857
 msgid "ativar"
 msgstr "activar"
 
-#: modules/Tweaks.psm1:4600
+#: modules/Tweaks.psm1:4857
 msgid "desativar"
 msgstr "desactivar"
 
-#: modules/Tweaks.psm1:4601
+#: modules/Tweaks.psm1:4858
 msgid "ativado"
 msgstr "activado"
 
 #. {0} = "$verb" | {1} = "$feature" | {2} = "$about"
-#: modules/Tweaks.psm1:4603
+#: modules/Tweaks.psm1:4860
 msgid "Deseja {0} \"{1}\"? {2} Dá para voltar pela mesma chave."
 msgstr "¿Deseas {0} \"{1}\"? {2} Puedes volver con el mismo interruptor."
 
-#: modules/Tweaks.psm1:4604
+#: modules/Tweaks.psm1:4861
 msgid "Ativar"
 msgstr "Activar"
 
 #. {0} = "$verb" | {1} = "$feature"
-#: modules/Tweaks.psm1:4610
+#: modules/Tweaks.psm1:4867
 msgid "Não foi possível ler o estado atual. Deseja {0} \"{1}\"?"
 msgstr "No se pudo leer el estado actual. ¿Quieres {0} \"{1}\"?"
 
 #. {0} = "$($feature)" | {1} = "$($current.Caption.ToLowerInvariant())"
-#: modules/Tweaks.psm1:4614
+#: modules/Tweaks.psm1:4871
 msgid "{0}: já está {1} no Windows (mudou depois que a página foi aberta). Nada foi alterado."
 msgstr "{0}: ya está {1} en Windows (cambió después de abrir la página). No se cambió nada."
 
 #. {0} = "$($current.Caption.ToLowerInvariant())"
-#: modules/Tweaks.psm1:4615
+#: modules/Tweaks.psm1:4872
 msgid "já estava {0}"
 msgstr "ya estaba {0}"
 
 #. {0} = "$verb" | {1} = "$feature"
-#: modules/Tweaks.psm1:4629
+#: modules/Tweaks.psm1:4890
 msgid "Uma política deste PC (da empresa ou de outro programa) define esta opção. Deseja {0} \"{1}\" mesmo assim?"
 msgstr "Una directiva de este PC (de la empresa o de otro programa) define esta opción. ¿Quieres {0} \"{1}\" de todos modos?"
 
 #. {0} = "$verb" | {1} = "$feature"
-#: modules/Tweaks.psm1:4629
+#: modules/Tweaks.psm1:4890
 msgid "No notebook, isto afeta a bateria (veja o aviso acima). Deseja {0} \"{1}\" mesmo assim?"
 msgstr "En un portátil, esto afecta la batería (mira el aviso de arriba). ¿Quieres {0} \"{1}\" de todos modos?"
 
-#: modules/Tweaks.psm1:4630
+#: modules/Tweaks.psm1:4891
 msgid "Ativar mesmo assim"
 msgstr "Activar de todos modos"
 
-#: modules/Tweaks.psm1:4630
+#: modules/Tweaks.psm1:4891
 msgid "Desativar mesmo assim"
 msgstr "Desactivar de todos modos"
 
-#: modules/Tweaks.psm1:4651
+#: modules/Tweaks.psm1:4912
 msgid "use a chave de novo"
 msgstr "usa el interruptor de nuevo"
 
-#: modules/Tweaks.psm1:4651
+#: modules/Tweaks.psm1:4912
 msgid "escolha este item de novo"
 msgstr "elige este elemento de nuevo"
 
-#: modules/Tweaks.psm1:4667
+#: modules/Tweaks.psm1:4928
 msgid "Nada a desfazer: o que o TechInfoCare mudou já foi alterado depois, e a escolha de agora foi mantida."
 msgstr "Nada que deshacer: lo que TechInfoCare cambió se volvió a cambiar después, y se mantuvo la elección actual."
 
-#: modules/Tweaks.psm1:4668
+#: modules/Tweaks.psm1:4929
 msgid "nada a desfazer; foi alterado depois"
 msgstr "nada que deshacer; se cambió después"
 
 #. {0} = "$($feature)" | {1} = "$still"
-#: modules/Tweaks.psm1:4673
+#: modules/Tweaks.psm1:4934
 msgid "{0}: continua {1}. Uma política ou outro programa pode estar impondo o valor."
 msgstr "{0}: sigue {1}. Una directiva u otro programa puede estar imponiendo el valor."
 
 #. {0} = "$still"
-#: modules/Tweaks.psm1:4674
+#: modules/Tweaks.psm1:4935
 msgid "continua {0}"
 msgstr "sigue {0}"
 
 #. {0} = "$still"
-#: modules/Tweaks.psm1:4675
+#: modules/Tweaks.psm1:4936
 msgid "Continua {0}. Uma política ou outro programa pode estar impondo o valor."
 msgstr "Sigue {0}. Una directiva u otro programa puede estar imponiendo el valor."
 
 #. {0} = "$($feature)" | {1} = "$done"
-#: modules/Tweaks.psm1:4678
+#: modules/Tweaks.psm1:4939
 msgid "{0}: {1}; o que foi alterado depois foi mantido."
 msgstr "{0}: {1}; lo que se cambió después se mantuvo."
 
-#: modules/Tweaks.psm1:4679
+#: modules/Tweaks.psm1:4940
 msgid "O que foi alterado depois do TechInfoCare foi mantido."
 msgstr "Lo que se cambió después de TechInfoCare se mantuvo."
 
-#: modules/Tweaks.psm1:4684
+#: modules/Tweaks.psm1:4945
 msgid "Voltou ao valor de antes do TechInfoCare."
 msgstr "Volvió al valor de antes de TechInfoCare."
 
 #. {0} = "$howToUndo"
-#: modules/Tweaks.psm1:4690 modules/Tweaks.psm1:4705
+#: modules/Tweaks.psm1:4951 modules/Tweaks.psm1:4966
 msgid "O valor de antes foi guardado; para voltar, {0}."
 msgstr "El valor anterior se guardó; para volver, {0}."
 
 #. {0} = "$($feature)" | {1} = "$done" | {2} = "$howToUndo"
-#: modules/Tweaks.psm1:4704
+#: modules/Tweaks.psm1:4965
 msgid "{0}: {1}. O valor de antes foi guardado; para voltar, {2}."
 msgstr "{0}: {1}. El valor anterior se guardó; para volver, {2}."
 
-#: modules/Tweaks.psm1:4715 modules/Tweaks.psm1:4717
+#: modules/Tweaks.psm1:4976 modules/Tweaks.psm1:4978
 msgid "O valor foi gravado, mas o Windows não o manteve. Uma política da organização pode estar impondo outro valor."
 msgstr "El valor se guardó, pero Windows no lo mantuvo. Una directiva de la organización puede estar imponiendo otro valor."
 
-#: modules/Tweaks.psm1:4731
+#: modules/Tweaks.psm1:4992
 msgid "O Windows não abriu o Explorador de novo. Para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer."
 msgstr "Windows no volvió a abrir el Explorador. Para recuperarlo, pulsa Ctrl + Shift + Esc y, en el Administrador de tareas, usa Ejecutar nueva tarea con explorer."
 
 #. {0} = "$note"
-#: modules/Tweaks.psm1:4736
+#: modules/Tweaks.psm1:4997
 msgid "{0} A mudança aparece quando você sair e entrar de novo no Windows."
 msgstr "{0} El cambio aparece cuando cierres sesión y vuelvas a entrar en Windows."
 
-#: modules/Tweaks.psm1:4763
+#: modules/Tweaks.psm1:5024
 msgid "Abrir as Configurações da barra de tarefas agora?"
 msgstr "¿Abrir la configuración de la barra de tareas ahora?"
 
 #. {0} = "$reason"
-#: modules/Tweaks.psm1:4769
+#: modules/Tweaks.psm1:5030
 msgid "Falha ao alterar o ajuste: {0}."
 msgstr "No se pudo cambiar el ajuste: {0}."
 
-#: modules/Tweaks.psm1:4808
+#: modules/Tweaks.psm1:5069
 msgid "Desfazer ajustes de sistema exige privilégios de Administrador."
 msgstr "Deshacer ajustes del sistema requiere privilegios de Administrador."
 
-#: modules/Tweaks.psm1:4818 modules/Tweaks.psm1:4819
+#: modules/Tweaks.psm1:5079 modules/Tweaks.psm1:5080
 msgid "não foi possível ler o backup dos ajustes"
 msgstr "no se pudo leer la copia de los ajustes"
 
-#: modules/Tweaks.psm1:4820
+#: modules/Tweaks.psm1:5081
 msgid "O arquivo pode estar aberto em outro programa. Nada foi alterado."
 msgstr "El archivo puede estar abierto en otro programa. No se cambió nada."
 
-#: modules/Tweaks.psm1:4827
+#: modules/Tweaks.psm1:5088
 msgid "Não há ajustes do TechInfoCare com backup para desfazer."
 msgstr "No hay ajustes de TechInfoCare con copia para deshacer."
 
-#: modules/Tweaks.psm1:4828
+#: modules/Tweaks.psm1:5089
 msgid "não há ajustes com backup para desfazer"
 msgstr "no hay ajustes con copia para deshacer"
 
-#: modules/Tweaks.psm1:4829
+#: modules/Tweaks.psm1:5090
 msgid "Nenhum ajuste do TechInfoCare para desfazer"
 msgstr "Ningún ajuste de TechInfoCare para deshacer"
 
 #. {0} = "$($unknown -join ', ')"
-#: modules/Tweaks.psm1:4840
+#: modules/Tweaks.psm1:5101
 msgid "Os backups encontrados são de ajustes que esta versão do TechInfoCare não conhece ({0}). Nada foi desfeito."
 msgstr "Las copias encontradas son de ajustes que esta versión de TechInfoCare no conoce ({0}). No se deshizo nada."
 
-#: modules/Tweaks.psm1:4841
+#: modules/Tweaks.psm1:5102
 msgid "os backups são de ajustes que esta versão não conhece"
 msgstr "las copias son de ajustes que esta versión no conoce"
 
-#: modules/Tweaks.psm1:4847
+#: modules/Tweaks.psm1:5108
 msgid "Serão desfeitos"
 msgstr "Se van a deshacer"
 
 #. {0} = "$when"
-#: modules/Tweaks.psm1:4855
+#: modules/Tweaks.psm1:5116
 msgid "Aplicado em {0}"
 msgstr "Aplicado el {0}"
 
-#: modules/Tweaks.psm1:4855
+#: modules/Tweaks.psm1:5116
 msgid "Aplicado pelo TechInfoCare"
 msgstr "Aplicado por TechInfoCare"
 
 #. {0} = "$($unknown -join ', ')"
-#: modules/Tweaks.psm1:4861
+#: modules/Tweaks.psm1:5122
 msgid "Backups de ajustes desconhecidos serão mantidos (versão diferente do TechInfoCare?): {0}"
 msgstr "Las copias de ajustes desconocidos se mantendrán (¿otra versión de TechInfoCare?): {0}"
 
-#: modules/Tweaks.psm1:4865
+#: modules/Tweaks.psm1:5126
 msgid "Desfazer todos agora?"
 msgstr "¿Deshacer todos ahora?"
 
-#: modules/Tweaks.psm1:4865
+#: modules/Tweaks.psm1:5126
 msgid "Desfazer todos"
 msgstr "Deshacer todos"
 
-#: modules/Tweaks.psm1:4883 modules/Tweaks.psm1:4919
+#: modules/Tweaks.psm1:5144 modules/Tweaks.psm1:5180
 msgid "Desfazendo os ajustes"
 msgstr "Deshaciendo los ajustes"
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:4891
+#: modules/Tweaks.psm1:5152
 msgid "{0}: nada a desfazer; foi alterado depois."
 msgstr "{0}: nada que deshacer; se cambió después."
 
 #. {0} = "$($tweak.Name)"
-#: modules/Tweaks.psm1:4894
+#: modules/Tweaks.psm1:5155
 msgid "{0}: desfeito; o que foi alterado depois foi mantido."
 msgstr "{0}: deshecho; lo que se cambió después se mantuvo."
 
-#: modules/Tweaks.psm1:4927
+#: modules/Tweaks.psm1:5188
 msgid "1 ajuste não pôde ser desfeito; o backup dele foi mantido para uma nova tentativa."
 msgstr "1 ajuste no se pudo deshacer; su copia se mantuvo para otro intento."
 
 #. {0} = "$failures"
-#: modules/Tweaks.psm1:4927
+#: modules/Tweaks.psm1:5188
 msgid "{0} ajustes não puderam ser desfeitos; o backup deles foi mantido para uma nova tentativa."
 msgstr "{0} ajustes no se pudieron deshacer; su copia se mantuvo para otro intento."
 
-#: modules/Tweaks.psm1:4930
+#: modules/Tweaks.psm1:5191
 msgid "nenhum ajuste pôde ser desfeito"
 msgstr "no se pudo deshacer ningún ajuste"
 
 #. {0} = "$failures" | {1} = "$($known.Count)"
-#: modules/Tweaks.psm1:4933
+#: modules/Tweaks.psm1:5194
 msgid "{0} de {1} não puderam ser desfeitos"
 msgstr "{0} de {1} no se pudieron deshacer"
 
-#: modules/Tweaks.psm1:4937
+#: modules/Tweaks.psm1:5198
 msgid "Nada foi desfeito: os ajustes já tinham sido alterados depois."
 msgstr "No se deshizo nada: los ajustes ya se habían cambiado después."
 
-#: modules/Tweaks.psm1:4938
+#: modules/Tweaks.psm1:5199
 msgid "os ajustes já tinham sido alterados depois"
 msgstr "los ajustes ya se habían cambiado después"
 
-#: modules/Tweaks.psm1:4941 modules/Tweaks.psm1:4961 modules/Tweaks.psm1:4975
+#: modules/Tweaks.psm1:5202 modules/Tweaks.psm1:5222 modules/Tweaks.psm1:5236
 msgid "ajustes desfeitos"
 msgstr "ajustes deshechos"
 
-#: modules/Tweaks.psm1:4949
+#: modules/Tweaks.psm1:5210
 msgid "Reiniciar o Explorador de Arquivos agora?"
 msgstr "¿Reiniciar el Explorador de archivos ahora?"
 
-#: modules/Tweaks.psm1:4965
+#: modules/Tweaks.psm1:5226
 msgid "não pôde ser desfeito; o backup dele foi mantido para uma nova tentativa"
 msgstr "no se pudo deshacer; su copia se mantuvo para otro intento"
 
-#: modules/Tweaks.psm1:4965
+#: modules/Tweaks.psm1:5226
 msgid "não puderam ser desfeitos; o backup deles foi mantido para uma nova tentativa"
 msgstr "no se pudieron deshacer; su copia se mantuvo para otro intento"
 
 #. {0} = "$done" | {1} = "$($known.Count)"
-#: modules/Tweaks.psm1:4966
+#: modules/Tweaks.psm1:5227
 msgid "{0} de {1} ajustes desfeitos"
 msgstr "{0} de {1} ajustes deshechos"
 
-#: modules/Tweaks.psm1:4970
+#: modules/Tweaks.psm1:5231
 msgid "Nenhum ajuste foi desfeito"
 msgstr "No se deshizo ningún ajuste"
 
-#: modules/Tweaks.psm1:4971
+#: modules/Tweaks.psm1:5232
 msgid "O backup foi mantido para uma nova tentativa; o motivo está no resumo."
 msgstr "La copia se mantuvo para otro intento; el motivo está en el resumen."
 
-#: modules/Tweaks.psm1:4971
+#: modules/Tweaks.psm1:5232
 msgid "O backup foi mantido para uma nova tentativa; o motivo de cada um está no resumo."
 msgstr "La copia se mantuvo para otro intento; el motivo de cada uno está en el resumen."
 
-#: modules/Tweaks.psm1:5107
+#: modules/Tweaks.psm1:5368
 msgid "as teclas foram trocadas depois e ficaram como estão"
 msgstr "las teclas se cambiaron después y quedaron como están"
 
-#: modules/Tweaks.psm1:5115
+#: modules/Tweaks.psm1:5376
 msgid "as teclas de antes voltaram"
 msgstr "volvieron las teclas de antes"
 
-#: modules/Tweaks.psm1:5147
+#: modules/Tweaks.psm1:5408
 msgid "O Destaque do Windows traz as próprias dicas: para tirá-las, escolha uma imagem de fundo para a tela de bloqueio nas Configurações."
 msgstr "Contenido destacado de Windows trae sus propios consejos: para quitarlos, elige una imagen de fondo para la pantalla de bloqueo en Configuración."
 
 #. {0} = "$($dark)"
-#: modules/Tweaks.psm1:5153
+#: modules/Tweaks.psm1:5414
 msgid "Só aparece com o {0}: ative-o também, aqui na Personalização."
 msgstr "Solo aparece con {0}: actívalo también, aquí en Personalización."
 
-#: modules/Tweaks.psm1:5164
+#: modules/Tweaks.psm1:5425
 msgid "Alt + Shift e Ctrl + Shift"
 msgstr "Alt + Shift y Ctrl + Shift"
 
-#: modules/Tweaks.psm1:5164
+#: modules/Tweaks.psm1:5425
 msgid "o padrão do Windows: Alt + Shift troca o idioma e Ctrl + Shift, o teclado do mesmo idioma"
 msgstr "el predeterminado de Windows: Alt + Shift cambia el idioma y Ctrl + Shift, el teclado del mismo idioma"
 
-#: modules/Tweaks.psm1:5165
+#: modules/Tweaks.psm1:5426
 msgid "Só Alt + Shift"
 msgstr "Solo Alt + Shift"
 
-#: modules/Tweaks.psm1:5165
+#: modules/Tweaks.psm1:5426
 msgid "troca o idioma; o Ctrl + Shift deixa de trocar o teclado (ABNT2 e Internacional, por exemplo)"
 msgstr "cambia el idioma; Ctrl + Shift deja de cambiar el teclado (Español e Internacional, por ejemplo)"
 
-#: modules/Tweaks.psm1:5166
+#: modules/Tweaks.psm1:5427
 msgid "Só Ctrl + Shift"
 msgstr "Solo Ctrl + Shift"
 
-#: modules/Tweaks.psm1:5166
+#: modules/Tweaks.psm1:5427
 msgid "troca o idioma; o Alt + Shift deixa de trocar"
 msgstr "cambia el idioma; Alt + Shift deja de cambiar"
 
-#: modules/Tweaks.psm1:5167
+#: modules/Tweaks.psm1:5428
 msgid "só o Windows + Espaço e o ícone do idioma na barra de tarefas trocam"
 msgstr "solo Windows + Espacio y el icono del idioma en la barra de tareas cambian"
 
-#: modules/Tweaks.psm1:5177
+#: modules/Tweaks.psm1:5438
 msgid "Alt + Shift"
 msgstr "Alt + Shift"
 
-#: modules/Tweaks.psm1:5178
+#: modules/Tweaks.psm1:5439
 msgid "Ctrl + Shift"
 msgstr "Ctrl + Shift"
 
-#: modules/Tweaks.psm1:5179
+#: modules/Tweaks.psm1:5440
 msgid "nenhuma"
 msgstr "ninguna"
 
-#: modules/Tweaks.psm1:5180
+#: modules/Tweaks.psm1:5441
 msgid "acento grave (`)"
 msgstr "acento grave (`)"
 
-#: modules/Tweaks.psm1:5181
+#: modules/Tweaks.psm1:5442
 msgid "não identificada"
 msgstr "no identificada"
 
 #. {0} = "$(Get-WinForgeHotkeyKeysText -Value ([string]$language))" | {1} = "$(Get-WinForgeHotkeyKeysText -Value ([string]$layout))"
-#: modules/Tweaks.psm1:5199
+#: modules/Tweaks.psm1:5460
 msgid "idioma: {0}; teclado: {1}"
 msgstr "idioma: {0}; teclado: {1}"
 
 #. {0} = "$state"
-#: modules/Tweaks.psm1:5219
+#: modules/Tweaks.psm1:5480
 msgid "Agora: {0}"
 msgstr "Ahora: {0}"
 
-#: modules/Tweaks.psm1:5259
+#: modules/Tweaks.psm1:5520
 msgid "todos em uso"
 msgstr "todos en uso"
 
 #. {0} = "$inUse" | {1} = "$($recommended.Count)"
-#: modules/Tweaks.psm1:5259
+#: modules/Tweaks.psm1:5520
 msgid "{0} de {1} em uso"
 msgstr "{0} de {1} en uso"
 
-#: modules/Tweaks.psm1:5273
+#: modules/Tweaks.psm1:5534
 msgid "Mudanças"
 msgstr "Cambios"
 
-#: modules/Tweaks.psm1:5274
+#: modules/Tweaks.psm1:5535
 msgid "ajuste desta página mudado pelo TechInfoCare"
 msgstr "ajuste de esta página cambiado por TechInfoCare"
 
-#: modules/Tweaks.psm1:5274
+#: modules/Tweaks.psm1:5535
 msgid "ajustes desta página mudados pelo TechInfoCare"
 msgstr "ajustes de esta página cambiados por TechInfoCare"
 
 #. {0} = "$user"
-#: modules/Tweaks.psm1:5291
+#: modules/Tweaks.psm1:5552
 msgid "O TechInfoCare está elevado com outra conta ({0}): esta opção vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-la, abra o TechInfoCare sem trocar de conta no pedido de Administrador."
 msgstr "TechInfoCare está elevado con otra cuenta ({0}): esta opción vale para el perfil del usuario y cambiaría el perfil de esa cuenta, no el tuyo. Para usarla, abre TechInfoCare sin cambiar de cuenta en el pedido de Administrador."
 
-#: modules/Tweaks.psm1:5309
+#: modules/Tweaks.psm1:5570
 msgid "Teclas de agora"
 msgstr "Teclas actuales"
 
-#: modules/Tweaks.psm1:5310
+#: modules/Tweaks.psm1:5571
 msgid "As teclas só fazem algo com mais de um idioma ou teclado instalado; o Windows + Espaço troca sempre."
 msgstr "Las teclas solo hacen algo con más de un idioma o teclado instalado; Windows + Espacio cambia siempre."
 
-#: modules/Tweaks.psm1:5316
+#: modules/Tweaks.psm1:5577
 msgid "Quais teclas trocam o idioma do teclado?"
 msgstr "¿Qué teclas cambian el idioma del teclado?"
 
-#: modules/Tweaks.psm1:5317
+#: modules/Tweaks.psm1:5578
 msgid "Opção (A, S, C, N ou X; ENTER = cancelar)"
 msgstr "Opción (A, S, C, N o X; ENTER = cancelar)"
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:5340
+#: modules/Tweaks.psm1:5601
 msgid "Teclas que trocam o idioma do teclado: {0}."
 msgstr "Teclas que cambian el idioma del teclado: {0}."
 
-#: modules/Tweaks.psm1:5341
+#: modules/Tweaks.psm1:5602
 msgid "Se não mudar em algum programa já aberto, ele passa a valer quando você sair e entrar de novo no Windows."
 msgstr "Si no cambia en algún programa ya abierto, empieza a valer cuando cierres sesión y vuelvas a entrar en Windows."
 
 #. {0} = "$($chosen.Label)"
-#: modules/Tweaks.psm1:5342
+#: modules/Tweaks.psm1:5603
 msgid "teclas que trocam o idioma: {0}"
 msgstr "teclas que cambian el idioma: {0}"
 
-#: modules/Tweaks.psm1:5346
+#: modules/Tweaks.psm1:5607
 msgid "Nenhuma tecla troca o idioma"
 msgstr "Ninguna tecla cambia el idioma"
 
 #. {0} = "$why"
-#: modules/Tweaks.psm1:5353
+#: modules/Tweaks.psm1:5614
 msgid "Não foi possível trocar as teclas: {0}."
 msgstr "No se pudieron cambiar las teclas: {0}."
 
@@ -21820,255 +22003,265 @@ msgstr "Protocolo antiguo de archivos en red, inseguro; solo equipos muy viejos 
 msgid "O SMB 1.0 é inseguro e foi usado por ataques como o WannaCry; ligue só se um equipamento antigo realmente exigir."
 msgstr "SMB 1.0 es inseguro y lo usaron ataques como WannaCry; actívalo solo si un equipo antiguo realmente lo exige."
 
-#: modules/WindowsFeatures.psm1:157
+#. {0} = "$Name"
+#: modules/WindowsFeatures.psm1:154
+msgid "Recurso fora do catálogo do TechInfoCare: '{0}' não é ligado nem desligado por aqui. Nada foi alterado."
+msgstr "Recurso fuera del catálogo de TechInfoCare: '{0}' no se activa ni se desactiva aquí. No se cambió nada."
+
+#: modules/WindowsFeatures.psm1:199
 msgid "o Windows não encontrou os arquivos do recurso; confira a internet e o Windows Update"
 msgstr "Windows no encontró los archivos de la característica; revisa internet y Windows Update"
 
-#: modules/WindowsFeatures.psm1:158
+#: modules/WindowsFeatures.psm1:200
 msgid "o Windows não conseguiu baixar os arquivos do recurso; confira a internet"
 msgstr "Windows no pudo descargar los archivos de la característica; revisa internet"
 
-#: modules/WindowsFeatures.psm1:159
+#: modules/WindowsFeatures.psm1:201
 msgid "uma política de rede impediu o download dos arquivos do recurso; fale com o suporte de TI"
 msgstr "una directiva de red impidió descargar los archivos de la característica; habla con el soporte de TI"
 
-#: modules/WindowsFeatures.psm1:160
+#: modules/WindowsFeatures.psm1:202
 msgid "o Windows não conseguiu os arquivos do recurso; costuma acontecer quando o PC busca atualizações num servidor de empresa (WSUS), o que, num PC de casa, um bloqueador de atualizações pode ter configurado"
 msgstr "Windows no consiguió los archivos de la característica; suele pasar cuando el PC busca actualizaciones en un servidor de empresa (WSUS), algo que, en un PC de casa, puede haber configurado un bloqueador de actualizaciones"
 
-#: modules/WindowsFeatures.psm1:161
+#: modules/WindowsFeatures.psm1:203
 msgid "o recurso não existe nesta edição do Windows"
 msgstr "la característica no existe en esta edición de Windows"
 
-#: modules/WindowsFeatures.psm1:162
+#: modules/WindowsFeatures.psm1:204
 msgid "acesso negado"
 msgstr "acceso denegado"
 
-#: modules/WindowsFeatures.psm1:171
+#: modules/WindowsFeatures.psm1:213
 msgid "o Windows não aplicou a mudança"
 msgstr "Windows no aplicó el cambio"
 
-#: modules/WindowsFeatures.psm1:193
+#: modules/WindowsFeatures.psm1:235
 msgid "Ligar ou desligar recursos do Windows exige privilégios de Administrador."
 msgstr "Activar o desactivar características de Windows requiere privilegios de Administrador."
 
-#: modules/WindowsFeatures.psm1:198
+#: modules/WindowsFeatures.psm1:240
 msgid "lendo os recursos (pode levar alguns segundos)"
 msgstr "leyendo las características (puede tardar unos segundos)"
 
-#: modules/WindowsFeatures.psm1:210
+#: modules/WindowsFeatures.psm1:252
 msgid "Não foi possível ler os recursos do Windows."
 msgstr "No se pudieron leer las características de Windows."
 
-#: modules/WindowsFeatures.psm1:214 modules/WindowsFeatures.psm1:222
+#: modules/WindowsFeatures.psm1:256 modules/WindowsFeatures.psm1:264
 msgid "O Windows pode estar instalando uma atualização; tente de novo daqui a pouco."
 msgstr "Windows puede estar instalando una actualización; vuelva a intentarlo en un rato."
 
-#: modules/WindowsFeatures.psm1:217
+#: modules/WindowsFeatures.psm1:259
 msgid "não foi possível ler os recursos do Windows"
 msgstr "no se pudieron leer las características de Windows"
 
-#: modules/WindowsFeatures.psm1:221
+#: modules/WindowsFeatures.psm1:263
 msgid "Não foi possível ler os recursos do Windows"
 msgstr "No se pudieron leer las características de Windows"
 
-#: modules/WindowsFeatures.psm1:231
+#: modules/WindowsFeatures.psm1:273
 msgid "Nenhum dos recursos conhecidos está disponível nesta edição do Windows."
 msgstr "Ninguna de las características conocidas está disponible en esta edición de Windows."
 
-#: modules/WindowsFeatures.psm1:232
+#: modules/WindowsFeatures.psm1:274
 msgid "nenhum recurso disponível nesta edição do Windows"
 msgstr "ninguna característica disponible en esta edición de Windows"
 
-#: modules/WindowsFeatures.psm1:236
+#: modules/WindowsFeatures.psm1:278
 msgid "Situação atual"
 msgstr "Situación actual"
 
-#: modules/WindowsFeatures.psm1:243
+#: modules/WindowsFeatures.psm1:285
 msgid "Mudança pendente"
 msgstr "Cambio pendiente"
 
-#: modules/WindowsFeatures.psm1:249
+#: modules/WindowsFeatures.psm1:291
 msgid "Reinicie o PC para concluir a mudança pendente; até lá, esse recurso fica fora da lista."
 msgstr "Reinicia el PC para terminar el cambio pendiente; hasta entonces, esa característica queda fuera de la lista."
 
-#: modules/WindowsFeatures.psm1:252
+#: modules/WindowsFeatures.psm1:294
 msgid "Reinicie o PC para concluir as mudanças pendentes; até lá, esses recursos ficam fora da lista."
 msgstr "Reinicia el PC para terminar los cambios pendientes; hasta entonces, esas características quedan fuera de la lista."
 
-#: modules/WindowsFeatures.psm1:256
+#: modules/WindowsFeatures.psm1:298
 msgid "os recursos esperam o reinício do PC"
 msgstr "las características esperan el reinicio del PC"
 
-#: modules/WindowsFeatures.psm1:262 modules/WindowsFeatures.psm1:293 modules/WindowsFeatures.psm1:317
+#. {0} = "$(Join-WinForgeList -Items $hidden)"
+#: modules/WindowsFeatures.psm1:304
+msgid "No perfil Casa, estes recursos antigos ou inseguros não são oferecidos para ligar: {0}. Se um equipamento antigo exigir, use o perfil Técnico."
+msgstr "En el perfil Casa, estos recursos antiguos o inseguros no se ofrecen para activar: {0}. Si un equipo antiguo exige uno, use el perfil Técnico."
+
+#: modules/WindowsFeatures.psm1:310 modules/WindowsFeatures.psm1:347 modules/WindowsFeatures.psm1:378
 msgid "Desligar"
 msgstr "Desactivar"
 
-#: modules/WindowsFeatures.psm1:268
+#: modules/WindowsFeatures.psm1:322
 msgid "Marque o que deseja mudar"
 msgstr "Marca lo que quieres cambiar"
 
-#: modules/WindowsFeatures.psm1:268
+#: modules/WindowsFeatures.psm1:322
 msgid "Mudar"
 msgstr "Cambiar"
 
-#: modules/WindowsFeatures.psm1:290
+#: modules/WindowsFeatures.psm1:344
 msgid "O que vai mudar"
 msgstr "Lo que va a cambiar"
 
-#: modules/WindowsFeatures.psm1:299
+#: modules/WindowsFeatures.psm1:353
 msgid "A Plataforma de Máquina Virtual entra junto (o WSL 2 precisa dela): ela liga o hipervisor do Windows a cada início, o que pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos."
 msgstr "La Plataforma de máquina virtual entra también (WSL 2 la necesita): activa el hipervisor de Windows en cada inicio, lo que puede estorbar a VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de los juegos."
 
 #. {0} = "$(Join-WinForgeList -Items $hypervisor)"
-#: modules/WindowsFeatures.psm1:306
+#: modules/WindowsFeatures.psm1:360
 msgid "{0} liga o hipervisor do Windows a cada início, o que pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos."
 msgstr "{0} activa el hipervisor de Windows en cada inicio, lo que puede estorbar a VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de los juegos."
 
 #. {0} = "$(Join-WinForgeList -Items $hypervisor)"
-#: modules/WindowsFeatures.psm1:306
+#: modules/WindowsFeatures.psm1:360
 msgid "{0} ligam o hipervisor do Windows a cada início, o que pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos."
 msgstr "{0} activan el hipervisor de Windows en cada inicio, lo que puede estorbar a VirtualBox y VMware antiguos, emuladores de Android y el antitrampas de los juegos."
 
 #. {0} = "$($changes[0].Label)"
-#: modules/WindowsFeatures.psm1:314
+#: modules/WindowsFeatures.psm1:375
 msgid "Ligar {0}?"
 msgstr "¿Activar {0}?"
 
 #. {0} = "$($changes[0].Label)"
-#: modules/WindowsFeatures.psm1:314
+#: modules/WindowsFeatures.psm1:375
 msgid "Desligar {0}?"
 msgstr "¿Desactivar {0}?"
 
 #. {0} = "$($changes.Count)"
-#: modules/WindowsFeatures.psm1:314
+#: modules/WindowsFeatures.psm1:375
 msgid "Aplicar as {0} mudanças?"
 msgstr "¿Aplicar los {0} cambios?"
 
-#: modules/WindowsFeatures.psm1:332
+#: modules/WindowsFeatures.psm1:393
 msgid "ligando"
 msgstr "activando"
 
-#: modules/WindowsFeatures.psm1:332
+#: modules/WindowsFeatures.psm1:393
 msgid "desligando"
 msgstr "desactivando"
 
-#: modules/WindowsFeatures.psm1:335 modules/WindowsFeatures.psm1:371
+#: modules/WindowsFeatures.psm1:396 modules/WindowsFeatures.psm1:432
 msgid "Alterando recursos do Windows"
 msgstr "Cambiando características de Windows"
 
 #. {0} = "$position" | {1} = "$($changes.Count)" | {2} = "$doing" | {3} = "$($change.Label)"
-#: modules/WindowsFeatures.psm1:335
+#: modules/WindowsFeatures.psm1:396
 msgid "{0} de {1}: {2} {3}"
 msgstr "{0} de {1}: {2} {3}"
 
-#: modules/WindowsFeatures.psm1:339
+#: modules/WindowsFeatures.psm1:400
 msgid "Recurso do Windows"
 msgstr "Característica de Windows"
 
 #. {0} = "$($change.Label)" | {1} = "$done"
-#: modules/WindowsFeatures.psm1:345
+#: modules/WindowsFeatures.psm1:406
 msgid "{0}: {1}; termina ao reiniciar o PC."
 msgstr "{0}: {1}; termina al reiniciar el PC."
 
-#: modules/WindowsFeatures.psm1:386
+#: modules/WindowsFeatures.psm1:447
 msgid "Depois de reiniciar, instale um Linux pela Microsoft Store ou com wsl --install (a virtualização precisa estar ligada na BIOS)."
 msgstr "Después de reiniciar, instala un Linux desde Microsoft Store o con wsl --install (la virtualización debe estar activada en la BIOS)."
 
 #. {0} = "$($results.Count)"
-#: modules/WindowsFeatures.psm1:391
+#: modules/WindowsFeatures.psm1:452
 msgid "{0} recursos alterados"
 msgstr "{0} características cambiadas"
 
-#: modules/WindowsFeatures.psm1:399
+#: modules/WindowsFeatures.psm1:460
 msgid "recurso ligado"
 msgstr "característica activada"
 
-#: modules/WindowsFeatures.psm1:399
+#: modules/WindowsFeatures.psm1:460
 msgid "recursos ligados"
 msgstr "características activadas"
 
-#: modules/WindowsFeatures.psm1:402
+#: modules/WindowsFeatures.psm1:463
 msgid "recurso desligado"
 msgstr "característica desactivada"
 
-#: modules/WindowsFeatures.psm1:402
+#: modules/WindowsFeatures.psm1:463
 msgid "recursos desligados"
 msgstr "características desactivadas"
 
-#: modules/WindowsFeatures.psm1:405
+#: modules/WindowsFeatures.psm1:466
 msgid "recurso alterado"
 msgstr "característica cambiada"
 
-#: modules/WindowsFeatures.psm1:405
+#: modules/WindowsFeatures.psm1:466
 msgid "recursos alterados"
 msgstr "características cambiadas"
 
 #. {0} = "$(Join-WinForgeShortList -Items $on)"
-#: modules/WindowsFeatures.psm1:406
+#: modules/WindowsFeatures.psm1:467
 msgid "Ligado: {0}."
 msgstr "Activada: {0}."
 
 #. {0} = "$(Join-WinForgeShortList -Items $on)"
-#: modules/WindowsFeatures.psm1:406
+#: modules/WindowsFeatures.psm1:467
 msgid "Ligados: {0}."
 msgstr "Activadas: {0}."
 
 #. {0} = "$(Join-WinForgeShortList -Items $off)"
-#: modules/WindowsFeatures.psm1:406
+#: modules/WindowsFeatures.psm1:467
 msgid "Desligado: {0}."
 msgstr "Desactivada: {0}."
 
 #. {0} = "$(Join-WinForgeShortList -Items $off)"
-#: modules/WindowsFeatures.psm1:406
+#: modules/WindowsFeatures.psm1:467
 msgid "Desligados: {0}."
 msgstr "Desactivadas: {0}."
 
 #. {0} = "$names" | {1} = "$($failed[0].Detail)"
-#: modules/WindowsFeatures.psm1:410
+#: modules/WindowsFeatures.psm1:471
 msgid "{0} não mudou: {1}"
 msgstr "{0} no cambió: {1}"
 
 #. {0} = "$names"
-#: modules/WindowsFeatures.psm1:410
+#: modules/WindowsFeatures.psm1:471
 msgid "nenhum recurso mudou: {0}"
 msgstr "ninguna característica cambió: {0}"
 
-#: modules/WindowsFeatures.psm1:414
+#: modules/WindowsFeatures.psm1:475
 msgid "O recurso não mudou"
 msgstr "La característica no cambió"
 
-#: modules/WindowsFeatures.psm1:414
+#: modules/WindowsFeatures.psm1:475
 msgid "Nenhum recurso mudou"
 msgstr "Ninguna característica cambió"
 
-#: modules/WindowsFeatures.psm1:418
+#: modules/WindowsFeatures.psm1:479
 msgid "não mudou"
 msgstr "no cambió"
 
-#: modules/WindowsFeatures.psm1:418
+#: modules/WindowsFeatures.psm1:479
 msgid "não mudaram"
 msgstr "no cambiaron"
 
 #. {0} = "$($results.Count - $failed.Count)" | {1} = "$($results.Count)"
-#: modules/WindowsFeatures.psm1:421
+#: modules/WindowsFeatures.psm1:482
 msgid "{0} de {1} recursos alterados"
 msgstr "{0} de {1} características cambiadas"
 
-#: modules/WindowsFeatures.psm1:427
+#: modules/WindowsFeatures.psm1:488
 msgid "Para terminar de ligar ou desligar os recursos, o Windows precisa reiniciar."
 msgstr "Para terminar de activar o desactivar las características, Windows tiene que reiniciar."
 
-#: modules/WindowsFeatures.psm1:428
+#: modules/WindowsFeatures.psm1:489
 msgid "Reinicialização solicitada pelo TechInfoCare para terminar de alterar recursos do Windows."
 msgstr "Reinicio solicitado por TechInfoCare para terminar de cambiar características de Windows."
 
-#: modules/WindowsFeatures.psm1:429
+#: modules/WindowsFeatures.psm1:490
 msgid "Reinicialização não iniciada. Os recursos terminam de mudar quando você reiniciar o PC."
 msgstr "Reinicio no iniciado. Las características terminan de cambiar cuando reinicies el PC."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/WindowsFeatures.psm1:434
+#: modules/WindowsFeatures.psm1:495
 msgid "Não foi possível alterar os recursos: {0}."
 msgstr "No se pudieron cambiar las características: {0}."
 
@@ -24103,7 +24296,7 @@ msgstr "La tarjeta no vuelve; los tres están en Acerca de TechInfoCare y en Man
 
 #. {0} = "$($next.Description)"
 #. {0} = "$about"
-#: gui/MainWindow.HomeCards.ps1:216 gui/MainWindow.Tweaks.ps1:382
+#: gui/MainWindow.HomeCards.ps1:216 gui/MainWindow.Tweaks.ps1:390
 msgid ""
 "{0}\n"
 "Pede Administrador ao executar."
@@ -24224,12 +24417,12 @@ msgstr "Mostrar los detalles técnicos"
 #. {0} = "$($Item.Label)"
 #. {0} = "$Label"
 #. {0} = "$($tweak.Name)"
-#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:131
+#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:139
 msgid "\"{0}\" não começou"
 msgstr "\"{0}\" no se inició"
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:131
+#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:139
 msgid ""
 "Tente de novo. Se continuar, feche e abra o TechInfoCare.\n"
 "\n"
@@ -24526,70 +24719,70 @@ msgstr "TechInfoCare no se volvió a abrir"
 msgid "Feche e abra de novo para ver o novo idioma."
 msgstr "Ciérralo y ábrelo de nuevo para ver el nuevo idioma."
 
-#: gui/MainWindow.Tweaks.ps1:49
+#: gui/MainWindow.Tweaks.ps1:57
 msgid "Uma política deste PC decide esta opção"
 msgstr "Una política de este PC decide esta opción"
 
-#: gui/MainWindow.Tweaks.ps1:98
+#: gui/MainWindow.Tweaks.ps1:106
 msgid "Vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta."
 msgstr "Vale para el perfil del usuario, y TechInfoCare está elevado con otra cuenta."
 
-#: gui/MainWindow.Tweaks.ps1:98
+#: gui/MainWindow.Tweaks.ps1:106
 msgid "Quem decide é uma política da empresa ou de outro programa: o Windows ignora esta chave."
 msgstr "Lo decide una política de la empresa o de otro programa: Windows ignora este interruptor."
 
-#: gui/MainWindow.Tweaks.ps1:98
+#: gui/MainWindow.Tweaks.ps1:106
 msgid "Ligue para ativar e desligue para desativar. Pede Administrador ao executar."
 msgstr "Activa para encender y desactiva para apagar. Pide Administrador al ejecutarse."
 
-#: gui/MainWindow.Tweaks.ps1:98
+#: gui/MainWindow.Tweaks.ps1:106
 msgid "Ligue para ativar e desligue para desativar."
 msgstr "Activa para encender y desactiva para apagar."
 
-#: gui/MainWindow.Tweaks.ps1:102
+#: gui/MainWindow.Tweaks.ps1:110
 msgid "Perfil Servidor: somente leitura; ajustes não são alterados aqui."
 msgstr "Perfil Servidor: solo lectura; los ajustes no se alteran aquí."
 
-#: gui/MainWindow.Tweaks.ps1:194
+#: gui/MainWindow.Tweaks.ps1:202
 msgid "Alterando…"
 msgstr "Cambiando…"
 
-#: gui/MainWindow.Tweaks.ps1:302
+#: gui/MainWindow.Tweaks.ps1:310
 msgid "Lendo o estado atual dos ajustes..."
 msgstr "Leyendo el estado actual de los ajustes..."
 
-#: gui/MainWindow.Tweaks.ps1:576
+#: gui/MainWindow.Tweaks.ps1:584
 msgid "Mais opções"
 msgstr "Más opciones"
 
-#: gui/MainWindow.Tweaks.ps1:587
+#: gui/MainWindow.Tweaks.ps1:595
 msgid "Atualizar estado"
 msgstr "Actualizar estado"
 
-#: gui/MainWindow.Tweaks.ps1:590
+#: gui/MainWindow.Tweaks.ps1:598
 msgid "Ler os ajustes do Windows de novo (F5)"
 msgstr "Volver a leer los ajustes de Windows (F5)"
 
-#: gui/MainWindow.Tweaks.ps1:761
+#: gui/MainWindow.Tweaks.ps1:769
 msgid "Mudam energia e desempenho do PC; em notebook podem gastar bateria. Cada um pode ser desfeito."
 msgstr "Cambian la energía y el rendimiento del PC; en un portátil pueden gastar batería. Cada uno se puede deshacer."
 
-#: gui/MainWindow.Tweaks.ps1:778 gui/MainWindow.Tweaks.ps1:788
+#: gui/MainWindow.Tweaks.ps1:786 gui/MainWindow.Tweaks.ps1:796
 msgid "Ocultar ajustes avançados"
 msgstr "Ocultar ajustes avanzados"
 
 #. {0} = "$($advancedTweaks.Count)"
 #. {0} = "$($sender.Tag.Count)"
-#: gui/MainWindow.Tweaks.ps1:778 gui/MainWindow.Tweaks.ps1:788
+#: gui/MainWindow.Tweaks.ps1:786 gui/MainWindow.Tweaks.ps1:796
 msgid "Mostrar ajustes avançados ({0})"
 msgstr "Mostrar ajustes avanzados ({0})"
 
-#: gui/MainWindow.Tweaks.ps1:801
+#: gui/MainWindow.Tweaks.ps1:809
 msgid "Não foi possível ler o estado dos ajustes. Use Atualizar estado, logo acima, para tentar de novo."
 msgstr "No se pudo leer el estado de los ajustes. Usa Actualizar estado, justo arriba, para intentarlo de nuevo."
 
 #. {0} = "$($_.Exception.Message)"
-#: gui/MainWindow.Tweaks.ps1:802
+#: gui/MainWindow.Tweaks.ps1:810
 msgid "Detalhe técnico: {0}"
 msgstr "Detalle técnico: {0}"
 
@@ -24815,6 +25008,21 @@ msgstr "Lenguaje Python"
 #: catalog:embutido catalog.json
 msgid "Editor de código da Microsoft"
 msgstr "Editor de código de Microsoft"
+
+#~ msgid "Perfil {0}: escolha os ajustes que deseja aplicar"
+#~ msgstr "Perfil {0}: elige los ajustes que quieres aplicar"
+
+#~ msgid "O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais)."
+#~ msgstr "El archivo no es una exportación de ajustes de TechInfoCare (es demasiado grande)."
+
+#~ msgid "O arquivo não é um JSON válido."
+#~ msgstr "El archivo no es un JSON válido."
+
+#~ msgid "O arquivo não é uma exportação de ajustes do TechInfoCare."
+#~ msgstr "El archivo no es una exportación de ajustes de TechInfoCare."
+
+#~ msgid "Escolha os ajustes do arquivo que deseja aplicar"
+#~ msgstr "Elige los ajustes del archivo que quieres aplicar"
 
 #~ msgid "Apagar a pasta {0} agora?"
 #~ msgstr "¿Borrar la carpeta {0} ahora?"
