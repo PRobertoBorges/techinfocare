@@ -4,7 +4,13 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, e na Fase 3, lotes 10 e 11. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, na Fase 3, lotes 10 e 11, e no fechamento da Fase 4, lote 12. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. A versão segue **4.0.0 em desenvolvimento**: o número final (e um eventual 4.0.0-rc1) só entra depois do teste em Windows real e em VM limpa, para o nome não prometer o que ainda não foi provado.
+
+### Fechamento e preparo de release (lote 12, Fase 4)
+
+- **Documentação conferida:** os três READMEs ganharam a auditoria por faixa de risco, o Modo Bancada e o relatório mascarado; o índice da documentação perdeu o aviso velho da renomeação do repositório (já feita) e ganhou o roteiro de teste.
+- **Roteiro de teste novo** (`docs/roteiro-de-teste-brgs-vm.md`): passo a passo em português simples para testar no PC real e em VM Windows limpa — baixar a branch, conferir o hash do pacote, abrir nos perfis Casa e Técnico, auditoria, bancada, relatório mascarado, plano do Otimizar sem executar, assinatura com o certificado próprio, `-RequireSigned`, instalar e desinstalar, e a convivência com o WinForge instalado. Servidor só em VM ou laboratório.
+- **Nada de funcionalidade nova:** lote de fechamento — versão, changelog, pacote reproduzível conferido e checklist do que falta decidir para lançar.
 
 ### Modo Bancada (lote 11, Fase 3)
 

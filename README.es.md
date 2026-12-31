@@ -23,6 +23,8 @@ La identidad visual es el logo **17B — Varredura Vital**, en azul marino `#0B2
 
 - **Todo en un solo lugar:** limpieza, reparación de Windows, actualizaciones, red, seguridad, programas y ajustes, en cuatro grupos: Cuidar, Reparar, Proteger y Configurar.
 - **Plan aprobable:** **Optimizar** muestra el plan punto por punto — qué hace cada paso, su riesgo y si se puede deshacer — antes de ejecutarlo. Marcas y desmarcas; sin tu aprobación, nada se ejecuta. Vale para los tres niveles, incluido el rápido, que también crea un punto de restauración.
+- **Auditoría y Modo Banco, solo lectura:** en **Reparar > Diagnóstico**, la auditoría por nivel de riesgo (Crítico a OK) y el banco — programas desactualizados solo listados, vista previa de limpieza solo con totales — muestran el estado del PC sin cambiar nada. Corregir es un segundo paso, con plan aprobable punto por punto.
+- **Informe listo para enviar:** el informe y el paquete de soporte salen enmascarados por defecto, sin nombre de usuario ni del PC, rutas, IP/MAC, series ni correos; contraseñas y claves nunca entran.
 - **Sin sustos:** lo que borra o toca a fondo el sistema pregunta antes. Cada ajuste guarda el valor original.
 - **Avisa antes del problema:** un icono junto al reloj, opcional, avisa cuando el disco se llena o da señales de falla, la protección se desactiva o falta mantenimiento.
 - **Usa las herramientas de Windows:** Windows Update, Microsoft Defender, DISM, SFC, CHKDSK y winget, sin "aceleradores" de otras empresas.

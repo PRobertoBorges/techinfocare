@@ -23,6 +23,8 @@ The visual identity is the **17B — Varredura Vital** logo, in navy `#0B2B4B` a
 
 - **Everything in one place:** cleanup, Windows repair, updates, network, security, programs and tweaks, in four groups: Care, Fix, Protect and Configure.
 - **An approvable plan:** **Optimize** shows the plan item by item — what each step does, its risk and whether it can be undone — before running. You tick and untick; without your approval, nothing runs. This covers all three levels, including Quick, which also creates a restore point.
+- **Audit and Bench mode, read-only:** under **Fix > Diagnostics**, the risk-band audit (Critical to OK) and the bench — outdated programs only listed, cleanup preview with totals only — show the PC's state without changing anything. Fixing is a second step, with an approvable item-by-item plan.
+- **A report ready to send:** the report and the support bundle come out masked by default, with no user or PC name, paths, IP/MAC, serials or e-mails; passwords and keys never go in.
 - **No scares:** anything that deletes or goes deep into the system asks first. Each tweak keeps its original value.
 - **Warns before trouble:** an optional icon near the clock warns when the disk fills up or shows signs of failing, protection turns off or maintenance is due.
 - **Uses Windows' own tools:** Windows Update, Microsoft Defender, DISM, SFC, CHKDSK and winget, with no third-party "boosters".
