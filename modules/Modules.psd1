@@ -28,6 +28,7 @@
         'Startup',
         'Hardware',
         'Security',
+        'Boot',
         'Audit',
         'Bench',
         'Office',

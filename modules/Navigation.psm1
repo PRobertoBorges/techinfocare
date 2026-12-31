@@ -60,6 +60,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.blue-screens"   = "Read"
     "diagnostics.pending-reboot" = "Read"
     "diagnostics.startup"        = "Read"
+    "diagnostics.boot"           = "Read"
     "diagnostics.reliability"    = "Read"
     "diagnostics.device-manager" = "Mutation"
     "security.status"            = "Read"
@@ -168,6 +169,7 @@ $script:WinForgeCommandAccess = @{
     "Clear-WinForgeTeamsCache"            = "Mutation"
     "Show-WinForgeOutlookAddins"          = "Read"
     "Enable-WinForgeOutlookAddin"         = "Mutation"
+    "Show-WinForgeBootPerformance"        = "Read"
 }
 
 
@@ -425,6 +427,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.startup" -Label (Get-WinForgeText 'Tempo ligado e energia') -Group (Get-WinForgeText 'Funcionamento do Windows') `
             -Keywords (Get-WinForgeText 'boot lento ligar demora inicialização rápida hibernar hibernação energia uptime') `
             -Description (Get-WinForgeText 'Tempo ligado, Inicialização Rápida e hibernação') -Detail (Get-WinForgeText 'Quanto tempo o PC está ligado, Inicialização Rápida e hibernação') -Command "Show-WinForgeStartupInfo"),
+        (New-WinForgeNavItem -Id "diagnostics.boot" -Label (Get-WinForgeText 'Inicialização lenta') -Group (Get-WinForgeText 'Funcionamento do Windows') `
+            -Keywords (Get-WinForgeText 'boot lento demora ligar inicialização tempo ligando atraso startup desempenho diagnostics performance') `
+            -Description (Get-WinForgeText 'Tempo das últimas inicializações e quem atrasou') -Detail (Get-WinForgeText 'Tempo médio das últimas inicializações, tendência e os aplicativos, serviços e drivers que atrasaram, somente leitura') -Command "Show-WinForgeBootPerformance"),
         (New-WinForgeNavItem -Id "diagnostics.reliability" -Label (Get-WinForgeText 'Monitor de Confiabilidade') -Group (Get-WinForgeText 'Ferramentas do Windows') `
             -Keywords (Get-WinForgeText 'falhas travamentos histórico confiabilidade perfmon') `
             -Description (Get-WinForgeText 'Abre o histórico de falhas do Windows') -Shortcut "Reliability"),

@@ -90,7 +90,7 @@ São as regras que explicam as decisões do código. Ao propor uma mudança, con
 
 ## 3. As telas e o que cada uma faz
 
-A janela tem o **Início** (a nota de saúde e os cartões do estado do PC) e 12 páginas: 11 na barra lateral, em quatro grupos, e o Sobre o TechInfoCare no rodapé. São 116 itens ao todo, entre ações do TechInfoCare e atalhos para janelas do Windows. (Saíram verificar nova versão, conferir dados online e o site do autor original.)
+A janela tem o **Início** (a nota de saúde e os cartões do estado do PC) e 12 páginas: 11 na barra lateral, em quatro grupos, e o Sobre o TechInfoCare no rodapé. São 117 itens ao todo, entre ações do TechInfoCare e atalhos para janelas do Windows. (Saíram verificar nova versão, conferir dados online e o site do autor original.)
 
 | Grupo | Página (Id) | Itens | Atalhos do Windows | Pedem Administrador |
 |---|---|---|---|---|

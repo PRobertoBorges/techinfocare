@@ -345,6 +345,19 @@ function Get-WinForgeAuditFindings {
         }
     }
 
+    # --- Inicialização (só na completa) --------------------------------------
+    if ($complete) {
+        $bootAverage = Get-WinForgeAuditDataValue -Data $Data -Name "BootAverageSeconds"
+        if ($null -ne $bootAverage) {
+            $seconds = [int]$bootAverage
+            $risk = "Ok"; $recommendation = ""
+            if ($seconds -gt 240) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Veja quem atrasa em Diagnóstico > Inicialização lenta e desligue o que não precisa abrir junto com o Windows.') }
+            elseif ($seconds -gt 120) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Veja quem atrasa em Diagnóstico > Inicialização lenta: programa de inicialização costuma ser o motivo.') }
+            $findings += New-WinForgeAuditFinding -Id "sistema.inicializacao" -Area (Get-WinForgeText 'Sistema') -Title (Get-WinForgeText 'Tempo de inicialização') -Risk $risk `
+                -Evidence (Get-WinForgeText 'Inicialização média de {0} s nas últimas vezes registradas.' "$seconds") -Recommendation $recommendation
+        }
+    }
+
     # --- Proteção -----------------------------------------------------------
     $antivirus = Get-WinForgeAuditDataValue -Data $Data -Name "AntivirusEnabled"
     $realTime = Get-WinForgeAuditDataValue -Data $Data -Name "RealTimeProtectionEnabled"
@@ -834,6 +847,17 @@ function Get-WinForgeAuditData {
         if ($_.Exception.Message -match "No events were found|Nenhum evento") { $data.EventErrors7Days = 0 }
         else { Write-Verbose "Auditoria, eventos: $($_.Exception.Message)" }
     }
+
+    try {
+        if (Get-Command Get-WinForgeBootData -ErrorAction SilentlyContinue) {
+            $bootData = Get-WinForgeBootData
+            if ($null -ne $bootData) {
+                $bootAssessment = Get-WinForgeBootAssessment -Boots $bootData.Boots -DiskType $bootData.DiskType
+                if ($null -ne $bootAssessment.AverageSeconds) { $data.BootAverageSeconds = $bootAssessment.AverageSeconds }
+            }
+        }
+    }
+    catch { Write-Verbose "Auditoria, inicialização: $($_.Exception.Message)" }
 
     try {
         if (Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue) {
