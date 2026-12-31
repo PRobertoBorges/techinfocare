@@ -4,10 +4,17 @@
 # Núcleo: ambiente, sessão, registro, log, formatação e execução de programas nativos.
 # Nada aqui desenha cabeçalhos ou faz perguntas; isso fica em Console.psm1.
 
-$script:WinForgeBuild = "6.0.1"
+$script:WinForgeBuild = "4.0.0"
+# Identidade visível (TechInfoCare 4, lote 4): produto e marca. O prefixo WinForge nas funções/variáveis internas fica
+# como fronteira técnica para sincronizar com o upstream; nada visível ao usuário usa esse nome fora de crédito GPL,
+# histórico e migração do legado.
+$script:WinForgeProductName = "TechInfoCare"
+$script:WinForgeBrandName = "2HBorges"
+$script:WinForgeLegacyDataFolderName = "WinForge"
+$script:WinForgeDataMigrationChecked = $false
 
 # A trava dos arquivos de estado (Invoke-WinForgeStateLock): uma por sessão do Windows.
-$script:WinForgeStateLockName = "Local\WinForge.State"
+$script:WinForgeStateLockName = "Local\TechInfoCare.State"
 
 # O build do Windows, lido uma vez (Get-WinForgeWindowsBuild).
 $script:WinForgeWindowsBuild = 0
@@ -38,6 +45,73 @@ function Get-WinForgeBuild {
 }
 
 
+function Get-WinForgeProductName {
+    return $script:WinForgeProductName
+}
+
+
+function Get-WinForgeBrandName {
+    return $script:WinForgeBrandName
+}
+
+
+function Get-WinForgeVersionText {
+    # A versão como a tela mostra: o TechInfoCare 4 ainda está em desenvolvimento, sem fingir lançamento.
+    return (Get-WinForgeText '{0} (em desenvolvimento)' "$($script:WinForgeBuild)")
+}
+
+
+function Get-WinForgeLegacyDataPath {
+    # A pasta de dados do WinForge original, ao lado da nova. Só o caminho: nunca cria, move nem apaga.
+    return (Join-Path (Get-WinForgeLocalAppDataPath) $script:WinForgeLegacyDataFolderName)
+}
+
+
+function Copy-WinForgeLegacyDataIfNeeded {
+    <#
+    Migração sem apagar nada (lote 4): se a pasta nova está vazia (ou não existe) e a do WinForge original tem
+    arquivos, copia o conteúdo para a nova e deixa um marcador .migracao-winforge.json com origem, data e contagem.
+    A pasta antiga fica intacta e os dois programas coexistem. Se a nova já tem qualquer arquivo, não sobrescreve
+    nada e devolve $false. -NewRoot/-LegacyRoot são para teste.
+    #>
+    param (
+        [string]$NewRoot = "",
+        [string]$LegacyRoot = ""
+    )
+
+    if ([string]::IsNullOrWhiteSpace($NewRoot)) { $NewRoot = Join-Path (Get-WinForgeLocalAppDataPath) $script:WinForgeProductName }
+    if ([string]::IsNullOrWhiteSpace($LegacyRoot)) { $LegacyRoot = Get-WinForgeLegacyDataPath }
+    if ($NewRoot -ieq $LegacyRoot) { return $false }
+    if (-not (Test-Path -LiteralPath $LegacyRoot -PathType Container)) { return $false }
+
+    $legacyFiles = @(Get-ChildItem -LiteralPath $LegacyRoot -Recurse -File -Force -ErrorAction SilentlyContinue)
+    if ($legacyFiles.Count -eq 0) { return $false }
+
+    if (Test-Path -LiteralPath $NewRoot -PathType Container) {
+        $newFiles = @(Get-ChildItem -LiteralPath $NewRoot -Recurse -File -Force -ErrorAction SilentlyContinue)
+        if ($newFiles.Count -gt 0) { return $false }
+    }
+
+    if (-not (Test-Path -LiteralPath $NewRoot -PathType Container)) {
+        [void](New-Item -ItemType Directory -Path $NewRoot -Force -ErrorAction Stop)
+    }
+
+    foreach ($child in @(Get-ChildItem -LiteralPath $LegacyRoot -Force -ErrorAction SilentlyContinue)) {
+        Copy-Item -LiteralPath $child.FullName -Destination $NewRoot -Recurse -Force -ErrorAction Stop
+    }
+
+    $marker = [ordered]@{
+        Origem   = $LegacyRoot
+        Data     = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss", [System.Globalization.CultureInfo]::InvariantCulture)
+        Arquivos = $legacyFiles.Count
+        Nota     = "Copia de migracao do WinForge original; a pasta antiga nao foi movida nem apagada."
+    }
+    [System.IO.File]::WriteAllText((Join-Path $NewRoot ".migracao-winforge.json"), ($marker | ConvertTo-Json), [System.Text.Encoding]::UTF8)
+
+    return $true
+}
+
+
 function Test-WinForgeGuiMode {
     # Verdadeiro dentro da janela: o executor das ações define $global:WinForgeGuiMode. A leitura não falha quando a
     # variável não existe (console), nem sob Set-StrictMode.
@@ -51,7 +125,7 @@ function Get-WinForgeLocalAppDataPath {
     <#
     A pasta LocalAppData do usuário, sempre um caminho completo. Sem a variável LOCALAPPDATA (um acesso remoto que abre o
     PowerShell sem o ambiente do perfil, por exemplo), vale a pasta que o Windows informa para a conta; sem nenhuma das
-    duas, lança erro: um "WinForge" relativo cairia na pasta atual, e apagar os dados apagaria outra coisa.
+    duas, lança erro: um "TechInfoCare" relativo cairia na pasta atual, e apagar os dados apagaria outra coisa.
     #>
     $path = [string]$env:LOCALAPPDATA
 
@@ -77,8 +151,8 @@ function Get-WinForgeSystemDirectory {
 function Get-WinForgeWindowsFolder {
     <#
     A pasta do Windows ("C:\Windows"), sem a barra do fim, a partir da System32 que o próprio Windows informa. As
-    variáveis SystemRoot e windir não servem para o que o WinForge abre ou apaga como Administrador: uma variável da conta
-    (HKCU\Environment, que qualquer programa da conta grava sem pedir Administrador) troca as duas, também no WinForge
+    variáveis SystemRoot e windir não servem para o que o TechInfoCare abre ou apaga como Administrador: uma variável da conta
+    (HKCU\Environment, que qualquer programa da conta grava sem pedir Administrador) troca as duas, também no TechInfoCare
     elevado, e levaria o programa aberto (o Diagnóstico de Memória) ou os arquivos apagados (a fila de impressão) para outra
     pasta. Só sem a resposta do Windows (fora dele), as variáveis; sem nenhuma, "C:\Windows".
     #>
@@ -101,7 +175,7 @@ function Get-WinForgeProgramDataFolder {
     A pasta ProgramData do Windows ("C:\ProgramData"), na unidade do Windows que ele mesmo informa
     (Get-WinForgeSystemDirectory), e não pela variável ProgramData: como SystemRoot e windir (Get-WinForgeWindowsFolder),
     ela pode vir do perfil da conta (HKCU\Environment), que qualquer programa da conta grava sem pedir Administrador,
-    também no WinForge elevado, e levaria o que ele lê como Administrador para uma pasta que esse programa controla. Só
+    também no TechInfoCare elevado, e levaria o que ele lê como Administrador para uma pasta que esse programa controla. Só
     sem a resposta do Windows (fora dele), a variável; sem ela, "C:\ProgramData".
     #>
     $system = ([string](Get-WinForgeSystemDirectory)).Trim()
@@ -118,7 +192,7 @@ function Get-WinForgeSystemDrive {
     <#
     A unidade do Windows ("C:"), pela System32 que o próprio Windows informa (Get-WinForgeSystemDirectory), e não pela
     variável SystemDrive: como as outras variáveis de pastas do Windows (Get-WinForgeWindowsFolder), ela pode vir do perfil
-    da conta (HKCU\Environment), também no WinForge elevado. Só sem a resposta do Windows (fora dele), a variável; sem
+    da conta (HKCU\Environment), também no TechInfoCare elevado. Só sem a resposta do Windows (fora dele), a variável; sem
     ela, "C:".
     #>
     $system = ([string](Get-WinForgeSystemDirectory)).Trim()
@@ -136,7 +210,7 @@ function Get-WinForgeComputerName {
     <#
     O nome do PC que o Windows registra (Environment.MachineName, lido do registro do computador), e não a variável
     COMPUTERNAME: como as variáveis de pastas do Windows (Get-WinForgeSystemDrive), ela pode vir do perfil da conta
-    (HKCU\Environment), também no WinForge elevado, e "o nome deste PC" em Sobre este PC e no relatório seria o que um
+    (HKCU\Environment), também no TechInfoCare elevado, e "o nome deste PC" em Sobre este PC e no relatório seria o que um
     programa da conta escolheu. Só sem a resposta do Windows (fora dele), a variável.
     #>
     if (-not [string]::IsNullOrWhiteSpace([string](Get-WinForgeSystemDirectory))) {
@@ -151,7 +225,7 @@ function Get-WinForgeComputerName {
 
 function Get-WinForgeUserName {
     <#
-    A conta com que o WinForge roda, como o Windows a conhece (Environment.UserName, a do processo), e não a variável
+    A conta com que o TechInfoCare roda, como o Windows a conhece (Environment.UserName, a do processo), e não a variável
     USERNAME, que uma variável da conta troca como a COMPUTERNAME (Get-WinForgeComputerName). Elevado com outra conta, ou
     com a Proteção de Administrador, é essa conta. Só sem a resposta do Windows (fora dele), a variável.
     #>
@@ -205,7 +279,7 @@ function Get-WinForgeProgramFilesFolders {
     As pastas Arquivos de Programas do Windows: Native ("C:\Program Files") e X86 ("C:\Program Files (x86)"; "" num
     Windows de 32 bits). Vêm de onde o próprio Windows as anota (ProgramFilesDir e "ProgramFilesDir (x86)", em
     HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion), e não das variáveis ProgramFiles e ProgramFiles(x86): como as outras
-    variáveis de pastas do Windows (Get-WinForgeWindowsFolder), elas podem vir do perfil da conta, também no WinForge
+    variáveis de pastas do Windows (Get-WinForgeWindowsFolder), elas podem vir do perfil da conta, também no TechInfoCare
     elevado, e levariam o atualizador que ele roda como Administrador para uma pasta que qualquer programa da conta
     controla. Um valor que não é um caminho completo numa unidade, ou cuja pasta não existe (o Join-Path de quem usa
     falharia numa unidade que sumiu), é ignorado; sem ele, a pasta de sempre na unidade do Windows (Get-WinForgeSystemDrive).
@@ -235,7 +309,7 @@ function Get-WinForgeRedirectedFolderVariables {
     ProgramFiles(x86)) que, neste processo, apontam para outro lugar que não a pasta que o próprio
     Windows informa (Get-WinForgeWindowsFolder, Get-WinForgeSystemDrive, Get-WinForgeProgramDataFolder,
     Get-WinForgeProgramFilesFolders). Um programa da conta troca essas variáveis no perfil (HKCU\Environment), também no
-    WinForge elevado, e um caminho escrito com %SystemRoot% ou %ProgramFiles% (no registro, num atalho) passa a levar a
+    TechInfoCare elevado, e um caminho escrito com %SystemRoot% ou %ProgramFiles% (no registro, num atalho) passa a levar a
     outra pasta: o que funciona pareceria quebrado. Devolve os nomes, na ordem acima; uma variável que não existe não
     conta. Fora do Windows (sem a System32 que ele informa), nenhuma.
     #>
@@ -295,7 +369,15 @@ function Assert-WinForgeFolderVariablesTrusted {
 
 function Get-WinForgeDataPath {
     # Local persistente para logs, backups de ajustes e relatórios (por usuário elevado).
-    $root = Join-Path (Get-WinForgeLocalAppDataPath) "WinForge"
+    $root = Join-Path (Get-WinForgeLocalAppDataPath) "TechInfoCare"
+
+    # Migração do legado, uma vez por processo e nunca no perfil Servidor (somente leitura): copia sem apagar.
+    if (-not $script:WinForgeDataMigrationChecked) {
+        $script:WinForgeDataMigrationChecked = $true
+        if ([string]$script:WinForgeProfile -ne "Servidor" -and [string]$env:TECHINFOCARE_PROFILE -ne "Servidor") {
+            try { [void](Copy-WinForgeLegacyDataIfNeeded -NewRoot $root) } catch { Write-Verbose "Migração de dados: $($_.Exception.Message)" }
+        }
+    }
 
     if (-not (Test-Path -LiteralPath $root)) {
         [void](New-Item -Path $root -ItemType Directory -Force)
@@ -356,7 +438,7 @@ function Open-WinForgeNamedMutex {
 function Invoke-WinForgeStateLock {
     # Roda o bloco com a trava dos arquivos de estado: um mutex com nome, da sessão do Windows, que a conta elevada e a
     # não elevada do mesmo usuário conseguem abrir. A trava é reentrante (uma função que já a tem pode chamar outra que
-    # também a pede). Sem conseguir a trava em 5 segundos, segue sem ela: atrasar é aceitável, travar o WinForge não.
+    # também a pede). Sem conseguir a trava em 5 segundos, segue sem ela: atrasar é aceitável, travar o TechInfoCare não.
     # As variáveis daqui têm nomes próprios: o bloco enxerga as da função que o chamou e não deve confundi-las com estas.
     param (
         [Parameter(Mandatory)][scriptblock]$ScriptBlock
@@ -566,7 +648,7 @@ function Write-WinForgeStateJson {
 
 
 # ---------------------------------------------------------------------------
-# Preferências do WinForge (settings.json)
+# Preferências do TechInfoCare (settings.json)
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeSettingsPath {
@@ -627,7 +709,7 @@ function Get-WinForgeLastCheckup {
 
     $read = Get-WinForgeSettings -Status
 
-    if ($Strict -and [string]$read.Status -eq "Unreadable") { throw (Get-WinForgeText 'As preferências do WinForge existem, mas não puderam ser lidas.') }
+    if ($Strict -and [string]$read.Status -eq "Unreadable") { throw (Get-WinForgeText 'As preferências do TechInfoCare existem, mas não puderam ser lidas.') }
 
     $value = $(if ($read.Settings.ContainsKey("LastCheckup") -and $null -ne $read.Settings["LastCheckup"]) { $read.Settings["LastCheckup"] } else { "" })
 
@@ -683,7 +765,7 @@ function Set-WinForgeSetting {
 # confirmação explícita registrada, Casa segue como sempre. Comando desconhecido ou sem classificação conta como
 # mutação (fail-closed): um comando novo nasce travado no Servidor até ser classificado.
 #
-# A escolha vem, nesta ordem: parâmetro de entrada (-Profile), variável WINFORGE_PROFILE (a reabertura e os
+# A escolha vem, nesta ordem: parâmetro de entrada (-Profile), variável TECHINFOCARE_PROFILE (a reabertura e os
 # runspaces herdam), preferência "Profile" do settings.json e, sem nada, Casa. Num Windows Server a sessão é
 # Servidor sempre: parâmetro e preferência não rebaixam. A preferência gravada não é apagada por isso; ela volta a
 # valer num PC comum.
@@ -748,7 +830,7 @@ function Write-WinForgeProfileLog {
 
 function Initialize-WinForgeProfile {
     <#
-    Resolve o perfil da sessão e o guarda para os runspaces e reaberturas (WINFORGE_PROFILE). -Profile é a escolha
+    Resolve o perfil da sessão e o guarda para os runspaces e reaberturas (TECHINFOCARE_PROFILE). -Profile é a escolha
     explícita da entrada e vira a preferência gravada, menos num Windows Server, onde a sessão é Servidor sem
     apagar a preferência. -WindowsServer é só para teste: força a detecção sem um servidor de verdade.
     #>
@@ -758,6 +840,7 @@ function Initialize-WinForgeProfile {
     )
 
     $chosen = ConvertTo-WinForgeProfileName -Value $Profile
+    if ([string]::IsNullOrEmpty($chosen)) { $chosen = ConvertTo-WinForgeProfileName -Value ([string]$env:TECHINFOCARE_PROFILE) }
     if ([string]::IsNullOrEmpty($chosen)) { $chosen = ConvertTo-WinForgeProfileName -Value ([string]$env:WINFORGE_PROFILE) }
     if ([string]::IsNullOrEmpty($chosen)) {
         try { $chosen = ConvertTo-WinForgeProfileName -Value ([string](Get-WinForgeSetting -Name "Profile" -Default "")) } catch { $chosen = "" }
@@ -770,7 +853,7 @@ function Initialize-WinForgeProfile {
     $script:WinForgeProfile = $chosen
     $script:WinForgeProfileFlowConfirmed = $false
     $script:WinForgeApprovedPlans = @()
-    $env:WINFORGE_PROFILE = $chosen
+    $env:TECHINFOCARE_PROFILE = $chosen
 
     # A escolha explícita fica guardada para a próxima abertura; a forçada pelo servidor, não.
     if (-not [string]::IsNullOrWhiteSpace($Profile) -and -not $script:WinForgeProfileForcedServer) {
@@ -796,10 +879,10 @@ function Get-WinForgeProfileRefusalText {
     param ([AllowEmptyString()][string]$Name = "")
 
     if ([string]::IsNullOrWhiteSpace($Name)) {
-        return (Get-WinForgeText 'Perfil Servidor: esta ação altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório.')
+        return (Get-WinForgeText 'Perfil Servidor: esta ação altera o sistema e foi recusada antes de rodar. Neste perfil o TechInfoCare só lê, diagnostica e gera relatório.')
     }
 
-    return (Get-WinForgeText 'Perfil Servidor: ''{0}'' altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório.' "$Name")
+    return (Get-WinForgeText 'Perfil Servidor: ''{0}'' altera o sistema e foi recusada antes de rodar. Neste perfil o TechInfoCare só lê, diagnostica e gera relatório.' "$Name")
 }
 
 
@@ -1019,7 +1102,7 @@ function Get-WinForgeSystemLanguage {
 
 
 function Get-WinForgeLanguagePreference {
-    # A escolha em Sobre o WinForge > Idioma: "Auto" (o do Windows), "pt", "en" ou "es".
+    # A escolha em Sobre o TechInfoCare > Idioma: "Auto" (o do Windows), "pt", "en" ou "es".
     $value = ""
 
     try { $value = [string](Get-WinForgeSetting -Name "Language" -Default "Auto") } catch { $value = "" }
@@ -1031,7 +1114,7 @@ function Get-WinForgeLanguagePreference {
 
 
 function Set-WinForgeLanguagePreference {
-    # Grava a escolha do idioma. Vale na próxima vez que o WinForge abrir: as telas já montadas ficam como estão.
+    # Grava a escolha do idioma. Vale na próxima vez que o TechInfoCare abrir: as telas já montadas ficam como estão.
     param (
         [Parameter(Mandatory)][ValidateSet("Auto", "pt", "en", "es")][string]$Language
     )
@@ -1051,8 +1134,9 @@ function Get-WinForgeLanguageFor {
 
 
 function Resolve-WinForgeLanguage {
-    # Nesta ordem: WINFORGE_LANG (o -Language do menu de texto), a escolha em Sobre o WinForge e o idioma do Windows.
-    $override = ([string]$env:WINFORGE_LANG).Trim().ToLowerInvariant()
+    # Nesta ordem: TECHINFOCARE_LANG (o -Language do menu de texto), a escolha em Sobre o TechInfoCare e o idioma do Windows.
+    $override = ([string]$env:TECHINFOCARE_LANG).Trim().ToLowerInvariant()
+    if ([string]::IsNullOrWhiteSpace($override)) { $override = ([string]$env:WINFORGE_LANG).Trim().ToLowerInvariant() }
 
     if ($override.Length -gt 2) { $override = $override.Substring(0, 2) }
     if ($override -in $script:WinForgeLanguages) { return $override }
@@ -1066,7 +1150,7 @@ function Get-WinForgeLanguage {
     # rodam em runspaces diferentes do mesmo processo e precisam falar a mesma língua, mesmo que a escolha mude no meio.
     if ($null -ne $script:WinForgeLanguage) { return $script:WinForgeLanguage }
 
-    $shared = [string][AppDomain]::CurrentDomain.GetData("WinForge.Language")
+    $shared = [string][AppDomain]::CurrentDomain.GetData("TechInfoCare.Language")
 
     if ($shared -in $script:WinForgeLanguages) {
         $script:WinForgeLanguage = $shared
@@ -1086,7 +1170,7 @@ function Get-WinForgeLanguage {
     }
 
     $script:WinForgeLanguage = $language
-    [AppDomain]::CurrentDomain.SetData("WinForge.Language", $language)
+    [AppDomain]::CurrentDomain.SetData("TechInfoCare.Language", $language)
 
     return $language
 }
@@ -1258,7 +1342,7 @@ function Get-WinForgeTextTable {
 
 function Get-WinForgeText {
     <#
-    O texto da interface no idioma do WinForge. Como no gettext, o texto em português é a chave: em português ele volta
+    O texto da interface no idioma do TechInfoCare. Como no gettext, o texto em português é a chave: em português ele volta
     como está; em inglês e espanhol, a tradução (sem tradução, o próprio português). Os argumentos preenchem {0}, {1}...
     e já chegam como texto ("$x", a mesma expansão que a string tinha antes). Uma tradução com marcadores errados não
     derruba a ação: vale o modelo em português.
@@ -1425,7 +1509,7 @@ function Get-WinForgeTokenElevationType {
 
     try {
         if (-not ("WinForge.TokenNative" -as [type])) {
-            Add-Type -Namespace WinForge -Name TokenNative -MemberDefinition @'
+            Add-Type -Namespace TechInfoCare -Name TokenNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError = true)]
 public static extern bool GetTokenInformation(System.IntPtr token, int informationClass, out int information, int length, out int returnLength);
 '@ -ErrorAction Stop
@@ -1468,7 +1552,7 @@ function Test-WinForgeModernStandby {
 
     try {
         if (-not ("WinForge.PowerCapabilitiesNative" -as [type])) {
-            Add-Type -Namespace WinForge -Name PowerCapabilitiesNative -MemberDefinition @'
+            Add-Type -Namespace TechInfoCare -Name PowerCapabilitiesNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("powrprof.dll", SetLastError = true)]
 [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.U1)]
 public static extern bool GetPwrCapabilities([System.Runtime.InteropServices.Out] byte[] capabilities);
@@ -1540,7 +1624,7 @@ function ConvertTo-WinForgeUncPath {
     Um caminho numa unidade de rede mapeada (Z:\pasta) como \\servidor\pasta: a unidade mapeada só existe na sessão sem
     elevação, e a execução aberta como Administrador (o aviso do Windows) não a enxerga. Qualquer outro caminho, ou uma
     unidade que não se lê, volta como veio. A janela faz a mesma conta antes de carregar os módulos
-    (Get-GuiLaunchScriptPath, no WinForge.Gui.ps1).
+    (Get-GuiLaunchScriptPath, no TechInfoCare.Gui.ps1).
     #>
     param ([AllowEmptyString()][string]$Path)
 
@@ -1566,7 +1650,7 @@ function Get-WinForgeNativePowerShellPath {
     32 bits (um desinstalador de outro fabricante, um atalho aberto por ele), o Windows dá o PowerShell de 32 bits, que lê
     a parte de 32 bits do registro e das pastas do sistema. O caminho é pela Sysnative, que só existe para os processos de
     32 bits e leva à System32 de verdade. Fora desse caso, ou sem o arquivo, "". A janela faz a mesma conta antes de
-    carregar os módulos (Get-GuiNativePowerShell, no WinForge.Gui.ps1).
+    carregar os módulos (Get-GuiNativePowerShell, no TechInfoCare.Gui.ps1).
     #>
     if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::Is64BitProcess) { return "" }
 
@@ -1599,14 +1683,15 @@ function Restart-WinForgeAsAdministrator {
 
     # Sem o cabeçalho (ele limparia a tela de quem digitou o comando num terminal) e sem o "Sem privilégios" vermelho:
     # só o que vai acontecer e o que fazer.
-    # Aberto pelo WinForge-Console.cmd, quem pausa no fim é o .cmd (uma pausa só). A janela nova, elevada, não tem o
+    # Aberto pelo TechInfoCare-Console.cmd, quem pausa no fim é o .cmd (uma pausa só). A janela nova, elevada, não tem o
     # .cmd em volta: a marca sai do ambiente antes de abri-la, para ela mesma pausar.
-    $fromCmd = ($env:WINFORGE_FROM_CMD -eq "1")
+    $fromCmd = ($env:TECHINFOCARE_FROM_CMD -eq "1" -or $env:WINFORGE_FROM_CMD -eq "1")
+    Remove-Item -Path Env:TECHINFOCARE_FROM_CMD -ErrorAction SilentlyContinue
     Remove-Item -Path Env:WINFORGE_FROM_CMD -ErrorAction SilentlyContinue
 
     Write-Host ""
-    Write-Host (Get-WinForgeText '  O WinForge precisa da permissão de Administrador para cuidar do PC.') -ForegroundColor Yellow
-    Write-Host (Get-WinForgeText '  Clique em Sim no aviso do Windows: o WinForge continua numa janela nova.') -ForegroundColor Cyan
+    Write-Host (Get-WinForgeText '  O TechInfoCare precisa da permissão de Administrador para cuidar do PC.') -ForegroundColor Yellow
+    Write-Host (Get-WinForgeText '  Clique em Sim no aviso do Windows: o TechInfoCare continua numa janela nova.') -ForegroundColor Cyan
     Write-Host ""
 
     # Um instante para a frase ser lida; ela continua à vista atrás do aviso.
@@ -1614,7 +1699,7 @@ function Restart-WinForgeAsAdministrator {
 
     if (-not (Test-Path -LiteralPath $ScriptPath)) {
         Write-Host (Get-WinForgeText '  Não foi possível identificar o caminho do script principal.') -ForegroundColor Red
-        Write-Host (Get-WinForgeText '  Execute o WinForge a partir de um arquivo .ps1 salvo.') -ForegroundColor Yellow
+        Write-Host (Get-WinForgeText '  Execute o TechInfoCare a partir de um arquivo .ps1 salvo.') -ForegroundColor Yellow
         Write-Host ""
         if (-not $fromCmd) { Wait-WinForgeKey }
         exit 1
@@ -1638,9 +1723,9 @@ function Restart-WinForgeAsAdministrator {
     }
     catch {
         # UAC recusado ou bloqueado por política: não há o que fazer além de avisar. O código de saída diz que nada foi
-        # feito (um script que chamou o WinForge-Console.cmd não deve achar que o relatório saiu).
-        Write-Host (Get-WinForgeText '  Sem a permissão de Administrador, o WinForge não pode continuar no terminal.') -ForegroundColor Red
-        Write-Host (Get-WinForgeText '  Abra o WinForge-Console.cmd de novo e clique em Sim no aviso do Windows.') -ForegroundColor Yellow
+        # feito (um script que chamou o TechInfoCare-Console.cmd não deve achar que o relatório saiu).
+        Write-Host (Get-WinForgeText '  Sem a permissão de Administrador, o TechInfoCare não pode continuar no terminal.') -ForegroundColor Red
+        Write-Host (Get-WinForgeText '  Abra o TechInfoCare-Console.cmd de novo e clique em Sim no aviso do Windows.') -ForegroundColor Yellow
         Write-Host ""
         if (-not $fromCmd) { Wait-WinForgeKey }
         exit 1
@@ -1699,7 +1784,7 @@ function Get-WinForgeInteractiveUser {
 
 
 function Test-WinForgeUserContextMismatch {
-    # Verdadeiro quando o WinForge foi elevado com outra conta que não a do usuário logado.
+    # Verdadeiro quando o TechInfoCare foi elevado com outra conta que não a do usuário logado.
     # Nesse caso, HKCU, %LOCALAPPDATA% e Downloads pertencem ao administrador, não ao usuário interativo.
     $interactiveUser = Get-WinForgeInteractiveUser
 
@@ -1735,7 +1820,7 @@ function Get-WinForgeAccountSid {
 function Read-WinForgeUserHiveValue {
     <#
     Um valor do registro de outra conta com a sessão aberta (HKEY_USERS\<SID>\<Path>), como está gravado: sem expandir as
-    variáveis, que seriam as da conta do WinForge (o %USERPROFILE% de "%USERPROFILE%\Downloads" viraria a pasta dela, e
+    variáveis, que seriam as da conta do TechInfoCare (o %USERPROFILE% de "%USERPROFILE%\Downloads" viraria a pasta dela, e
     não a de quem usa o PC). $null sem o valor ou sem leitura.
     #>
     param (
@@ -1763,9 +1848,9 @@ function Read-WinForgeUserHiveValue {
 
 function Get-WinForgeInteractiveUserProfile {
     <#
-    Com o WinForge elevado pela conta de outro Administrador (Test-WinForgeUserContextMismatch), a conta de quem está
+    Com o TechInfoCare elevado pela conta de outro Administrador (Test-WinForgeUserContextMismatch), a conta de quem está
     usando o PC: Sid e Path (a pasta do perfil dela, que o Windows anota em ProfileList; vazio sem leitura). É o que leva
-    às pastas e ao registro dessa pessoa (HKEY_USERS\<Sid>, Read-WinForgeUserHiveValue), e não aos da conta do WinForge.
+    às pastas e ao registro dessa pessoa (HKEY_USERS\<Sid>, Read-WinForgeUserHiveValue), e não aos da conta do TechInfoCare.
     $null sem o SID (quem usa o PC não pôde ser lido).
     #>
     $sid = Get-WinForgeAccountSid -Account (Get-WinForgeInteractiveUser)
@@ -1780,10 +1865,10 @@ function Get-WinForgeInteractiveUserProfile {
 
 function Get-WinForgeInteractiveUserFolder {
     <#
-    Com o WinForge elevado pela conta de outro Administrador (Test-WinForgeUserContextMismatch), uma pasta pessoal de quem
+    Com o TechInfoCare elevado pela conta de outro Administrador (Test-WinForgeUserContextMismatch), uma pasta pessoal de quem
     está usando o PC: Downloads, Desktop (a Área de Trabalho) ou Documents (Documentos). Ela vem do registro da conta
     dessa pessoa (User Shell Folders, com o %USERPROFILE% trocado pela pasta do perfil dela:
-    Get-WinForgeInteractiveUserProfile), e não das pastas da conta do WinForge, que são de outra pessoa. "" sem leitura (a
+    Get-WinForgeInteractiveUserProfile), e não das pastas da conta do TechInfoCare, que são de outra pessoa. "" sem leitura (a
     conta precisa estar com a sessão aberta) ou quando a pasta não existe.
     #>
     param (
@@ -1855,7 +1940,7 @@ function Test-WinForgeLaptop {
 
 function Test-WinForgeOnBattery {
     # $true quando o notebook está funcionando na bateria (BatteryStatus 1 = descarregando, 4 = baixa, 5 = crítica).
-    # Desktop, tomada conectada e falha na consulta dão $false: na dúvida, o WinForge não atrapalha o usuário.
+    # Desktop, tomada conectada e falha na consulta dão $false: na dúvida, o TechInfoCare não atrapalha o usuário.
     try {
         $batteries = @(Read-WinForgeCim -ClassName Win32_Battery)
         return (@($batteries | Where-Object { [int]$_.BatteryStatus -in 1, 4, 5 }).Count -gt 0)
@@ -1870,8 +1955,8 @@ function Test-WinForgeMeteredConnection {
     <#
     $true quando a conexão com a internet é limitada (o Windows a trata como plano de dados: celular roteado, chip,
     rede marcada como limitada nas Configurações), ou quando o plano está perto do limite, acabou ou em roaming. O próprio
-    Windows não baixa atualizações sozinho numa conexão assim; quem baixa pelo WinForge fica sabendo antes. Sem a
-    informação (Windows sem a API, consulta que falhou), $false: na dúvida, o WinForge não atrapalha.
+    Windows não baixa atualizações sozinho numa conexão assim; quem baixa pelo TechInfoCare fica sabendo antes. Sem a
+    informação (Windows sem a API, consulta que falhou), $false: na dúvida, o TechInfoCare não atrapalha.
     #>
     try {
         $network = [Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType=WindowsRuntime]
@@ -1977,7 +2062,7 @@ function Get-WinForgeRegistryWindowsBuild {
 
 
 function Get-WinForgeWindowsBuild {
-    # O build não muda com o WinForge aberto: a primeira leitura fica guardada (a lista de ajustes pergunta uma vez por
+    # O build não muda com o TechInfoCare aberto: a primeira leitura fica guardada (a lista de ajustes pergunta uma vez por
     # ajuste, e cada pergunta era uma consulta ao Windows). Vem do Registro (CurrentBuildNumber, o mesmo número que o WMI
     # dá), que responde na hora: a janela monta o índice da busca e a lista de ajustes na thread dela, e o WMI levaria até
     # 15 s com o serviço parado ou com defeito, com a janela parada. Sem o Registro, o WMI; sem os dois, o .NET.
@@ -2038,13 +2123,13 @@ function Get-WinForgeWindowsDisplayVersion {
 
 function Test-WinForgeSessionRead {
     # Se Get-WinForgeSessionInfo já tem a resposta, deste runspace ou de outro do mesmo processo: aí ela sai na hora.
-    return ($null -ne $script:WinForgeSession -or $null -ne [AppDomain]::CurrentDomain.GetData("WinForge.Session"))
+    return ($null -ne $script:WinForgeSession -or $null -ne [AppDomain]::CurrentDomain.GetData("TechInfoCare.Session"))
 }
 
 
 function Test-WinForgeAdministratorProtection {
     <#
-    Se este WinForge está aberto pela Proteção de Administrador do Windows 11 (TypeOfAdminApprovalMode = 2): em vez de
+    Se este TechInfoCare está aberto pela Proteção de Administrador do Windows 11 (TypeOfAdminApprovalMode = 2): em vez de
     elevar a conta de quem usa o PC, o Windows abre o que pede Administrador com uma conta escondida que ele cria para isso
     (ADMIN_ e o nome), com o perfil e o registro dela. Só a política ligada não basta: a sessão pode ser de outro
     Administrador de verdade.
@@ -2065,7 +2150,7 @@ function Get-WinForgeSessionInfo {
         return $script:WinForgeSession
     }
 
-    $shared = [AppDomain]::CurrentDomain.GetData("WinForge.Session")
+    $shared = [AppDomain]::CurrentDomain.GetData("TechInfoCare.Session")
 
     if ($null -ne $shared) {
         $script:WinForgeSession = $shared
@@ -2108,7 +2193,7 @@ function Get-WinForgeSessionInfo {
             WindowsVersion  = $version
         }
 
-        [AppDomain]::CurrentDomain.SetData("WinForge.Session", $script:WinForgeSession)
+        [AppDomain]::CurrentDomain.SetData("TechInfoCare.Session", $script:WinForgeSession)
     }
     catch {
         # As informações de sessão são auxiliares; nunca devem impedir a exibição de uma tela.
@@ -2308,7 +2393,7 @@ function Get-WinForgeGuiHostUI {
 
 function Get-WinForgeStopGate {
     # Quem guarda o Parar da janela (HoldStop, na WinForge.GuiHostUI); $null fora dela e numa janela aberta antes de os
-    # arquivos do WinForge serem trocados, que ainda não sabe esperar.
+    # arquivos do TechInfoCare serem trocados, que ainda não sabe esperar.
     $ui = Get-WinForgeGuiHostUI
 
     if ($null -eq $ui -or $null -eq $ui.PSObject.Methods["HoldStop"]) { return $null }
@@ -2354,7 +2439,7 @@ function Test-WinForgeStopAsked {
 
 function Start-WinForgeLogging {
     <#
-    Abre o log da sessão em %LOCALAPPDATA%\WinForge\logs (os 20 mais recentes ficam). Idempotente: chamar de novo com o
+    Abre o log da sessão em %LOCALAPPDATA%\TechInfoCare\logs (os 20 mais recentes ficam). Idempotente: chamar de novo com o
     log ativo não abre um segundo. No console, é o transcript do PowerShell; na janela, o próprio host grava cada linha
     que as ações escrevem, com a hora: o transcript não vê o que passa pelo host da janela, e o log ficaria vazio.
     #>
@@ -2370,15 +2455,15 @@ function Start-WinForgeLogging {
         }
 
         # Mantém apenas os 20 logs mais recentes (os de data no futuro, de um relógio adiantado, contam como os mais velhos).
-        Get-WinForgeNewestFirst -Files @(Get-ChildItem -LiteralPath $logDirectory -Filter "winforge-*.log" -ErrorAction SilentlyContinue) |
+        Get-WinForgeNewestFirst -Files @(@(Get-ChildItem -LiteralPath $logDirectory -Filter "techinfocare-*.log" -File -ErrorAction SilentlyContinue) + @(Get-ChildItem -LiteralPath $logDirectory -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue)) |
             Select-Object -Skip 20 |
             Remove-Item -Force -ErrorAction SilentlyContinue
 
-        $script:WinForgeLogPath = Join-Path $logDirectory "winforge-$((Get-Date).ToString('yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture)).log"
+        $script:WinForgeLogPath = Join-Path $logDirectory "techinfocare-$((Get-Date).ToString('yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture)).log"
         $gui = Get-WinForgeGuiHostUI
 
         if ($null -ne $gui -and $null -ne $gui.PSObject.Methods["OpenLog"]) {
-            $header = (Get-WinForgeText 'WinForge Build {0} - {1} - {2} - PowerShell {3}' "$($script:WinForgeBuild)" "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture))" "$env:COMPUTERNAME" "$($PSVersionTable.PSVersion)")
+            $header = (Get-WinForgeText 'TechInfoCare Build {0} - {1} - {2} - PowerShell {3}' "$($script:WinForgeBuild)" "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture))" "$env:COMPUTERNAME" "$($PSVersionTable.PSVersion)")
             if (-not $gui.OpenLog($script:WinForgeLogPath, $header)) { throw (Get-WinForgeText 'o log não pôde ser aberto') }
             $script:WinForgeLogMode = "Gui"
         }
@@ -2543,7 +2628,7 @@ function Get-WinForgeLatestLogFile {
             return $null
         }
 
-        $latest = Get-WinForgeNewestFirst -Files @(Get-ChildItem -LiteralPath $directory -Filter "winforge-*.log" -File -ErrorAction Stop) |
+        $latest = Get-WinForgeNewestFirst -Files @(@(Get-ChildItem -LiteralPath $directory -Filter "techinfocare-*.log" -File -ErrorAction SilentlyContinue) + @(Get-ChildItem -LiteralPath $directory -Filter "winforge-*.log" -File -ErrorAction SilentlyContinue)) |
             Select-Object -First 1
 
         if ($null -eq $latest) { return $null }
@@ -2994,7 +3079,7 @@ function Test-WinForgeLocalPathMissing {
 
 
 function Test-WinForgeRegistryViewMismatch {
-    # Verdadeiro quando o WinForge roda num PowerShell de 32 bits num Windows de 64 bits: aí o Windows troca, por baixo,
+    # Verdadeiro quando o TechInfoCare roda num PowerShell de 32 bits num Windows de 64 bits: aí o Windows troca, por baixo,
     # o registro (SOFTWARE vira WOW6432Node) e as pastas do sistema (System32 vira SysWOW64), e a busca do que aponta para
     # um arquivo que não existe olharia as chaves e os arquivos errados.
     return ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess)
@@ -3002,7 +3087,7 @@ function Test-WinForgeRegistryViewMismatch {
 
 
 function Get-WinForgeRegistryViewMismatchText {
-    return (Get-WinForgeText 'o WinForge está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do WinForge')
+    return (Get-WinForgeText 'o TechInfoCare está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do TechInfoCare')
 }
 
 
@@ -3047,14 +3132,14 @@ function Get-WinForgeCommandTargetPath {
 # Formatação
 # ---------------------------------------------------------------------------
 
-# Os números do WinForge saem como no português do Brasil (vírgula decimal), qualquer que seja o idioma do Windows: o
+# Os números do TechInfoCare saem como no português do Brasil (vírgula decimal), qualquer que seja o idioma do Windows: o
 # texto em volta é sempre em português. Sem isto, o PowerShell escreve "8.23 GB" ao montar um texto com "$(...)".
 # Montado na primeira vez que é usado (Get-WinForgeNumberFormat).
 $script:WinForgeNumberFormat = $null
 
 
 function Get-WinForgeNumberFormat {
-    # Os separadores do idioma do WinForge: vírgula decimal e ponto de milhar em português e espanhol ("4,5", "12.345");
+    # Os separadores do idioma do TechInfoCare: vírgula decimal e ponto de milhar em português e espanhol ("4,5", "12.345");
     # ponto decimal e vírgula de milhar em inglês ("4.5", "12,345").
     if ($null -eq $script:WinForgeNumberFormat) {
         $format = [System.Globalization.NumberFormatInfo]::InvariantInfo.Clone()
@@ -3146,7 +3231,7 @@ function Format-WinForgeNumber {
 
 function Format-WinForgeDateTime {
     # "21/10/2026 21:40" (ou outro padrão, como "dd/MM"), sempre com barras e dois pontos: num padrão de data, "/" e ":"
-    # viram os separadores do idioma do Windows (pontos no alemão, por exemplo), e o texto em volta é o do WinForge. O
+    # viram os separadores do idioma do Windows (pontos no alemão, por exemplo), e o texto em volta é o do TechInfoCare. O
     # padrão é traduzido como um texto da interface ("dd/MM/yyyy" vira "MM/dd/yyyy" em inglês), e os nomes (AM/PM) são
     # os da cultura invariante.
     param (
@@ -3185,7 +3270,7 @@ function ConvertTo-WinForgeHeadline {
 
 
 function Join-WinForgeList {
-    # "C:", "C: e D:", "C:, D: e E:": uma enumeração como se escreve no idioma do WinForge ("C: and D:", "C: y D:"). Em
+    # "C:", "C: e D:", "C:, D: e E:": uma enumeração como se escreve no idioma do TechInfoCare ("C: and D:", "C: y D:"). Em
     # espanhol, o "y" vira "e" antes de palavra com som de i ("Chrome e Internet Explorer").
     param (
         [AllowEmptyCollection()][string[]]$Items = @()
@@ -3573,7 +3658,7 @@ function Invoke-WinForgeCapture {
         [string]$ProgressActivity = "",
 
         # O que vem depois do percentual no texto da barra.
-        [string]$ProgressStatus = (Get-WinForgeText 'não feche o WinForge até terminar')
+        [string]$ProgressStatus = (Get-WinForgeText 'não feche o TechInfoCare até terminar')
     )
 
     $lines = New-Object System.Collections.Generic.List[string]
@@ -3627,7 +3712,7 @@ function Remove-WinForgeItem {
         [Parameter(Mandatory)]
         [string]$Path,
 
-        # Pasta do próprio WinForge (temporária/de dados, via Remove-WinForgeFolder): limpar o próprio rascunho
+        # Pasta do próprio TechInfoCare (temporária/de dados, via Remove-WinForgeFolder): limpar o próprio rascunho
         # continua valendo no perfil Servidor, onde relatório e backup geram arquivos.
         [switch]$OwnFolder
     )
@@ -3694,7 +3779,7 @@ function New-WinForgePrivateFolder {
     Cria uma pasta temporária nova que só os Administradores e o SYSTEM abrem, na pasta Temp do Windows (C:\Windows\Temp),
     e devolve o caminho. É para o que não pode ficar ao alcance dos programas comuns da conta, como as senhas de Wi-Fi
     exportadas em texto. A Temp da conta (%TEMP%) não serve: os programas da conta que rodam sem Administrador leem o que
-    está nela, também o que o WinForge elevado grava, e a variável vem do perfil (HKCU\Environment), que eles podem trocar.
+    está nela, também o que o TechInfoCare elevado grava, e a variável vem do perfil (HKCU\Environment), que eles podem trocar.
     A pasta nasce já com a permissão fechada, sem herança da pasta de cima e sem nenhum instante aberta; o nome é
     aleatório. Quem chama apaga a pasta ao terminar (Remove-WinForgeFolder). Lança erro quando não consegue criá-la.
     #>
@@ -3759,9 +3844,9 @@ function New-WinForgeSecuredFolder {
 
 function Remove-WinForgeFolder {
     <#
-    Apaga uma pasta do próprio WinForge (temporária, de dados, da atualização) com Remove-WinForgeItem: um atalho de pasta
+    Apaga uma pasta do próprio TechInfoCare (temporária, de dados, da atualização) com Remove-WinForgeItem: um atalho de pasta
     lá dentro sai como atalho, sem levar o que está do outro lado. O Remove-Item -Recurse do Windows PowerShell 5.1 segue
-    junções e apagaria o conteúdo de destino, o que, com o WinForge elevado, alcançaria pastas do sistema. Pasta ausente
+    junções e apagaria o conteúdo de destino, o que, com o TechInfoCare elevado, alcançaria pastas do sistema. Pasta ausente
     não é erro. Com -Quiet, o que não pôde ser apagado fica para trás sem erro (para limpezas de fim de ação).
     #>
     param (
@@ -3988,7 +4073,7 @@ function Invoke-WinForgeCimCommand {
         Add-WinForgeSilentRead -Waited $limit
 
         # Parar o trabalho esperando por ele travaria do mesmo jeito: o pedido de parada vai sem espera, e o trabalho
-        # termina sozinho (ou junto com o WinForge).
+        # termina sozinho (ou junto com o TechInfoCare).
         # O erro é de tempo esgotado (TimeoutException): quem chama pode não tentar de novo outra consulta que travaria igual.
         try { [void]$job.StopJobAsync() } catch { Write-Verbose "A consulta $Name não aceitou o pedido de parada." }
         throw (New-Object System.TimeoutException (Get-WinForgeText 'o Windows não respondeu em {0} segundos' "$limit"))
@@ -4055,7 +4140,7 @@ function Invoke-WinForgeCommandWithDeadline {
 
 
 function Get-WinForgeAppxPackage {
-    # Os aplicativos (pacotes AppX) da conta de quem abriu o WinForge, com prazo: com o serviço de implantação ocupado (a
+    # Os aplicativos (pacotes AppX) da conta de quem abriu o TechInfoCare, com prazo: com o serviço de implantação ocupado (a
     # Microsoft Store atualizando), o Get-AppxPackage pode ficar parado sem fim. Name: só os pacotes com esse nome.
     param ([string]$Name = "")
 
@@ -4069,7 +4154,7 @@ function Get-WinForgeAppxPackage {
 function Get-WinForgeExplorerPath {
     # O explorer.exe da pasta que o próprio Windows informa (Get-WinForgeWindowsFolder), e não da variável windir, que uma
     # variável da conta troca. Pelo nome só, o Windows o procura também onde a conta manda (o PATH e as App Paths dela), e
-    # um programa com esse nome abriria com o Administrador do WinForge.
+    # um programa com esse nome abriria com o Administrador do TechInfoCare.
     return (Join-Path (Get-WinForgeWindowsFolder) "explorer.exe")
 }
 
@@ -4079,7 +4164,7 @@ function Invoke-WinForgeInBackground {
     Roda um bloco em outro runspace e espera por ele em fatias curtas, até $TimeoutSeconds. É para chamadas que podem
     demorar e que o botão Parar não consegue interromper por dentro (por exemplo, a consulta COM do Windows Update): a
     espera aqui continua interrompível, e um bloco que não termina a tempo é abandonado.
-    O bloco roda num runspace novo e não enxerga as funções do WinForge; os valores entram por -ArgumentList (param).
+    O bloco roda num runspace novo e não enxerga as funções do TechInfoCare; os valores entram por -ArgumentList (param).
     Devolve Completed, TimedOut, Output (o que o bloco escreveu) e Error (texto do primeiro erro, ou vazio).
     Quem tem outro trabalho a fazer enquanto o bloco roda usa as duas metades: Start-WinForgeInBackground e
     Receive-WinForgeInBackground.
@@ -4102,15 +4187,15 @@ function Invoke-WinForgeInBackground {
 
 function Add-WinForgeStuckTask {
     # Anota uma tarefa que foi largada sem terminar (o Windows não respondeu no prazo, ou a pessoa parou). A lista vale
-    # para o processo inteiro: a tarefa é largada num runspace, e quem fecha o WinForge está em outro. As que já terminaram
+    # para o processo inteiro: a tarefa é largada num runspace, e quem fecha o TechInfoCare está em outro. As que já terminaram
     # saem dela aqui: o monitor na bandeja fica aberto por semanas.
     param ([Parameter(Mandatory)]$Shell)
 
-    $tasks = [AppDomain]::CurrentDomain.GetData("WinForge.StuckTasks")
+    $tasks = [AppDomain]::CurrentDomain.GetData("TechInfoCare.StuckTasks")
 
     if ($null -eq $tasks) {
         $tasks = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList))
-        [AppDomain]::CurrentDomain.SetData("WinForge.StuckTasks", $tasks)
+        [AppDomain]::CurrentDomain.SetData("TechInfoCare.StuckTasks", $tasks)
     }
 
     foreach ($task in $tasks.ToArray()) {
@@ -4131,7 +4216,7 @@ function Test-WinForgeTaskRunning {
 
 function Stop-WinForgeStuckProcess {
     <#
-    A última coisa que o WinForge faz ao fechar. Uma tarefa largada que continua presa no Windows (Add-WinForgeStuckTask)
+    A última coisa que o TechInfoCare faz ao fechar. Uma tarefa largada que continua presa no Windows (Add-WinForgeStuckTask)
     seguraria o processo aberto, sem janela, até o Windows responder: um script que chama a verificação rápida ficaria
     esperando, e a atualização, também. Dá alguns segundos para ela sair sozinha (o fim de uma ação ainda pode estar
     gravando) e, se não sair, encerra o processo com o código dado. Sem nada preso, não faz nada.
@@ -4141,7 +4226,7 @@ function Stop-WinForgeStuckProcess {
         [int]$WaitSeconds = 3
     )
 
-    $tasks = [AppDomain]::CurrentDomain.GetData("WinForge.StuckTasks")
+    $tasks = [AppDomain]::CurrentDomain.GetData("TechInfoCare.StuckTasks")
     if ($null -eq $tasks) { return }
 
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
@@ -4281,7 +4366,7 @@ function Set-WinForgeThreadExecutionState {
 
     try {
         if (-not ("WinForge.PowerNative" -as [type])) {
-            Add-Type -Namespace WinForge -Name PowerNative -MemberDefinition @'
+            Add-Type -Namespace TechInfoCare -Name PowerNative -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("kernel32.dll")]
 public static extern uint SetThreadExecutionState(uint flags);
 '@ -ErrorAction Stop
@@ -4358,7 +4443,7 @@ function Set-WinForgeKeepAwake {
 
 function New-WinForgeExplorerClosedError {
     <#
-    O erro de quando o Explorador ficou fechado: o WinForge o fechou e ele não voltou. A frase é a de sempre; a marca
+    O erro de quando o Explorador ficou fechado: o TechInfoCare o fechou e ele não voltou. A frase é a de sempre; a marca
     WinForgeExplorerClosed diz a quem chama que a pessoa está sem a barra de tarefas e sem a área de trabalho, para a tela
     dizer como trazê-lo de volta. Quem decide lê a marca, e não a frase.
     #>
@@ -4436,7 +4521,7 @@ function Restart-WinForgeExplorerShell {
         $session = Get-WinForgeSessionInfo
 
         if ([bool](Get-WinForgeJsonValue -Object $session -Name "UserMismatch" -Default $false)) {
-            throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'o Windows não o abriu de novo sozinho, e aberto pelo WinForge ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer' "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"))
+            throw (New-WinForgeExplorerClosedError -Message (Get-WinForgeText 'o Windows não o abriu de novo sozinho, e aberto pelo TechInfoCare ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer' "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"))
         }
 
         # Daqui em diante, o Explorador está fechado até aparecer de novo: uma falha deixa a marca.
@@ -4471,7 +4556,7 @@ function Set-WinForgeHighPerformancePowerPlan {
     param (
         [switch]$ThrowOnFailure,
 
-        # Uma cópia do plano que o WinForge já criou antes: se ela ainda existe, é ativada em vez de criar outra (sem
+        # Uma cópia do plano que o TechInfoCare já criou antes: se ela ainda existe, é ativada em vez de criar outra (sem
         # isso, cada aplicação deixaria mais um "Alto desempenho" na lista de planos).
         [string]$PreferredGuid = "",
 
@@ -4591,7 +4676,7 @@ function ConvertFrom-WinForgeSnapshotDocument {
 
 function Set-WinForgeLastMaintenance {
     # Guarda em memória e em disco: a janela e as ações rodam em sessões separadas, e o relatório
-    # precisa enxergar uma manutenção feita antes de o WinForge ser reaberto.
+    # precisa enxergar uma manutenção feita antes de o TechInfoCare ser reaberto.
     # Before e After são as fotos do PC no começo e no fim (espaço livre e itens na inicialização); podem faltar.
     param (
         [object[]]$Results,
@@ -5205,7 +5290,7 @@ function Test-WinForgeChangeUndoable {
 
 
 function Add-WinForgeUninstalledProgram {
-    # Guarda o nome e o ID de um programa desinstalado pelo WinForge, para a busca de restos (os 50 mais recentes).
+    # Guarda o nome e o ID de um programa desinstalado pelo TechInfoCare, para a busca de restos (os 50 mais recentes).
     param (
         [Parameter(Mandatory)][string]$Name,
         [string]$Id = ""

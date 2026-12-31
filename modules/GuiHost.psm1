@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Ponte entre os módulos do WinForge (que usam Write-Host, Read-Host e programas nativos) e a interface gráfica.
+# Ponte entre os módulos do TechInfoCare (que usam Write-Host, Read-Host e programas nativos) e a interface gráfica.
 # As ações rodam num runspace próprio com um "host" personalizado: toda a saída vai para uma fila lida pela janela
 # e toda pergunta vira um pedido (botões ou caixa de texto) respondido pelo usuário. Nenhum console é aberto.
 
@@ -18,7 +18,7 @@ using System.Security;
 using System.Text;
 using System.Threading;
 
-namespace WinForge
+namespace TechInfoCare
 {
     // Os poucos textos que o próprio host escreve, no idioma da interface: a tabela é preenchida pelo
     // Initialize-WinForgeGuiHost (Get-WinForgeText); sem ela, o texto sai em português.
@@ -226,7 +226,7 @@ namespace WinForge
         private Coordinates cursor = new Coordinates(0, 0);
         private Coordinates windowPosition = new Coordinates(0, 0);
         private int cursorSize = 25;
-        private string title = "WinForge";
+        private string title = "TechInfoCare";
         private volatile int columns = 100;
 
         public GuiRawUI(GuiHostUI owner)
@@ -841,12 +841,12 @@ namespace WinForge
 
         public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName)
         {
-            throw new NotSupportedException(GuiText.T("Credenciais não são solicitadas pela interface do WinForge."));
+            throw new NotSupportedException(GuiText.T("Credenciais não são solicitadas pela interface do TechInfoCare."));
         }
 
         public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName, PSCredentialTypes allowedCredentialTypes, PSCredentialUIOptions options)
         {
-            throw new NotSupportedException(GuiText.T("Credenciais não são solicitadas pela interface do WinForge."));
+            throw new NotSupportedException(GuiText.T("Credenciais não são solicitadas pela interface do TechInfoCare."));
         }
     }
 
@@ -960,7 +960,7 @@ try {
     # Trava de perfil conferida de novo aqui dentro (o despacho já conferiu): comando-string não pula o gate.
     [void](Assert-WinForgeProfileAllows -Access (Get-WinForgeCommandAccess -Command $WinForgeGuiCommand) -Name $WinForgeGuiCommand)
 
-    # O comando vem da tabela de navegação do próprio WinForge; vira um scriptblock para aceitar parâmetros.
+    # O comando vem da tabela de navegação do próprio TechInfoCare; vira um scriptblock para aceitar parâmetros.
     $commandBlock = [scriptblock]::Create($WinForgeGuiCommand)
     & $commandBlock | Out-Default
 }
@@ -986,7 +986,7 @@ try { Get-WinForgeOutcome } catch { }
 # ---------------------------------------------------------------------------
 # Uma janela só por usuário
 # ---------------------------------------------------------------------------
-# Abrir o WinForge de novo (pelo atalho, pelo .cmd ou pelo monitor na bandeja) não abre uma segunda janela, que rodaria
+# Abrir o TechInfoCare de novo (pelo atalho, pelo .cmd ou pelo monitor na bandeja) não abre uma segunda janela, que rodaria
 # ações ao mesmo tempo que a primeira: o pedido (abrir, ou abrir já rodando uma ação) vai para a janela aberta, que
 # confere a cada meio segundo se chegou algum.
 
@@ -1002,17 +1002,17 @@ function Get-WinForgeStopLimit { return $script:WinForgeStopWaitSeconds }
 function Get-WinForgeWindowLockName {
     # Por sessão do Windows e por conta: a janela de outro Administrador (outra pasta de dados) não segura esta.
     try {
-        return "Local\WinForge.Window.$([System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value)"
+        return "Local\TechInfoCare.Window.$([System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value)"
     }
     catch {
-        return "Local\WinForge.Window"
+        return "Local\TechInfoCare.Window"
     }
 }
 
 
 function Enter-WinForgeWindowLock {
     <#
-    $true quando esta é a janela do WinForge (a trava ficou com ela até o processo terminar) ou quando não deu para saber
+    $true quando esta é a janela do TechInfoCare (a trava ficou com ela até o processo terminar) ou quando não deu para saber
     (melhor abrir do que não abrir nada); $false quando já há uma janela aberta. -WaitMilliseconds: a reabertura como
     Administrador espera a janela anterior fechar.
     #>
@@ -1106,7 +1106,7 @@ function Receive-WinForgeWindowRequest {
     if ($root.Length -gt 260) { $root = "" }
 
     $app = [string](Get-WinForgeJsonValue -Object $document -Name "App" -Default "")
-    if ($app -notmatch '^WinForge\.App(\.[0-9A-F]{16})?$') { $app = "" }
+    if ($app -notmatch '^TechInfoCare\.App(\.[0-9A-F]{16})?$') { $app = "" }
 
     $at = [datetime]::MinValue
     $atText = [string](Get-WinForgeJsonValue -Object $document -Name "At" -Default "")
@@ -1159,7 +1159,7 @@ function Initialize-WinForgeGuiHost {
     $table["Entrada"] = (Get-WinForgeText 'Entrada')
     $table["Entrada protegida"] = (Get-WinForgeText 'Entrada protegida')
     $table["Escolha uma opção"] = (Get-WinForgeText 'Escolha uma opção')
-    $table["Credenciais não são solicitadas pela interface do WinForge."] = (Get-WinForgeText 'Credenciais não são solicitadas pela interface do WinForge.')
+    $table["Credenciais não são solicitadas pela interface do TechInfoCare."] = (Get-WinForgeText 'Credenciais não são solicitadas pela interface do TechInfoCare.')
 }
 
 
@@ -1257,7 +1257,7 @@ function Get-WinForgeProcessRow {
     # janela, e com o WMI travado (às vezes, o motivo de a pessoa parar) ela ficaria sem responder. Sem essa leitura, o
     # Win32_Process; nenhum quando nem ele responde.
     try {
-        $rows = [WinForge.WindowsReading]::GetProcesses()
+        $rows = [TechInfoCare.WindowsReading]::GetProcesses()
         if (@($rows).Count -gt 0) { return $rows }
     }
     catch {
@@ -1275,9 +1275,9 @@ function Get-WinForgeProcessRow {
 
 function Get-WinForgeDescendantProcesses {
     <#
-    Os processos que descendem deste WinForge (os filhos e os filhos deles: o DISM e o DismHost que ele abre, o winget e o
+    Os processos que descendem deste TechInfoCare (os filhos e os filhos deles: o DISM e o DismHost que ele abre, o winget e o
     instalador do programa, o atualizador de um navegador), numa leitura só (Get-WinForgeProcessRow). Fica de fora o conhost: o
-    console do próprio WinForge mora num deles, e ele termina sozinho com quem o usa. Fica de fora também o MpCmdRun: depois
+    console do próprio TechInfoCare mora num deles, e ele termina sozinho com quem o usa. Fica de fora também o MpCmdRun: depois
     do Parar, é ele que pede ao Windows Defender para cancelar a verificação (fechar a janela nessa hora não pode matar o
     pedido e deixar a verificação rodando por horas). Um "filho" mais velho que o pai é
     um número de processo reaproveitado, e não entra. Devolve ProcessId, Name e CreationDate de cada um.
@@ -1325,10 +1325,10 @@ function Get-WinForgeDescendantProcesses {
 function Stop-WinForgeChildTools {
     <#
     Quando uma ação é interrompida, o que ela iniciou não pode continuar rodando escondido: encerra a árvore de processos
-    que descende deste WinForge (Get-WinForgeDescendantProcesses), dos mais novos para os mais velhos, ou a lista dada
+    que descende deste TechInfoCare (Get-WinForgeDescendantProcesses), dos mais novos para os mais velhos, ou a lista dada
     (Processes, lida antes de a ação parar: depois, o DismHost já não tem o DISM como pai). Um processo só é encerrado se
     ainda for o mesmo (a hora de início confere). O serviço que instala as atualizações do Windows não é filho do
-    WinForge e termina sozinho o que estiver fazendo. Devolve quantos foram encerrados.
+    TechInfoCare e termina sozinho o que estiver fazendo. Devolve quantos foram encerrados.
     #>
     param ([object[]]$Processes = $null)
 
@@ -1625,7 +1625,7 @@ function Get-WinForgePromptPlan {
             $index = 0
 
             # Um destaque só por pergunta: a resposta padrão só ganha a cor quando a ação não destacou nenhuma outra (na
-            # pasta da revisão, "Limpar com o WinForge" em destaque e "Pular esta pasta" como padrão ficariam os dois).
+            # pasta da revisão, "Limpar com o TechInfoCare" em destaque e "Pular esta pasta" como padrão ficariam os dois).
             $anyAccent = (@($Prompt.Options | Where-Object { [bool]$_.Accent }).Count -gt 0)
 
             foreach ($option in @($Prompt.Options)) {
@@ -2164,7 +2164,7 @@ function Get-WinForgePromptLayout {
 
 
 function Get-WinForgeOutputFileName {
-    # Nome sugerido ao salvar a saída de uma ação: "WinForge - Reparar o Windows - 2026-10-18 1502.txt".
+    # Nome sugerido ao salvar a saída de uma ação: "TechInfoCare - Reparar o Windows - 2026-10-18 1502.txt".
     param (
         [string]$Title,
         [datetime]$When = (Get-Date)
@@ -2176,7 +2176,7 @@ function Get-WinForgeOutputFileName {
     if ($clean.Length -gt 60) { $clean = $clean.Substring(0, 60).Trim() }
     if ([string]::IsNullOrEmpty($clean)) { $clean = "saida" }
 
-    return ("WinForge - {0} - {1}.txt" -f $clean, $When.ToString("yyyy-MM-dd HHmm", [System.Globalization.CultureInfo]::InvariantCulture))
+    return ("TechInfoCare - {0} - {1}.txt" -f $clean, $When.ToString("yyyy-MM-dd HHmm", [System.Globalization.CultureInfo]::InvariantCulture))
 }
 
 

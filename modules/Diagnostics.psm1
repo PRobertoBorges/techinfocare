@@ -333,7 +333,7 @@ function Show-WinForgeDiskSummary {
     }
 
     if ($otherLow.Count -gt 0) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Em {0}, a Limpeza do WinForge libera pouco (ela cuida do disco do Windows): mova ou apague arquivos grandes que você não usa.' "$(Join-WinForgeList -Items @($otherLow | ForEach-Object { $_.Unidade }))")
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Em {0}, a Limpeza do TechInfoCare libera pouco (ela cuida do disco do Windows): mova ou apague arquivos grandes que você não usa.' "$(Join-WinForgeList -Items @($otherLow | ForEach-Object { $_.Unidade }))")
     }
 }
 
@@ -963,7 +963,7 @@ function Show-WinForgeProblemDevices {
         $countText = Format-WinForgeCount -Count $realProblems.Count -One (Get-WinForgeText 'dispositivo') -Many (Get-WinForgeText 'dispositivos')
 
         if ($onlyRestart) {
-            if (Request-WinForgeRestart -Reason (Get-WinForgeText 'Reinicie o PC: o Windows pede o reinício para terminar de preparar um dispositivo.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge (dispositivo esperando o reinício).')) {
+            if (Request-WinForgeRestart -Reason (Get-WinForgeText 'Reinicie o PC: o Windows pede o reinício para terminar de preparar um dispositivo.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare (dispositivo esperando o reinício).')) {
                 $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o Windows está reiniciando')
             }
             else {
@@ -1111,7 +1111,7 @@ function Show-WinForgeStartupInfo {
         # oferece (com Não como padrão, e sem fechar nada à força), como Reinício pendente.
         if (Test-WinForgeLongUptime -LastBootTime $lastBootTime) {
             try {
-                if (Request-WinForgeRestart -Reason (Get-WinForgeText 'O PC está ligado há {0}: reiniciar deixa o Windows mais leve.' "$(Get-WinForgeUptimeText -LastBootTime $lastBootTime)") -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge (PC ligado há uma semana ou mais).') -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. Reinicie quando puder.')) {
+                if (Request-WinForgeRestart -Reason (Get-WinForgeText 'O PC está ligado há {0}: reiniciar deixa o Windows mais leve.' "$(Get-WinForgeUptimeText -LastBootTime $lastBootTime)") -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare (PC ligado há uma semana ou mais).') -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. Reinicie quando puder.')) {
                     $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o Windows está reiniciando')
                 }
             }
@@ -1260,7 +1260,7 @@ function Get-WinForgeStartupLeftoverReason {
 function Test-WinForgeStartupUserVariable {
     <#
     Se o comando de um valor Run, como está gravado (sem expandir), usa uma pasta da conta (%LOCALAPPDATA%, %APPDATA%,
-    %USERPROFILE%...): numa chave de todos os usuários, cada conta tem a sua, e a que o WinForge vê é só a da conta dele.
+    %USERPROFILE%...): numa chave de todos os usuários, cada conta tem a sua, e a que o TechInfoCare vê é só a da conta dele.
     Sem conseguir ler, verdadeiro: na dúvida, o item não é dado como sobra.
     #>
     param (
@@ -1647,7 +1647,7 @@ function Test-WinForgeServicingRebootPending {
 
 
 # A procura das atualizações pendentes (Get-WinForgePendingWindowsUpdates), que roda num runspace à parte: não enxerga as
-# funções do WinForge.
+# funções do TechInfoCare.
 $script:WinForgePendingUpdatesSearch = {
     $session = New-Object -ComObject "Microsoft.Update.Session"
     $searcher = $session.CreateUpdateSearcher()
@@ -1754,7 +1754,7 @@ function Show-WinForgePendingReboot {
             # O ponto de atenção do Início e o aviso do monitor trazem a pessoa aqui: o que resolve é reiniciar, então a
             # tela oferece (com Não como padrão, e sem fechar nada à força), em vez de só explicar.
             try {
-                if (Request-WinForgeRestart -Reason (Get-WinForgeText 'Reiniciar agora conclui o que está esperando o reinício.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge (reinício pendente).') -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. Reinicie quando puder.')) {
+                if (Request-WinForgeRestart -Reason (Get-WinForgeText 'Reiniciar agora conclui o que está esperando o reinício.') -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare (reinício pendente).') -DeclinedMessage (Get-WinForgeText 'O PC não foi reiniciado. Reinicie quando puder.')) {
                     $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'o Windows está reiniciando')
                 }
                 else {
@@ -2287,7 +2287,7 @@ function Get-WinForgeBatteryReadings {
     $readings = @()
     $source = ""
 
-    $reportPath = Join-Path ([System.IO.Path]::GetTempPath()) ("winforge-bateria-" + [guid]::NewGuid().ToString("N") + ".xml")
+    $reportPath = Join-Path ([System.IO.Path]::GetTempPath()) ("techinfocare-bateria-" + [guid]::NewGuid().ToString("N") + ".xml")
 
     try {
         $run = Invoke-WinForgeCapture -FilePath "powercfg.exe" -Arguments @("/batteryreport", "/xml", "/output", $reportPath)
@@ -2967,7 +2967,7 @@ function Show-WinForgeCriticalEvents {
 function Get-WinForgeBugCheckInfo {
     <#
     O que costuma causar uma tela azul, pelo código (o "stop code" do Windows): Name (o nome do código), Cause (memory,
-    driver, video, disk, system, hardware ou unknown) e Next (o item do WinForge que ajuda). Os códigos mais comuns em PCs
+    driver, video, disk, system, hardware ou unknown) e Next (o item do TechInfoCare que ajuda). Os códigos mais comuns em PCs
     de casa; um código fora da lista fica com a causa desconhecida e o reparo do Windows como próximo passo.
     #>
     param ([Parameter(Mandatory)][uint32]$Code)
@@ -3224,7 +3224,7 @@ function Get-WinForgeSettingDate {
 
 
 function Get-WinForgeMemoryTestPendingSince {
-    # Quando o teste de memória foi pedido pelo WinForge e ainda não teve resultado, ou $null.
+    # Quando o teste de memória foi pedido pelo TechInfoCare e ainda não teve resultado, ou $null.
     return (Get-WinForgeSettingDate -Name "MemoryTestRequestedAt")
 }
 
@@ -3239,7 +3239,7 @@ function Start-WinForgeMemoryTest {
         $last = $null
         try { $last = Get-WinForgeMemoryTestResult } catch { $last = $null }
 
-        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O Diagnóstico de Memória do Windows testa a memória (RAM) no reinício: leva uns 15 minutos, e o PC volta sozinho para o Windows no fim. O WinForge lê o resultado depois.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'O Diagnóstico de Memória do Windows testa a memória (RAM) no reinício: leva uns 15 minutos, e o PC volta sozinho para o Windows no fim. O TechInfoCare lê o resultado depois.')
         Write-Host ""
 
         if ($null -ne $last) {

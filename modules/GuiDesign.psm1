@@ -1,21 +1,20 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# O visual da janela do WinForge: as cores dos temas claro e escuro, os ícones (desenhos de traço numa caixa de 24 x 24)
+# O visual da janela do TechInfoCare: as cores dos temas claro e escuro, os ícones (desenhos de traço numa caixa de 24 x 24)
 # e a leitura da saída das ações para o resumo da tela de execução. Só dados e lógica, sem WPF: a janela
-# (WinForge.Gui.ps1 e gui\MainWindow.*.ps1) monta os controles a partir daqui, e tudo isto pode ser conferido fora do Windows.
+# (TechInfoCare.Gui.ps1 e gui\MainWindow.*.ps1) monta os controles a partir daqui, e tudo isto pode ser conferido fora do Windows.
 
 # ---------------------------------------------------------------------------
 # Temas
 # ---------------------------------------------------------------------------
 
 # Cada chave vira um pincel <Chave>Brush nos recursos da janela (o XAML usa os mesmos nomes) e também é usada pelos
-# controles que o script monta. O desenho é o do WinForge 4.0: no escuro, um grafite frio (a janela #171A1C, a barra
+# controles que o script monta. O desenho é o do TechInfoCare 4.0: no escuro, um grafite frio (a janela #171A1C, a barra
 # lateral um pouco mais clara, #1C2022, e os cartões #202527), o texto num branco quente (#F1EEE7) e a cor de destaque no
-# laranja da bigorna do ícone (#F49367, assets\WinForge.svg), com texto escuro por cima, como o Windows faz no modo escuro.
-# No claro, o mesmo arranjo em cinzas claros, e o laranja mais escuro (#B9501E), que passa de 4,5:1 com texto branco. O
-# verde de "tudo certo" é um verde-menta no escuro (#95D3AE); o aviso fica no amarelo-âmbar, para não se confundir com o
-# laranja do destaque.
+# teal da logo 17B Varredura Vital (#2EC4B6 sobre marinho #0B2B4B, assets\TechInfoCare.svg), com texto escuro por
+# cima, como o Windows faz no modo escuro. No claro, o teal mais escuro (#0B7A6B), que passa de 4,5:1 com texto
+# branco. O verde de "tudo certo" é um verde-menta no escuro (#95D3AE); o aviso fica no amarelo-âmbar.
 # Hero e HeroPanel são o cartão da nota de saúde (e o destaque de cada página) e a faixa inclinada atrás da nota; Bar é a
 # barra de uso do disco no Início.
 # Contraste (WCAG 2.2): todo texto passa de 4,5:1 sobre a janela, a barra lateral, os cartões, o cartão da nota e a faixa
@@ -31,8 +30,8 @@ $script:WinForgePalettes = @{
     Light = @{
         Window = "#F5F6F6"; Sidebar = "#EEF0F0"; SidebarLine = "#14000000"; Card = "#FFFFFF"; CardHover = "#F8F9F9"
         Inset = "#F2F4F4"; Line = "#1A000000"; Text = "#1B1E1F"; Muted = "#525859"; Dim = "#5C6465"
-        Accent = "#B9501E"; AccentHover = "#A84819"; AccentPressed = "#953F15"; AccentText = "#A5451A"; AccentCard = "#FBEBE2"
-        AccentLine = "#E9B79E"; OnAccent = "#FFFFFF"; NavSelected = "#F6E4DA"; NavHover = "#E5E8E8"; Search = "#FAFBFB"
+        Accent = "#0B7A6B"; AccentHover = "#09685B"; AccentPressed = "#07594E"; AccentText = "#07594E"; AccentCard = "#E2F2EF"
+        AccentLine = "#9FD4CB"; OnAccent = "#FFFFFF"; NavSelected = "#DCEEEA"; NavHover = "#E5E8E8"; Search = "#FAFBFB"
         Ok = "#0F7B0F"; Warn = "#9D5D00"; Bad = "#C42B1C"; OkSoft = "#DFF6DD"; OkLine = "#B5DFB2"
         WarnSoft = "#FFF4CE"; WarnLine = "#EDD28C"; BadSoft = "#FDE7E9"; BadLine = "#F2C2C6"; MutedSoft = "#F1F3F3"
         MutedLine = "#E1E4E4"; Track = "#DDE1E1"; Danger = "#C42B1C"
@@ -43,20 +42,20 @@ $script:WinForgePalettes = @{
     Dark  = @{
         Window = "#171A1C"; Sidebar = "#1C2022"; SidebarLine = "#12FFFFFF"; Card = "#202527"; CardHover = "#272C2E"
         Inset = "#141719"; Line = "#12FFFFFF"; Text = "#F1EEE7"; Muted = "#B6BCBA"; Dim = "#9AA2A0"
-        Accent = "#F49367"; AccentHover = "#F6A47E"; AccentPressed = "#E8875B"; AccentText = "#F6A47F"; AccentCard = "#3A2A22"
-        AccentLine = "#7C5140"; OnAccent = "#201D1B"; NavSelected = "#332B27"; NavHover = "#252A2C"; Search = "#22272A"
+        Accent = "#2EC4B6"; AccentHover = "#4BD2C4"; AccentPressed = "#25A99B"; AccentText = "#4BD2C4"; AccentCard = "#17332F"
+        AccentLine = "#2E6B62"; OnAccent = "#06231F"; NavSelected = "#1E3330"; NavHover = "#252A2C"; Search = "#22272A"
         Ok = "#95D3AE"; Warn = "#F2C462"; Bad = "#FF99A4"; OkSoft = "#1E2B25"; OkLine = "#355845"
         WarnSoft = "#33291A"; WarnLine = "#66532A"; BadSoft = "#3B2326"; BadLine = "#6E3A40"; MutedSoft = "#2A2F31"
         MutedLine = "#3C4345"; Track = "#363D3E"; Danger = "#FF99A4"
         DangerSoft = "#3B2326"; Thumb = "#8A9290"; ThumbHover = "#B0B7B5"; SwitchLine = "#9AA2A0"; SwitchKnobOff = "#CFD3D1"
-        SwitchKnobOn = "#201D1B"; InputLine = "#8A9290"; ButtonLine = "#6E7574"; Hero = "#23292A"; HeroPanel = "#282F2F"
+        SwitchKnobOn = "#06231F"; InputLine = "#8A9290"; ButtonLine = "#6E7574"; Hero = "#23292A"; HeroPanel = "#282F2F"
         Bar = "#B7BFBD"
     }
 }
 
 # As 16 cores do console (Write-Host -ForegroundColor) em cada tema, nos tons do Windows 11: o verde, o aviso e o
 # vermelho são os das cores de estado (Ok, Warn, Bad), os cinzas e o branco são os do texto. "Blue" continua azul: é a
-# cor que o programa pediu, e não a do WinForge. No claro, "White" e "Gray" viram tons escuros: texto branco sobre o fundo
+# cor que o programa pediu, e não a do TechInfoCare. No claro, "White" e "Gray" viram tons escuros: texto branco sobre o fundo
 # claro dos detalhes técnicos não seria legível. Todas passam de 4,5:1 sobre o fundo dos detalhes técnicos (Inset), o
 # cartão e o cartão sob o mouse, nos dois temas.
 $script:WinForgeConsolePalettes = @{
@@ -385,7 +384,7 @@ function Convert-WinForgeXamlMotion {
 
 
 function Get-WinForgeThemePreference {
-    # O tema escolhido em Sobre o WinForge > Aparência: System (como o Windows, o padrão), Light ou Dark.
+    # O tema escolhido em Sobre o TechInfoCare > Aparência: System (como o Windows, o padrão), Light ou Dark.
     $value = [string](Get-WinForgeSetting -Name "Theme" -Default "System")
 
     if ($value -eq "Light" -or $value -eq "Dark") { return $value }
@@ -460,22 +459,25 @@ function Get-WinForgeIconData {
 
 
 function Get-WinForgeLogoDrawing {
-    # O desenho de assets\WinForge.svg, para a janela desenhar o ícone quando o .ico não está na pasta: o quadrado grafite
-    # numa caixa de 1024 e a bigorna (branca, de face laranja), cujos traços o SVG reduz com scale(.9) e desloca com
-    # translate(-36 -88). Os traços são os mesmos do SVG, com o L da segunda reta escrito por extenso. A barra lateral
-    # desenha a mesma bigorna, sem o quadrado, nas cores do tema (o XAML tem os mesmos traços).
+    # O desenho de assets\TechInfoCare.svg (logo 17B Varredura Vital), para a janela desenhar o ícone quando o .ico não
+    # está na pasta: o quadrado marinho numa caixa de 64, os anéis do radar em claro e a cunha com o pulso em teal.
+    # Os traços são os mesmos do SVG; os anéis são caminhos de preenchimento par-ímpar (F0).
     return [PSCustomObject]@{
-        Box        = 1024
-        TileColor  = "#17191F"
-        TileX      = 32
-        TileSize   = 960
-        TileRadius = 208
-        Scale      = 0.9
-        OffsetX    = -36
-        OffsetY    = -88
+        Box        = 64
+        TileColor  = "#0B2B4B"
+        TileX      = 2
+        TileSize   = 60
+        TileRadius = 14
+        Scale      = 1.0
+        OffsetX    = 0
+        OffsetY    = 0
         Parts      = @(
-            [PSCustomObject]@{ Color = "#F49367"; Data = "M731 489 L765 458 Q769 454 777 454H965Q975 454 975 464V489Z" },
-            [PSCustomObject]@{ Color = "#F3F5F7"; Data = "M242 506H465L469 497Q472 489 481 489H975V564Q975 575 964 575C883 577 800 613 771 671C735 744 782 775 874 795L933 860Q940 877 926 877H386Q370 877 377 861L438 795C513 778 552 752 552 709C552 666 516 633 469 633H439Q432 633 425 629L245 518Q231 508 242 506Z" }
+            [PSCustomObject]@{ Color = "#EAF2F8"; Data = "F0 M32 7 A25 25 0 1 0 32 57 A25 25 0 1 0 32 7 Z M32 12 A20 20 0 1 1 32 52 A20 20 0 1 1 32 12 Z" },
+            [PSCustomObject]@{ Color = "#9FB8CC"; Data = "F0 M32 14.3 A17.7 17.7 0 1 0 32 49.7 A17.7 17.7 0 1 0 32 14.3 Z M32 17.7 A14.3 14.3 0 1 1 32 46.3 A14.3 14.3 0 1 1 32 17.7 Z" },
+            [PSCustomObject]@{ Color = "#1B7A70"; Data = "M32 32 L49 15 A24 24 0 0 1 56 32 Z" },
+            [PSCustomObject]@{ Color = "#2EC4B6"; Data = "M34 23 L39 23 L42 17 L46 31 L49 23 L54 23 L54 27 L51 27 L46 35 L42 21 L40 27 L34 27 Z" },
+            [PSCustomObject]@{ Color = "#2EC4B6"; Data = "M32 27.4 A4.6 4.6 0 1 0 32 36.6 A4.6 4.6 0 1 0 32 27.4 Z" },
+            [PSCustomObject]@{ Color = "#2EC4B6"; Data = "M22 38.4 A3.6 3.6 0 1 0 22 45.6 A3.6 3.6 0 1 0 22 38.4 Z" }
         )
     }
 }
@@ -619,7 +621,7 @@ function Get-WinForgeHeroBand {
 
 function Get-WinForgeActivityEntry {
     <#
-    Uma linha da saída que vale para o resumo da execução: as mensagens de estado do WinForge ("[OK] texto", "[!]",
+    Uma linha da saída que vale para o resumo da execução: as mensagens de estado do TechInfoCare ("[OK] texto", "[!]",
     "[X]", "[i]", "[..]"), as etapas ("[>] título"), as partes de um fluxo em etapas que não são etapas ("[>>] título",
     Write-WinForgePhase) e as etapas ignoradas de uma tabela de resultados ("[-]"). Devolve Kind (Ok | Warn | Bad | Info |
     Run | Step | Phase | Skip) e o texto sem a marca, ou $null para as demais linhas (tabelas, saída de programas, linhas
@@ -629,7 +631,7 @@ function Get-WinForgeActivityEntry {
 
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
 
-    # -cmatch: as marcas são exatamente estas ("[ok]" ou "[I]" não são mensagens do WinForge).
+    # -cmatch: as marcas são exatamente estas ("[ok]" ou "[I]" não são mensagens do TechInfoCare).
     if ($Text -cnotmatch '^\s*\[(OK|!|X|i|\.\.|>>|>|-)\]\s+(\S.*?)\s*$') { return $null }
 
     $kind = switch -CaseSensitive ($Matches[1]) {
@@ -649,10 +651,10 @@ function Get-WinForgeActivityEntry {
 
 function Get-WinForgeFactEntry {
     <#
-    Uma linha "rótulo : valor" do WinForge (Write-WinForgeKeyValue: dois espaços, o rótulo e " : " em cinza-escuro e o
+    Uma linha "rótulo : valor" do TechInfoCare (Write-WinForgeKeyValue: dois espaços, o rótulo e " : " em cinza-escuro e o
     valor), que entra no resumo da execução como um fato: o espaço livre depois de uma limpeza, a próxima execução de uma
     tarefa, a duração de uma etapa. Colors são as cores dos pedaços da linha, na ordem; a cor separa uma linha do
-    WinForge da saída de um programa que por acaso tenha " : " (o ipconfig, por exemplo). Devolve Kind = "Fact", Label,
+    TechInfoCare da saída de um programa que por acaso tenha " : " (o ipconfig, por exemplo). Devolve Kind = "Fact", Label,
     Value, Text ("rótulo: valor"), Level (a cor do valor: Green = Ok, Yellow = Warn, Red = Bad, as outras = Normal) e Passing
     (Write-WinForgeKeyValue -Passing: os dois-pontos em cinza-claro), ou $null.
     #>
@@ -853,7 +855,7 @@ function Get-WinForgeSummaryLayout {
 
 
 function Test-WinForgeRuleLine {
-    # A linha de traços que o WinForge desenha embaixo do título de uma seção.
+    # A linha de traços que o TechInfoCare desenha embaixo do título de uma seção.
     param ([AllowEmptyString()][string]$Text)
 
     return ($Text -match ('^\s*[' + [char]0x2500 + [char]0x2501 + '\-=]{4,}\s*$'))

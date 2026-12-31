@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Tela inicial (Início): a nota de saúde, os cartões do estado do PC e o que o WinForge já fez ("Histórico neste PC").
+# Tela inicial (Início): a nota de saúde, os cartões do estado do PC e o que o TechInfoCare já fez ("Histórico neste PC").
 #
 # A leitura é dividida em etapas independentes (Read-WinForgeHomeStep): a janela lê uma etapa por vez num runspace à
 # parte e mostra cada cartão assim que a etapa dele termina; a verificação rápida da linha de comando
@@ -241,7 +241,7 @@ function Get-WinForgeHealthBand {
 function Get-WinForgeHealthScore {
     <#
     A nota de 0 a 100 da tela inicial: 100 menos o peso de cada ponto de atenção, e no máximo 74 quando algum ponto é
-    grave (peso 20 ou mais). É uma leitura rápida do que o WinForge consegue ver (espaço, reinício, manutenção,
+    grave (peso 20 ou mais). É uma leitura rápida do que o TechInfoCare consegue ver (espaço, reinício, manutenção,
     proteção), não um laudo do PC. Unread = o que entraria na nota, mas não pôde ser lido (os nomes dos cartões): a nota
     vale para o resto, e a tela avisa.
     #>
@@ -535,7 +535,7 @@ function Read-WinForgeHomeSession {
 
             $notices += [PSCustomObject]@{
                 Level = "Warn"
-                Text  = $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge foi aberto com {0}, não com a que está em uso: a limpeza e os ajustes do Windows valem só para ela.' "$who") })
+                Text  = $(if ($protection) { $protection } else { (Get-WinForgeText 'O TechInfoCare foi aberto com {0}, não com a que está em uso: a limpeza e os ajustes do Windows valem só para ela.' "$who") })
             }
         }
     }
@@ -971,10 +971,10 @@ function Read-WinForgeHomeBattery {
 function Read-WinForgeHomeSchedule {
     <#
     Manutenção agendada: não tem cartão (é opcional, e "Não agendada" não diz nada sobre o PC). Só quando a tarefa existe
-    e não está rodando (desligada no Agendador de Tarefas, apontando para um WinForge que sumiu ou mudou de pasta, ou com
+    e não está rodando (desligada no Agendador de Tarefas, apontando para um TechInfoCare que sumiu ou mudou de pasta, ou com
     a última execução falha) vira um ponto leve da nota, com o botão para a tela que recria o agendamento. Sem leitura,
     nada: a nota não depende dela.
-    ScheduleSetup: o passo da configuração inicial está feito (a tarefa existe e roda o WinForge desta pasta; sem conseguir
+    ScheduleSetup: o passo da configuração inicial está feito (a tarefa existe e roda o TechInfoCare desta pasta; sem conseguir
     ler o script dela, vale ela existir). A janela o usa no lugar de consultar o Agendador na thread dela
     (Get-WinForgeSetupChecklist -ScheduleDone).
     #>
@@ -994,7 +994,7 @@ function Read-WinForgeHomeSchedule {
             }
             elseif ([bool](Get-WinForgeJsonValue -Object $schedule -Name "NeedsAttention" -Default $false)) {
                 $moved = ([bool](Get-WinForgeJsonValue -Object $schedule -Name "ScriptMissing" -Default $false) -or [bool](Get-WinForgeJsonValue -Object $schedule -Name "Stale" -Default $false))
-                $text = $(if ($moved) { (Get-WinForgeText 'A manutenção agendada usa um WinForge de outra pasta') } else { (Get-WinForgeText 'A última manutenção agendada falhou') })
+                $text = $(if ($moved) { (Get-WinForgeText 'A manutenção agendada usa um TechInfoCare de outra pasta') } else { (Get-WinForgeText 'A última manutenção agendada falhou') })
             }
 
             if ($text) {
@@ -1112,7 +1112,7 @@ function Get-WinForgeSetupChecklist {
     ficam como não feitos (Done só vale com o cartão à vista).
     ScheduleDone: a tarefa da manutenção agendada roda esta pasta. Vem da leitura do Início (Read-WinForgeHomeSchedule),
     que consulta o Agendador de Tarefas fora da thread da janela e com prazo: um Agendador travado não congela a janela. A
-    tarefa conta quando roda o WinForge desta pasta (uma que abre outra pasta, a extraída do zip ou uma que já foi apagada,
+    tarefa conta quando roda o TechInfoCare desta pasta (uma que abre outra pasta, a extraída do zip ou uma que já foi apagada,
     falharia sem ninguém ver).
     #>
     param ([bool]$ScheduleDone = $false)
@@ -1141,7 +1141,7 @@ function Get-WinForgeSetupChecklist {
 
     $steps = @(
         [PSCustomObject]@{ Id = "shortcut"; Icon = "link"; Done = $shortcut; NavId = "app.shortcut"; Command = ""; Admin = $false
-            Label = (Get-WinForgeText 'Atalho do WinForge'); Description = (Get-WinForgeText 'Para abrir pelo Menu Iniciar ou pela Área de Trabalho'); Button = (Get-WinForgeText 'Criar') },
+            Label = (Get-WinForgeText 'Atalho do TechInfoCare'); Description = (Get-WinForgeText 'Para abrir pelo Menu Iniciar ou pela Área de Trabalho'); Button = (Get-WinForgeText 'Criar') },
         [PSCustomObject]@{ Id = "monitor"; Icon = "bell"; Done = $monitor; NavId = "app.monitor"; Command = "Set-WinForgeMonitor -Choose On"; Admin = $false
             Label = (Get-WinForgeText 'Monitor na bandeja'); Description = (Get-WinForgeText 'Avisa quando o disco enche, a proteção desliga ou o disco começa a falhar'); Button = (Get-WinForgeText 'Ligar') },
         [PSCustomObject]@{ Id = "schedule"; Icon = "calendar"; Done = $schedule; NavId = "maintenance.schedule"; Command = ""; Admin = $true
@@ -1162,14 +1162,14 @@ function Get-WinForgeSetupChecklist {
 
 
 function Close-WinForgeSetupCard {
-    # "Agora não": a configuração inicial não volta (os passos continuam em Sobre o WinForge e em Manutenção).
+    # "Agora não": a configuração inicial não volta (os passos continuam em Sobre o TechInfoCare e em Manutenção).
     [void](Set-WinForgeSetting -Name "SetupCardClosed" -Value $true)
 }
 
 
 function Get-WinForgeHomeValueSummary {
     <#
-    "Histórico neste PC", no Início: o que o WinForge já fez aqui, só com o que ele mesmo anotou.
+    "Histórico neste PC", no Início: o que o TechInfoCare já fez aqui, só com o que ele mesmo anotou.
     Freed: a soma do que as etapas das manutenções disseram ter liberado ($null quando nenhuma mediu, ou nada foi
     liberado; as gravadas antes da 4.0 não têm a medida). Runs: as manutenções no histórico, o mesmo número da tela
     Histórico de manutenções (Full: o histórico chegou ao limite e guarda só as últimas). Changes: as mudanças anotadas;

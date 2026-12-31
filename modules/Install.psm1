@@ -1,23 +1,24 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Instalação do WinForge: copiar os arquivos de uma versão para a pasta do WinForge (instalar e atualizar a partir de
+# Instalação do TechInfoCare: copiar os arquivos de uma versão para a pasta do TechInfoCare (instalar e atualizar a partir de
 # uma cópia local, com volta ao que era se algo falhar), a entrada em Aplicativos instalados e a desinstalação. Quem
-# usa é o WinForge.Setup.ps1. Sem atualização pela internet (TechInfoCare 4, Fase 2, lote 1): versão nova entra pelo
-# WinForge-Setup.cmd da pasta dela.
+# usa é o TechInfoCare.Setup.ps1. Sem atualização pela internet (TechInfoCare 4, Fase 2, lote 1): versão nova entra pelo
+# TechInfoCare-Setup.cmd da pasta dela.
 #
-# Os arquivos do WinForge são os da raiz (WinForge*.cmd, WinForge.*.ps1, README*.md, CHANGELOG.md, LICENSE e o
-# SHA256SUMS.txt do zip) e os das pastas modules, gui, lang e assets. Só eles são trocados ou apagados: o que a pessoa
-# puser na pasta fica. O tools\New-WinForgePackage.ps1 monta o zip da versão com esta mesma lista.
+# Os arquivos do TechInfoCare são os da raiz (TechInfoCare*.cmd, TechInfoCare.*.ps1, README*.md, CHANGELOG.md, LICENSE e o
+# SHA256SUMS.txt do zip) e os das pastas modules, gui, lang, assets e brand. Os padrões WinForge.* entram só para a
+# troca/desinstalação reconhecerem arquivos de uma cópia antiga na mesma pasta. Só eles são trocados ou apagados: o que a pessoa
+# puser na pasta fica. O tools\New-TechInfoCarePackage.ps1 monta o zip da versão com esta mesma lista.
 
-$script:WinForgeUninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\WinForge"
-$script:WinForgePackageFolders = @("modules", "gui", "lang", "assets")
-$script:WinForgePackageRootFiles = @("WinForge*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt")
-$script:WinForgePublisher = "Guilherme Henn"
-# Fica na pasta do WinForge só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no começo
-# dos scripts que abrem o WinForge, que rodam sem os módulos: com a marca presente, eles não abrem e mandam reinstalar
-# pelo WinForge-Setup.cmd de uma cópia completa (nada roda sozinho a partir da marca).
-$script:WinForgeSwapMarkerName = "WinForge.troca.json"
+$script:WinForgeUninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TechInfoCare"
+$script:WinForgePackageFolders = @("modules", "gui", "lang", "assets", "brand")
+$script:WinForgePackageRootFiles = @("TechInfoCare*.cmd", "TechInfoCare.*.ps1", "WinForge.cmd", "WinForge-*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt")
+$script:WinForgePublisher = "2HBorges"
+# Fica na pasta do TechInfoCare só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no começo
+# dos scripts que abrem o TechInfoCare, que rodam sem os módulos: com a marca presente, eles não abrem e mandam reinstalar
+# pelo TechInfoCare-Setup.cmd de uma cópia completa (nada roda sozinho a partir da marca).
+$script:WinForgeSwapMarkerName = "TechInfoCare.troca.json"
 
 
 # ---------------------------------------------------------------------------
@@ -35,7 +36,7 @@ function ConvertTo-WinForgeVersion {
         return $null
     }
 
-    # O primeiro número com ponto que não é pedaço de outro: em "WinForge 2026 v3.45" é 3.45 (e não 2026), e ".44"
+    # O primeiro número com ponto que não é pedaço de outro: em "TechInfoCare 2026 v3.45" é 3.45 (e não 2026), e ".44"
     # sozinho não é versão. Sem ponto, só um número que é o texto inteiro ("v4", "Build 4").
     $match = [regex]::Match($Text, '(?<![0-9.])v?([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})(?![0-9.])')
 
@@ -60,7 +61,7 @@ function ConvertTo-WinForgeVersion {
 
 
 function Get-WinForgeFullPath {
-    # O caminho completo, sem a barra do fim: duas grafias da mesma pasta ("C:\WinForge\" e "C:\winforge") comparam iguais.
+    # O caminho completo, sem a barra do fim: duas grafias da mesma pasta ("C:\TechInfoCare\" e "C:\techinfocare") comparam iguais.
     param ([Parameter(Mandatory)][string]$Path)
 
     return ([System.IO.Path]::GetFullPath($Path)).TrimEnd([char[]]@('\', '/'))
@@ -90,7 +91,7 @@ function Test-WinForgePathInside {
 
 
 function Get-WinForgePackageFiles {
-    # Os arquivos do WinForge numa pasta, como caminhos relativos a ela (modules\Core.psm1). Lista vazia se a pasta não existe.
+    # Os arquivos do TechInfoCare numa pasta, como caminhos relativos a ela (modules\Core.psm1). Lista vazia se a pasta não existe.
     param ([Parameter(Mandatory)][string]$Root)
 
     if (-not (Test-Path -LiteralPath $Root -PathType Container)) { return @() }
@@ -120,7 +121,7 @@ function Get-WinForgePackageFiles {
 
 
 function Get-WinForgePackageBuild {
-    # A versão escrita no Core.psm1 de uma pasta do WinForge ("" quando não dá para ler).
+    # A versão escrita no Core.psm1 de uma pasta do TechInfoCare ("" quando não dá para ler).
     param ([Parameter(Mandatory)][string]$Root)
 
     try {
@@ -138,10 +139,10 @@ function Get-WinForgePackageBuild {
 
 
 function Test-WinForgePackageFolder {
-    # Se a pasta tem um WinForge inteiro (os scripts de entrada e os módulos): só uma pasta assim vira instalação.
+    # Se a pasta tem um TechInfoCare inteiro (os scripts de entrada e os módulos): só uma pasta assim vira instalação.
     param ([Parameter(Mandatory)][string]$Root)
 
-    foreach ($name in @("WinForge.Gui.ps1", "WinForge.Console.ps1", "WinForge.cmd", "modules\Modules.psd1", "modules\Core.psm1", "gui\MainWindow.xaml")) {
+    foreach ($name in @("TechInfoCare.Gui.ps1", "TechInfoCare.Console.ps1", "TechInfoCare.cmd", "modules\Modules.psd1", "modules\Core.psm1", "gui\MainWindow.xaml")) {
         $path = $Root
 
         foreach ($part in ($name -split '\\')) { $path = Join-Path $path $part }
@@ -171,7 +172,7 @@ function Invoke-WinForgeFileStep {
     <#
     Faz um passo da troca dos arquivos (Step: copiar, apagar ou ler um deles) e, se o Windows recusa, tenta de novo: o
     antivírus, o backup e o OneDrive seguram um arquivo por instantes. Clock soma só a espera, a da troca inteira, e desiste
-    em Seconds. Um disco cheio não melhora esperando. Desistindo por um arquivo em uso, o erro sai no idioma do WinForge,
+    em Seconds. Um disco cheio não melhora esperando. Desistindo por um arquivo em uso, o erro sai no idioma do TechInfoCare,
     com o nome dele (Name).
     #>
     param (
@@ -299,8 +300,8 @@ function Read-WinForgeSwapMarker {
 
 function Write-WinForgeSwapMarker {
     <#
-    Anota na pasta do WinForge que a troca dos arquivos vai começar, já gravado no disco, e devolve o arquivo aberto: quem
-    abre o WinForge enquanto isso sabe que ela está acontecendo e não abre. Numa troca retomada pelo instalador local, as
+    Anota na pasta do TechInfoCare que a troca dos arquivos vai começar, já gravado no disco, e devolve o arquivo aberto: quem
+    abre o TechInfoCare enquanto isso sabe que ela está acontecendo e não abre. Numa troca retomada pelo instalador local, as
     tentativas anotadas (as linhas depois da primeira) continuam.
     #>
     param (
@@ -328,15 +329,15 @@ function Write-WinForgeSwapMarker {
 
 function Install-WinForgeFiles {
     <#
-    Troca os arquivos do WinForge da pasta Target pelos da pasta Source, como uma coisa só: primeiro guarda em
-    BackupFolder uma cópia de cada arquivo do WinForge que está em Target; depois copia os novos, apaga os que a versão
+    Troca os arquivos do TechInfoCare da pasta Target pelos da pasta Source, como uma coisa só: primeiro guarda em
+    BackupFolder uma cópia de cada arquivo do TechInfoCare que está em Target; depois copia os novos, apaga os que a versão
     nova não tem e confere cada um pelo SHA-256. Um arquivo em uso por outro programa ganha alguns segundos
     (Invoke-WinForgeFileStep). Se qualquer passo falha, tudo volta ao que era (os arquivos novos saem, os guardados voltam).
     Devolve Ok, Copied, Removed, Error, RolledBack e RollbackFailed (algum arquivo não voltou: a cópia guardada continua em
     BackupFolder; o que a troca não chegou a mudar conta como de volta).
 
-    Se o PC desliga no meio, o WinForge.troca.json fica na pasta (Write-WinForgeSwapMarker) e o WinForge não abre: a
-    pessoa roda o WinForge-Setup.cmd da cópia nova de novo, e esta troca recomeça daqui. A cópia guardada na primeira vez
+    Se o PC desliga no meio, o TechInfoCare.troca.json fica na pasta (Write-WinForgeSwapMarker) e o TechInfoCare não abre: a
+    pessoa roda o TechInfoCare-Setup.cmd da cópia nova de novo, e esta troca recomeça daqui. A cópia guardada na primeira vez
     é reaproveitada: a pasta agora tem arquivos das duas versões, e guardá-los por cima perderia a de antes. FromBuild
     (a versão da pasta) e AgentWasOpen (o monitor aberto) vão nele.
     #>
@@ -360,16 +361,16 @@ function Install-WinForgeFiles {
     }
 
     if (-not (Test-WinForgePackageFolder -Root $from)) {
-        $result.Error = (Get-WinForgeText 'a pasta da versão nova não tem todos os arquivos do WinForge')
+        $result.Error = (Get-WinForgeText 'a pasta da versão nova não tem todos os arquivos do TechInfoCare')
         return $result
     }
 
     if ((Test-WinForgePathInside -Path $backup -Folder $to) -or (Test-WinForgePathInside -Path $backup -Folder $from)) {
-        $result.Error = (Get-WinForgeText 'a pasta da cópia de segurança não pode ficar dentro da pasta do WinForge')
+        $result.Error = (Get-WinForgeText 'a pasta da cópia de segurança não pode ficar dentro da pasta do TechInfoCare')
         return $result
     }
 
-    # A cópia de antes só serve se está inteira e, com o WinForge em Arquivos de Programas, numa pasta que só o
+    # A cópia de antes só serve se está inteira e, com o TechInfoCare em Arquivos de Programas, numa pasta que só o
     # Administrador altera: em %LOCALAPPDATA%, um programa da conta poderia ter mexido nela desde então.
     $pending = Read-WinForgeSwapMarker -Root $to
     $programFiles = (Get-WinForgeProgramFilesFolders).Native
@@ -384,8 +385,8 @@ function Install-WinForgeFiles {
     $clock = New-Object System.Diagnostics.Stopwatch
 
     try {
-        # Os scripts que abrem o WinForge vão primeiro: são eles que reconhecem uma troca que parou no meio.
-        $newFiles = @(Get-WinForgePackageFiles -Root $from | Sort-Object -Property @{ Expression = { $(if ($_ -like "WinForge.*.ps1") { 0 } else { 1 }) } }, @{ Expression = { $_ } })
+        # Os scripts que abrem o TechInfoCare vão primeiro: são eles que reconhecem uma troca que parou no meio.
+        $newFiles = @(Get-WinForgePackageFiles -Root $from | Sort-Object -Property @{ Expression = { $(if ($_ -like "TechInfoCare.*.ps1" -or $_ -like "WinForge.*.ps1") { 0 } else { 1 }) } }, @{ Expression = { $_ } })
         $present = @(Get-WinForgePackageFiles -Root $to)
         $oldFiles = $(if ($reuse) { @(Get-WinForgePackageFiles -Root $backup) } else { $present })
 
@@ -401,7 +402,7 @@ function Install-WinForgeFiles {
         }
 
         # Com a cópia guardada e a versão nova no disco, a troca pode parar em qualquer ponto e ser terminada depois. Numa
-        # pasta sem o WinForge, não há duas versões para misturar.
+        # pasta sem o TechInfoCare, não há duas versões para misturar.
         if ($present.Count -gt 0) {
             foreach ($relative in $newFiles) {
                 try { Sync-WinForgeFile -Path (Join-Path $from $relative) } catch { Write-Verbose "Gravar no disco: $($_.Exception.Message)" }
@@ -449,7 +450,7 @@ function Install-WinForgeFiles {
         $result.Error = Get-WinForgeErrorReason -ErrorRecord $_
         $result.RolledBack = $true
 
-        # Na ordem contrária: os scripts que abrem o WinForge são os últimos a voltar. Numa troca retomada, voltam
+        # Na ordem contrária: os scripts que abrem o TechInfoCare são os últimos a voltar. Numa troca retomada, voltam
         # todos, e não só os que esta mexeu.
         $back = @($(if ($reuse) { @($newFiles) + @($oldFiles | Where-Object { $newFiles -notcontains $_ }) } else { @($written) + @($removed) }))
         [array]::Reverse($back)
@@ -503,7 +504,7 @@ function Install-WinForgeFiles {
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeInstallRegistration {
-    # A entrada do WinForge em Aplicativos instalados: Location (a pasta) e Version, ou $null quando não está instalado.
+    # A entrada do TechInfoCare em Aplicativos instalados: Location (a pasta) e Version, ou $null quando não está instalado.
     try {
         if (-not (Test-Path -LiteralPath $script:WinForgeUninstallKey)) { return $null }
 
@@ -521,7 +522,7 @@ function Get-WinForgeInstallRegistration {
 
 
 function Test-WinForgeInstalledHere {
-    # Se esta cópia do WinForge é a que está em Aplicativos instalados.
+    # Se esta cópia do TechInfoCare é a que está em Aplicativos instalados.
     param ([string]$Root = (Get-WinForgeAppRoot))
 
     $registration = Get-WinForgeInstallRegistration
@@ -544,23 +545,23 @@ function Get-WinForgeFolderSizeKb {
 
 
 function Register-WinForgeInstall {
-    # Grava a entrada em Aplicativos instalados (Configurações > Aplicativos), de onde o WinForge se desinstala.
+    # Grava a entrada em Aplicativos instalados (Configurações > Aplicativos), de onde o TechInfoCare se desinstala.
     param (
         [Parameter(Mandatory)][string]$Root,
         [Parameter(Mandatory)][string]$Build
     )
 
-    $setup = Join-Path $Root "WinForge.Setup.ps1"
+    $setup = Join-Path $Root "TechInfoCare.Setup.ps1"
     $uninstall = "$(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgePowerShellPath)) -NoProfile -ExecutionPolicy Bypass -File $(ConvertTo-WinForgeCommandLineArgument -Value $setup) -Uninstall"
 
     if (-not (Test-Path -LiteralPath $script:WinForgeUninstallKey)) { [void](New-Item -Path $script:WinForgeUninstallKey -Force -ErrorAction Stop) }
 
     $values = [ordered]@{
-        DisplayName     = "WinForge"
+        DisplayName     = "TechInfoCare"
         DisplayVersion  = $Build
         Publisher       = $script:WinForgePublisher
         InstallLocation = $Root
-        DisplayIcon     = (Join-Path (Join-Path $Root "assets") "WinForge.ico")
+        DisplayIcon     = (Join-Path (Join-Path $Root "assets") "TechInfoCare.ico")
         UninstallString = $uninstall
         InstallDate     = (Get-Date).ToString("yyyyMMdd", [System.Globalization.CultureInfo]::InvariantCulture)
     }
@@ -589,7 +590,7 @@ function Unregister-WinForgeInstall {
 
 
 # ---------------------------------------------------------------------------
-# Atalhos e processos de uma pasta do WinForge
+# Atalhos e processos de uma pasta do TechInfoCare
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeCommonShortcutPaths {
@@ -599,7 +600,7 @@ function Get-WinForgeCommonShortcutPaths {
     foreach ($special in @("CommonPrograms", "CommonDesktopDirectory")) {
         try {
             $folder = [string][Environment]::GetFolderPath($special)
-            if ($folder) { $paths += [PSCustomObject]@{ Id = $(if ($special -eq "CommonPrograms") { "StartMenu" } else { "Desktop" }); Folder = $folder; Path = (Join-Path $folder "WinForge.lnk") } }
+            if ($folder) { $paths += [PSCustomObject]@{ Id = $(if ($special -eq "CommonPrograms") { "StartMenu" } else { "Desktop" }); Folder = $folder; Path = (Join-Path $folder "TechInfoCare.lnk") } }
         }
         catch {
             Write-Verbose "Pasta comum: $($_.Exception.Message)"
@@ -611,7 +612,7 @@ function Get-WinForgeCommonShortcutPaths {
 
 
 function Test-WinForgeInstallerShortcut {
-    # Se o atalho do instalador (para todos os usuários) no lugar Id (Desktop ou StartMenu) abre o WinForge da pasta Root.
+    # Se o atalho do instalador (para todos os usuários) no lugar Id (Desktop ou StartMenu) abre o TechInfoCare da pasta Root.
     param (
         [Parameter(Mandatory)][string]$Id,
         [string]$Root = (Get-WinForgeAppRoot)
@@ -626,15 +627,15 @@ function Test-WinForgeInstallerShortcut {
 
 function Get-WinForgeInstallStateText {
     # Como esta cópia está, numa frase: instalada (com a entrada em Aplicativos, de onde se desinstala) ou aberta direto
-    # da pasta extraída (com o WinForge-Setup.cmd para instalar). Level: Normal ou Muted.
+    # da pasta extraída (com o TechInfoCare-Setup.cmd para instalar). Level: Normal ou Muted.
     $root = Get-WinForgeAppRoot
 
     if (Test-WinForgeInstalledHere -Root $root) {
         return [PSCustomObject]@{ Text = (Get-WinForgeText 'Instalado; para desinstalar, use Configurações > Aplicativos'); Level = "Normal" }
     }
 
-    if (Test-Path -LiteralPath (Join-Path $root "WinForge-Setup.cmd") -PathType Leaf) {
-        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar; para instalar, abra o WinForge-Setup.cmd desta pasta'); Level = "Muted" }
+    if (Test-Path -LiteralPath (Join-Path $root "TechInfoCare-Setup.cmd") -PathType Leaf) {
+        return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar; para instalar, abra o TechInfoCare-Setup.cmd desta pasta'); Level = "Muted" }
     }
 
     return [PSCustomObject]@{ Text = (Get-WinForgeText 'Sem instalar'); Level = "Muted" }
@@ -642,14 +643,14 @@ function Get-WinForgeInstallStateText {
 
 
 function Test-WinForgeShortcutOpens {
-    # Se o atalho abre o WinForge desta pasta (um atalho que não pôde ser lido não conta).
+    # Se o atalho abre o TechInfoCare desta pasta (um atalho que não pôde ser lido não conta).
     param ([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Root)
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
 
     try {
         $target = Get-WinForgeShortcutTarget -Path $Path
-        $script = Join-Path $Root "WinForge.Gui.ps1"
+        $script = Join-Path $Root "TechInfoCare.Gui.ps1"
 
         return ($null -ne $target -and ([string]$target.Arguments).IndexOf($script, [StringComparison]::OrdinalIgnoreCase) -ge 0)
     }
@@ -660,7 +661,7 @@ function Test-WinForgeShortcutOpens {
 
 
 function Save-WinForgeInstallShortcut {
-    # Grava (ou regrava) um atalho que abre o WinForge da pasta Root.
+    # Grava (ou regrava) um atalho que abre o TechInfoCare da pasta Root.
     param ([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Root)
 
     $launch = Get-WinForgeLaunchDefinition -Root $Root
@@ -672,7 +673,7 @@ function Save-WinForgeInstallShortcut {
 
 function Get-WinForgeRunningCopies {
     <#
-    Os processos que rodam o WinForge da pasta Root (a janela, o menu de texto e o monitor), pela linha de comando. Cada
+    Os processos que rodam o TechInfoCare da pasta Root (a janela, o menu de texto e o monitor), pela linha de comando. Cada
     um: ProcessId e Kind (Gui, Console ou Agent). Lista vazia quando não dá para ler. O próprio processo não entra.
     #>
     param ([Parameter(Mandatory)][string]$Root)
@@ -692,9 +693,9 @@ function Get-WinForgeRunningCopies {
         $line = [string]$process.CommandLine
 
         foreach ($kind in @("Gui", "Console", "Agent")) {
-            $script = Join-Path $Root "WinForge.$kind.ps1"
+            $scripts = @((Join-Path $Root "TechInfoCare.$kind.ps1"), (Join-Path $Root "WinForge.$kind.ps1"))
 
-            if ($line.IndexOf($script, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            if (@($scripts | Where-Object { $line.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count -gt 0) {
                 $found += [PSCustomObject]@{ ProcessId = [int]$process.ProcessId; Kind = $kind }
                 break
             }
@@ -716,18 +717,18 @@ function Get-WinForgeUpdateFolder {
 
 
 function Remove-WinForgeProtectedUpdateFolders {
-    # Apaga as pastas que o atualizador antigo preparava (Arquivos de Programas\WinForge-update-<guid>), na
+    # Apaga as pastas que o atualizador antigo preparava (Arquivos de Programas\TechInfoCare-update-<guid>), na
     # desinstalação. Sem Administrador, não faz nada; o que não puder ser apagado agora fica para a próxima vez.
     if (-not (Test-WinForgeAdministrator)) { return }
 
-    Get-ChildItem -LiteralPath (Get-WinForgeProgramFilesFolders).Native -Directory -Filter "WinForge-update-*" -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^WinForge-update-[0-9a-f]{32}$' } |
+    Get-ChildItem -LiteralPath (Get-WinForgeProgramFilesFolders).Native -Directory -Filter "TechInfoCare-update-*" -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^TechInfoCare-update-[0-9a-f]{32}$' } |
         ForEach-Object { Remove-WinForgeFolder -Path $_.FullName -Quiet }
 }
 
 
 function Open-WinForgeCopy {
-    # Abre a janela (ou o menu de texto) do WinForge da pasta Root, numa execução nova.
+    # Abre a janela (ou o menu de texto) do TechInfoCare da pasta Root, numa execução nova.
     param (
         [Parameter(Mandatory)][string]$Root,
         [ValidateSet("Gui", "Console")][string]$Kind = "Gui",
@@ -736,17 +737,17 @@ function Open-WinForgeCopy {
 
     try {
         if ($Kind -eq "Console") {
-            Start-Process -FilePath (Join-Path $Root "WinForge-Console.cmd") -WorkingDirectory $Root -ErrorAction Stop
+            Start-Process -FilePath (Join-Path $Root "TechInfoCare-Console.cmd") -WorkingDirectory $Root -ErrorAction Stop
             return
         }
 
-        $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value (Join-Path $Root 'WinForge.Gui.ps1'))"
+        $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value (Join-Path $Root 'TechInfoCare.Gui.ps1'))"
         if ($Page -match '^[a-z]+$') { $arguments += " -Page $Page" }
 
         Start-Process -FilePath (Get-WinForgePowerShellPath) -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $Root -ErrorAction Stop
     }
     catch {
-        Write-Verbose "Abrir o WinForge: $($_.Exception.Message)"
+        Write-Verbose "Abrir o TechInfoCare: $($_.Exception.Message)"
     }
 }
 
@@ -756,7 +757,7 @@ function Open-WinForgeCopy {
 # ---------------------------------------------------------------------------
 
 function Remove-WinForgeEmptyFolders {
-    # Apaga as pastas do WinForge que ficaram vazias (de dentro para fora) e, vazia, a própria pasta Root.
+    # Apaga as pastas do TechInfoCare que ficaram vazias (de dentro para fora) e, vazia, a própria pasta Root.
     param ([Parameter(Mandatory)][string]$Root)
 
     foreach ($folder in $script:WinForgePackageFolders) {
@@ -778,7 +779,7 @@ function Remove-WinForgeEmptyFolders {
 
 function Get-WinForgeSetupInstallMode {
     <#
-    O que o WinForge.Setup.ps1 vai fazer, pela versão do pacote (Build) e a da pasta (Current, "" sem WinForge nela):
+    O que o TechInfoCare.Setup.ps1 vai fazer, pela versão do pacote (Build) e a da pasta (Current, "" sem TechInfoCare nela):
     Install (a primeira vez), Update (uma versão mais nova), Reinstall (a mesma versão) ou Downgrade (uma versão mais
     velha que a instalada). Uma versão que não se lê conta como atualização.
     #>
@@ -803,7 +804,7 @@ function Get-WinForgeSetupInstallMode {
 
 function Install-WinForgePackage {
     <#
-    O trabalho do WinForge.Setup.ps1 depois da pergunta, o mesmo com a janela e no console: troca os arquivos de Root
+    O trabalho do TechInfoCare.Setup.ps1 depois da pergunta, o mesmo com a janela e no console: troca os arquivos de Root
     pelos de Source (guardando os de antes, para voltar ao que era se algo falhar), entra em Configurações > Aplicativos,
     grava os atalhos (o da Área de Trabalho só com -DesktopShortcut, na primeira instalação; numa atualização, o que já
     existe é regravado, para continuar abrindo esta pasta), passa o monitor e a manutenção agendada que abriam outra
@@ -851,7 +852,7 @@ function Install-WinForgePackage {
 
     if (-not $outcome.Ok) {
         $text = $(if ($outcome.RollbackFailed) { (Get-WinForgeText 'Não foi possível instalar ({0}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {1}.' "$($outcome.Error)" "$($outcome.BackupFolder)") }
-            elseif ($Current) { (Get-WinForgeText 'Não foi possível instalar ({0}). Nada mudou: o WinForge continua na versão {1}.' "$($outcome.Error)" "$Current") }
+            elseif ($Current) { (Get-WinForgeText 'Não foi possível instalar ({0}). Nada mudou: o TechInfoCare continua na versão {1}.' "$($outcome.Error)" "$Current") }
             else { (Get-WinForgeText 'Não foi possível instalar: {0}.' "$($outcome.Error)") })
 
         if ($agentWasOpen) { try { [void](Start-WinForgeAgent -Root $Root) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" } }
@@ -865,7 +866,7 @@ function Install-WinForgePackage {
         Register-WinForgeInstall -Root $Root -Build $Build
     }
     catch {
-        & $add $warnings 1 (Get-WinForgeText 'O WinForge não entrou em Aplicativos instalados: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        & $add $warnings 1 (Get-WinForgeText 'O TechInfoCare não entrou em Aplicativos instalados: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
     }
 
     & $report 2
@@ -899,7 +900,7 @@ function Install-WinForgePackage {
 
     & $report 3
 
-    # O monitor e a manutenção agendada que abriam outra pasta do WinForge (a extraída do zip) passam a abrir a
+    # O monitor e a manutenção agendada que abriam outra pasta do TechInfoCare (a extraída do zip) passam a abrir a
     # instalada: as atualizações trocam só ela, e a outra pasta pode ser apagada. Com a conta de outro Administrador, o
     # monitor é o da conta de quem usa o PC (a entrada dele não está aqui) e fica como está.
     if (-not (Test-WinForgeUserContextMismatch)) {
@@ -915,18 +916,18 @@ function Install-WinForgePackage {
             }
         }
         catch {
-            & $add $warnings 3 (Get-WinForgeText 'O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o WinForge > Monitor na bandeja.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+            & $add $warnings 3 (Get-WinForgeText 'O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o TechInfoCare > Monitor na bandeja.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
     try {
         $schedule = Get-WinForgeScheduleStatus
-        $console = Join-Path $Root "WinForge.Console.ps1"
+        $console = Join-Path $Root "TechInfoCare.Console.ps1"
 
         if ($schedule.Installed -and $schedule.Enabled -and -not $schedule.OtherUser -and $schedule.ScriptPath -and
-            (Split-Path -Leaf $schedule.ScriptPath) -ieq "WinForge.Console.ps1" -and -not (Test-WinForgeSchedulePathSame -Path $schedule.ScriptPath -Other $console)) {
+            (Split-Path -Leaf $schedule.ScriptPath) -ieq "TechInfoCare.Console.ps1" -and -not (Test-WinForgeSchedulePathSame -Path $schedule.ScriptPath -Other $console)) {
             $day = $(if ($null -ne $schedule.Day -and [int]$schedule.Day -ge 1 -and [int]$schedule.Day -le 28) { [int]$schedule.Day } else { 1 })
-            & $add $notes 3 (Get-WinForgeText 'A manutenção agendada rodava o WinForge de outra pasta; ela passa a rodar o da pasta instalada.')
+            & $add $notes 3 (Get-WinForgeText 'A manutenção agendada rodava o TechInfoCare de outra pasta; ela passa a rodar o da pasta instalada.')
             [void](Register-WinForgeScheduledMaintenance -Day $day -Root $Root)
         }
     }
@@ -947,15 +948,15 @@ function Install-WinForgePackage {
 
 function Get-WinForgeSetupFiles {
     <#
-    Os arquivos de que o WinForge.Setup.ps1 precisa para desinstalar desta pasta, como caminhos relativos: ele mesmo, os
-    scripts que mostram que a pasta é do WinForge (Test-WinForgePackageFolder), os módulos que ele carrega (os de todas as
+    Os arquivos de que o TechInfoCare.Setup.ps1 precisa para desinstalar desta pasta, como caminhos relativos: ele mesmo, os
+    scripts que mostram que a pasta é do TechInfoCare (Test-WinForgePackageFolder), os módulos que ele carrega (os de todas as
     ações e os da janela dele), a janela, as traduções e o ícone da entrada em Aplicativos instalados.
     #>
     param ([Parameter(Mandatory)][string]$Root)
 
-    $files = @("WinForge.Setup.ps1", "WinForge-Setup.cmd", "WinForge.Gui.ps1", "WinForge.Console.ps1", "WinForge.cmd",
+    $files = @("TechInfoCare.Setup.ps1", "TechInfoCare-Setup.cmd", "TechInfoCare.Gui.ps1", "TechInfoCare.Console.ps1", "TechInfoCare.cmd",
         (Join-Path "modules" "Modules.psd1"), (Join-Path "modules" "Core.psm1"), (Join-Path "gui" "MainWindow.xaml"), (Join-Path "gui" "SetupWindow.xaml"),
-        (Join-Path "assets" "WinForge.ico"))
+        (Join-Path "assets" "TechInfoCare.ico"))
 
     try {
         $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path (Join-Path $Root "modules") "Modules.psd1") -ErrorAction Stop
@@ -974,7 +975,7 @@ function Get-WinForgeSetupFiles {
 
 
 function Remove-WinForgePackageFileList {
-    # Apaga arquivos do WinForge (caminhos relativos a Root). O que não sai na primeira vez (preso por um instante, pelo
+    # Apaga arquivos do TechInfoCare (caminhos relativos a Root). O que não sai na primeira vez (preso por um instante, pelo
     # antivírus ou pelo indexador) ganha mais uma tentativa um segundo depois. Devolve os que ficaram.
     param (
         [Parameter(Mandatory)][string]$Root,
@@ -1011,7 +1012,7 @@ function Remove-WinForgePackageFileList {
 
 function Get-WinForgeInteractiveUserPlaces {
     <#
-    Com o WinForge elevado pela conta de outro Administrador: onde ficam o monitor e os atalhos da conta de quem usa o PC
+    Com o TechInfoCare elevado pela conta de outro Administrador: onde ficam o monitor e os atalhos da conta de quem usa o PC
     (a chave Run dela e as pastas Área de Trabalho e Menu Iniciar\Programas), para o desinstalar alcançá-los. $null fora
     desse caso ou sem leitura (a conta precisa estar com a sessão aberta).
     #>
@@ -1037,12 +1038,12 @@ function Get-WinForgeInteractiveUserPlaces {
 }
 
 
-function Uninstall-WinForge {
+function Uninstall-TechInfoCare {
     <#
-    Tira o WinForge da pasta Root e do Windows: fecha o monitor e tira a entrada que o abre com o Windows, apaga a
-    manutenção agendada desta pasta, os atalhos que abrem esta pasta (os do instalador e os criados pelo WinForge), a
-    entrada em Aplicativos instalados e os arquivos do WinForge (o que a pessoa pôs na pasta fica). -RemoveData apaga
-    também %LOCALAPPDATA%\WinForge (históricos, relatórios, logs e backups). Os ajustes do Windows aplicados continuam.
+    Tira o TechInfoCare da pasta Root e do Windows: fecha o monitor e tira a entrada que o abre com o Windows, apaga a
+    manutenção agendada desta pasta, os atalhos que abrem esta pasta (os do instalador e os criados pelo TechInfoCare), a
+    entrada em Aplicativos instalados e os arquivos do TechInfoCare (o que a pessoa pôs na pasta fica). -RemoveData apaga
+    também %LOCALAPPDATA%\TechInfoCare (históricos, relatórios, logs e backups). Os ajustes do Windows aplicados continuam.
     Devolve Ok, Steps (o que foi feito) e Problems (o que não deu).
     #>
     param (
@@ -1060,7 +1061,7 @@ function Uninstall-WinForge {
     try {
         if (@(Get-WinForgeRunningCopies -Root $Root | Where-Object { $_.Kind -eq "Agent" }).Count -gt 0) { [void](Stop-WinForgeAgent) }
 
-        $agentScript = Join-Path $Root "WinForge.Agent.ps1"
+        $agentScript = Join-Path $Root "TechInfoCare.Agent.ps1"
         $removedEntry = Remove-WinForgeAgentStaleEntry -ScriptPath $agentScript
         if ($null -ne $person -and (Remove-WinForgeAgentStaleEntry -ScriptPath $agentScript -RunKey $person.RunKey)) { $removedEntry = $true }
         if ($removedEntry) { $steps += (Get-WinForgeText 'monitor na bandeja desligado') }
@@ -1088,15 +1089,15 @@ function Uninstall-WinForge {
     # As pastas que o atualizador antigo preparava em Arquivos de Programas.
     Remove-WinForgeProtectedUpdateFolders
 
-    # O limite de pontos de restauração que uma criação interrompida deixou em zero volta ao original, e a chave do WinForge
+    # O limite de pontos de restauração que uma criação interrompida deixou em zero volta ao original, e a chave do TechInfoCare
     # no registro do computador sai quando fica vazia (o backup do DNS, que também fica nela, só sai com os dados): nunca dá
     # erro.
     Restore-WinForgePendingRestorePointFrequency
 
-    # Os atalhos que abrem esta pasta: os do instalador (todos os usuários) e os que o WinForge criou para esta conta (e
+    # Os atalhos que abrem esta pasta: os do instalador (todos os usuários) e os que o TechInfoCare criou para esta conta (e
     # para a de quem usa o PC).
     $links = @(Get-WinForgeCommonShortcutPaths | ForEach-Object { $_.Path })
-    $names = @("WinForge.lnk")
+    $names = @("TechInfoCare.lnk")
 
     foreach ($place in @(Get-WinForgeShortcutLocation)) {
         $links += $place.Path
@@ -1125,8 +1126,8 @@ function Uninstall-WinForge {
 
     if ($linkCount -gt 0) { $steps += (Format-WinForgeCount -Count $linkCount -One (Get-WinForgeText 'atalho removido') -Many (Get-WinForgeText 'atalhos removidos')) }
 
-    # Os arquivos do WinForge (e as pastas que ficarem vazias). Os de que desinstalar precisa (Get-WinForgeSetupFiles)
-    # saem por último, só quando todos os outros saíram: com algum arquivo preso, o WinForge continua em Aplicativos
+    # Os arquivos do TechInfoCare (e as pastas que ficarem vazias). Os de que desinstalar precisa (Get-WinForgeSetupFiles)
+    # saem por último, só quando todos os outros saíram: com algum arquivo preso, o TechInfoCare continua em Aplicativos
     # instalados, e desinstalar de novo por lá termina o serviço.
     $files = @(Get-WinForgePackageFiles -Root $Root)
     $setupFiles = @(Get-WinForgeSetupFiles -Root $Root)
@@ -1158,28 +1159,28 @@ function Uninstall-WinForge {
     if ($failed.Count -gt 0) {
         $problems += $(if ($failed.Count -eq 1) { (Get-WinForgeText '1 arquivo não pôde ser apagado de {0}' "$Root") }
             else { (Get-WinForgeText '{0} não puderam ser apagados de {1}' "$(Format-WinForgeCount -Count $failed.Count -One (Get-WinForgeText 'arquivo') -Many (Get-WinForgeText 'arquivos'))" "$Root") })
-        if ($keepEntry -and (Test-WinForgeInstalledHere -Root $Root)) { $problems += (Get-WinForgeText 'o WinForge continua em Configurações > Aplicativos: desinstale de novo por lá para terminar') }
+        if ($keepEntry -and (Test-WinForgeInstalledHere -Root $Root)) { $problems += (Get-WinForgeText 'o TechInfoCare continua em Configurações > Aplicativos: desinstale de novo por lá para terminar') }
     }
     else {
-        $steps += (Get-WinForgeText 'arquivos do WinForge apagados')
+        $steps += (Get-WinForgeText 'arquivos do TechInfoCare apagados')
     }
 
-    if (Test-Path -LiteralPath $Root -PathType Container) { $steps += (Get-WinForgeText 'a pasta {0} ficou, com o que não é do WinForge' "$Root") }
+    if (Test-Path -LiteralPath $Root -PathType Container) { $steps += (Get-WinForgeText 'a pasta {0} ficou, com o que não é do TechInfoCare' "$Root") }
 
     if ($RemoveData) {
         try {
-            # Sempre um caminho completo: um "WinForge" relativo apagaria a pasta de mesmo nome do diretório atual.
-            $data = Join-Path (Get-WinForgeLocalAppDataPath) "WinForge"
+            # Sempre um caminho completo: um "TechInfoCare" relativo apagaria a pasta de mesmo nome do diretório atual.
+            $data = Join-Path (Get-WinForgeLocalAppDataPath) "TechInfoCare"
 
             # O log desta desinstalação fica aberto até o fim: tudo o mais sai, com o backup do DNS de antes, que fica no
             # registro do computador (Rede > Trocar o servidor DNS).
             Stop-WinForgeLogging
             Remove-WinForgeDnsBackup
             Remove-WinForgeFolder -Path $data
-            $steps += (Get-WinForgeText 'dados do WinForge apagados')
+            $steps += (Get-WinForgeText 'dados do TechInfoCare apagados')
         }
         catch {
-            $problems += (Get-WinForgeText 'dados do WinForge: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+            $problems += (Get-WinForgeText 'dados do TechInfoCare: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
         }
     }
 
@@ -1190,7 +1191,7 @@ function Uninstall-WinForge {
 function Test-WinForgeUninstallCopyFolder {
     <#
     Se Path é a cópia que o Setup da pasta instalada faz para desinstalar dela (New-WinForgePrivateFolder -Prefix
-    "WinForge-uninstall"): C:\Windows\Temp\WinForge-uninstall-<32 dígitos hexadecimais>, na Temp do Windows. Só uma pasta
+    "TechInfoCare-uninstall"): C:\Windows\Temp\TechInfoCare-uninstall-<32 dígitos hexadecimais>, na Temp do Windows. Só uma pasta
     assim sai no fim da desinstalação (Start-WinForgeUninstallCopyCleanup): nem a Temp da conta, nem um nome parecido.
     #>
     param ([AllowEmptyString()][string]$Path)
@@ -1201,7 +1202,7 @@ function Test-WinForgeUninstallCopyFolder {
         $full = Get-WinForgeFullPath -Path $Path
         $temp = Join-Path (Get-WinForgeWindowsFolder) "Temp"
 
-        return ((Split-Path -Leaf $full) -match '^WinForge-uninstall-[0-9a-f]{32}$' -and (Test-WinForgeSamePath -Path (Split-Path -Parent $full) -Other $temp))
+        return ((Split-Path -Leaf $full) -match '^TechInfoCare-uninstall-[0-9a-f]{32}$' -and (Test-WinForgeSamePath -Path (Split-Path -Parent $full) -Other $temp))
     }
     catch {
         return $false

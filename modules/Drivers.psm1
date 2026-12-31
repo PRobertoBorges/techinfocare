@@ -153,7 +153,7 @@ function Install-WinForgeDriverUpdates {
         # Um erro inesperado ao criar o ponto (o serviço de cópias de sombra, por exemplo) conta como ponto não criado:
         # a pergunta abaixo decide se os drivers seguem sem ele.
         try {
-            $point = New-WinForgeRestorePoint -Description (Get-WinForgeText 'WinForge - antes dos drivers')
+            $point = New-WinForgeRestorePoint -Description (Get-WinForgeText 'TechInfoCare - antes dos drivers')
         }
         catch {
             $point = $null
@@ -383,7 +383,7 @@ function Show-WinForgeVendorTools {
                 Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Procure, no site do fabricante do PC, a página de suporte {0}.' "$where")
             }
             else {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge não conhece a ferramenta deste fabricante. Procure, no site do fabricante, a página de suporte {0}.' "$where")
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O TechInfoCare não conhece a ferramenta deste fabricante. Procure, no site do fabricante, a página de suporte {0}.' "$where")
             }
 
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Os drivers que o Windows Update oferece estão em Atualizações > Atualizar drivers.')
