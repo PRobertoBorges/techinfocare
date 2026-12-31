@@ -287,7 +287,7 @@ msgstr "Opens now and starts opening with Windows"
 msgid "Fecha o ícone e tira a entrada que sobrou"
 msgstr "Closes the icon and removes the leftover entry"
 
-#: modules/Agent.psm1:854 TechInfoCare.Agent.ps1:489
+#: modules/Agent.psm1:854 TechInfoCare.Agent.ps1:503
 msgid "Retomar os avisos"
 msgstr "Resume alerts"
 
@@ -296,7 +296,7 @@ msgid "Os avisos voltam na próxima conferência"
 msgstr "Alerts come back at the next check"
 
 #. XAML Content
-#: modules/Agent.psm1:857 modules/GuiHost.psm1:1685 modules/Launcher.psm1:743 modules/Menus.psm1:98
+#: modules/Agent.psm1:857 modules/GuiHost.psm1:1685 modules/Launcher.psm1:746 modules/Menus.psm1:98
 msgid "Voltar"
 msgstr "Back"
 
@@ -2064,19 +2064,19 @@ msgstr "The folder could not be read: {0}"
 msgid "um dia"
 msgstr "one day"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3378 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3740 modules/NetworkTools.psm1:1498
 msgid "dia"
 msgstr "day"
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3378 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3740 modules/NetworkTools.psm1:1498
 msgid "dias"
 msgstr "days"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3374
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3736
 msgid "hora"
 msgstr "hour"
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3374
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3736
 msgid "horas"
 msgstr "hours"
 
@@ -2334,7 +2334,7 @@ msgstr "Nothing to clean"
 msgid "{0} liberados"
 msgstr "{0} freed"
 
-#: modules/Cleanup.psm1:1523 modules/Maintenance.psm1:262 modules/Navigation.psm1:394 TechInfoCare.Agent.ps1:486
+#: modules/Cleanup.psm1:1523 modules/Maintenance.psm1:262 modules/Navigation.psm1:394 TechInfoCare.Agent.ps1:500
 msgid "Limpeza rápida"
 msgstr "Quick cleanup"
 
@@ -2861,11 +2861,11 @@ msgstr "Contents"
 msgid "{0} em {1}"
 msgstr "{0} in {1}"
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1161
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1185
 msgid "arquivo"
 msgstr "file"
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1161
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1185
 msgid "arquivos"
 msgstr "files"
 
@@ -2952,7 +2952,7 @@ msgstr "no folder was touched"
 msgid "Não foi possível revisar as pastas: {0}."
 msgstr "The folders could not be reviewed: {0}."
 
-#: modules/Cleanup.psm1:2421 modules/Launcher.psm1:749 modules/Maintenance.psm1:847 modules/Maintenance.psm1:1668
+#: modules/Cleanup.psm1:2421 modules/Launcher.psm1:752 modules/Maintenance.psm1:847 modules/Maintenance.psm1:1668
 msgid "nada mudou"
 msgstr "nothing changed"
 
@@ -3087,7 +3087,7 @@ msgstr "Recycle Bin"
 msgid "O que está nela é removido em definitivo"
 msgstr "What is in it is removed permanently"
 
-#: modules/Cleanup.psm1:2775 modules/CleanupTools.psm1:19 modules/CleanupTools.psm1:534 modules/Launcher.psm1:178
+#: modules/Cleanup.psm1:2775 modules/CleanupTools.psm1:19 modules/CleanupTools.psm1:534 modules/Launcher.psm1:181
 msgid "Área de Trabalho"
 msgstr "Desktop"
 
@@ -3408,7 +3408,7 @@ msgstr " · low space"
 msgid "Área de Trabalho (todos os usuários)"
 msgstr "Desktop (all users)"
 
-#: modules/CleanupTools.psm1:21 modules/Launcher.psm1:179
+#: modules/CleanupTools.psm1:21 modules/Launcher.psm1:182
 msgid "Menu Iniciar"
 msgstr "Start menu"
 
@@ -3494,11 +3494,11 @@ msgstr "shortcut went"
 msgid "atalhos foram"
 msgstr "shortcuts went"
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1127
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1151
 msgid "atalho removido"
 msgstr "shortcut removed"
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1127
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1151
 msgid "atalhos removidos"
 msgstr "shortcuts removed"
 
@@ -3988,7 +3988,7 @@ msgstr "TechInfoCare by 2HBorges  {0}  version {1}"
 msgid "Manutenção, diagnóstico e ajustes do Windows"
 msgstr "Windows maintenance, diagnostics and tweaks"
 
-#: modules/Console.psm1:284 TechInfoCare.Gui.ps1:737
+#: modules/Console.psm1:284 TechInfoCare.Gui.ps1:768
 msgid "Sem Administrador"
 msgstr "Not Administrator"
 
@@ -4251,203 +4251,227 @@ msgid "Perfil Servidor: '{0}' altera o sistema e foi recusada antes de rodar. Ne
 msgstr "Server profile: '{0}' changes the system and was refused before running. In this profile TechInfoCare only reads, diagnoses and generates reports."
 
 #. {0} = "$Name"
-#: modules/Core.psm1:912
+#: modules/Core.psm1:919
 msgid "Perfil Técnico: '{0}' altera o sistema e precisa de confirmação explícita antes de rodar."
 msgstr "Technician profile: '{0}' changes the system and needs explicit confirmation before running."
 
 #. {0} = "$shown"
-#: modules/Core.psm1:940
+#: modules/Core.psm1:947
 msgid "Perfil Técnico: '{0}' altera o sistema. Executar mesmo assim?"
 msgstr "Technician profile: '{0}' changes the system. Run it anyway?"
 
-#: modules/Core.psm1:1433 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
+#: modules/Core.psm1:1440 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
 msgid "Automático"
 msgstr "Automatic"
 
-#: modules/Core.psm1:1693
+#. {0} = "$path"
+#: modules/Core.psm1:1925
+msgid "{0} (alterado)"
+msgstr "{0} (changed)"
+
+#. {0} = "$path"
+#: modules/Core.psm1:1926
+msgid "{0} (faltando)"
+msgstr "{0} (missing)"
+
+#. {0} = "$status"
+#: modules/Core.psm1:1955
+msgid "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida ({0}). Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned."
+msgstr "TechInfoCare was opened with -RequireSigned, but this copy has no valid digital signature ({0}). It will not run. Use the signed copy or open it without -RequireSigned."
+
+#. {0} = "$detail"
+#: modules/Core.psm1:1968
+msgid "A conferência de integridade do TechInfoCare falhou: {0}. Ele não vai rodar com arquivos alterados ou faltando. Extraia ou instale de novo a partir de uma cópia íntegra."
+msgstr "TechInfoCare's integrity check failed: {0}. It will not run with changed or missing files. Extract or install it again from an intact copy."
+
+#: modules/Core.psm1:2000
+msgid "Esta cópia do TechInfoCare não tem assinatura digital. Ela funciona para uso próprio, mas o Windows pode mostrar avisos de segurança. A cópia assinada dispensa esses avisos nas máquinas com o certificado instalado. Este aviso aparece uma vez por versão."
+msgstr "This copy of TechInfoCare has no digital signature. It works for your own use, but Windows may show security warnings. The signed copy avoids those warnings on machines with the certificate installed. This notice appears once per version."
+
+#: modules/Core.psm1:2055
 msgid "  O TechInfoCare precisa da permissão de Administrador para cuidar do PC."
 msgstr "  TechInfoCare needs Administrator permission to take care of the PC."
 
-#: modules/Core.psm1:1694
+#: modules/Core.psm1:2056
 msgid "  Clique em Sim no aviso do Windows: o TechInfoCare continua numa janela nova."
 msgstr "  Click Yes on the Windows prompt: TechInfoCare continues in a new window."
 
-#: modules/Core.psm1:1701
+#: modules/Core.psm1:2063
 msgid "  Não foi possível identificar o caminho do script principal."
 msgstr "  The path of the main script could not be identified."
 
-#: modules/Core.psm1:1702
+#: modules/Core.psm1:2064
 msgid "  Execute o TechInfoCare a partir de um arquivo .ps1 salvo."
 msgstr "  Run TechInfoCare from a saved .ps1 file."
 
-#: modules/Core.psm1:1727
+#: modules/Core.psm1:2089
 msgid "  Sem a permissão de Administrador, o TechInfoCare não pode continuar no terminal."
 msgstr "  Without Administrator permission, TechInfoCare cannot continue in the terminal."
 
-#: modules/Core.psm1:1728
+#: modules/Core.psm1:2090
 msgid "  Abra o TechInfoCare-Console.cmd de novo e clique em Sim no aviso do Windows."
 msgstr "  Open TechInfoCare-Console.cmd again and click Yes on the Windows prompt."
 
 #. {0} = "$($script:WinForgeBuild)" | {1} = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::Invarian | {2} = "$env:COMPUTERNAME" | {3} = "$($PSVersionTable.PSVersion)"
-#: modules/Core.psm1:2466
+#: modules/Core.psm1:2828
 msgid "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 msgstr "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 
-#: modules/Core.psm1:2467
+#: modules/Core.psm1:2829
 msgid "o log não pôde ser aberto"
 msgstr "the log could not be opened"
 
-#: modules/Core.psm1:2526
+#: modules/Core.psm1:2888
 msgid "[fora do log]"
 msgstr "[kept out of the log]"
 
 #. {0} = "$Value"
-#: modules/Core.psm1:2693
+#: modules/Core.psm1:3055
 msgid "o valor {0} não cabe num DWORD do registro"
 msgstr "the value {0} doesn't fit in a registry DWORD"
 
-#: modules/Core.psm1:3090
+#: modules/Core.psm1:3452
 msgid "o TechInfoCare está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do TechInfoCare"
 msgstr "TechInfoCare is open in a 32-bit PowerShell, which sees another part of the registry and system folders; close it and open it again from the TechInfoCare shortcut"
 
 #. {0} = "$head" | {1} = "$last"
-#: modules/Core.psm1:3288
+#: modules/Core.psm1:3650
 msgid "{0} e {1}"
 msgstr "{0} and {1}"
 
 #. {0} = "$($list[0..2] -join ', ')" | {1} = "$(Format-WinForgeNumber -Value ($list.Count - 3))"
 #. {0} = "$(@($list[0..5]) -join ', ')" | {1} = "$($list.Count - 6)"
 #. {0} = "$(@($Names | Select-Object -First 3) -join ', ')" | {1} = "$($Names.Count - 3)"
-#: modules/Core.psm1:3304 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
+#: modules/Core.psm1:3666 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
 msgid "{0} e mais {1}"
 msgstr "{0} and {1} more"
 
 #. {0} = "$Verb" | {1} = "$(Join-WinForgeList -Items $Names)"
-#: modules/Core.psm1:3319
+#: modules/Core.psm1:3681
 msgid "{0} {1}?"
 msgstr "{0} {1}?"
 
 #. {0} = "$Verb" | {1} = "$($Names.Count)" | {2} = "$Many"
-#: modules/Core.psm1:3322
+#: modules/Core.psm1:3684
 msgid "{0} os {1} {2} marcados?"
 msgstr "{0} the {1} selected {2}?"
 
-#: modules/Core.psm1:3364
+#: modules/Core.psm1:3726
 msgid "com data no futuro"
 msgstr "dated in the future"
 
-#: modules/Core.psm1:3366
+#: modules/Core.psm1:3728
 msgid "agora há pouco"
 msgstr "just now"
 
-#: modules/Core.psm1:3370 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3732 modules/WindowsUpdate.psm1:570
 msgid "minuto"
 msgstr "minute"
 
-#: modules/Core.psm1:3370 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3732 modules/WindowsUpdate.psm1:570
 msgid "minutos"
 msgstr "minutes"
 
-#: modules/Core.psm1:3382
+#: modules/Core.psm1:3744
 msgid "mês"
 msgstr "month"
 
-#: modules/Core.psm1:3382
+#: modules/Core.psm1:3744
 msgid "meses"
 msgstr "months"
 
-#: modules/Core.psm1:3386
+#: modules/Core.psm1:3748
 msgid "ano"
 msgstr "year"
 
-#: modules/Core.psm1:3386
+#: modules/Core.psm1:3748
 msgid "anos"
 msgstr "years"
 
 #. {0} = "$amount" | {1} = "$word"
-#: modules/Core.psm1:3391
+#: modules/Core.psm1:3753
 msgid "há {0} {1}"
 msgstr "{0} {1} ago"
 
-#: modules/Core.psm1:3430
+#: modules/Core.psm1:3792
 msgid "Não há itens para escolher."
 msgstr "There are no items to choose from."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3449
+#: modules/Core.psm1:3811
 msgid "O intervalo '{0}' está invertido."
 msgstr "The range '{0}' is reversed."
 
 #. {0} = "$part"
-#: modules/Core.psm1:3460
+#: modules/Core.psm1:3822
 msgid "'{0}' não é um número nem um intervalo válido."
 msgstr "'{0}' is not a number or a valid range."
 
 #. {0} = "$value" | {1} = "$Maximum"
-#: modules/Core.psm1:3465
+#: modules/Core.psm1:3827
 msgid "O número {0} está fora da lista (1 a {1})."
 msgstr "The number {0} is outside the list (1 to {1})."
 
 #. {0} = "$FilePath"
-#: modules/Core.psm1:3514 modules/Core.psm1:3670
+#: modules/Core.psm1:3876 modules/Core.psm1:4032
 msgid "O programa '{0}' não foi encontrado neste PC."
 msgstr "The program '{0}' was not found on this PC."
 
 #. {0} = "$FilePath" | {1} = "$($Arguments -join ' ')" | {2} = "$exitCode"
-#: modules/Core.psm1:3537
+#: modules/Core.psm1:3899
 msgid "Comando '{0} {1}' finalizou com código {2}."
 msgstr "Command '{0} {1}' ended with code {2}."
 
-#: modules/Core.psm1:3661
+#: modules/Core.psm1:4023
 msgid "não feche o TechInfoCare até terminar"
 msgstr "don't close TechInfoCare until it finishes"
 
 #. {0} = "$($item.Name)"
-#: modules/Core.psm1:3750
+#: modules/Core.psm1:4112
 msgid "Há itens em uso em '{0}'."
 msgstr "There are items in use in '{0}'."
 
-#: modules/Core.psm1:3801
+#: modules/Core.psm1:4163
 msgid "não foi possível criar uma pasta temporária protegida"
 msgstr "could not create a protected temporary folder"
 
 #. {0} = "$limit"
 #. {0} = "$TimeoutSeconds"
 #. {0} = "$([int]$limit.TotalSeconds)"
-#: modules/Core.psm1:4079 modules/Core.psm1:4129 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
+#: modules/Core.psm1:4441 modules/Core.psm1:4491 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
 msgid "o Windows não respondeu em {0} segundos"
 msgstr "Windows did not respond within {0} seconds"
 
-#: modules/Core.psm1:4135
+#: modules/Core.psm1:4497
 msgid "o Windows não respondeu"
 msgstr "Windows did not respond"
 
-#: modules/Core.psm1:4503
+#: modules/Core.psm1:4865
 msgid "O Explorer do Windows não pôde ser encerrado."
 msgstr "Windows Explorer could not be closed."
 
 #. {0} = "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"
-#: modules/Core.psm1:4524
+#: modules/Core.psm1:4886
 msgid "o Windows não o abriu de novo sozinho, e aberto pelo TechInfoCare ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer"
 msgstr "Windows did not open it again by itself, and opened by TechInfoCare it would belong to the {0} account; to bring it back, press Ctrl + Shift + Esc and, in Task Manager, use Run new task with explorer"
 
-#: modules/Core.psm1:4545
+#: modules/Core.psm1:4907
 msgid "O Explorer do Windows não reiniciou no tempo esperado."
 msgstr "Windows Explorer did not restart in the expected time."
 
-#: modules/Core.psm1:4571
+#: modules/Core.psm1:4933
 msgid "powercfg.exe não foi encontrado."
 msgstr "powercfg.exe was not found."
 
-#: modules/Core.psm1:4618
+#: modules/Core.psm1:4980
 msgid "Não foi possível definir o plano de energia como Alto desempenho."
 msgstr "The power plan could not be set to High performance."
 
-#: modules/Core.psm1:4756
+#: modules/Core.psm1:5118
 msgid "Não foi possível ler o registro da última manutenção."
 msgstr "The record of the last maintenance could not be read."
 
-#: modules/Core.psm1:5213
+#: modules/Core.psm1:5575
 msgid "A mudança foi feita, mas não entrou no Histórico de mudanças: o arquivo dele está em uso ou não pôde ser gravado."
 msgstr "The change was made, but it could not be added to the Change history: its file is in use or could not be saved."
 
@@ -4595,7 +4619,7 @@ msgstr "Manufacturer and model"
 msgid "Windows"
 msgstr "Windows"
 
-#: modules/Diagnostics.psm1:631 modules/Launcher.psm1:804 modules/Launcher.psm1:911 modules/Launcher.psm1:918
+#: modules/Diagnostics.psm1:631 modules/Launcher.psm1:807 modules/Launcher.psm1:914 modules/Launcher.psm1:921
 msgid "Versão"
 msgstr "Version"
 
@@ -6940,137 +6964,142 @@ msgstr "the new version is already in this folder"
 msgid "a pasta da versão nova não tem todos os arquivos do TechInfoCare"
 msgstr "the new version's folder does not have all the TechInfoCare files"
 
-#: modules/Install.psm1:369
+#. {0} = "$detail"
+#: modules/Install.psm1:377
+msgid "a conferência de integridade da cópia nova falhou ({0}); nada foi instalado"
+msgstr "the integrity check of the new copy failed ({0}); nothing was installed"
+
+#: modules/Install.psm1:389
 msgid "a pasta da cópia de segurança não pode ficar dentro da pasta do TechInfoCare"
 msgstr "the backup folder cannot be inside the TechInfoCare folder"
 
 #. {0} = "$relative"
-#: modules/Install.psm1:436
+#: modules/Install.psm1:456
 msgid "o arquivo {0} não foi gravado como devia"
 msgstr "the file {0} was not written as it should have been"
 
-#: modules/Install.psm1:634
+#: modules/Install.psm1:658
 msgid "Instalado; para desinstalar, use Configurações > Aplicativos"
 msgstr "Installed; to uninstall, use Settings > Apps"
 
-#: modules/Install.psm1:638
+#: modules/Install.psm1:662
 msgid "Sem instalar; para instalar, abra o TechInfoCare-Setup.cmd desta pasta"
 msgstr "Not installed; to install, open TechInfoCare-Setup.cmd in this folder"
 
-#: modules/Install.psm1:641
+#: modules/Install.psm1:665
 msgid "Sem instalar"
 msgstr "Not installed"
 
 #. {0} = "$($outcome.Error)" | {1} = "$($outcome.BackupFolder)"
-#: modules/Install.psm1:854
+#: modules/Install.psm1:878
 msgid "Não foi possível instalar ({0}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {1}."
 msgstr "Could not install ({0}), and some files did not come back by themselves. The copy of the previous files is in {1}."
 
 #. {0} = "$($outcome.Error)" | {1} = "$Current"
-#: modules/Install.psm1:855
+#: modules/Install.psm1:879
 msgid "Não foi possível instalar ({0}). Nada mudou: o TechInfoCare continua na versão {1}."
 msgstr "Could not install ({0}). Nothing changed: TechInfoCare is still on version {1}."
 
 #. {0} = "$($outcome.Error)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:856 modules/Software.psm1:3830
+#: modules/Install.psm1:880 modules/Software.psm1:3830
 msgid "Não foi possível instalar: {0}."
 msgstr "Could not install: {0}."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:869
+#: modules/Install.psm1:893
 msgid "O TechInfoCare não entrou em Aplicativos instalados: {0}"
 msgstr "TechInfoCare was not added to Installed apps: {0}"
 
 #. {0} = "$(if ($place.Id -eq 'Desktop') { (Get-WinForgeText 'na Área de Trabalho') } else { (Get-W | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
 #. {0} = "$(Get-WinForgeShortcutPlaceText -Place $place)" | {1} = "$why"
-#: modules/Install.psm1:883 modules/Launcher.psm1:472
+#: modules/Install.psm1:907 modules/Launcher.psm1:475
 msgid "Não foi possível criar o atalho {0}: {1}"
 msgstr "The shortcut could not be created {0}: {1}"
 
-#: modules/Install.psm1:883 modules/Launcher.psm1:207 modules/Launcher.psm1:505
+#: modules/Install.psm1:907 modules/Launcher.psm1:210 modules/Launcher.psm1:508
 msgid "na Área de Trabalho"
 msgstr "on the desktop"
 
-#: modules/Install.psm1:883 modules/Launcher.psm1:208 modules/Launcher.psm1:505
+#: modules/Install.psm1:907 modules/Launcher.psm1:211 modules/Launcher.psm1:508
 msgid "no Menu Iniciar"
 msgstr "in the Start menu"
 
-#: modules/Install.psm1:909
+#: modules/Install.psm1:933
 msgid "O monitor na bandeja passa a abrir da pasta instalada."
 msgstr "The tray monitor now opens from the installed folder."
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:919
+#: modules/Install.psm1:943
 msgid "O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o TechInfoCare > Monitor na bandeja."
 msgstr "The tray monitor still opens from the old folder ({0}); to change it, use About TechInfoCare > Tray monitor."
 
-#: modules/Install.psm1:930
+#: modules/Install.psm1:954
 msgid "A manutenção agendada rodava o TechInfoCare de outra pasta; ela passa a rodar o da pasta instalada."
 msgstr "The scheduled maintenance ran TechInfoCare from another folder; it now runs the one in the installed folder."
 
-#: modules/Install.psm1:1067
+#: modules/Install.psm1:1091
 msgid "monitor na bandeja desligado"
 msgstr "tray monitor turned off"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1070
+#: modules/Install.psm1:1094
 msgid "monitor na bandeja: {0}"
 msgstr "tray monitor: {0}"
 
-#: modules/Install.psm1:1079
+#: modules/Install.psm1:1103
 msgid "manutenção agendada removida"
 msgstr "scheduled maintenance removed"
 
 #. {0} = "$($removed.Detail)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1079 modules/Install.psm1:1083
+#: modules/Install.psm1:1103 modules/Install.psm1:1107
 msgid "manutenção agendada: {0}"
 msgstr "scheduled maintenance: {0}"
 
 #. {0} = "$link" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1123
+#: modules/Install.psm1:1147
 msgid "atalho {0}: {1}"
 msgstr "shortcut {0}: {1}"
 
-#: modules/Install.psm1:1151
+#: modules/Install.psm1:1175
 msgid "saiu de Aplicativos instalados"
 msgstr "removed from Installed apps"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1155
+#: modules/Install.psm1:1179
 msgid "Aplicativos instalados: {0}"
 msgstr "Installed apps: {0}"
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1160
+#: modules/Install.psm1:1184
 msgid "1 arquivo não pôde ser apagado de {0}"
 msgstr "1 file could not be deleted from {0}"
 
 #. {0} = "$(Format-WinForgeCount -Count $failed.Count -One (Get-WinForgeText 'arquivo') -Many (Get- | {1} = "$Root"
-#: modules/Install.psm1:1161
+#: modules/Install.psm1:1185
 msgid "{0} não puderam ser apagados de {1}"
 msgstr "{0} could not be deleted from {1}"
 
-#: modules/Install.psm1:1162
+#: modules/Install.psm1:1186
 msgid "o TechInfoCare continua em Configurações > Aplicativos: desinstale de novo por lá para terminar"
 msgstr "TechInfoCare is still in Settings > Apps: uninstall it again from there to finish"
 
-#: modules/Install.psm1:1165
+#: modules/Install.psm1:1189
 msgid "arquivos do TechInfoCare apagados"
 msgstr "TechInfoCare files deleted"
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1168
+#: modules/Install.psm1:1192
 msgid "a pasta {0} ficou, com o que não é do TechInfoCare"
 msgstr "the folder {0} was kept, with what is not from TechInfoCare"
 
-#: modules/Install.psm1:1180
+#: modules/Install.psm1:1204
 msgid "dados do TechInfoCare apagados"
 msgstr "TechInfoCare data deleted"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1183
+#: modules/Install.psm1:1207
 msgid "dados do TechInfoCare: {0}"
 msgstr "TechInfoCare data: {0}"
 
@@ -7405,440 +7434,440 @@ msgstr "The history could not be read: {0}"
 msgid "O arquivo TechInfoCare.Gui.ps1 não foi encontrado em '{0}'. Extraia a pasta inteira do TechInfoCare antes de criar o atalho."
 msgstr "The TechInfoCare.Gui.ps1 file was not found in '{0}'. Extract the whole TechInfoCare folder before creating the shortcut."
 
-#: modules/Launcher.psm1:127
+#: modules/Launcher.psm1:130
 msgid "TechInfoCare - manutenção, reparo e diagnóstico do Windows"
 msgstr "TechInfoCare - Windows maintenance, repair and diagnostics"
 
 #. {0} = "$($Place.Label)"
-#: modules/Launcher.psm1:209
+#: modules/Launcher.psm1:212
 msgid "em {0}"
 msgstr "in {0}"
 
-#: modules/Launcher.psm1:258 modules/Launcher.psm1:500 modules/Launcher.psm1:516 modules/Launcher.psm1:541
+#: modules/Launcher.psm1:261 modules/Launcher.psm1:503 modules/Launcher.psm1:519 modules/Launcher.psm1:544
 msgid "Criar atalho do TechInfoCare"
 msgstr "Create TechInfoCare shortcut"
 
-#: modules/Launcher.psm1:270
+#: modules/Launcher.psm1:273
 msgid "O Windows não informou a Área de Trabalho nem o Menu Iniciar deste usuário."
 msgstr "Windows didn't report this user's desktop or Start menu."
 
-#: modules/Launcher.psm1:277
+#: modules/Launcher.psm1:280
 msgid "atalho não criado"
 msgstr "shortcut not created"
 
-#: modules/Launcher.psm1:278 modules/Launcher.psm1:287 modules/Launcher.psm1:348 modules/Launcher.psm1:501
+#: modules/Launcher.psm1:281 modules/Launcher.psm1:290 modules/Launcher.psm1:351 modules/Launcher.psm1:504
 msgid "O atalho não foi criado"
 msgstr "The shortcut wasn't created"
 
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Launcher.psm1:284
+#: modules/Launcher.psm1:287
 msgid "O TechInfoCare está aberto com a conta de outro Administrador: o atalho iria para a Área de Trabalho dessa conta. Para criar o atalho na sua conta, {0}."
 msgstr "TechInfoCare is open with another Administrator's account: the shortcut would go to that account's desktop. To create the shortcut on your account, {0}."
 
-#: modules/Launcher.psm1:286
+#: modules/Launcher.psm1:289
 msgid "com a conta de outro Administrador, o atalho não foi criado"
 msgstr "with another Administrator's account, the shortcut was not created"
 
 #. {0} = "$(Join-WinForgeList -Items @($covered | ForEach-Object { Get-WinForgeShortcutPlaceText -P
-#: modules/Launcher.psm1:304
+#: modules/Launcher.psm1:307
 msgid "O atalho do TechInfoCare instalado já está {0}, para todos os usuários."
 msgstr "The installed TechInfoCare shortcut is already {0}, for all users."
 
-#: modules/Launcher.psm1:311
+#: modules/Launcher.psm1:314
 msgid "o atalho do TechInfoCare instalado já existe"
 msgstr "the installed TechInfoCare shortcut already exists"
 
-#: modules/Launcher.psm1:312
+#: modules/Launcher.psm1:315
 msgid "O atalho já existe"
 msgstr "The shortcut already exists"
 
-#: modules/Launcher.psm1:325
+#: modules/Launcher.psm1:328
 msgid "Criar o atalho do TechInfoCare agora?"
 msgstr "Create the TechInfoCare shortcut now?"
 
-#: modules/Launcher.psm1:325 modules/Navigation.psm1:633
+#: modules/Launcher.psm1:328 modules/Navigation.psm1:633
 msgid "Criar atalho"
 msgstr "Create shortcut"
 
-#: modules/Launcher.psm1:340
+#: modules/Launcher.psm1:343
 msgid "Nenhum atalho foi criado."
 msgstr "No shortcut was created."
 
-#: modules/Launcher.psm1:345
+#: modules/Launcher.psm1:348
 msgid "Este Windows não informou a pasta do lugar pedido para o atalho."
 msgstr "This Windows didn't report the folder of the place chosen for the shortcut."
 
-#: modules/Launcher.psm1:347
+#: modules/Launcher.psm1:350
 msgid "o lugar pedido não está disponível neste Windows"
 msgstr "the place chosen is not available on this Windows"
 
-#: modules/Launcher.psm1:392
+#: modules/Launcher.psm1:395
 msgid "O ícone fica na tela, junto dos seus arquivos"
 msgstr "The icon sits on the screen, next to your files"
 
-#: modules/Launcher.psm1:392
+#: modules/Launcher.psm1:395
 msgid "O TechInfoCare entra na lista de programas do botão Iniciar"
 msgstr "TechInfoCare joins the program list of the Start button"
 
-#: modules/Launcher.psm1:400
+#: modules/Launcher.psm1:403
 msgid "Os dois"
 msgstr "Both"
 
-#: modules/Launcher.psm1:403
+#: modules/Launcher.psm1:406
 msgid "Onde você quer o atalho do TechInfoCare?"
 msgstr "Where do you want the TechInfoCare shortcut?"
 
 #. {0} = "$($place.Folder)"
-#: modules/Launcher.psm1:446
+#: modules/Launcher.psm1:449
 msgid "A pasta '{0}' não existe."
 msgstr "The folder '{0}' doesn't exist."
 
-#: modules/Launcher.psm1:454
+#: modules/Launcher.psm1:457
 msgid "o Windows não gravou o arquivo (a proteção contra ransomware ou um antivírus pode ter bloqueado a pasta)."
 msgstr "Windows didn't save the file (ransomware protection or an antivirus may have blocked the folder)."
 
-#: modules/Launcher.psm1:462 modules/Software.psm1:606
+#: modules/Launcher.psm1:465 modules/Software.psm1:606
 msgid "atualizado"
 msgstr "updated"
 
-#: modules/Launcher.psm1:462
+#: modules/Launcher.psm1:465
 msgid "criado"
 msgstr "created"
 
 #. {0} = "$verb" | {1} = "$(Get-WinForgeShortcutPlaceText -Place $place)"
-#: modules/Launcher.psm1:463
+#: modules/Launcher.psm1:466
 msgid "Atalho {0} {1}."
 msgstr "Shortcut {0} {1}."
 
-#: modules/Launcher.psm1:486 modules/Launcher.psm1:527
+#: modules/Launcher.psm1:489 modules/Launcher.psm1:530
 msgid "O arquivo assets\\TechInfoCare.ico não foi encontrado; o atalho usa o ícone do PowerShell."
 msgstr "The assets\\TechInfoCare.ico file was not found; the shortcut uses the PowerShell icon."
 
-#: modules/Launcher.psm1:490 modules/Launcher.psm1:532
+#: modules/Launcher.psm1:493 modules/Launcher.psm1:535
 msgid "O Windows não aceitou o identificador da barra de tarefas: fixado na barra, o atalho pode aparecer como PowerShell."
 msgstr "Windows didn't accept the taskbar identifier: pinned to the taskbar, the shortcut may show up as PowerShell."
 
-#: modules/Launcher.psm1:495
+#: modules/Launcher.psm1:498
 msgid "Para fixar na barra de tarefas: botão direito no atalho, 'Fixar na barra de tarefas' (no Windows 11, dentro de 'Mostrar mais opções' ou de 'Mais')."
 msgstr "To pin to the taskbar: right-click the shortcut, 'Pin to taskbar' (on Windows 11, inside 'Show more options' or 'More')."
 
-#: modules/Launcher.psm1:500
+#: modules/Launcher.psm1:503
 msgid "nenhum atalho criado"
 msgstr "no shortcut created"
 
-#: modules/Launcher.psm1:509
+#: modules/Launcher.psm1:512
 msgid "Atalho atualizado"
 msgstr "Shortcut updated"
 
-#: modules/Launcher.psm1:509
+#: modules/Launcher.psm1:512
 msgid "Atalhos atualizados"
 msgstr "Shortcuts updated"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:509
+#: modules/Launcher.psm1:512
 msgid "atalho atualizado {0}"
 msgstr "shortcut updated {0}"
 
 #. {0} = "$where" | {1} = "{0}"
-#: modules/Launcher.psm1:509
+#: modules/Launcher.psm1:512
 msgid "atalho atualizado {0}, mas {1}"
 msgstr "shortcut updated {0}, but {1}"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:509
+#: modules/Launcher.psm1:512
 msgid "Atalho atualizado só {0}"
 msgstr "Shortcut updated only {0}"
 
-#: modules/Launcher.psm1:510 modules/Launcher.psm1:849
+#: modules/Launcher.psm1:513 modules/Launcher.psm1:852
 msgid "Atalho criado"
 msgstr "Shortcut created"
 
-#: modules/Launcher.psm1:510
+#: modules/Launcher.psm1:513
 msgid "Atalhos criados"
 msgstr "Shortcuts created"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:510
+#: modules/Launcher.psm1:513
 msgid "atalho criado {0}"
 msgstr "shortcut created {0}"
 
 #. {0} = "$where" | {1} = "{0}"
-#: modules/Launcher.psm1:510
+#: modules/Launcher.psm1:513
 msgid "atalho criado {0}, mas {1}"
 msgstr "shortcut created {0}, but {1}"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:510
+#: modules/Launcher.psm1:513
 msgid "Atalho criado só {0}"
 msgstr "Shortcut created only {0}"
 
-#: modules/Launcher.psm1:511
+#: modules/Launcher.psm1:514
 msgid "Atalho gravado"
 msgstr "Shortcut saved"
 
-#: modules/Launcher.psm1:511
+#: modules/Launcher.psm1:514
 msgid "Atalhos gravados"
 msgstr "Shortcuts saved"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:511
+#: modules/Launcher.psm1:514
 msgid "atalho gravado {0}"
 msgstr "shortcut saved {0}"
 
 #. {0} = "$where" | {1} = "{0}"
-#: modules/Launcher.psm1:511
+#: modules/Launcher.psm1:514
 msgid "atalho gravado {0}, mas {1}"
 msgstr "shortcut saved {0}, but {1}"
 
 #. {0} = "$where"
-#: modules/Launcher.psm1:511
+#: modules/Launcher.psm1:514
 msgid "Atalho gravado só {0}"
 msgstr "Shortcut saved only {0}"
 
 #. {0} = "$(Format-WinForgeCount -Count $created -One (Get-WinForgeText 'atalho criado') -Many (Get | {1} = "$failed"
-#: modules/Launcher.psm1:516
+#: modules/Launcher.psm1:519
 msgid "{0}, {1} com erro"
 msgstr "{0}, {1} with an error"
 
-#: modules/Launcher.psm1:516
+#: modules/Launcher.psm1:519
 msgid "atalho criado"
 msgstr "shortcut created"
 
-#: modules/Launcher.psm1:516
+#: modules/Launcher.psm1:519
 msgid "atalhos criados"
 msgstr "shortcuts created"
 
-#: modules/Launcher.psm1:526
+#: modules/Launcher.psm1:529
 msgid "está com o ícone do PowerShell"
 msgstr "it has the PowerShell icon"
 
-#: modules/Launcher.psm1:531
+#: modules/Launcher.psm1:534
 msgid "o botão pode aparecer como PowerShell ao ser fixado na barra de tarefas"
 msgstr "the button may show up as PowerShell when pinned to the taskbar"
 
-#: modules/Launcher.psm1:537
+#: modules/Launcher.psm1:540
 msgid "clique num deles com o botão direito"
 msgstr "right-click one of them"
 
-#: modules/Launcher.psm1:537
+#: modules/Launcher.psm1:540
 msgid "clique nele com o botão direito"
 msgstr "right-click it"
 
 #. {0} = "$whereText" | {1} = "$pinHint"
-#: modules/Launcher.psm1:546
+#: modules/Launcher.psm1:549
 msgid "{0}. Para fixar na barra de tarefas, {1}."
 msgstr "{0}. To pin it to the taskbar, {1}."
 
 #. {0} = '*'
 #. {0} = "$path"
-#: modules/Launcher.psm1:564 modules/Schedule.psm1:497
+#: modules/Launcher.psm1:567 modules/Schedule.psm1:497
 msgid "não foi possível conferir as permissões de {0}"
 msgstr "could not check the permissions of {0}"
 
-#: modules/Launcher.psm1:581 modules/Launcher.psm1:971
+#: modules/Launcher.psm1:584 modules/Launcher.psm1:974
 msgid "WinForge original"
 msgstr "Original WinForge"
 
 #. {0} = "$(Join-WinForgeList -Items $legacy)"
-#: modules/Launcher.psm1:581 modules/Launcher.psm1:971
+#: modules/Launcher.psm1:584 modules/Launcher.psm1:974
 msgid "Também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem."
 msgstr "Also on this PC ({0}). Nothing of it was removed or disabled; both coexist."
 
 #. {0} = "$($writers -join ', ')"
-#: modules/Launcher.psm1:588
+#: modules/Launcher.psm1:591
 msgid "Outras contas deste PC ({0}) podem alterar os arquivos do TechInfoCare, que roda como Administrador: se mais alguém usa este PC, extraia o TechInfoCare de novo em Arquivos de Programas e crie o atalho de lá."
 msgstr "Other accounts on this PC ({0}) can change the TechInfoCare files, which runs as Administrator: if someone else uses this PC, extract TechInfoCare again in Program Files and create the shortcut from there."
 
-#: modules/Launcher.psm1:722 modules/Navigation.psm1:641 gui/MainWindow.Pages.ps1:541
+#: modules/Launcher.psm1:725 modules/Navigation.psm1:641 gui/MainWindow.Pages.ps1:541
 msgid "Idioma"
 msgstr "Language"
 
-#: modules/Launcher.psm1:731
+#: modules/Launcher.psm1:734
 msgid "Escolhido"
 msgstr "Chosen"
 
-#: modules/Launcher.psm1:732
+#: modules/Launcher.psm1:735
 msgid "Em uso agora"
 msgstr "In use now"
 
-#: modules/Launcher.psm1:739
+#: modules/Launcher.psm1:742
 msgid "a escolha atual"
 msgstr "the current choice"
 
-#: modules/Launcher.psm1:745
+#: modules/Launcher.psm1:748
 msgid "Em que idioma o TechInfoCare deve abrir?"
 msgstr "In which language should TechInfoCare open?"
 
-#: modules/Launcher.psm1:756
+#: modules/Launcher.psm1:759
 msgid "o idioma escolhido já era esse"
 msgstr "that language was already chosen"
 
-#: modules/Launcher.psm1:761
+#: modules/Launcher.psm1:764
 msgid "não foi possível guardar a escolha do idioma"
 msgstr "the language choice could not be saved"
 
-#: modules/Launcher.psm1:762
+#: modules/Launcher.psm1:765
 msgid "O idioma não mudou"
 msgstr "The language didn't change"
 
 #. {0} = "$($chosen.Label)"
-#: modules/Launcher.psm1:766
+#: modules/Launcher.psm1:769
 msgid "idioma escolhido: {0}; vale quando o TechInfoCare abrir de novo"
 msgstr "language chosen: {0}; it applies when TechInfoCare opens again"
 
 #. {0} = "$($chosen.Label)"
-#: modules/Launcher.psm1:767
+#: modules/Launcher.psm1:770
 msgid "Idioma escolhido: {0}"
 msgstr "Language chosen: {0}"
 
-#: modules/Launcher.psm1:767
+#: modules/Launcher.psm1:770
 msgid "Vale quando o TechInfoCare abrir de novo."
 msgstr "It applies when TechInfoCare opens again."
 
-#: modules/Launcher.psm1:776
+#: modules/Launcher.psm1:779
 msgid "pasta de dados"
 msgstr "data folder"
 
-#: modules/Launcher.psm1:780
+#: modules/Launcher.psm1:783
 msgid "monitor na inicialização"
 msgstr "startup monitor"
 
-#: modules/Launcher.psm1:787
+#: modules/Launcher.psm1:790
 msgid "tarefa de manutenção mensal"
 msgstr "monthly maintenance task"
 
-#: modules/Launcher.psm1:799 modules/Launcher.psm1:855 modules/Navigation.psm1:624
+#: modules/Launcher.psm1:802 modules/Launcher.psm1:858 modules/Navigation.psm1:624
 msgid "Versão e pastas"
 msgstr "Version and folders"
 
-#: modules/Launcher.psm1:803
+#: modules/Launcher.psm1:806
 msgid "TechInfoCare, da 2HBorges"
 msgstr "TechInfoCare by 2HBorges"
 
-#: modules/Launcher.psm1:805 modules/Launcher.psm1:913
+#: modules/Launcher.psm1:808 modules/Launcher.psm1:916
 msgid "Licença"
 msgstr "License"
 
-#: modules/Launcher.psm1:805 modules/Launcher.psm1:913
+#: modules/Launcher.psm1:808 modules/Launcher.psm1:916
 msgid "GNU GPL v3; baseado no WinForge, de Guilherme Henn"
 msgstr "GNU GPL v3; based on WinForge by Guilherme Henn"
 
-#: modules/Launcher.psm1:806 modules/Launcher.psm1:914
+#: modules/Launcher.psm1:809 modules/Launcher.psm1:917
 msgid "Projeto"
 msgstr "Project"
 
-#: modules/Launcher.psm1:807
+#: modules/Launcher.psm1:810
 msgid "Pasta do TechInfoCare"
 msgstr "TechInfoCare folder"
 
-#: modules/Launcher.psm1:809 modules/Launcher.psm1:936 modules/Launcher.psm1:940
+#: modules/Launcher.psm1:812 modules/Launcher.psm1:939 modules/Launcher.psm1:943
 msgid "Instalação"
 msgstr "Installation"
 
-#: modules/Launcher.psm1:811 modules/Launcher.psm1:957 modules/Launcher.psm1:962 TechInfoCare.Gui.ps1:737
+#: modules/Launcher.psm1:814 modules/Launcher.psm1:960 modules/Launcher.psm1:965 TechInfoCare.Gui.ps1:768
 msgid "Administrador"
 msgstr "Administrator"
 
 #. {0} = "$(Join-WinForgeList -Items $legacy)"
-#: modules/Launcher.psm1:815
+#: modules/Launcher.psm1:818
 msgid "O WinForge original também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem. Para desligar o monitor ou a tarefa antigos, use o próprio WinForge."
 msgstr "The original WinForge is also on this PC ({0}). Nothing of it was removed or disabled; both coexist. To turn off the old monitor or task, use WinForge itself."
 
-#: modules/Launcher.psm1:818
+#: modules/Launcher.psm1:821
 msgid "Pastas"
 msgstr "Folders"
 
-#: modules/Launcher.psm1:819
+#: modules/Launcher.psm1:822
 msgid "Logs e relatórios"
 msgstr "Logs and reports"
 
-#: modules/Launcher.psm1:824
+#: modules/Launcher.psm1:827
 msgid "Log desta sessão"
 msgstr "This session's log"
 
-#: modules/Launcher.psm1:827 modules/Launcher.psm1:874 modules/Launcher.psm1:879 modules/Launcher.psm1:884
+#: modules/Launcher.psm1:830 modules/Launcher.psm1:877 modules/Launcher.psm1:882 modules/Launcher.psm1:887
 msgid "Atalho"
 msgstr "Shortcut"
 
-#: modules/Launcher.psm1:832
+#: modules/Launcher.psm1:835
 msgid "O arquivo assets\\TechInfoCare.ico não foi encontrado; os atalhos usam o ícone do PowerShell."
 msgstr "The assets\\TechInfoCare.ico file was not found; the shortcuts use the PowerShell icon."
 
-#: modules/Launcher.psm1:842
+#: modules/Launcher.psm1:845
 msgid "O TechInfoCare está aberto com a conta de outro Administrador: a Área de Trabalho e o Menu Iniciar seriam os dessa conta."
 msgstr "TechInfoCare is open with another Administrator's account: the Desktop and Start menu would be that account's."
 
-#: modules/Launcher.psm1:849
+#: modules/Launcher.psm1:852
 msgid "Sem atalho"
 msgstr "No shortcut"
 
-#: modules/Launcher.psm1:849
+#: modules/Launcher.psm1:852
 msgid "Atalho do instalador, para todos os usuários"
 msgstr "Installer's shortcut, for all users"
 
-#: modules/Launcher.psm1:849
+#: modules/Launcher.psm1:852
 msgid "Atalho de outra pasta do TechInfoCare; crie de novo"
 msgstr "Shortcut from another TechInfoCare folder; create it again"
 
-#: modules/Launcher.psm1:849
+#: modules/Launcher.psm1:852
 msgid "Atalho precisa ser atualizado; crie de novo"
 msgstr "Shortcut needs updating; create it again"
 
-#: modules/Launcher.psm1:855
+#: modules/Launcher.psm1:858
 msgid "o ícone assets\\TechInfoCare.ico não foi encontrado"
 msgstr "the assets\\TechInfoCare.ico icon was not found"
 
-#: modules/Launcher.psm1:856
+#: modules/Launcher.psm1:859
 msgid "O ícone do TechInfoCare não foi encontrado"
 msgstr "The TechInfoCare icon was not found"
 
-#: modules/Launcher.psm1:857
+#: modules/Launcher.psm1:860
 msgid "Os atalhos usam o ícone do PowerShell até você extrair a pasta inteira do TechInfoCare de novo."
 msgstr "The shortcuts use the PowerShell icon until you extract the whole TechInfoCare folder again."
 
-#: modules/Launcher.psm1:874
+#: modules/Launcher.psm1:877
 msgid "O Windows não informou as pastas do atalho"
 msgstr "Windows didn't report the shortcut folders"
 
 #. {0} = "$(Join-WinForgeList -Items $stale)"
-#: modules/Launcher.psm1:879
+#: modules/Launcher.psm1:882
 msgid "O de {0} abre outra pasta do TechInfoCare; use Criar atalho do TechInfoCare"
 msgstr "The one {0} opens another TechInfoCare folder; use Create TechInfoCare shortcut"
 
 #. {0} = "$(Join-WinForgeList -Items $outdated)"
-#: modules/Launcher.psm1:884
+#: modules/Launcher.psm1:887
 msgid "O de {0} precisa ser atualizado; use Criar atalho do TechInfoCare"
 msgstr "The one {0} needs updating; use Create TechInfoCare shortcut"
 
-#: modules/Launcher.psm1:888
+#: modules/Launcher.psm1:891
 msgid "Ainda não criado; use Criar atalho do TechInfoCare"
 msgstr "Not created yet; use Create TechInfoCare shortcut"
 
-#: modules/Launcher.psm1:912
+#: modules/Launcher.psm1:915
 msgid "Marca"
 msgstr "Brand"
 
-#: modules/Launcher.psm1:946
+#: modules/Launcher.psm1:949
 msgid "Ícone"
 msgstr "Icon"
 
-#: modules/Launcher.psm1:946
+#: modules/Launcher.psm1:949
 msgid "O arquivo do ícone (assets\\TechInfoCare.ico) não foi encontrado; extraia a pasta inteira do TechInfoCare de novo"
 msgstr "The icon file (assets\\TechInfoCare.ico) was not found; extract the whole TechInfoCare folder again"
 
-#: modules/Launcher.psm1:957
+#: modules/Launcher.psm1:960
 msgid "Não nesta janela; as ações que alteram o sistema pedem a permissão de novo"
 msgstr "Not in this window; actions that change the system ask for permission again"
 
-#: modules/Launcher.psm1:966 modules/Schedule.psm1:920
+#: modules/Launcher.psm1:969 modules/Schedule.psm1:920
 msgid "Conta"
 msgstr "Account"
 
-#: modules/Launcher.psm1:966
+#: modules/Launcher.psm1:969
 msgid "O TechInfoCare está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta"
 msgstr "TechInfoCare is open with another Administrator's account; shortcuts, folders and the monitor are that account's"
 
-#: modules/Launcher.psm1:977
+#: modules/Launcher.psm1:980
 msgid "Outras contas deste PC podem alterar os arquivos do TechInfoCare; se mais alguém usa o PC, extraia o TechInfoCare de novo em Arquivos de Programas"
 msgstr "Other accounts on this PC can change the TechInfoCare files; if someone else uses the PC, extract TechInfoCare again in Program Files"
 
@@ -9638,7 +9667,7 @@ msgstr "Performance"
 msgid "Deixe o PC mais leve agora e veja o que está pesando."
 msgstr "Make the PC lighter now and see what is weighing it down."
 
-#: modules/Navigation.psm1:430 modules/Performance.psm1:224 TechInfoCare.Agent.ps1:485
+#: modules/Navigation.psm1:430 modules/Performance.psm1:224 TechInfoCare.Agent.ps1:499
 msgid "Acelerar agora"
 msgstr "Speed up now"
 
@@ -10538,7 +10567,7 @@ msgstr "The version in use, its folder and where logs are"
 msgid "Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios"
 msgstr "Which version is open, from which folder, whether it is installed and where the logs and reports are"
 
-#: modules/Navigation.psm1:627 modules/Shortcuts.psm1:40 TechInfoCare.Gui.ps1:851
+#: modules/Navigation.psm1:627 modules/Shortcuts.psm1:40 TechInfoCare.Gui.ps1:882
 msgid "Pasta de logs e relatórios"
 msgstr "Logs and reports folder"
 
@@ -10858,7 +10887,7 @@ msgstr "health score pc status state overall summary"
 msgid "ativar desativar ligar desligar"
 msgstr "enable disable turn on turn off"
 
-#: modules/Navigation.psm1:1326 TechInfoCare.Gui.ps1:725 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
+#: modules/Navigation.psm1:1326 TechInfoCare.Gui.ps1:756 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
 msgid "Início"
 msgstr "Home"
 
@@ -17221,7 +17250,7 @@ msgstr "See the key"
 
 #. {0} = "$Build"
 #. {0} = "$(Get-WinForgeBuild)"
-#: modules/SetupWindow.psm1:84 TechInfoCare.Gui.ps1:742
+#: modules/SetupWindow.psm1:84 TechInfoCare.Gui.ps1:773
 msgid "Versão {0}"
 msgstr "Version {0}"
 
@@ -17269,7 +17298,7 @@ msgid "Este instalador é da versão {0}."
 msgstr "This installer is version {0}."
 
 #. {0} = "$Current"
-#: modules/SetupWindow.psm1:167 TechInfoCare.Setup.ps1:479
+#: modules/SetupWindow.psm1:167 TechInfoCare.Setup.ps1:498
 msgid "O TechInfoCare instalado já está numa versão mais nova ({0})."
 msgstr "The installed TechInfoCare is already on a newer version ({0})."
 
@@ -17278,7 +17307,7 @@ msgstr "The installed TechInfoCare is already on a newer version ({0})."
 msgid "Instalar a {0} mesmo assim"
 msgstr "Install {0} anyway"
 
-#: modules/SetupWindow.psm1:173 TechInfoCare.Setup.ps1:471
+#: modules/SetupWindow.psm1:173 TechInfoCare.Setup.ps1:490
 msgid "Instalar o TechInfoCare"
 msgstr "Install TechInfoCare"
 
@@ -17294,7 +17323,7 @@ msgstr "Create a desktop shortcut"
 msgid "Continua sozinho assim que o TechInfoCare fechar."
 msgstr "It continues on its own as soon as TechInfoCare closes."
 
-#: modules/SetupWindow.psm1:193 TechInfoCare.Setup.ps1:312
+#: modules/SetupWindow.psm1:193 TechInfoCare.Setup.ps1:331
 msgid "O TechInfoCare está aberto. Feche a janela (ou o menu) do TechInfoCare para continuar."
 msgstr "TechInfoCare is open. Close the TechInfoCare window (or menu) to continue."
 
@@ -17350,7 +17379,7 @@ msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos."
 msgstr "It is in the Start menu and in Settings > Apps."
 
 #. {0} = "$Source"
-#: modules/SetupWindow.psm1:265 TechInfoCare.Setup.ps1:517
+#: modules/SetupWindow.psm1:265 TechInfoCare.Setup.ps1:536
 msgid "A pasta extraída do zip já pode ser apagada: {0}"
 msgstr "The folder extracted from the zip can now be deleted: {0}"
 
@@ -17358,7 +17387,7 @@ msgstr "The folder extracted from the zip can now be deleted: {0}"
 msgid "Abrir o TechInfoCare agora"
 msgstr "Open TechInfoCare now"
 
-#: modules/SetupWindow.psm1:287 TechInfoCare.Setup.ps1:356 TechInfoCare.Setup.ps1:368
+#: modules/SetupWindow.psm1:287 TechInfoCare.Setup.ps1:375 TechInfoCare.Setup.ps1:387
 msgid "Desinstalar o TechInfoCare"
 msgstr "Uninstall TechInfoCare"
 
@@ -17366,7 +17395,7 @@ msgstr "Uninstall TechInfoCare"
 msgid "Os arquivos do programa, os atalhos, o monitor na bandeja e a manutenção agendada saem deste PC."
 msgstr "The program files, the shortcuts, the tray monitor and the scheduled maintenance are removed from this PC."
 
-#: modules/SetupWindow.psm1:290 TechInfoCare.Setup.ps1:378
+#: modules/SetupWindow.psm1:290 TechInfoCare.Setup.ps1:397
 msgid "Os ajustes do Windows que o TechInfoCare aplicou continuam. Para voltar ao que era antes, use Ajustes do Windows > Desfazer ajustes do TechInfoCare antes de desinstalar."
 msgstr "The Windows tweaks TechInfoCare applied stay. To go back to how it was before, use Windows tweaks > Undo TechInfoCare tweaks before uninstalling."
 
@@ -17404,7 +17433,7 @@ msgid "Nada para desinstalar"
 msgstr "Nothing to uninstall"
 
 #. {0} = "$Root"
-#: modules/SetupWindow.psm1:328 TechInfoCare.Setup.ps1:371
+#: modules/SetupWindow.psm1:328 TechInfoCare.Setup.ps1:390
 msgid "Não há um TechInfoCare nesta pasta: {0}"
 msgstr "There is no TechInfoCare in this folder: {0}"
 
@@ -17416,11 +17445,11 @@ msgstr "TechInfoCare is already installed"
 msgid "Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr "To update, open TechInfoCare-Setup.cmd from the new version's folder."
 
-#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:233
+#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:252
 msgid "Desinstalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr "Uninstalling TechInfoCare requires Administrator permission, and the Windows prompt was declined."
 
-#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:233
+#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:252
 msgid "Instalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr "Installing TechInfoCare requires Administrator permission, and the Windows prompt was declined."
 
@@ -23463,179 +23492,184 @@ msgstr "The services are running again. The first check for updates takes longer
 msgid "Não foi possível corrigir o Windows Update: {0}."
 msgstr "Windows Update could not be fixed: {0}."
 
-#: TechInfoCare.Agent.ps1:123
+#: TechInfoCare.Agent.ps1:137
 msgid "A pasta do TechInfoCare não está mais aqui"
 msgstr "The TechInfoCare folder is gone"
 
-#: TechInfoCare.Agent.ps1:123
+#: TechInfoCare.Agent.ps1:137
 msgid "Ela mudou de lugar ou foi apagada. Abra o TechInfoCare na pasta nova e ligue o monitor de novo."
 msgstr "It was moved or deleted. Open TechInfoCare from the new folder and turn the monitor on again."
 
-#: TechInfoCare.Agent.ps1:136
+#: TechInfoCare.Agent.ps1:150
 msgid "O TechInfoCare não abriu"
 msgstr "TechInfoCare didn't open"
 
-#: TechInfoCare.Agent.ps1:136
+#: TechInfoCare.Agent.ps1:150
 msgid "O Windows não deixou abri-lo agora. Tente de novo pelo atalho do TechInfoCare."
 msgstr "Windows didn't allow it just now. Try again from the TechInfoCare shortcut."
 
-#: TechInfoCare.Agent.ps1:204
+#: TechInfoCare.Agent.ps1:218
 msgid "Avisos pausados"
 msgstr "Alerts paused"
 
-#: TechInfoCare.Agent.ps1:264
+#: TechInfoCare.Agent.ps1:278
 msgid "O monitor vai fechar"
 msgstr "The monitor is closing"
 
-#: TechInfoCare.Agent.ps1:264
+#: TechInfoCare.Agent.ps1:278
 msgid "A pasta do TechInfoCare mudou de lugar ou foi apagada. Abra o TechInfoCare na pasta nova e ligue o monitor de novo."
 msgstr "The TechInfoCare folder was moved or deleted. Open TechInfoCare from the new folder and turn the monitor on again."
 
-#: TechInfoCare.Agent.ps1:470
+#: TechInfoCare.Agent.ps1:484
 msgid "Abrir o TechInfoCare"
 msgstr "Open TechInfoCare"
 
-#: TechInfoCare.Agent.ps1:475
+#: TechInfoCare.Agent.ps1:489
 msgid "Nada pedindo atenção"
 msgstr "Nothing needs attention"
 
-#: TechInfoCare.Agent.ps1:475
+#: TechInfoCare.Agent.ps1:489
 msgid "Conferindo o PC..."
 msgstr "Checking the PC..."
 
-#: TechInfoCare.Agent.ps1:489
+#: TechInfoCare.Agent.ps1:503
 msgid "Pausar avisos por 24 horas"
 msgstr "Pause alerts for 24 hours"
 
-#: TechInfoCare.Agent.ps1:490
+#: TechInfoCare.Agent.ps1:504
 msgid "Configurar o monitor..."
 msgstr "Set up the monitor..."
 
-#: TechInfoCare.Agent.ps1:496
+#: TechInfoCare.Agent.ps1:510
 msgid "Fechar até a próxima entrada no Windows"
 msgstr "Close until the next Windows sign-in"
 
-#: TechInfoCare.Agent.ps1:496
+#: TechInfoCare.Agent.ps1:510
 msgid "Fechar o monitor"
 msgstr "Close the monitor"
 
-#: TechInfoCare.Agent.ps1:525
+#: TechInfoCare.Agent.ps1:539
 msgid "Monitor do TechInfoCare ligado"
 msgstr "TechInfoCare monitor on"
 
-#: TechInfoCare.Agent.ps1:525
+#: TechInfoCare.Agent.ps1:539
 msgid "O TechInfoCare vai avisar aqui quando algo pedir atenção. Clique com o botão direito no ícone para ver as opções."
 msgstr "TechInfoCare will alert you here when something needs attention. Right-click the icon to see the options."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:165
+#: TechInfoCare.Console.ps1:169
 msgid "Idioma desconhecido: '{0}'. Use -Language pt, en ou es."
 msgstr "Unknown language: '{0}'. Use -Language pt, en or es."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:179
+#: TechInfoCare.Console.ps1:183
 msgid "Ação desconhecida: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance ou Check."
 msgstr "Unknown action: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance or Check."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:186
+#: TechInfoCare.Console.ps1:190
 msgid "Perfil desconhecido: '{0}'. Use -Profile Casa, Tecnico ou Servidor."
 msgstr "Unknown profile: '{0}'. Use -Profile Casa, Tecnico or Servidor."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:194
+#: TechInfoCare.Console.ps1:198
 msgid "O -Json só vale com -Action Check (a verificação rápida)."
 msgstr "-Json only works with -Action Check (the quick check)."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:202
+#: TechInfoCare.Console.ps1:206
 msgid "A pasta de -ReportDirectory não vale: {0}. Tire a barra do fim: -ReportDirectory \"D:\\Relatorios\"."
 msgstr "The -ReportDirectory folder is not valid: {0}. Remove the backslash at the end: -ReportDirectory \"D:\\Reports\"."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:230 TechInfoCare.Gui.ps1:272
+#: TechInfoCare.Console.ps1:234 TechInfoCare.Gui.ps1:284
 msgid "O TechInfoCare está sendo instalado agora. Espere terminar; se ele não abrir sozinho, abra de novo."
 msgstr "TechInfoCare is being installed right now. Wait for it to finish; if it does not open on its own, open it again."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:234 TechInfoCare.Gui.ps1:275
+#: TechInfoCare.Console.ps1:238 TechInfoCare.Gui.ps1:287
 msgid "Uma instalação do TechInfoCare parou no meio, e alguns arquivos podem ser de versões diferentes. Abra o TechInfoCare-Setup.cmd de uma cópia completa do TechInfoCare para terminar."
 msgstr "A TechInfoCare installation stopped midway, and some files may be from different versions. Open TechInfoCare-Setup.cmd from a complete copy of TechInfoCare to finish."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:243
+#: TechInfoCare.Console.ps1:247
 msgid "Arquivo de módulos não encontrado: {0}"
 msgstr "Module list not found: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:244
+#: TechInfoCare.Console.ps1:248
 msgid "Extraia o TechInfoCare por completo antes de executar."
 msgstr "Extract all of TechInfoCare before running it."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:255 TechInfoCare.Gui.ps1:353
+#: TechInfoCare.Console.ps1:259 TechInfoCare.Gui.ps1:376
 msgid "Módulo obrigatório não encontrado: {0}"
 msgstr "Required module not found: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Console.ps1:268
+#: TechInfoCare.Console.ps1:272
 msgid "Não foi possível carregar o TechInfoCare: {0}"
 msgstr "TechInfoCare could not be loaded: {0}"
 
-#: TechInfoCare.Console.ps1:323
+#: TechInfoCare.Console.ps1:348
 msgid "Gerando relatório..."
 msgstr "Generating report..."
 
 #. {0} = "$($report.Html)"
-#: TechInfoCare.Console.ps1:326
+#: TechInfoCare.Console.ps1:351
 msgid "HTML : {0}"
 msgstr "HTML : {0}"
 
 #. {0} = "$($report.Text)"
-#: TechInfoCare.Console.ps1:329
+#: TechInfoCare.Console.ps1:354
 msgid "Texto: {0}"
 msgstr "Text: {0}"
 
 #. {0} = "$($report.TextProblem)"
-#: TechInfoCare.Console.ps1:330
+#: TechInfoCare.Console.ps1:355
 msgid "Texto: não foi gravado ({0})"
 msgstr "Text: not saved ({0})"
 
-#: TechInfoCare.Console.ps1:334 TechInfoCare.Console.ps1:399 TechInfoCare.Setup.ps1:227
+#: TechInfoCare.Console.ps1:359 TechInfoCare.Console.ps1:424 TechInfoCare.Setup.ps1:246
 msgid "Pressione qualquer tecla para fechar..."
 msgstr "Press any key to close..."
 
 #. {0} = "$(Get-WinForgeProfile)"
-#: TechInfoCare.Console.ps1:341
+#: TechInfoCare.Console.ps1:366
 msgid "A manutenção agendada altera o sistema e não roda no perfil {0}."
 msgstr "Scheduled maintenance changes the system and does not run in the {0} profile."
 
-#: TechInfoCare.Console.ps1:365
+#: TechInfoCare.Console.ps1:390
 msgid "Criar o atalho do TechInfoCare"
 msgstr "Create the TechInfoCare shortcut"
 
 #. {0} = "$failure"
-#: TechInfoCare.Console.ps1:395
+#: TechInfoCare.Console.ps1:420
 msgid "O TechInfoCare encontrou um erro e precisa fechar: {0}"
 msgstr "TechInfoCare ran into an error and needs to close: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Gui.ps1:312 TechInfoCare.Gui.ps1:322
+#: TechInfoCare.Gui.ps1:302
+msgid "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida. Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned."
+msgstr "TechInfoCare was opened with -RequireSigned, but this copy has no valid digital signature. It will not run. Use the signed copy or open it without -RequireSigned."
+
+#. mensagem de início (antes dos módulos)
+#: TechInfoCare.Gui.ps1:335 TechInfoCare.Gui.ps1:345
 msgid "Não foi possível abrir a janela do TechInfoCare. Abra o TechInfoCare de novo."
 msgstr "The TechInfoCare window could not be opened. Open TechInfoCare again."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Gui.ps1:387 TechInfoCare.Gui.ps1:401
+#: TechInfoCare.Gui.ps1:418 TechInfoCare.Gui.ps1:432
 msgid "Arquivo da janela não encontrado: {0}"
 msgstr "Window file not found: {0}"
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Gui.ps1:415
+#: TechInfoCare.Gui.ps1:446
 msgid "Extraia de novo o TechInfoCare.zip inteiro (Extrair tudo), numa pasta sem colchetes no nome, e abra o TechInfoCare da pasta extraída."
 msgstr "Extract the whole TechInfoCare.zip again (Extract all) to a folder without brackets in its name, and open TechInfoCare from the extracted folder."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Gui.ps1:418
+#: TechInfoCare.Gui.ps1:449
 msgid ""
 "O TechInfoCare não abriu porque falta um arquivo dele: {0}.\n"
 "\n"
@@ -23646,7 +23680,7 @@ msgstr ""
 "{1} If the file disappears again, check whether the antivirus quarantined it."
 
 #. mensagem de início (antes dos módulos)
-#: TechInfoCare.Gui.ps1:421
+#: TechInfoCare.Gui.ps1:452
 msgid ""
 "O TechInfoCare não abriu.\n"
 "\n"
@@ -23660,42 +23694,42 @@ msgstr ""
 "\n"
 "{1}"
 
-#: TechInfoCare.Gui.ps1:539 gui/MainWindow.Home.ps1:418
+#: TechInfoCare.Gui.ps1:570 gui/MainWindow.Home.ps1:418
 msgid "Lendo o PC..."
 msgstr "Reading the PC..."
 
-#: TechInfoCare.Gui.ps1:738
+#: TechInfoCare.Gui.ps1:769
 msgid "O TechInfoCare pede o Administrador de novo quando uma ação precisar."
 msgstr "TechInfoCare asks for Administrator again when an action needs it."
 
 #. {0} = "$($runTitle.Text)"
-#: TechInfoCare.Gui.ps1:785
+#: TechInfoCare.Gui.ps1:816
 msgid "Parar \"{0}\"?"
 msgstr "Stop \"{0}\"?"
 
-#: TechInfoCare.Gui.ps1:785
+#: TechInfoCare.Gui.ps1:816
 msgid "O que já foi feito continua feito, mas a etapa atual fica incompleta. Reparos e instalações em andamento são interrompidos no meio."
 msgstr "What was already done stays done, but the current step is left incomplete. Repairs and installations in progress are stopped halfway."
 
 #. XAML Content
-#: TechInfoCare.Gui.ps1:786 MainWindow.xaml:1113 MainWindow.xaml:1161
+#: TechInfoCare.Gui.ps1:817 MainWindow.xaml:1113 MainWindow.xaml:1161
 msgid "Parar"
 msgstr "Stop"
 
-#: TechInfoCare.Gui.ps1:789 TechInfoCare.Gui.ps1:1139
+#: TechInfoCare.Gui.ps1:820 TechInfoCare.Gui.ps1:1170
 msgid "Interrompendo..."
 msgstr "Stopping..."
 
-#: TechInfoCare.Gui.ps1:807
+#: TechInfoCare.Gui.ps1:838
 msgid "Copiado"
 msgstr "Copied"
 
-#: TechInfoCare.Gui.ps1:811
+#: TechInfoCare.Gui.ps1:842
 msgid "Não foi possível copiar"
 msgstr "Could not copy"
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: TechInfoCare.Gui.ps1:811
+#: TechInfoCare.Gui.ps1:842
 msgid ""
 "Outro programa pode estar usando a área de transferência. Tente de novo.\n"
 "\n"
@@ -23705,24 +23739,24 @@ msgstr ""
 "\n"
 "Technical detail: {0}"
 
-#: TechInfoCare.Gui.ps1:818
+#: TechInfoCare.Gui.ps1:849
 msgid "Salvar a saída"
 msgstr "Save the output"
 
-#: TechInfoCare.Gui.ps1:819
+#: TechInfoCare.Gui.ps1:850
 msgid "Texto (*.txt)|*.txt|Todos os arquivos (*.*)|*.*"
 msgstr "Text (*.txt)|*.txt|All files (*.*)|*.*"
 
-#: TechInfoCare.Gui.ps1:826
+#: TechInfoCare.Gui.ps1:857
 msgid "Salvo"
 msgstr "Saved"
 
-#: TechInfoCare.Gui.ps1:830
+#: TechInfoCare.Gui.ps1:861
 msgid "Não foi possível salvar"
 msgstr "Could not save"
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: TechInfoCare.Gui.ps1:830
+#: TechInfoCare.Gui.ps1:861
 msgid ""
 "Escolha outra pasta ou outro nome e tente de novo.\n"
 "\n"
@@ -23733,24 +23767,24 @@ msgstr ""
 "Technical detail: {0}"
 
 #. {0} = "$($runTitle.Text)"
-#: TechInfoCare.Gui.ps1:1124
+#: TechInfoCare.Gui.ps1:1155
 msgid "\"{0}\" ainda está em andamento"
 msgstr "\"{0}\" is still running"
 
-#: TechInfoCare.Gui.ps1:1125
+#: TechInfoCare.Gui.ps1:1156
 msgid "Se você fechar o TechInfoCare agora, a ação é interrompida: o que já foi feito continua feito, mas a etapa atual fica incompleta."
 msgstr "If you close TechInfoCare now, the action is stopped: what was already done stays done, but the current step is left incomplete."
 
-#: TechInfoCare.Gui.ps1:1126
+#: TechInfoCare.Gui.ps1:1157
 msgid "Fechar mesmo assim"
 msgstr "Close anyway"
 
-#: TechInfoCare.Gui.ps1:1172
+#: TechInfoCare.Gui.ps1:1203
 msgid "Algo deu errado na janela do TechInfoCare"
 msgstr "Something went wrong in the TechInfoCare window"
 
 #. {0} = "$($eventArgs.Exception.Message)"
-#: TechInfoCare.Gui.ps1:1172
+#: TechInfoCare.Gui.ps1:1203
 msgid ""
 "Se uma ação estava rodando, confira o resultado dela antes de continuar. Se o problema se repetir, feche e abra o TechInfoCare; o log fica em Sobre o TechInfoCare > Pasta de logs e relatórios.\n"
 "\n"
@@ -23760,89 +23794,89 @@ msgstr ""
 "\n"
 "Technical detail: {0}"
 
-#: TechInfoCare.Setup.ps1:314
+#: TechInfoCare.Setup.ps1:333
 msgid "Já fechou?"
 msgstr "Closed it?"
 
-#: TechInfoCare.Setup.ps1:381 TechInfoCare.Setup.ps1:587
+#: TechInfoCare.Setup.ps1:400 TechInfoCare.Setup.ps1:606
 msgid "Desinstalar o TechInfoCare?"
 msgstr "Uninstall TechInfoCare?"
 
-#: TechInfoCare.Setup.ps1:382 TechInfoCare.Setup.ps1:389
+#: TechInfoCare.Setup.ps1:401 TechInfoCare.Setup.ps1:408
 msgid "Nada foi desinstalado."
 msgstr "Nothing was uninstalled."
 
 #. {0} = "$data"
-#: TechInfoCare.Setup.ps1:386
+#: TechInfoCare.Setup.ps1:405
 msgid "Apagar também os dados do TechInfoCare (históricos, relatórios, logs e backups em {0})?"
 msgstr "Also delete the TechInfoCare data (history, reports, logs and backups in {0})?"
 
-#: TechInfoCare.Setup.ps1:393
+#: TechInfoCare.Setup.ps1:412
 msgid "Desinstalando..."
 msgstr "Uninstalling..."
 
-#: TechInfoCare.Setup.ps1:403
+#: TechInfoCare.Setup.ps1:422
 msgid "TechInfoCare desinstalado."
 msgstr "TechInfoCare uninstalled."
 
-#: TechInfoCare.Setup.ps1:407
+#: TechInfoCare.Setup.ps1:426
 msgid "O TechInfoCare foi desinstalado em parte; o que ficou está acima."
 msgstr "TechInfoCare was partly uninstalled; what was left is above."
 
-#: TechInfoCare.Setup.ps1:475
+#: TechInfoCare.Setup.ps1:494
 msgid "Instalada agora"
 msgstr "Installed now"
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:480
+#: TechInfoCare.Setup.ps1:499
 msgid "Instalar a versão {0} por cima mesmo assim?"
 msgstr "Install version {0} over it anyway?"
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:483
+#: TechInfoCare.Setup.ps1:502
 msgid "Atualizar o TechInfoCare para a versão {0}?"
 msgstr "Update TechInfoCare to version {0}?"
 
-#: TechInfoCare.Setup.ps1:486
+#: TechInfoCare.Setup.ps1:505
 msgid "Instalar o TechInfoCare?"
 msgstr "Install TechInfoCare?"
 
-#: TechInfoCare.Setup.ps1:490 TechInfoCare.Setup.ps1:497
+#: TechInfoCare.Setup.ps1:509 TechInfoCare.Setup.ps1:516
 msgid "Nada foi instalado."
 msgstr "Nothing was installed."
 
-#: TechInfoCare.Setup.ps1:494
+#: TechInfoCare.Setup.ps1:513
 msgid "Criar também um atalho na Área de Trabalho?"
 msgstr "Also create a desktop shortcut?"
 
-#: TechInfoCare.Setup.ps1:501
+#: TechInfoCare.Setup.ps1:520
 msgid "Copiando os arquivos..."
 msgstr "Copying the files..."
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:513
+#: TechInfoCare.Setup.ps1:532
 msgid "TechInfoCare atualizado para a versão {0}."
 msgstr "TechInfoCare updated to version {0}."
 
 #. {0} = "$Root"
-#: TechInfoCare.Setup.ps1:513
+#: TechInfoCare.Setup.ps1:532
 msgid "TechInfoCare instalado em {0}."
 msgstr "TechInfoCare installed in {0}."
 
-#: TechInfoCare.Setup.ps1:514
+#: TechInfoCare.Setup.ps1:533
 msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala."
 msgstr "It is in the Start menu and in Settings > Apps, where it can also be uninstalled."
 
-#: TechInfoCare.Setup.ps1:522
+#: TechInfoCare.Setup.ps1:541
 msgid "Abrir o TechInfoCare agora?"
 msgstr "Open TechInfoCare now?"
 
-#: TechInfoCare.Setup.ps1:585
+#: TechInfoCare.Setup.ps1:604
 msgid "O TechInfoCare já está instalado nesta pasta. Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr "TechInfoCare is already installed in this folder. To update, open TechInfoCare-Setup.cmd from the new version's folder."
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: TechInfoCare.Setup.ps1:614
+#: TechInfoCare.Setup.ps1:633
 msgid "O instalador encontrou um erro: {0}"
 msgstr "The installer found an error: {0}"
 
