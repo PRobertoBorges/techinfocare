@@ -1182,6 +1182,217 @@ function Confirm-WinForgeHighImpact {
 
 
 # ---------------------------------------------------------------------------
+# Catálogos por perfil (TechInfoCare 4, Fase 2, lote 8): a classificação única
+# ---------------------------------------------------------------------------
+# Recursos do Windows, ajustes e programas do catálogo têm uma classe, decidida aqui no núcleo e usada
+# igual na tela, no console, no IPC e na chamada direta da função: esconder o item não é a trava, quem
+# recusa é Assert-WinForgeCatalogItemAllowed, antes de qualquer efeito, com registro em logs\perfil.log.
+#
+# - SomenteTecnico: ligar/instalar é recurso antigo, inseguro ou ferramenta de servidor/admin. No Casa
+#   não é oferecido nem executa, mesmo chamado direto; no Tecnico aparece com aviso reforçado e só roda
+#   com confirmação registrada (a pergunta da tela, padrão Não, ou a daqui). Desligar continua permitido
+#   no Casa e no Tecnico: é o caminho seguro. No Servidor, nada muda (somente leitura, lote 2).
+# - AvisoReforcado: energia, hibernação, GPU, virtualização e itens de desempenho/estabilidade. Vale em
+#   qualquer perfil: aviso em pt-BR simples, confirmação com Não como padrão onde há pergunta e nada
+#   pré-marcado nas listas e planos. Desfazer/desligar não pede a confirmação reforçada.
+# - Normal: o resto do catálogo.
+
+function Get-WinForgeCatalogItemPolicy {
+    <#
+    A classe de um item de catálogo: -Kind Feature, Tweak ou Program; -Id é o nome interno do recurso,
+    o Id do ajuste ou o Id do winget; -Category é a categoria do programa no catálogo (a dos
+    programadores é SomenteTecnico mesmo para um programa novo dela). Devolve Class
+    (Normal/AvisoReforcado/SomenteTecnico), Warning (o risco em pt-BR simples, vazio no Normal) e
+    CasaAllowed (se o Casa pode ligar/instalar).
+    #>
+    param (
+        [Parameter(Mandatory)][ValidateSet("Feature", "Tweak", "Program")][string]$Kind,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Id,
+        [AllowEmptyString()][string]$Category = ""
+    )
+
+    $class = "Normal"
+    $warning = ""
+
+    if ($Kind -eq "Feature") {
+        switch ($Id) {
+            "SMB1Protocol" {
+                $class = "SomenteTecnico"
+                $warning = (Get-WinForgeText 'O SMB 1.0 é um protocolo antigo e inseguro de arquivos em rede, usado por ataques como o WannaCry. Só um equipamento muito velho pode exigir, e só por pouco tempo.')
+            }
+            "MicrosoftWindowsPowerShellV2Root" {
+                $class = "SomenteTecnico"
+                $warning = (Get-WinForgeText 'O PowerShell 2.0 é antigo e não tem as proteções modernas contra programas maliciosos. Só ligue se um programa antigo exigir, e desligue depois.')
+            }
+            "TelnetClient" {
+                $class = "SomenteTecnico"
+                $warning = (Get-WinForgeText 'O Telnet manda tudo sem criptografia, inclusive senhas. É ferramenta de diagnóstico antiga; no uso normal, não ligue.')
+            }
+            "Microsoft-Hyper-V-All" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O Hyper-V liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos, e as máquinas virtuais gastam memória e disco.')
+            }
+            "Microsoft-Windows-Subsystem-Linux" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O WSL roda um Linux dentro do Windows e usa virtualização: pode atrapalhar emuladores e o antitrapaça de jogos, e cada Linux instalado ocupa disco.')
+            }
+            "VirtualMachinePlatform" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'A Plataforma de Máquina Virtual liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos.')
+            }
+            "HypervisorPlatform" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'A Plataforma do Hipervisor liga o hipervisor do Windows a cada início: pode atrapalhar VirtualBox e VMware antigos, emuladores de Android e o antitrapaça de jogos.')
+            }
+            "Containers-DisposableClientVM" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O Windows Sandbox usa virtualização e reserva memória e disco para a janela descartável; pode atrapalhar emuladores e o antitrapaça de jogos.')
+            }
+            "NetFx3" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O .NET Framework 3.5 é um componente antigo, baixado do Windows Update só para programas velhos. Sem um programa que exija, não ligue.')
+            }
+        }
+    }
+    elseif ($Kind -eq "Tweak") {
+        switch ($Id) {
+            "fast-startup" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'Desligar a Inicialização Rápida faz o PC desligar por completo: ligar pode demorar mais, e voltar atrás religa a hibernação junto.')
+            }
+            "high-performance" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O plano Alto desempenho gasta mais energia e esquenta mais o PC; em notebook, a bateria dura bem menos.')
+            }
+            "pcie-aspm" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'Desligar a economia de energia PCI Express aumenta o consumo mesmo parado; em notebook, gasta a bateria em repouso.')
+            }
+            "no-sleep-timeouts" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'Com tela, suspensão e hibernação em Nunca, o PC não descansa sozinho: gasta energia, esquenta e, em notebook, pode acabar a bateria.')
+            }
+            "hibernation" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'Desativar a hibernação apaga o arquivo dela e desliga também a Inicialização Rápida; em notebook, você perde a proteção quando a bateria acaba.')
+            }
+            "gpu-scheduling" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O agendamento de GPU por hardware depende da placa e do driver: com driver incompatível pode travar jogos e a tela, e só vale depois de reiniciar.')
+            }
+            "storage-sense" {
+                $class = "AvisoReforcado"
+                $warning = (Get-WinForgeText 'O Sensor de Armazenamento apaga sozinho temporários e o que está há mais de 30 dias na Lixeira; o que ele apagar não volta.')
+            }
+        }
+    }
+    else {
+        # Programas: ferramentas de programador/servidor/admin não são essenciais de casa. A categoria
+        # decide junto com a lista, para um programa novo dela nascer fora do Casa.
+        $adminPrograms = @("Microsoft.PowerToys", "voidtools.Everything", "Git.Git", "EclipseAdoptium.Temurin.25.JDK", "EclipseAdoptium.Temurin.21.JDK", "OpenJS.NodeJS.LTS", "Microsoft.PowerShell", "Python.Python.3.15", "Microsoft.VisualStudioCode")
+        if ($Category -in @("Para programadores", "Desenvolvimento") -or $Id -in $adminPrograms) {
+            $class = "SomenteTecnico"
+            $warning = (Get-WinForgeText 'É ferramenta de programador, servidor ou administrador: instala runtimes, serviços ou utilitários que mudam o PC inteiro. No perfil Casa ela não é oferecida.')
+        }
+    }
+
+    return [PSCustomObject]@{
+        Kind        = $Kind
+        Id          = $Id
+        Class       = $class
+        Warning     = $warning
+        CasaAllowed = ($class -ne "SomenteTecnico")
+    }
+}
+
+
+function Test-WinForgeCatalogItemOffered {
+    <#
+    Se o item pode ser oferecido para ligar/aplicar/instalar neste perfil: SomenteTecnico não aparece
+    no Casa; no Servidor nenhuma mutação é oferecida. Desligar/desfazer/desinstalar continua oferecido
+    no Casa e no Tecnico (é o caminho seguro).
+    #>
+    param (
+        [Parameter(Mandatory)][ValidateSet("Feature", "Tweak", "Program")][string]$Kind,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Id,
+        [AllowEmptyString()][string]$Category = "",
+        [AllowEmptyString()][string]$Action = "Enable"
+    )
+
+    if ($Action -in @("Disable", "Revert", "Uninstall")) { return (-not (Test-WinForgeServerProfile)) }
+    if (Test-WinForgeServerProfile) { return $false }
+
+    $policy = Get-WinForgeCatalogItemPolicy -Kind $Kind -Id $Id -Category $Category
+    if ((Get-WinForgeProfile) -eq "Casa" -and -not $policy.CasaAllowed) { return $false }
+
+    return $true
+}
+
+
+function Assert-WinForgeCatalogItemAllowed {
+    <#
+    A trava do catálogo, chamada pela função que executa (ligar recurso, aplicar ajuste, instalar
+    programa do catálogo), não só pela tela: vale no console, no IPC e na chamada direta.
+    -Confirmed diz que a tela já mostrou o aviso reforçado e a pessoa confirmou com Não como padrão
+    (a seleção do plano aprovado item a item conta igual, pelo contexto do lote 3); sem isso, a
+    pergunta reforçada é feita aqui, registrada em logs\confirmacoes.log. Recusa lança em pt-BR e
+    registra em logs\perfil.log, antes de qualquer efeito.
+    #>
+    param (
+        [Parameter(Mandatory)][ValidateSet("Feature", "Tweak", "Program")][string]$Kind,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Id,
+        [AllowEmptyString()][string]$Category = "",
+        [AllowEmptyString()][string]$Label = "",
+        [AllowEmptyString()][string]$Action = "Enable",
+        [switch]$Confirmed
+    )
+
+    $shown = $(if ([string]::IsNullOrWhiteSpace($Label)) { $Id } else { $Label })
+    $profile = Get-WinForgeProfile
+
+    # Desligar/desfazer/desinstalar é o caminho seguro: permitido no Casa e no Tecnico. No Servidor a
+    # somente leitura do lote 2 continua valendo para tudo que altera o sistema.
+    if ($Action -in @("Disable", "Revert", "Uninstall")) {
+        if ($profile -eq "Servidor") {
+            Write-WinForgeProfileLog -Message "RECUSADO-CATALOGO perfil=Servidor tipo=$Kind item=$Id acao=$Action"
+            throw (Get-WinForgeProfileRefusalText -Name $shown)
+        }
+
+        return $true
+    }
+
+    if ($profile -eq "Servidor") {
+        Write-WinForgeProfileLog -Message "RECUSADO-CATALOGO perfil=Servidor tipo=$Kind item=$Id acao=$Action"
+        throw (Get-WinForgeProfileRefusalText -Name $shown)
+    }
+
+    $policy = Get-WinForgeCatalogItemPolicy -Kind $Kind -Id $Id -Category $Category
+    if ($policy.Class -eq "Normal") { return $true }
+
+    if ($policy.Class -eq "SomenteTecnico" -and $profile -eq "Casa") {
+        Write-WinForgeProfileLog -Message "RECUSADO-CATALOGO perfil=Casa tipo=$Kind item=$Id acao=$Action motivo=somente-tecnico"
+        throw (Get-WinForgeText 'Perfil Casa: ''{0}'' é item de técnico (antigo, inseguro ou de servidor) e não é ligado neste perfil. Nada foi alterado. Para usar, abra no perfil Técnico, com o aviso e a confirmação registrados.' "$shown")
+    }
+
+    # Aviso reforçado (e SomenteTecnico no Tecnico): confirmação registrada, com Não como padrão.
+    $planIds = @("catalogo:${Kind}:$Id", "tweak:$Id", "feature:$Id", "program:$Id")
+    if ($Confirmed -or (Test-WinForgePlanApproved -ItemId $planIds)) {
+        Write-WinForgeProfileLog -Message "CONFIRMADO-CATALOGO perfil=$profile tipo=$Kind item=$Id classe=$($policy.Class)"
+        return $true
+    }
+
+    $question = (Get-WinForgeText '{0}: {1} Continuar mesmo assim?' "$shown" "$($policy.Warning)")
+    if (-not (Confirm-WinForgeHighImpact -Id "catalogo.$Kind.$Id" -Message $question -PlanItemId $planIds -Danger:($policy.Class -eq "SomenteTecnico") -YesLabel (Get-WinForgeText 'Continuar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+        Write-WinForgeProfileLog -Message "CANCELADO-CATALOGO perfil=$profile tipo=$Kind item=$Id classe=$($policy.Class)"
+        throw (Get-WinForgeText 'Cancelado: ''{0}'' não foi alterado.' "$shown")
+    }
+
+    Write-WinForgeProfileLog -Message "CONFIRMADO-CATALOGO perfil=$profile tipo=$Kind item=$Id classe=$($policy.Class)"
+    return $true
+}
+
+
+# ---------------------------------------------------------------------------
 # Idioma da interface: português, inglês ou espanhol
 # ---------------------------------------------------------------------------
 

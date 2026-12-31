@@ -195,9 +195,29 @@ function ConvertFrom-WinForgeCatalogDocument {
 
 
 function Get-WinForgeCatalog {
-    # O catálogo em uso: sempre o embutido (Source = "embutido"). Não acessa a internet nem lê cópia guardada.
+    <#
+    O catálogo em uso: sempre o embutido (Source = "embutido"). Não acessa a internet nem lê cópia
+    guardada. Catálogos por perfil (lote 8): os programas essenciais vêm filtrados pela classe do
+    núcleo (Get-WinForgeCatalogItemPolicy) — no Casa e no Servidor, ferramenta de programador,
+    servidor ou admin não é oferecida; no Tecnico, vem com o aviso reforçado (Class/Warning em cada
+    item). -IncludeRestricted devolve a lista inteira, para a tela dizer quantos ficaram de fora e
+    para os testes; quem instala confere de novo na trava do núcleo.
+    #>
+    param ([switch]$IncludeRestricted)
+
     $builtIn = ConvertFrom-WinForgeCatalogDocument -Document (Get-WinForgeBuiltInCatalog)
     $builtIn.Source = "embutido"
+
+    $essentials = @(
+        foreach ($entry in @($builtIn.Essentials)) {
+            $policy = Get-WinForgeCatalogItemPolicy -Kind Program -Id ([string]$entry.Id) -Category ([string]$entry.Categoria)
+            $entry | Add-Member -NotePropertyName Class -NotePropertyValue $policy.Class -Force
+            $entry | Add-Member -NotePropertyName Warning -NotePropertyValue $policy.Warning -Force
+
+            if ($IncludeRestricted -or (Test-WinForgeCatalogItemOffered -Kind Program -Id ([string]$entry.Id) -Category ([string]$entry.Categoria) -Action "Install")) { $entry }
+        }
+    )
+    $builtIn.Essentials = $essentials
 
     return $builtIn
 }

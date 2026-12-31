@@ -3735,8 +3735,20 @@ function Invoke-WinForgeWingetInstallList {
     param (
         [Parameter(Mandatory)][object[]]$Packages,
         $Installed = $null,
-        [switch]$WingetSourceOnly
+        [switch]$WingetSourceOnly,
+
+        # A lista veio do catálogo de essenciais: a classe por perfil do núcleo vale antes de instalar
+        # (lote 8). A busca explícita pelo nome continua escolha nomeada da pessoa e não passa por aqui.
+        [switch]$FromCatalog,
+        [switch]$CatalogConfirmed
     )
+
+    if ($FromCatalog) {
+        # Antes de qualquer instalação: um item fora do perfil recusa a lista inteira, registrado.
+        foreach ($package in @($Packages)) {
+            [void](Assert-WinForgeCatalogItemAllowed -Kind Program -Id ([string]$package.Id) -Category ([string](Get-WinForgeJsonValue -Object $package -Name "Categoria" -Default "")) -Label ([string](Get-WinForgeJsonValue -Object $package -Name "Nome" -Default ([string]$package.Id))) -Action "Install" -Confirmed:$CatalogConfirmed)
+        }
+    }
 
     $result = $null
     $changedSoFar = New-Object System.Collections.ArrayList
@@ -3805,11 +3817,21 @@ function Install-WinForgeEssentialSoftware {
             foreach ($entry in $catalog) {
                 # O catálogo vem em português (o embutido e o baixado): a categoria e a descrição se traduzem aqui.
                 $description = "$(Get-WinForgeText ([string]$entry.Categoria)) · $(Get-WinForgeText ([string]$entry.Descricao))"
+
+                # Aviso reforçado na própria opção (lote 8): no Tecnico, ferramenta de programador/admin
+                # aparece com o risco antes de marcar; no Casa ela nem vem no catálogo filtrado.
+                $catalogWarning = [string](Get-WinForgeJsonValue -Object $entry -Name "Warning" -Default "")
+                if ($catalogWarning) { $description = "$description · $catalogWarning" }
+
                 @{ Key = $entry.Id; Label = $entry.Nome; Description = $(if (Test-WinForgeWingetIdInstalled -Installed $installedIds -Id $entry.Id) { (Get-WinForgeText 'já instalado · {0}' "$description") } else { $description }) }
             }
         )
 
         # Antes da lista: durante a pergunta de marcar, a janela mostra o resumo, e os detalhes técnicos ficam recolhidos.
+        $hiddenCount = @(Get-WinForgeCatalog -IncludeRestricted | ForEach-Object { $_.Essentials }).Count - $catalog.Count
+        if ($hiddenCount -gt 0) {
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'No perfil Casa, {0} de programador, servidor ou administrador não são oferecidas. Para instalar, use o perfil Técnico.' "$(Format-WinForgeCount -Count $hiddenCount -One (Get-WinForgeText 'ferramenta') -Many (Get-WinForgeText 'ferramentas'))")
+        }
         Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Alguns instaladores podem pedir para fechar programas abertos ou reiniciar o PC.')
         if ($already.Count -gt 0) {
             Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText '{0} se houver versão nova.' "$(if ($already.Count -eq 1) { (Get-WinForgeText '1 programa da lista já está instalado: marcado, ele é atualizado') } else { (Get-WinForgeText '{0} programas da lista já estão instalados: marcados, eles são atualizados' "$($already.Count)") })")
@@ -3829,7 +3851,7 @@ function Install-WinForgeEssentialSoftware {
 
         $packages = @($catalog | Where-Object { @($picked) -contains $_.Id })
 
-        $result = Get-WinForgeLastResult -Output (Invoke-WinForgeWingetInstallList -Packages $packages -Installed $installedIds -WingetSourceOnly)
+        $result = Get-WinForgeLastResult -Output (Invoke-WinForgeWingetInstallList -Packages $packages -Installed $installedIds -WingetSourceOnly -FromCatalog -CatalogConfirmed)
         if ($null -ne $result) {
             $final = Set-WinForgeWingetPackagesView -Operation Install -Packages $packages -Result $result -Installed $installedIds
             Request-WinForgeProgramsRestart -Operation Install -Result $final
