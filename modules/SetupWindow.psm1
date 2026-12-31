@@ -174,6 +174,9 @@ function Get-WinForgeSetupConfirmScreen {
             $text = Get-WinForgeText 'Ele fica no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala.'
             $button = Get-WinForgeText 'Instalar'
             if ($OfferDesktop) { $options += @{ Id = "Desktop"; Label = (Get-WinForgeText 'Criar um atalho na Área de Trabalho'); Checked = $true } }
+            # Persistência nasce desligada (lote 6): as duas caixas vêm desmarcadas e dizem o que roda e como desligar.
+            $options += @{ Id = "Monitor"; Label = (Get-WinForgeText 'Ligar o monitor na bandeja'); Hint = (Get-WinForgeText 'Abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Desligar: Sobre o TechInfoCare > Monitor na bandeja'); Checked = $false }
+            $options += @{ Id = "Schedule"; Label = (Get-WinForgeText 'Ligar a manutenção agendada mensal'); Hint = (Get-WinForgeText 'Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Desligar: Manutenção > Manutenção agendada'); Checked = $false }
         }
     }
 
