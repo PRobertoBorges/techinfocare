@@ -33,6 +33,7 @@
         'Bench',
         'Office',
         'Reports',
+        'Inventory',
         'Tweaks',
         'Backup',
         'WindowsFeatures',

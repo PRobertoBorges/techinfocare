@@ -38,6 +38,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.windows-support" = "Read"
     "diagnostics.report"         = "Read"
     "diagnostics.laudo"          = "Read"
+    "diagnostics.inventory"      = "Read"
     "diagnostics.audit"          = "Read"
     "diagnostics.bench"          = "Read"
     "diagnostics.certificates"   = "Read"
@@ -157,6 +158,7 @@ $script:WinForgeCommandAccess = @{
     "Export-WinForgeReport"               = "Read"
     "Invoke-WinForgeLaudoPdf"             = "Read"
     "Export-WinForgeLaudoPdf"             = "Read"
+    "Export-WinForgeInventory"            = "Read"
     "Get-WinForgeCheckReport"             = "Read"
     "Show-WinForgeAudit"                  = "Read"
     "Show-WinForgeBench"                  = "Read"
@@ -364,6 +366,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.laudo" -Label (Get-WinForgeText 'Laudo em PDF') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'laudo pdf documento entregar cliente gestor hash integridade imprimir') `
             -Description (Get-WinForgeText 'Laudo com marca 2HBorges, faixa de risco e hash, para entregar') -Detail (Get-WinForgeText 'Gera laudo em PDF com a marca TechInfoCare da 2HBorges, resumo por faixa de risco, achados, Office e inicialização, mascarado por padrão e com SHA-256 ao lado') -Command "Invoke-WinForgeLaudoPdf"),
+        (New-WinForgeNavItem -Id "diagnostics.inventory" -Label (Get-WinForgeText 'Exportar inventário') -Group (Get-WinForgeText 'Visão geral') `
+            -Keywords (Get-WinForgeText 'inventário inventario glpi csv json planilha hardware programas exportar parque ativos cmdb') `
+            -Description (Get-WinForgeText 'JSON e CSVs de hardware, rede, programas e Office, para o GLPI') -Detail (Get-WinForgeText 'Exporta inventário da máquina em JSON estruturado e CSVs por tabela (hardware, discos, rede, programas, Office, certificados e auditoria em resumo), mascarado por padrão, pronto para importar no GLPI ou abrir em planilha') -Command "Export-WinForgeInventory"),
         (New-WinForgeNavItem -Id "diagnostics.audit" -Label (Get-WinForgeText 'Auditoria por faixa de risco') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'auditoria risco crítico alto servidor office somente leitura laudo conformidade vulnerabilidade') `
             -Description (Get-WinForgeText 'Somente leitura: achados de Crítico a OK, com recomendação') -Detail (Get-WinForgeText 'Auditoria somente leitura do sistema, discos, proteção, atualizações e Office, com cada achado numa faixa de risco e a recomendação; nada é alterado') -Command "Show-WinForgeAudit"),
