@@ -32,6 +32,7 @@
         'Audit',
         'Bench',
         'Office',
+        'SelfUpdate',
         'Reports',
         'Inventory',
         'Tweaks',

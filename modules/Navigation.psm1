@@ -145,6 +145,7 @@ $script:WinForgeNavAccess = @{
     "app.shortcut"               = "Mutation"
     "app.monitor"                = "Mutation"
     "app.language"               = "Mutation"
+    "app.update"                 = "Mutation"
 }
 
 # Comandos que o despacho roda sem item próprio na navegação (a chave de um ajuste, os passos do Início, as
@@ -710,6 +711,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "app.about" -Label (Get-WinForgeText 'Versão e pastas') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'build powershell instalar techinfocare desinstalar techinfocare instalação') `
             -Description (Get-WinForgeText 'A versão aberta, a pasta dela e onde ficam os logs') -Detail (Get-WinForgeText 'Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios') -Command "Show-WinForgeAbout"),
+        (New-WinForgeNavItem -Id "app.update" -Label (Get-WinForgeText 'Atualizar o TechInfoCare') -Group (Get-WinForgeText 'Versão e dados') `
+            -Keywords (Get-WinForgeText 'atualizar atualização nova versão upgrade github release baixar techinfocare') `
+            -Description (Get-WinForgeText 'Consulta a versão mais recente no GitHub e instala com hash conferido') -Detail (Get-WinForgeText 'Consulta a release oficial no GitHub, mostra o que há de novo e só baixa e instala com a sua confirmação, hash SHA-256 conferido e cópia de segurança da pasta atual') -Command "Update-WinForgeSelf"),
         (New-WinForgeNavItem -Id "app.logs" -Label (Get-WinForgeText 'Pasta de logs e relatórios') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'log arquivo txt html') `
             -Description (Get-WinForgeText 'Abre a pasta com os logs e os relatórios gerados') -Shortcut "LogFolder"),
