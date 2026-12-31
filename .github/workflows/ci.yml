@@ -1,4 +1,4 @@
-name: CI
+name: CI — TechInfoCare
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # WinForge runs on Windows PowerShell 5.1, so the syntax is checked by the 5.1 parser.
+      # TechInfoCare runs on Windows PowerShell 5.1, so the syntax is checked by the 5.1 parser.
       - name: Syntax (Windows PowerShell 5.1)
         shell: powershell
         run: |
@@ -39,7 +39,7 @@ jobs:
         shell: powershell
         timeout-minutes: 5
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -STA -File tests\WinForge.Windows.ps1
+          powershell -NoProfile -ExecutionPolicy Bypass -STA -File tests\TechInfoCare.Windows.ps1
           exit $LASTEXITCODE
 
       # The window opens and goes through every page. It does not block until it has passed on GitHub once.
@@ -48,7 +48,7 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -STA -File tests\WinForge.Windows.ps1 -OpenWindow
+          powershell -NoProfile -ExecutionPolicy Bypass -STA -File tests\TechInfoCare.Windows.ps1 -OpenWindow
           exit $LASTEXITCODE
 
       - name: PSScriptAnalyzer (errors only)
