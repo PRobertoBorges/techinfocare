@@ -947,8 +947,8 @@ function Invoke-WinForgeReport {
 # Laudo em PDF (TechInfoCare 4, lote 18)
 # ---------------------------------------------------------------------------
 # O laudo é o relatório com cara de documento para entregar: marca, resumo por faixa, achados e
-# seções, com a mesma privacidade do lote 9. O PDF sai do HTML de impressão pelo Microsoft Edge que
-# já vem no Windows (sem baixar nada, custo zero); sem Edge, o HTML fica e a tela diz como imprimir.
+# seções, com a mesma privacidade do lote 9. O PDF sai do HTML de impressão por um navegador Chromium
+# já instalado (Edge, Chrome ou Brave, sem baixar nada); sem nenhum, o HTML fica e a tela diz como imprimir.
 
 function Get-WinForgeLaudoFileName {
     # TechInfoCare-laudo-AAAAMMDD-HHMM.pdf (sem extensão quando -Base).
@@ -1116,67 +1116,322 @@ function ConvertTo-WinForgeLaudoHtml {
 }
 
 
-function Find-WinForgeEdge {
-    # O Microsoft Edge que já vem no Windows; nada é baixado. Sem ele, o laudo sai em HTML.
+function Get-WinForgeLaudoBrowserCandidates {
+    # Navegadores Chromium já instalados, na ordem de tentativa. Nada é baixado: só os caminhos
+    # padrão de instalação (máquina 64/32 bits e usuário). -Roots existe para os testes fictícios.
+    param ([AllowEmptyCollection()][string[]]$Roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA))
+
+    $definitions = @(
+        @{ Name = "Microsoft Edge"; Parts = @("Microsoft", "Edge", "Application", "msedge.exe") },
+        @{ Name = "Google Chrome"; Parts = @("Google", "Chrome", "Application", "chrome.exe") },
+        @{ Name = "Brave"; Parts = @("BraveSoftware", "Brave-Browser", "Application", "brave.exe") }
+    )
+
     $candidates = @()
-    foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
-        if ($root) { $candidates += (Join-Path $root "Microsoft\Edge\Application\msedge.exe") }
+    foreach ($definition in $definitions) {
+        foreach ($root in @($Roots)) {
+            if ([string]::IsNullOrWhiteSpace([string]$root)) { continue }
+            $path = [string]$root
+            foreach ($part in @($definition.Parts)) { $path = [System.IO.Path]::Combine($path, [string]$part) }
+            $candidates += [PSCustomObject]@{ Name = [string]$definition.Name; Path = $path }
+        }
     }
-    foreach ($candidate in $candidates) {
-        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    return @($candidates)
+}
+
+
+function Find-WinForgeLaudoBrowsers {
+    # Os candidatos que existem de verdade, sem repetir caminho e mantendo Edge -> Chrome -> Brave.
+    # -Candidates/-PathExists permitem provar a ordem nos testes sem navegador real.
+    param (
+        [AllowNull()][object[]]$Candidates = $null,
+        [scriptblock]$PathExists = { param($Path) Test-Path -LiteralPath $Path -PathType Leaf }
+    )
+
+    if ($null -eq $Candidates) { $Candidates = @(Get-WinForgeLaudoBrowserCandidates) }
+    $seen = @{}
+    $found = @()
+    foreach ($candidate in @($Candidates)) {
+        $path = [string]$candidate.Path
+        if ([string]::IsNullOrWhiteSpace($path)) { continue }
+        $key = $path.ToLowerInvariant()
+        if ($seen.ContainsKey($key)) { continue }
+        $seen[$key] = $true
+        if (& $PathExists $path) {
+            $found += [PSCustomObject]@{ Name = [string]$candidate.Name; Path = $path }
+        }
     }
+    return @($found)
+}
+
+
+function Find-WinForgeEdge {
+    # Compatibilidade: o Edge continua sendo o primeiro da fila; o comando no PATH é o último recurso.
+    $edge = @(Find-WinForgeLaudoBrowsers | Where-Object { $_.Name -eq "Microsoft Edge" }) | Select-Object -First 1
+    if ($null -ne $edge) { return [string]$edge.Path }
     $command = Get-Command msedge.exe -ErrorAction SilentlyContinue
     if ($null -ne $command) { return [string]$command.Source }
     return ""
 }
 
 
-function ConvertTo-WinForgeLaudoPdf {
-    # HTML -> PDF pelo Edge em modo headless, com perfil temporário próprio e limite de tempo.
-    # Devolve "" quando o PDF saiu; senão o motivo, e quem chama entrega o HTML.
+function Write-WinForgeLaudoLog {
+    # Registro curto da geração do PDF em logs\laudo.log: navegador, resultado e código de saída.
+    # Sem caminho do HTML/PDF/perfil, para não guardar nome de usuário ou pasta pessoal no log.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "laudo.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Laudo: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Get-WinForgeLaudoBrowserArguments {
+    # Argumentos do Chromium headless num lugar só. Caminhos absolutos e entre aspas; a URL file:///
+    # sai escapada pelo Uri (espaço, #, acento), para o navegador abrir exatamente o HTML gerado.
     param (
         [Parameter(Mandatory)][string]$HtmlPath,
         [Parameter(Mandatory)][string]$PdfPath,
-        [string]$EdgePath = "",
-        [int]$TimeoutSeconds = 60
+        [Parameter(Mandatory)][string]$ProfileDir
     )
 
-    if ([string]::IsNullOrWhiteSpace($EdgePath)) { $EdgePath = Find-WinForgeEdge }
-    if ([string]::IsNullOrWhiteSpace($EdgePath) -or -not (Test-Path -LiteralPath $EdgePath -PathType Leaf)) {
-        return (Get-WinForgeText 'o Microsoft Edge não foi encontrado neste PC')
-    }
+    $htmlFullPath = [System.IO.Path]::GetFullPath($HtmlPath)
+    $pdfFullPath = [System.IO.Path]::GetFullPath($PdfPath)
+    $profileFullPath = [System.IO.Path]::GetFullPath($ProfileDir)
+    $uri = ([System.Uri]::new($htmlFullPath)).AbsoluteUri
 
-    $profileDir = Join-Path ([System.IO.Path]::GetTempPath()) ("TechInfoCare-edge-" + [System.Guid]::NewGuid().ToString("N"))
+    return @(
+        "--headless=new",
+        "--disable-gpu",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-extensions",
+        "--user-data-dir=`"$profileFullPath`"",
+        "--print-to-pdf=`"$pdfFullPath`"",
+        $uri
+    )
+}
+
+
+function ConvertTo-WinForgeLaudoCommandLine {
+    # Monta a linha de comando do ProcessStartInfo sem desfazer as aspas de --chave="valor".
+    # Argumento comum com espaço/aspas é citado no padrão do Windows; a URL já vem escapada.
+    param ([AllowEmptyCollection()][string[]]$Arguments = @())
+
+    $parts = @()
+    foreach ($argument in @($Arguments)) {
+        $text = [string]$argument
+        if ($text -match '^--[^=\s]+="[^"]*"$') {
+            $parts += $text
+        }
+        elseif ($text -match '[\s"]') {
+            $escaped = [regex]::Replace($text, '(\\*)"', '$1$1\"')
+            $escaped = [regex]::Replace($escaped, '(\\+)$', '$1$1')
+            $parts += "`"$escaped`""
+        }
+        else {
+            $parts += $text
+        }
+    }
+    return ($parts -join " ")
+}
+
+
+function Wait-WinForgeLaudoPdfFile {
+    # Alguns navegadores devolvem o processo antes de fechar a gravação. Espera um pouco e só aceita
+    # PDF com tamanho maior que zero e estável entre duas leituras.
+    param (
+        [Parameter(Mandatory)][string]$PdfPath,
+        [int]$TimeoutMilliseconds = 5000,
+        [int]$PollMilliseconds = 250
+    )
+
+    $deadline = [System.DateTime]::UtcNow.AddMilliseconds([Math]::Max(0, $TimeoutMilliseconds))
+    $lastLength = -1
+    while ($true) {
+        $length = -1
+        try {
+            if (Test-Path -LiteralPath $PdfPath -PathType Leaf) {
+                $length = [int64](Get-Item -LiteralPath $PdfPath -ErrorAction Stop).Length
+            }
+        }
+        catch { $length = -1 }
+
+        if ($length -gt 0 -and $length -eq $lastLength) { return $true }
+        $lastLength = $length
+        if ([System.DateTime]::UtcNow -ge $deadline) { return $false }
+        Start-Sleep -Milliseconds ([Math]::Max(10, $PollMilliseconds))
+    }
+}
+
+
+function Invoke-WinForgeLaudoPdfAttempts {
+    # Fila de fallback isolada para teste: tenta na ordem, para no primeiro sucesso e guarda todos
+    # os motivos quando ninguém gera o PDF.
+    param (
+        [AllowEmptyCollection()][object[]]$Browsers = @(),
+        [Parameter(Mandatory)][scriptblock]$Attempt
+    )
+
+    $problems = @()
+    foreach ($browser in @($Browsers)) {
+        $result = & $Attempt $browser
+        if ($null -ne $result -and [bool]$result.Success) {
+            return [PSCustomObject]@{ Success = $true; Browser = $browser; Problems = @($problems) }
+        }
+        $problem = ""
+        if ($null -ne $result) { $problem = [string]$result.Problem }
+        if ([string]::IsNullOrWhiteSpace($problem)) {
+            $problem = Get-WinForgeText '{0} falhou ao gerar o PDF' "$($browser.Name)"
+        }
+        $problems += $problem
+    }
+    return [PSCustomObject]@{ Success = $false; Browser = $null; Problems = @($problems) }
+}
+
+
+function Invoke-WinForgeLaudoBrowserPdf {
+    # Uma tentativa num navegador: perfil temporário próprio, processo aguardado, código de saída
+    # registrado e PDF conferido com espera curta. Sucesso só com código 0 e arquivo gravado.
+    param (
+        [Parameter(Mandatory)]$Browser,
+        [Parameter(Mandatory)][string]$HtmlPath,
+        [Parameter(Mandatory)][string]$PdfPath,
+        [int]$TimeoutSeconds = 60,
+        [int]$FileWaitSeconds = 5
+    )
+
+    $name = [string]$Browser.Name
+    $browserPath = [string]$Browser.Path
+    $profileDir = Join-Path ([System.IO.Path]::GetTempPath()) ("TechInfoCare-laudo-" + [System.Guid]::NewGuid().ToString("N"))
+    $process = $null
+
     try {
+        if (Test-Path -LiteralPath $PdfPath -PathType Leaf) {
+            Remove-Item -LiteralPath $PdfPath -Force -ErrorAction Stop
+        }
         [void](New-Item -Path $profileDir -ItemType Directory -Force -ErrorAction Stop)
-        $uri = ([System.Uri]::new([System.IO.Path]::GetFullPath($HtmlPath))).AbsoluteUri
-        $arguments = @(
-            "--headless", "--disable-gpu", "--no-first-run", "--disable-extensions",
-            "--user-data-dir=`"$profileDir`"",
-            "--print-to-pdf=`"$([System.IO.Path]::GetFullPath($PdfPath))`"",
-            $uri
-        )
-        $process = Start-Process -FilePath $EdgePath -ArgumentList $arguments -PassThru -WindowStyle Hidden -ErrorAction Stop
-        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-            try { $process.Kill() } catch { Write-Verbose "Laudo, Edge: $($_.Exception.Message)" }
-            return (Get-WinForgeText 'o Microsoft Edge demorou demais para gerar o PDF')
+
+        $arguments = @(Get-WinForgeLaudoBrowserArguments -HtmlPath $HtmlPath -PdfPath $PdfPath -ProfileDir $profileDir)
+        $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+        $startInfo.FileName = $browserPath
+        $startInfo.Arguments = ConvertTo-WinForgeLaudoCommandLine -Arguments $arguments
+        $startInfo.UseShellExecute = $false
+        $startInfo.CreateNoWindow = $true
+        $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+
+        $process = [System.Diagnostics.Process]::Start($startInfo)
+        if ($null -eq $process) { throw (Get-WinForgeText 'o processo do navegador não iniciou') }
+
+        if (-not $process.WaitForExit([Math]::Max(1, $TimeoutSeconds) * 1000)) {
+            $exitCode = "sem-codigo"
+            try { $process.Kill() } catch { Write-Verbose "Laudo, ${name}: $($_.Exception.Message)" }
+            try {
+                if ($process.WaitForExit(5000)) { $exitCode = [string]$process.ExitCode }
+            }
+            catch { Write-Verbose "Laudo, ${name}: $($_.Exception.Message)" }
+            Write-WinForgeLaudoLog -Message "PDF FALHOU navegador=$name motivo=tempo-esgotado codigo-saida=$exitCode"
+            return [PSCustomObject]@{
+                Success = $false
+                Problem = (Get-WinForgeText '{0} demorou demais para gerar o PDF (código de saída {1})' "$name" "$exitCode")
+            }
         }
-        if (-not (Test-Path -LiteralPath $PdfPath -PathType Leaf) -or (Get-Item -LiteralPath $PdfPath).Length -eq 0) {
-            return (Get-WinForgeText 'o Microsoft Edge terminou sem gerar o PDF')
+
+        $process.WaitForExit()
+        $exitCode = [int]$process.ExitCode
+
+        if ($exitCode -eq 0 -and (Wait-WinForgeLaudoPdfFile -PdfPath $PdfPath -TimeoutMilliseconds ([Math]::Max(0, $FileWaitSeconds) * 1000))) {
+            Write-WinForgeLaudoLog -Message "PDF OK navegador=$name codigo-saida=$exitCode"
+            return [PSCustomObject]@{ Success = $true; Problem = "" }
         }
-        return ""
+
+        if ($exitCode -eq 0) {
+            $problem = Get-WinForgeText '{0} terminou sem gerar o PDF (código de saída {1})' "$name" "$exitCode"
+        }
+        else {
+            $problem = Get-WinForgeText '{0} falhou ao gerar o PDF (código de saída {1})' "$name" "$exitCode"
+            # Dá um instante para um processo filho fechar o arquivo parcial antes de limpar para o próximo.
+            [void](Wait-WinForgeLaudoPdfFile -PdfPath $PdfPath -TimeoutMilliseconds 1000)
+        }
+        Write-WinForgeLaudoLog -Message "PDF FALHOU navegador=$name codigo-saida=$exitCode"
+        return [PSCustomObject]@{ Success = $false; Problem = $problem }
     }
     catch {
-        return (Get-WinForgeText 'o Microsoft Edge falhou: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $reason = Get-WinForgeErrorReason -ErrorRecord $_
+        Write-WinForgeLaudoLog -Message "PDF FALHOU navegador=$name motivo=$reason"
+        return [PSCustomObject]@{
+            Success = $false
+            Problem = (Get-WinForgeText '{0} falhou ao gerar o PDF: {1}' "$name" "$reason")
+        }
     }
     finally {
+        if ($null -ne $process) {
+            try { $process.Dispose() } catch { Write-Verbose "Laudo, ${name}: $($_.Exception.Message)" }
+        }
         Remove-Item -LiteralPath $profileDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
 
+function ConvertTo-WinForgeLaudoPdf {
+    # HTML -> PDF pelo primeiro navegador que conseguir: Microsoft Edge, Google Chrome e Brave,
+    # nessa ordem, sempre com perfil temporário próprio e limite de tempo. Devolve "" quando o PDF
+    # saiu; senão todos os motivos, com código de saída, e quem chama entrega o HTML com orientação.
+    # -Browsers/-Attempt são a costura dos testes fictícios; no uso real, a fila é a instalada.
+    param (
+        [Parameter(Mandatory)][string]$HtmlPath,
+        [Parameter(Mandatory)][string]$PdfPath,
+        [string]$EdgePath = "",
+        [int]$TimeoutSeconds = 60,
+        [AllowNull()][object[]]$Browsers = $null,
+        [AllowNull()][scriptblock]$Attempt = $null
+    )
+
+    if ($null -eq $Browsers) {
+        if (-not [string]::IsNullOrWhiteSpace($EdgePath)) {
+            $leaf = [System.IO.Path]::GetFileName($EdgePath).ToLowerInvariant()
+            $name = switch ($leaf) {
+                "msedge.exe" { "Microsoft Edge" }
+                "chrome.exe" { "Google Chrome" }
+                "brave.exe" { "Brave" }
+                default { Get-WinForgeText 'o navegador' }
+            }
+            if (-not (Test-Path -LiteralPath $EdgePath -PathType Leaf)) {
+                Write-WinForgeLaudoLog -Message "PDF FALHOU navegador=$name motivo=nao-encontrado"
+                return (Get-WinForgeText '{0} não foi encontrado neste PC' "$name")
+            }
+            $Browsers = @([PSCustomObject]@{ Name = $name; Path = $EdgePath })
+        }
+        else {
+            $Browsers = @(Find-WinForgeLaudoBrowsers)
+        }
+    }
+
+    if (@($Browsers).Count -eq 0) {
+        Write-WinForgeLaudoLog -Message "PDF FALHOU motivo=nenhum-navegador-compativel"
+        return (Get-WinForgeText 'nenhum navegador compatível foi encontrado neste PC (Microsoft Edge, Google Chrome ou Brave)')
+    }
+
+    if ($null -eq $Attempt) {
+        $Attempt = {
+            param($Browser)
+            Invoke-WinForgeLaudoBrowserPdf -Browser $Browser -HtmlPath $HtmlPath -PdfPath $PdfPath -TimeoutSeconds $TimeoutSeconds
+        }
+    }
+
+    $result = Invoke-WinForgeLaudoPdfAttempts -Browsers @($Browsers) -Attempt $Attempt
+    if ([bool]$result.Success) { return "" }
+    return (@($result.Problems) -join "; ")
+}
+
 function Export-WinForgeLaudoPdf {
-    # Gera o laudo (HTML de impressão + PDF pelo Edge + .sha256). Mesma privacidade do relatório:
+    # Gera o laudo (HTML de impressão + PDF pelo navegador + .sha256). Mesma privacidade do relatório:
     # mascarado por padrão, categorias por escolha, Servidor sempre mascarado, segredo nunca entra.
     # -Sections/-Findings injetam dados prontos (testes); sem eles, coleta do relatório e da auditoria.
     param (

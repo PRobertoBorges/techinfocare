@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
-# Pester 5 tests for the PDF laudo (TechInfoCare 4, lote 18). Fictional findings/sections only;
-# -NoPdf keeps Edge out of the test, so no browser and no real machine data are touched.
+# Pester 5 tests for the PDF laudo (TechInfoCare 4, lotes 18 e 29). Fictional findings/sections and
+# fictional browsers only; no real browser and no real machine data are touched.
 
 BeforeAll {
     $root = Split-Path -Parent $PSScriptRoot
@@ -84,6 +84,122 @@ Describe 'Laudo export without PDF (Edge fallback path)' {
         $html = Get-Content -LiteralPath $laudo.Html -Raw
         $html | Should -Not -Match 'segredo123'
         $html | Should -Not -Match 'paulo\.teste'
+    }
+}
+
+Describe 'Laudo PDF browser fallback (lote 29, fictional)' {
+    It 'orders standard candidates Edge, Chrome, then Brave' {
+        $roots = @('C:\Program Files', 'C:\Program Files (x86)', 'C:\Users\Teste\AppData\Local')
+        $candidates = @(Get-WinForgeLaudoBrowserCandidates -Roots $roots)
+        $normalized = @($candidates | ForEach-Object { ([string]$_.Path) -replace '/', '\' })
+
+        $candidates.Count | Should -Be 9
+        @($candidates | ForEach-Object { $_.Name } | Select-Object -Unique) |
+            Should -Be @('Microsoft Edge', 'Google Chrome', 'Brave')
+        $normalized[0] | Should -Be 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
+        $normalized[3] | Should -Be 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+        $normalized[6] | Should -Be 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe'
+        $normalized[8] | Should -Be 'C:\Users\Teste\AppData\Local\BraveSoftware\Brave-Browser\Application\brave.exe'
+    }
+
+    It 'keeps only existing browsers, deduplicated and in fallback order' {
+        $candidates = @(
+            [PSCustomObject]@{ Name = 'Microsoft Edge'; Path = 'C:\Edge\msedge.exe' },
+            [PSCustomObject]@{ Name = 'Microsoft Edge'; Path = 'c:\edge\msedge.exe' },
+            [PSCustomObject]@{ Name = 'Google Chrome'; Path = 'C:\Chrome\chrome.exe' },
+            [PSCustomObject]@{ Name = 'Brave'; Path = 'C:\Brave\brave.exe' }
+        )
+        $existing = @('C:\Brave\brave.exe', 'C:\Edge\msedge.exe')
+        $found = @(Find-WinForgeLaudoBrowsers -Candidates $candidates -PathExists {
+            param($Path) $existing -contains $Path
+        })
+
+        @($found | ForEach-Object { $_.Name }) | Should -Be @('Microsoft Edge', 'Brave')
+    }
+
+    It 'builds headless arguments with quoted absolute paths and an escaped file URI' {
+        $htmlPath = Join-Path $script:TestData 'laudo teste #1.html'
+        $pdfPath = Join-Path $script:TestData 'laudo teste.pdf'
+        $profileDir = Join-Path $script:TestData 'perfil temporário'
+        $arguments = @(Get-WinForgeLaudoBrowserArguments -HtmlPath $htmlPath -PdfPath $pdfPath -ProfileDir $profileDir)
+
+        $arguments[0] | Should -Be '--headless=new'
+        $arguments | Should -Contain '--disable-gpu'
+        $arguments | Should -Contain '--no-first-run'
+        $arguments | Should -Contain '--no-default-browser-check'
+        $arguments | Should -Contain "--user-data-dir=`"$([System.IO.Path]::GetFullPath($profileDir))`""
+        $arguments | Should -Contain "--print-to-pdf=`"$([System.IO.Path]::GetFullPath($pdfPath))`""
+        $arguments[-1] | Should -Match '^file:///'
+        $arguments[-1] | Should -Match 'laudo%20teste%20%231\.html$'
+
+        $commandLine = ConvertTo-WinForgeLaudoCommandLine -Arguments $arguments
+        $commandLine | Should -Match ([regex]::Escape("--print-to-pdf=`"$([System.IO.Path]::GetFullPath($pdfPath))`""))
+        $commandLine | Should -Not -Match 'print-to-pdf=\\"'
+    }
+
+    It 'tries Edge, then Chrome, and stops before Brave after a success' {
+        $browsers = @(
+            [PSCustomObject]@{ Name = 'Microsoft Edge'; Path = 'C:\Edge\msedge.exe' },
+            [PSCustomObject]@{ Name = 'Google Chrome'; Path = 'C:\Chrome\chrome.exe' },
+            [PSCustomObject]@{ Name = 'Brave'; Path = 'C:\Brave\brave.exe' }
+        )
+        $tried = New-Object System.Collections.ArrayList
+        $problem = ConvertTo-WinForgeLaudoPdf -HtmlPath 'C:\Teste\laudo.html' -PdfPath 'C:\Teste\laudo.pdf' `
+            -Browsers $browsers -Attempt {
+                param($Browser)
+                [void]$tried.Add([string]$Browser.Name)
+                if ($Browser.Name -eq 'Microsoft Edge') {
+                    return [PSCustomObject]@{
+                        Success = $false
+                        Problem = 'Microsoft Edge terminou sem gerar o PDF (código de saída 0)'
+                    }
+                }
+                return [PSCustomObject]@{ Success = $true; Problem = '' }
+            }
+
+        $problem | Should -Be ''
+        @($tried) | Should -Be @('Microsoft Edge', 'Google Chrome')
+    }
+
+    It 'reports every browser failure with its exit code when the whole queue fails' {
+        $browsers = @(
+            [PSCustomObject]@{ Name = 'Microsoft Edge'; Path = 'C:\Edge\msedge.exe' },
+            [PSCustomObject]@{ Name = 'Google Chrome'; Path = 'C:\Chrome\chrome.exe' },
+            [PSCustomObject]@{ Name = 'Brave'; Path = 'C:\Brave\brave.exe' }
+        )
+        $problem = ConvertTo-WinForgeLaudoPdf -HtmlPath 'C:\Teste\laudo.html' -PdfPath 'C:\Teste\laudo.pdf' `
+            -Browsers $browsers -Attempt {
+                param($Browser)
+                $code = switch ([string]$Browser.Name) {
+                    'Microsoft Edge' { 0 }
+                    'Google Chrome' { 21 }
+                    default { 3 }
+                }
+                return [PSCustomObject]@{
+                    Success = $false
+                    Problem = "$($Browser.Name) falhou ao gerar o PDF (código de saída $code)"
+                }
+            }
+
+        $problem | Should -Match 'Microsoft Edge.*código de saída 0'
+        $problem | Should -Match 'Google Chrome.*código de saída 21'
+        $problem | Should -Match 'Brave.*código de saída 3'
+        $problem.IndexOf('Microsoft Edge') | Should -BeLessThan $problem.IndexOf('Google Chrome')
+        $problem.IndexOf('Google Chrome') | Should -BeLessThan $problem.IndexOf('Brave')
+    }
+
+    It 'waits for a non-empty stable PDF and rejects an empty file' {
+        $dir = Join-Path $script:TestData 'pdf-wait'
+        [void](New-Item -Path $dir -ItemType Directory -Force)
+        $ready = Join-Path $dir 'pronto.pdf'
+        $empty = Join-Path $dir 'vazio.pdf'
+        Set-Content -LiteralPath $ready -Value '%PDF-ficticio' -Encoding ASCII
+        [void](New-Item -Path $empty -ItemType File -Force)
+
+        Wait-WinForgeLaudoPdfFile -PdfPath $ready -TimeoutMilliseconds 1000 -PollMilliseconds 10 |
+            Should -BeTrue
+        Wait-WinForgeLaudoPdfFile -PdfPath $empty -TimeoutMilliseconds 50 -PollMilliseconds 10 |
+            Should -BeFalse
     }
 }
 

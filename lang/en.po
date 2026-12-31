@@ -1313,7 +1313,7 @@ msgstr "{0} — {1}: {2}"
 msgid "Recomendação: {0}"
 msgstr "Recommendation: {0}"
 
-#: modules/Audit.psm1:1183 modules/Navigation.psm1:377 modules/Reports.psm1:644 modules/Reports.psm1:1210
+#: modules/Audit.psm1:1183 modules/Navigation.psm1:377 modules/Reports.psm1:644 modules/Reports.psm1:1465
 msgid "Auditoria por faixa de risco"
 msgstr "Audit by risk band"
 
@@ -1873,7 +1873,7 @@ msgstr "The folder doesn't exist"
 msgid "Confira o caminho e tente de novo."
 msgstr "Check the path and try again."
 
-#: modules/Backup.psm1:760 modules/Backup.psm1:1455 modules/Reports.psm1:1844 modules/Security.psm1:1895
+#: modules/Backup.psm1:760 modules/Backup.psm1:1455 modules/Reports.psm1:2099 modules/Security.psm1:1895
 msgid "Tentar de novo"
 msgstr "Try again"
 
@@ -4531,7 +4531,7 @@ msgstr "Measuring what can be freed"
 msgid "Analisar uso de espaço"
 msgstr "Analyze space usage"
 
-#: modules/Cleanup.psm1:2932 modules/Reports.psm1:1825
+#: modules/Cleanup.psm1:2932 modules/Reports.psm1:2080
 msgid "Tamanho"
 msgstr "Size"
 
@@ -8708,7 +8708,7 @@ msgstr "inventory cancelled at the privacy choice"
 msgid "Você marcou tudo: o inventário vai trazer nome do usuário e do PC, caminhos, rede, seriais e e-mails. Gerar assim mesmo?"
 msgstr "You selected everything: the inventory will include user and PC name, paths, network, serials and e-mails. Generate anyway?"
 
-#: modules/Inventory.psm1:313 modules/Reports.psm1:895 modules/Reports.psm1:1273
+#: modules/Inventory.psm1:313 modules/Reports.psm1:895 modules/Reports.psm1:1528
 msgid "Gerar completo"
 msgstr "Create complete"
 
@@ -10891,7 +10891,7 @@ msgstr "Saves the PC's state in HTML and text, to keep or send"
 msgid "Salva o estado do PC em HTML e em texto, para guardar ou mandar a quem vai ajudar"
 msgstr "Saves the state of the PC as HTML and text, to keep or send to whoever is helping you"
 
-#: modules/Navigation.psm1:371 modules/Reports.psm1:1261
+#: modules/Navigation.psm1:371 modules/Reports.psm1:1516
 msgid "Laudo em PDF"
 msgstr "PDF report"
 
@@ -11291,7 +11291,7 @@ msgstr "devmgmt drivers"
 msgid "Abre o Gerenciador de Dispositivos do Windows"
 msgstr "Opens the Windows Device Manager"
 
-#: modules/Navigation.psm1:463 modules/Reports.psm1:653 modules/Reports.psm1:1558 modules/Reports.psm1:1561
+#: modules/Navigation.psm1:463 modules/Reports.psm1:653 modules/Reports.psm1:1813 modules/Reports.psm1:1816
 msgid "Segurança"
 msgstr "Security"
 
@@ -12503,7 +12503,7 @@ msgstr "log file txt html"
 msgid "Abre a pasta com os logs e os relatórios gerados"
 msgstr "Opens the folder with the logs and the generated reports"
 
-#: modules/Navigation.psm1:730 modules/Reports.psm1:1729
+#: modules/Navigation.psm1:730 modules/Reports.psm1:1984
 msgid "Pacote de suporte"
 msgstr "Support package"
 
@@ -17281,7 +17281,7 @@ msgstr "This section could not be read"
 
 #. {0} = "$($health.Score)" | {1} = "$($health.Label)"
 #. {0} = "$($Report.Health.Score)" | {1} = "$($Report.Health.Label)"
-#: modules/Reports.psm1:607 modules/Reports.psm1:1538
+#: modules/Reports.psm1:607 modules/Reports.psm1:1793
 msgid "{0} de 100 ({1})"
 msgstr "{0} out of 100 ({1})"
 
@@ -17333,7 +17333,7 @@ msgid "TechInfoCare, da 2HBorges. Baseado no WinForge, de Guilherme Henn, sob a 
 msgstr "TechInfoCare by 2HBorges. Based on WinForge by Guilherme Henn, under the GNU GPL v3 license."
 
 #. {0} = "$Directory" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:797 modules/Reports.psm1:1199
+#: modules/Reports.psm1:797 modules/Reports.psm1:1454
 msgid "não foi possível criar a pasta dos relatórios ({0}): {1}"
 msgstr "the reports folder could not be created ({0}): {1}"
 
@@ -17497,287 +17497,312 @@ msgstr "Recommendation"
 msgid "TechInfoCare, da 2HBorges · versão {0}. Baseado no WinForge, de Guilherme Henn, sob a licença GNU GPL v3."
 msgstr "TechInfoCare, by 2HBorges · version {0}. Based on WinForge, by Guilherme Henn, under the GNU GPL v3 license."
 
-#: modules/Reports.psm1:1146
-msgid "o Microsoft Edge não foi encontrado neste PC"
-msgstr "Microsoft Edge was not found on this PC"
+#. {0} = "$($browser.Name)"
+#: modules/Reports.psm1:1291
+msgid "{0} falhou ao gerar o PDF"
+msgstr "{0} failed to generate the PDF"
 
-#: modules/Reports.psm1:1162
-msgid "o Microsoft Edge demorou demais para gerar o PDF"
-msgstr "Microsoft Edge took too long to generate the PDF"
+#: modules/Reports.psm1:1330
+msgid "o processo do navegador não iniciou"
+msgstr "the browser process did not start"
 
-#: modules/Reports.psm1:1165
-msgid "o Microsoft Edge terminou sem gerar o PDF"
-msgstr "Microsoft Edge finished without generating the PDF"
+#. {0} = "$name" | {1} = "$exitCode"
+#: modules/Reports.psm1:1342
+msgid "{0} demorou demais para gerar o PDF (código de saída {1})"
+msgstr "{0} took too long to generate the PDF (exit code {1})"
 
-#. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:1170
-msgid "o Microsoft Edge falhou: {0}"
-msgstr "Microsoft Edge failed: {0}"
+#. {0} = "$name" | {1} = "$exitCode"
+#: modules/Reports.psm1:1355
+msgid "{0} terminou sem gerar o PDF (código de saída {1})"
+msgstr "{0} finished without generating the PDF (exit code {1})"
+
+#. {0} = "$name" | {1} = "$exitCode"
+#: modules/Reports.psm1:1358
+msgid "{0} falhou ao gerar o PDF (código de saída {1})"
+msgstr "{0} failed to generate the PDF (exit code {1})"
+
+#. {0} = "$name" | {1} = "$reason"
+#: modules/Reports.psm1:1370
+msgid "{0} falhou ao gerar o PDF: {1}"
+msgstr "{0} failed to generate the PDF: {1}"
+
+#: modules/Reports.psm1:1403
+msgid "o navegador"
+msgstr "the browser"
+
+#. {0} = "$name"
+#: modules/Reports.psm1:1407
+msgid "{0} não foi encontrado neste PC"
+msgstr "{0} was not found on this PC"
+
+#: modules/Reports.psm1:1418
+msgid "nenhum navegador compatível foi encontrado neste PC (Microsoft Edge, Google Chrome ou Brave)"
+msgstr "no compatible browser was found on this PC (Microsoft Edge, Google Chrome, or Brave)"
 
 #. {0} = "$Directory" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:1234
+#: modules/Reports.psm1:1489
 msgid "não foi possível gravar o laudo em {0}: {1}"
 msgstr "could not write the report to {0}: {1}"
 
-#: modules/Reports.psm1:1238
+#: modules/Reports.psm1:1493
 msgid "o PDF não foi gerado nesta chamada"
 msgstr "the PDF was not generated in this call"
 
-#: modules/Reports.psm1:1266
+#: modules/Reports.psm1:1521
 msgid "o laudo"
 msgstr "the report"
 
-#: modules/Reports.psm1:1268 modules/Reports.psm1:1274
+#: modules/Reports.psm1:1523 modules/Reports.psm1:1529
 msgid "Laudo cancelado: nenhum arquivo foi gerado."
 msgstr "Report cancelled: no file was generated."
 
-#: modules/Reports.psm1:1269
+#: modules/Reports.psm1:1524
 msgid "laudo cancelado na escolha de privacidade"
 msgstr "report cancelled at the privacy choice"
 
-#: modules/Reports.psm1:1273
+#: modules/Reports.psm1:1528
 msgid "Você marcou tudo: o laudo vai trazer nome do usuário e do PC, caminhos, rede, seriais e e-mails. Gerar assim mesmo?"
 msgstr "You selected everything: the report will include user and PC names, paths, network, serials and emails. Generate anyway?"
 
-#: modules/Reports.psm1:1275
+#: modules/Reports.psm1:1530
 msgid "laudo completo cancelado"
 msgstr "full report cancelled"
 
-#: modules/Reports.psm1:1279
+#: modules/Reports.psm1:1534
 msgid "coletando auditoria, Office, inicialização e estado do PC"
 msgstr "collecting audit, Office, startup and PC state"
 
-#: modules/Reports.psm1:1285
+#: modules/Reports.psm1:1540
 msgid "Laudo em PDF salvo."
 msgstr "PDF report saved."
 
-#: modules/Reports.psm1:1289
+#: modules/Reports.psm1:1544
 msgid "laudo em PDF salvo, com hash de integridade"
 msgstr "PDF report saved, with integrity hash"
 
 #. {0} = "$($laudo.PdfProblem)"
-#: modules/Reports.psm1:1293
+#: modules/Reports.psm1:1548
 msgid "O PDF não saiu: {0}. O laudo em HTML foi salvo; abra no navegador e use Imprimir > Salvar como PDF."
 msgstr "The PDF did not come out: {0}. The HTML report was saved; open it in the browser and use Print > Save as PDF."
 
-#: modules/Reports.psm1:1296
+#: modules/Reports.psm1:1551
 msgid "laudo salvo em HTML; o PDF não foi gerado"
 msgstr "report saved as HTML; the PDF was not generated"
 
 #. {0} = "$problem"
-#: modules/Reports.psm1:1304
+#: modules/Reports.psm1:1559
 msgid "laudo salvo, mas não foi possível {0}"
 msgstr "report saved, but it was not possible to {0}"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:1309
+#: modules/Reports.psm1:1564
 msgid "O laudo não foi salvo: {0}."
 msgstr "The report was not saved: {0}."
 
-#: modules/Reports.psm1:1310
+#: modules/Reports.psm1:1565
 msgid "o laudo não foi salvo"
 msgstr "the report was not saved"
 
 #. {0} = "$($unread -join ', ')"
-#: modules/Reports.psm1:1403
+#: modules/Reports.psm1:1658
 msgid "A nota de saúde não inclui o que não pôde ser lido: {0}."
 msgstr "The health score doesn't include what could not be read: {0}."
 
-#: modules/Reports.psm1:1433
+#: modules/Reports.psm1:1688
 msgid "A consulta ao Windows Update foi pulada para a verificação ser rápida; rode Segurança > Auditoria de segurança para incluí-la."
 msgstr "The Windows Update query was skipped to keep the check quick; run Security > Security audit to include it."
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:1436
+#: modules/Reports.psm1:1691
 msgid "Não foi possível fazer a auditoria de segurança: {0}"
 msgstr "The security audit could not be done: {0}"
 
-#: modules/Reports.psm1:1440
+#: modules/Reports.psm1:1695
 msgid "Sem Administrador: pontos como a criptografia do disco não são verificados."
 msgstr "Without Administrator: items such as disk encryption are not checked."
 
 #. {0} = "$($unread -join ', ')"
-#: modules/Reports.psm1:1450
+#: modules/Reports.psm1:1705
 msgid "nenhuma leitura da nota de saúde respondeu ({0})"
 msgstr "no health score reading responded ({0})"
 
 #. {0} = "$($Report.Build)"
-#: modules/Reports.psm1:1530
+#: modules/Reports.psm1:1785
 msgid "Verificação rápida do TechInfoCare (versão {0})"
 msgstr "TechInfoCare quick check (version {0})"
 
 #. {0} = "$($Report.Error)"
-#: modules/Reports.psm1:1533
+#: modules/Reports.psm1:1788
 msgid "Não foi possível avaliar o PC: {0}"
 msgstr "The PC could not be evaluated: {0}"
 
-#: modules/Reports.psm1:1534
+#: modules/Reports.psm1:1789
 msgid "Código de saída"
 msgstr "Exit code"
 
-#: modules/Reports.psm1:1546
+#: modules/Reports.psm1:1801
 msgid "Nenhum ponto de atenção no que foi lido."
 msgstr "Nothing needing attention in what was read."
 
-#: modules/Reports.psm1:1546
+#: modules/Reports.psm1:1801
 msgid "Nenhum ponto de atenção na saúde do PC."
 msgstr "Nothing needing attention in the PC's health."
 
-#: modules/Reports.psm1:1553
+#: modules/Reports.psm1:1808
 msgid "sem nota: o antivírus não pôde ser verificado"
 msgstr "no score: the antivirus could not be checked"
 
-#: modules/Reports.psm1:1554
+#: modules/Reports.psm1:1809
 msgid "sem nota: menos da metade dos pontos pôde ser verificada"
 msgstr "no score: less than half of the items could be checked"
 
-#: modules/Reports.psm1:1555
+#: modules/Reports.psm1:1810
 msgid "sem nota: não foi possível calcular"
 msgstr "no score: could not be calculated"
 
 #. {0} = "$($Report.Security.Score)" | {1} = "$($Report.Security.Grade)"
 #. {0} = "$($Grade.Score)" | {1} = "$($Grade.Grade)"
-#: modules/Reports.psm1:1561 modules/Security.psm1:3327
+#: modules/Reports.psm1:1816 modules/Security.psm1:3327
 msgid "{0} de 100 · {1}"
 msgstr "{0} out of 100 · {1}"
 
-#: modules/Reports.psm1:1574
+#: modules/Reports.psm1:1829
 msgid "Tudo em dia"
 msgstr "All up to date"
 
-#: modules/Reports.psm1:1575
+#: modules/Reports.psm1:1830
 msgid "Há pontos de atenção"
 msgstr "There are items needing attention"
 
-#: modules/Reports.psm1:1576
+#: modules/Reports.psm1:1831
 msgid "Há algo crítico"
 msgstr "There is something critical"
 
 #. {0} = "$text" | {1} = "$($Report.ExitCode)"
-#: modules/Reports.psm1:1579
+#: modules/Reports.psm1:1834
 msgid "{0} (código de saída {1})"
 msgstr "{0} (exit code {1})"
 
-#: modules/Reports.psm1:1737
+#: modules/Reports.psm1:1992
 msgid "Junta num zip os logs, a verificação rápida do PC, o último relatório e as versões. Não leva backups, senhas nem arquivos pessoais."
 msgstr "Puts the logs, the quick PC checkup, the last report and the versions in a zip. It doesn't include backups, passwords or personal files."
 
-#: modules/Reports.psm1:1742
+#: modules/Reports.psm1:1997
 msgid "O pacote levaria estes arquivos:"
 msgstr "The package would include these files:"
 
-#: modules/Reports.psm1:1744
+#: modules/Reports.psm1:1999
 msgid "gerado na hora"
 msgstr "created on the spot"
 
-#: modules/Reports.psm1:1747
+#: modules/Reports.psm1:2002
 msgid "Total aproximado"
 msgstr "Approximate total"
 
-#: modules/Reports.psm1:1750
+#: modules/Reports.psm1:2005
 msgid "o pacote de suporte"
 msgstr "the support package"
 
-#: modules/Reports.psm1:1753 modules/Reports.psm1:1760
+#: modules/Reports.psm1:2008 modules/Reports.psm1:2015
 msgid "Pacote cancelado: nenhum arquivo foi gerado."
 msgstr "Package cancelled: no file was created."
 
-#: modules/Reports.psm1:1754
+#: modules/Reports.psm1:2009
 msgid "pacote cancelado na escolha de privacidade"
 msgstr "package cancelled at the privacy choice"
 
-#: modules/Reports.psm1:1759
+#: modules/Reports.psm1:2014
 msgid "Gerar o pacote com essa lista? Ele fica na pasta Downloads, sem enviar nada."
 msgstr "Create the package with this list? It stays in the Downloads folder, sending nothing."
 
-#: modules/Reports.psm1:1759
+#: modules/Reports.psm1:2014
 msgid "Gerar pacote"
 msgstr "Create package"
 
-#: modules/Reports.psm1:1761
+#: modules/Reports.psm1:2016
 msgid "pacote cancelado antes de gerar"
 msgstr "package cancelled before creating"
 
-#: modules/Reports.psm1:1785
+#: modules/Reports.psm1:2040
 msgid "Lendo as versões e conferindo o PC..."
 msgstr "Reading the versions and checking the PC..."
 
-#: modules/Reports.psm1:1787
+#: modules/Reports.psm1:2042
 msgid "versões"
 msgstr "versions"
 
-#: modules/Reports.psm1:1792
+#: modules/Reports.psm1:2047
 msgid "verificação rápida do PC"
 msgstr "quick PC checkup"
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Reports.psm1:1795
+#: modules/Reports.psm1:2050
 msgid "A verificação rápida do PC ficou de fora: {0}."
 msgstr "The quick PC checkup was left out: {0}."
 
-#: modules/Reports.psm1:1810
+#: modules/Reports.psm1:2065
 msgid "log"
 msgstr "log"
 
-#: modules/Reports.psm1:1810
+#: modules/Reports.psm1:2065
 msgid "logs"
 msgstr "logs"
 
-#: modules/Reports.psm1:1811
+#: modules/Reports.psm1:2066
 msgid "último relatório"
 msgstr "last report"
 
-#: modules/Reports.psm1:1812
+#: modules/Reports.psm1:2067
 msgid "históricos e preferências"
 msgstr "history and preferences"
 
 #. {0} = "$stamp"
-#: modules/Reports.psm1:1815
+#: modules/Reports.psm1:2070
 msgid "TechInfoCare-suporte-{0}.zip"
 msgstr "TechInfoCare-support-{0}.zip"
 
 #. {0} = "$path"
-#: modules/Reports.psm1:1823
+#: modules/Reports.psm1:2078
 msgid "Pacote de suporte salvo: {0}"
 msgstr "Support package saved: {0}"
 
-#: modules/Reports.psm1:1824
+#: modules/Reports.psm1:2079
 msgid "Leva"
 msgstr "Includes"
 
 #. {0} = "$path"
-#: modules/Reports.psm1:1828
+#: modules/Reports.psm1:2083
 msgid "pacote salvo em {0}"
 msgstr "package saved in {0}"
 
-#: modules/Reports.psm1:1829
+#: modules/Reports.psm1:2084
 msgid "Pacote de suporte salvo"
 msgstr "Support package saved"
 
 #. {0} = "$(Split-Path -Leaf $path)" | {1} = "$folder"
-#: modules/Reports.psm1:1829
+#: modules/Reports.psm1:2084
 msgid "{0} está em {1}. Mande esse arquivo a quem vai ajudar."
 msgstr "{0} is in {1}. Send that file to whoever will help."
 
-#: modules/Reports.psm1:1831 modules/Tweaks.psm1:4561
+#: modules/Reports.psm1:2086 modules/Tweaks.psm1:4561
 msgid "Mostrar o arquivo na pasta?"
 msgstr "Show the file in the folder?"
 
-#: modules/Reports.psm1:1831 modules/Tweaks.psm1:4561
+#: modules/Reports.psm1:2086 modules/Tweaks.psm1:4561
 msgid "Mostrar"
 msgstr "Show"
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Reports.psm1:1836 modules/Tweaks.psm1:4566
+#: modules/Reports.psm1:2091 modules/Tweaks.psm1:4566
 msgid "Não foi possível abrir a pasta: {0}"
 msgstr "The folder could not be opened: {0}"
 
 #. {0} = "$reason"
-#: modules/Reports.psm1:1842
+#: modules/Reports.psm1:2097
 msgid "Não foi possível criar o pacote de suporte: {0}."
 msgstr "The support package could not be created: {0}."
 
-#: modules/Reports.psm1:1844
+#: modules/Reports.psm1:2099
 msgid "O pacote de suporte não foi criado"
 msgstr "The support package wasn't created"
 
@@ -27676,6 +27701,18 @@ msgstr "The Python language"
 #: catalog:embutido catalog.json
 msgid "Editor de código da Microsoft"
 msgstr "Microsoft's code editor"
+
+#~ msgid "o Microsoft Edge não foi encontrado neste PC"
+#~ msgstr "Microsoft Edge was not found on this PC"
+
+#~ msgid "o Microsoft Edge demorou demais para gerar o PDF"
+#~ msgstr "Microsoft Edge took too long to generate the PDF"
+
+#~ msgid "o Microsoft Edge terminou sem gerar o PDF"
+#~ msgstr "Microsoft Edge finished without generating the PDF"
+
+#~ msgid "o Microsoft Edge falhou: {0}"
+#~ msgstr "Microsoft Edge failed: {0}"
 
 #~ msgid "{0} disco(s) com sinal de falha próxima."
 #~ msgstr "{0} disk(s) showing signs of imminent failure."
