@@ -400,7 +400,7 @@ function Test-WinForgeWingetNoUpgradeOutput {
 
 function Get-WinForgeWingetHeldCount {
     # Quantos programas com versão nova o "winget upgrade" deixou de fora por estarem marcados para não atualizar (winget
-    # pin): o número do rodapé "{0} pacote(s) têm pinos que impedem a atualização...", que traz em todo idioma o
+    # pin): o número do rodapé "{0} pacotes têm pinos que impedem a atualização...", que traz em todo idioma o
     # --include-pinned do próprio winget. 0 sem esse rodapé.
     param ([string[]]$Lines = @())
 
