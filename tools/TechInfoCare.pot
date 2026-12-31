@@ -15,451 +15,455 @@ msgstr ""
 msgid "o Windows não deixou abrir o monitor agora"
 msgstr ""
 
-#: modules/Agent.psm1:195
+#: modules/Agent.psm1:201
 msgid "o arquivo TechInfoCare.Agent.ps1 não está na pasta do TechInfoCare"
 msgstr ""
 
-#: modules/Agent.psm1:202
+#: modules/Agent.psm1:208
 msgid "o caminho da pasta do TechInfoCare é longo demais para o Windows abrir o monitor sozinho; mova a pasta do TechInfoCare para um caminho mais curto"
 msgstr ""
 
-#: modules/Agent.psm1:215
+#: modules/Agent.psm1:221
 msgid "o Windows não deixou gravar a entrada que faz o monitor abrir com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:294
+#: modules/Agent.psm1:300
 msgid "o Windows não deixou remover a entrada que faz o monitor abrir com o Windows"
 msgstr ""
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Agent.psm1:443 modules/Reports.psm1:307 gui/MainWindow.Home.ps1:240
+#: modules/Agent.psm1:450 modules/Reports.psm1:307 gui/MainWindow.Home.ps1:240
 msgid "HH:mm"
 msgstr ""
 
 #. {0} = "$time"
-#: modules/Agent.psm1:445
+#: modules/Agent.psm1:452
 msgid "hoje, às {0}"
 msgstr ""
 
 #. {0} = "$time"
-#: modules/Agent.psm1:446
+#: modules/Agent.psm1:453
 msgid "amanhã, às {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeDateTime -When $Until -Pattern 'dd/MM')" | {1} = "$time"
-#: modules/Agent.psm1:448
+#: modules/Agent.psm1:455
 msgid "{0}, às {1}"
 msgstr ""
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Agent.psm1:448 gui/MainWindow.Home.ps1:245
+#: modules/Agent.psm1:455 gui/MainWindow.Home.ps1:245
 msgid "dd/MM"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until ([datetime]$PausedUntil) -Now $Now)"
-#: modules/Agent.psm1:491
+#: modules/Agent.psm1:498
 msgid "TechInfoCare: avisos pausados até {0}"
 msgstr ""
 
-#: modules/Agent.psm1:492
+#: modules/Agent.psm1:499
 msgid "TechInfoCare: conferindo o PC..."
 msgstr ""
 
-#: modules/Agent.psm1:493
+#: modules/Agent.psm1:500
 msgid "TechInfoCare: nada pedindo atenção"
 msgstr ""
 
 #. {0} = "$($sorted[0].Title)" | {1} = "$(Format-WinForgeCount -Count ($sorted.Count - 1) -One (Get-WinForgeText 'aviso') -Many (
-#: modules/Agent.psm1:495
+#: modules/Agent.psm1:502
 msgid "TechInfoCare: {0} e mais {1}"
 msgstr ""
 
-#: modules/Agent.psm1:495
+#: modules/Agent.psm1:502
 msgid "aviso"
 msgstr ""
 
-#: modules/Agent.psm1:495
+#: modules/Agent.psm1:502
 msgid "avisos"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until $Until -Now $Now)"
-#: modules/Agent.psm1:511
+#: modules/Agent.psm1:518
 msgid "O TechInfoCare volta a avisar {0}. Para retomar antes, use o menu do ícone."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Agent.psm1:586
+#: modules/Agent.psm1:593
 msgid "Pouco espaço no disco {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $space.FreeBytes)" | {1} = "$drive"
-#: modules/Agent.psm1:586
+#: modules/Agent.psm1:593
 msgid "Restam {0} livres no disco do Windows ({1}). Clique para ver o que dá para apagar."
 msgstr ""
 
-#: modules/Agent.psm1:591 modules/Checkup.psm1:66 modules/Checkup.psm1:420 modules/Checkup.psm1:423
+#: modules/Agent.psm1:598 modules/Checkup.psm1:66 modules/Checkup.psm1:420 modules/Checkup.psm1:423
 msgid "Reinício pendente"
 msgstr ""
 
-#: modules/Agent.psm1:591
+#: modules/Agent.psm1:598
 msgid "O Windows espera o PC reiniciar para terminar uma atualização ou mudança. Clique para ver o motivo."
 msgstr ""
 
-#: modules/Agent.psm1:605
+#: modules/Agent.psm1:612
 msgid "O TechInfoCare ainda não verificou este PC. Clique para verificar."
 msgstr ""
 
-#: modules/Agent.psm1:605
+#: modules/Agent.psm1:612
 msgid "Faz mais de um mês sem verificação. Clique para verificar o PC."
 msgstr ""
 
-#: modules/Agent.psm1:607
+#: modules/Agent.psm1:614
 msgid "Hora de cuidar do PC"
 msgstr ""
 
-#: modules/Agent.psm1:616
+#: modules/Agent.psm1:623
 msgid "Ameaça encontrada"
 msgstr ""
 
-#: modules/Agent.psm1:616
+#: modules/Agent.psm1:623
 msgid "O antivírus encontrou uma ameaça que ainda está ativa. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:620
+#: modules/Agent.psm1:627
 msgid "PC sem antivírus ativo"
 msgstr ""
 
-#: modules/Agent.psm1:620
+#: modules/Agent.psm1:627
 msgid "Nenhum antivírus está protegendo o PC. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:624
+#: modules/Agent.psm1:631
 msgid "Proteção em tempo real desligada"
 msgstr ""
 
-#: modules/Agent.psm1:624
+#: modules/Agent.psm1:631
 msgid "O Windows Defender não está vigiando os arquivos abertos. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:640
+#: modules/Agent.psm1:647
 msgid "Windows sem atualizações de segurança"
 msgstr ""
 
-#: modules/Agent.psm1:640 modules/Checkup.psm1:64 modules/Checkup.psm1:340 modules/Checkup.psm1:352
+#: modules/Agent.psm1:647 modules/Checkup.psm1:64 modules/Checkup.psm1:340 modules/Checkup.psm1:352
 msgid "Suporte do Windows"
 msgstr ""
 
 #. {0} = "$($issue.Text)"
-#: modules/Agent.psm1:642
+#: modules/Agent.psm1:649
 msgid "{0}. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:659 modules/Checkup.psm1:63 modules/Checkup.psm1:253 modules/Checkup.psm1:283
+#: modules/Agent.psm1:666 modules/Checkup.psm1:63 modules/Checkup.psm1:253 modules/Checkup.psm1:283
 msgid "Programas desatualizados"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'programa tem') -Many (Get-Wi
-#: modules/Agent.psm1:659
+#: modules/Agent.psm1:666
 msgid "{0} versão nova. Clique para atualizar."
 msgstr ""
 
-#: modules/Agent.psm1:659
+#: modules/Agent.psm1:666
 msgid "programa tem"
 msgstr ""
 
-#: modules/Agent.psm1:659
+#: modules/Agent.psm1:666
 msgid "programas têm"
 msgstr ""
 
 #. {0} = "$($disk.Name)" | {1} = "$(Join-WinForgeList -Items $drives)"
 #. {0} = "$(Format-WinForgeDateTime -When $latest.When)" | {1} = "$(if ($latest.Info.Name) { "$code $($latest.Info.Name)" } else { $code })"
-#: modules/Agent.psm1:668 modules/Checkup.psm1:83 modules/Reports.psm1:197
+#: modules/Agent.psm1:675 modules/Checkup.psm1:83 modules/Reports.psm1:197
 msgid "{0} ({1})"
 msgstr ""
 
-#: modules/Agent.psm1:670
+#: modules/Agent.psm1:677
 msgid "Disco pode falhar"
 msgstr ""
 
 #. {0} = "$name" | {1} = "$(Get-WinForgeDiskFailingText -Disk $disk)"
-#: modules/Agent.psm1:670
+#: modules/Agent.psm1:677
 msgid "{0}: {1}. Faça backup dos seus arquivos e clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:684
+#: modules/Agent.psm1:691
 msgid "O PC teve uma tela azul"
 msgstr ""
 
 #. {0} = "$($about.Cause)"
-#: modules/Agent.psm1:684
+#: modules/Agent.psm1:691
 msgid "Causa provável: {0}. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:714
+#: modules/Agent.psm1:721
 msgid "O teste de memória achou erros"
 msgstr ""
 
-#: modules/Agent.psm1:714
+#: modules/Agent.psm1:721
 msgid "A memória (RAM) tem defeito: é a causa provável de telas azuis e travamentos. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:719
+#: modules/Agent.psm1:726
 msgid "Teste de memória sem erros"
 msgstr ""
 
-#: modules/Agent.psm1:719
+#: modules/Agent.psm1:726
 msgid "O Diagnóstico de Memória do Windows não achou problemas na RAM."
 msgstr ""
 
-#: modules/Agent.psm1:801 modules/Agent.psm1:867 modules/Agent.psm1:894 modules/Home.psm1:1146
+#: modules/Agent.psm1:807 modules/Agent.psm1:880 modules/Agent.psm1:907 modules/Home.psm1:1146
 msgid "Monitor na bandeja"
 msgstr ""
 
-#: modules/Agent.psm1:816 modules/Agent.psm1:823 modules/Console.psm1:1468 modules/Diagnostics.psm1:649
+#: modules/Agent.psm1:822 modules/Agent.psm1:829 modules/Console.psm1:1468 modules/Diagnostics.psm1:649
 msgid "Sim"
 msgstr ""
 
-#: modules/Agent.psm1:817
+#: modules/Agent.psm1:823
 msgid "Não: foi ligado de outra pasta do TechInfoCare; Ligar o monitor passa a usar esta"
 msgstr ""
 
-#: modules/Agent.psm1:818
+#: modules/Agent.psm1:824
 msgid "Não: desligado em Configurações, Aplicativos, Inicialização (ou no Gerenciador de Tarefas); Ligar o monitor religa"
 msgstr ""
 
-#: modules/Agent.psm1:819 modules/Agent.psm1:823 modules/Console.psm1:1469 modules/Diagnostics.psm1:649
+#: modules/Agent.psm1:825 modules/Agent.psm1:829 modules/Console.psm1:1469 modules/Diagnostics.psm1:649
 msgid "Não"
 msgstr ""
 
-#: modules/Agent.psm1:822
+#: modules/Agent.psm1:828
 msgid "Começa com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:823
+#: modules/Agent.psm1:829
 msgid "Aberto agora"
 msgstr ""
 
-#: modules/Agent.psm1:824
+#: modules/Agent.psm1:830
 msgid "Avisos"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until $pausedUntil)"
-#: modules/Agent.psm1:824
+#: modules/Agent.psm1:830
 msgid "Pausados até {0}"
 msgstr ""
 
-#: modules/Agent.psm1:829
+#: modules/Agent.psm1:835
 msgid "O monitor fica perto do relógio e avisa quando o PC precisa de cuidado; nada muda sem você clicar."
 msgstr ""
 
+#: modules/Agent.psm1:836
+msgid "Ligado, ele abre com o Windows e só lê (disco, proteção, reinício pendente, programas desatualizados). Para desligar, volte aqui e escolha Desligar o monitor."
+msgstr ""
+
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Agent.psm1:833
+#: modules/Agent.psm1:840
 msgid "O TechInfoCare está aberto com a conta de outro Administrador. Para ligar ou desligar o monitor na sua conta, {0}."
 msgstr ""
 
-#: modules/Agent.psm1:844 modules/Agent.psm1:849
+#: modules/Agent.psm1:851 modules/Agent.psm1:856
 msgid "Desligar o monitor"
 msgstr ""
 
-#: modules/Agent.psm1:844
+#: modules/Agent.psm1:851
 msgid "Fecha o ícone e não abre mais com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:845
+#: modules/Agent.psm1:852
 msgid "Abrir agora"
 msgstr ""
 
-#: modules/Agent.psm1:845
+#: modules/Agent.psm1:852
 msgid "Ele está configurado, mas não está aberto"
 msgstr ""
 
-#: modules/Agent.psm1:848
+#: modules/Agent.psm1:855
 msgid "Ligar o monitor"
 msgstr ""
 
-#: modules/Agent.psm1:848
+#: modules/Agent.psm1:855
 msgid "Abre agora e passa a abrir com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:849
+#: modules/Agent.psm1:856
 msgid "Fecha o ícone e tira a entrada que sobrou"
 msgstr ""
 
-#: modules/Agent.psm1:854 TechInfoCare.Agent.ps1:503
+#: modules/Agent.psm1:861 TechInfoCare.Agent.ps1:503
 msgid "Retomar os avisos"
 msgstr ""
 
-#: modules/Agent.psm1:854
+#: modules/Agent.psm1:861
 msgid "Os avisos voltam na próxima conferência"
 msgstr ""
 
 #. XAML Content
-#: modules/Agent.psm1:857 modules/GuiHost.psm1:1685 modules/Launcher.psm1:746 modules/Menus.psm1:98
+#: modules/Agent.psm1:864 modules/GuiHost.psm1:1685 modules/Launcher.psm1:774 modules/Menus.psm1:98
 msgid "Voltar"
 msgstr ""
 
-#: modules/Agent.psm1:859 modules/Security.psm1:3675 modules/Startup.psm1:882
+#: modules/Agent.psm1:866 modules/Security.psm1:3675 modules/Startup.psm1:882
 msgid "O que deseja fazer?"
 msgstr ""
 
-#: modules/Agent.psm1:859 modules/Security.psm1:3675
+#: modules/Agent.psm1:866 modules/Security.psm1:3675
 msgid "Opção (0 ou Enter = voltar)"
 msgstr ""
 
-#: modules/Agent.psm1:867
-msgid "ligado (abre com o Windows)"
-msgstr ""
-
-#: modules/Agent.psm1:874
-msgid "Monitor ligado; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
-msgstr ""
-
-#: modules/Agent.psm1:875
-msgid "monitor ligado"
-msgstr ""
-
-#: modules/Agent.psm1:876 modules/Agent.psm1:881
-msgid "Monitor ligado"
-msgstr ""
-
-#: modules/Agent.psm1:876 modules/Agent.psm1:915
-msgid "Se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
-msgstr ""
-
-#: modules/Agent.psm1:879
-msgid "Monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows."
-msgstr ""
-
-#: modules/Agent.psm1:880
-msgid "monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows"
-msgstr ""
-
-#: modules/Agent.psm1:881
-msgid "O ícone aparece em instantes ou na próxima entrada no Windows."
-msgstr ""
-
-#: modules/Agent.psm1:884
-msgid "Monitor ligado, mas o Windows não deixou abri-lo agora: ele abre sozinho na próxima vez que você entrar no Windows."
-msgstr ""
-
-#: modules/Agent.psm1:885
-msgid "monitor ligado, mas não abriu agora; abre na próxima entrada no Windows"
-msgstr ""
-
-#: modules/Agent.psm1:886
-msgid "Monitor ligado, mas não abriu agora"
-msgstr ""
-
-#: modules/Agent.psm1:886 modules/Agent.psm1:920
-msgid "Ele abre sozinho na próxima vez que você entrar no Windows."
-msgstr ""
-
-#: modules/Agent.psm1:894 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:396
-msgid "desligado"
-msgstr ""
-
-#: modules/Agent.psm1:901
-msgid "Monitor desligado."
-msgstr ""
-
-#: modules/Agent.psm1:902
-msgid "monitor desligado"
-msgstr ""
-
-#: modules/Agent.psm1:903
-msgid "Monitor desligado"
-msgstr ""
-
-#: modules/Agent.psm1:903
-msgid "O ícone fechou e não abre mais com o Windows."
-msgstr ""
-
-#: modules/Agent.psm1:903
-msgid "Ele não abre mais com o Windows."
-msgstr ""
-
-#: modules/Agent.psm1:906
-msgid "O monitor não abre mais com o Windows, mas o ícone aberto não fechou: feche pelo menu dele, em Fechar o monitor."
-msgstr ""
-
-#: modules/Agent.psm1:907
-msgid "o ícone aberto não fechou; feche pelo menu dele"
-msgstr ""
-
-#: modules/Agent.psm1:908
-msgid "O ícone do monitor não fechou"
-msgstr ""
-
-#: modules/Agent.psm1:908
-msgid "Ele não abre mais com o Windows; feche o ícone pelo menu dele, em Fechar o monitor."
-msgstr ""
-
-#: modules/Agent.psm1:913
-msgid "Monitor aberto; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
-msgstr ""
-
-#: modules/Agent.psm1:914
-msgid "monitor aberto"
-msgstr ""
-
-#: modules/Agent.psm1:915
-msgid "Monitor aberto"
-msgstr ""
-
-#: modules/Agent.psm1:918
-msgid "O ícone não apareceu agora; ele abre sozinho na próxima entrada no Windows."
-msgstr ""
-
-#: modules/Agent.psm1:919
-msgid "o ícone não apareceu agora; abre na próxima entrada no Windows"
-msgstr ""
-
-#: modules/Agent.psm1:920
-msgid "O ícone não apareceu agora"
-msgstr ""
-
-#: modules/Agent.psm1:925
-msgid "Avisos retomados."
-msgstr ""
-
-#: modules/Agent.psm1:926
-msgid "avisos retomados"
-msgstr ""
-
-#: modules/Agent.psm1:927
-msgid "Avisos retomados"
-msgstr ""
-
-#: modules/Agent.psm1:927
-msgid "Eles voltam na próxima conferência do monitor."
-msgstr ""
-
-#: modules/Agent.psm1:933
-msgid "com a conta de outro Administrador, o monitor só muda com o TechInfoCare aberto sem Administrador"
-msgstr ""
-
-#: modules/Agent.psm1:936 modules/Backup.psm1:766 modules/Backup.psm1:775 modules/Backup.psm1:1436
+#: modules/Agent.psm1:872 modules/Agent.psm1:949 modules/Backup.psm1:766 modules/Backup.psm1:775
 msgid "cancelado pelo usuário"
 msgstr ""
 
-#. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Agent.psm1:942
-msgid "Não foi possível mudar o monitor: {0}."
+#: modules/Agent.psm1:880
+msgid "ligado (abre com o Windows)"
 msgstr ""
 
-#: modules/Agent.psm1:945
-msgid "O monitor não foi ligado"
+#: modules/Agent.psm1:887
+msgid "Monitor ligado; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
+msgstr ""
+
+#: modules/Agent.psm1:888
+msgid "monitor ligado"
+msgstr ""
+
+#: modules/Agent.psm1:889 modules/Agent.psm1:894
+msgid "Monitor ligado"
+msgstr ""
+
+#: modules/Agent.psm1:889 modules/Agent.psm1:928
+msgid "Se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
+msgstr ""
+
+#: modules/Agent.psm1:892
+msgid "Monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows."
+msgstr ""
+
+#: modules/Agent.psm1:893
+msgid "monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows"
+msgstr ""
+
+#: modules/Agent.psm1:894
+msgid "O ícone aparece em instantes ou na próxima entrada no Windows."
+msgstr ""
+
+#: modules/Agent.psm1:897
+msgid "Monitor ligado, mas o Windows não deixou abri-lo agora: ele abre sozinho na próxima vez que você entrar no Windows."
+msgstr ""
+
+#: modules/Agent.psm1:898
+msgid "monitor ligado, mas não abriu agora; abre na próxima entrada no Windows"
+msgstr ""
+
+#: modules/Agent.psm1:899
+msgid "Monitor ligado, mas não abriu agora"
+msgstr ""
+
+#: modules/Agent.psm1:899 modules/Agent.psm1:933
+msgid "Ele abre sozinho na próxima vez que você entrar no Windows."
+msgstr ""
+
+#: modules/Agent.psm1:907 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:396
+msgid "desligado"
+msgstr ""
+
+#: modules/Agent.psm1:914
+msgid "Monitor desligado."
+msgstr ""
+
+#: modules/Agent.psm1:915
+msgid "monitor desligado"
+msgstr ""
+
+#: modules/Agent.psm1:916
+msgid "Monitor desligado"
+msgstr ""
+
+#: modules/Agent.psm1:916
+msgid "O ícone fechou e não abre mais com o Windows."
+msgstr ""
+
+#: modules/Agent.psm1:916
+msgid "Ele não abre mais com o Windows."
+msgstr ""
+
+#: modules/Agent.psm1:919
+msgid "O monitor não abre mais com o Windows, mas o ícone aberto não fechou: feche pelo menu dele, em Fechar o monitor."
+msgstr ""
+
+#: modules/Agent.psm1:920
+msgid "o ícone aberto não fechou; feche pelo menu dele"
+msgstr ""
+
+#: modules/Agent.psm1:921
+msgid "O ícone do monitor não fechou"
+msgstr ""
+
+#: modules/Agent.psm1:921
+msgid "Ele não abre mais com o Windows; feche o ícone pelo menu dele, em Fechar o monitor."
+msgstr ""
+
+#: modules/Agent.psm1:926
+msgid "Monitor aberto; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
+msgstr ""
+
+#: modules/Agent.psm1:927
+msgid "monitor aberto"
+msgstr ""
+
+#: modules/Agent.psm1:928
+msgid "Monitor aberto"
+msgstr ""
+
+#: modules/Agent.psm1:931
+msgid "O ícone não apareceu agora; ele abre sozinho na próxima entrada no Windows."
+msgstr ""
+
+#: modules/Agent.psm1:932
+msgid "o ícone não apareceu agora; abre na próxima entrada no Windows"
+msgstr ""
+
+#: modules/Agent.psm1:933
+msgid "O ícone não apareceu agora"
+msgstr ""
+
+#: modules/Agent.psm1:938
+msgid "Avisos retomados."
+msgstr ""
+
+#: modules/Agent.psm1:939
+msgid "avisos retomados"
+msgstr ""
+
+#: modules/Agent.psm1:940
+msgid "Avisos retomados"
+msgstr ""
+
+#: modules/Agent.psm1:940
+msgid "Eles voltam na próxima conferência do monitor."
 msgstr ""
 
 #: modules/Agent.psm1:946
+msgid "com a conta de outro Administrador, o monitor só muda com o TechInfoCare aberto sem Administrador"
+msgstr ""
+
+#. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
+#: modules/Agent.psm1:955
+msgid "Não foi possível mudar o monitor: {0}."
+msgstr ""
+
+#: modules/Agent.psm1:958
+msgid "O monitor não foi ligado"
+msgstr ""
+
+#: modules/Agent.psm1:959
 msgid "O monitor não foi desligado"
 msgstr ""
 
-#: modules/Agent.psm1:947
+#: modules/Agent.psm1:960
 msgid "O monitor não abriu"
 msgstr ""
 
-#: modules/Agent.psm1:948
+#: modules/Agent.psm1:961
 msgid "Não foi possível mudar o monitor"
 msgstr ""
 
@@ -1133,7 +1137,7 @@ msgstr ""
 #. {0} = "$added" | {1} = "$(Format-WinForgeCount -Count $files.Count -One (Get-WinForgeText 'rede') -Many (Get-WinF
 #. {0} = "$(Format-WinForgeNumber -Value $Current)" | {1} = "$(Format-WinForgeNumber -Value $Total)"
 #. {0} = "$($old.Count)" | {1} = "$(Format-WinForgeCount -Count $entries.Count -One (Get-WinForgeText 'item') -Many (Get-Wi
-#: modules/Backup.psm1:1358 modules/Cleanup.psm1:329 modules/Schedule.psm1:740 modules/WindowsUpdate.psm1:1022
+#: modules/Backup.psm1:1358 modules/Cleanup.psm1:329 modules/Schedule.psm1:746 modules/WindowsUpdate.psm1:1022
 msgid "{0} de {1}"
 msgstr ""
 
@@ -1500,7 +1504,7 @@ msgstr ""
 msgid "senhas, cookies e histórico ficam; as páginas abrem mais devagar na primeira vez"
 msgstr ""
 
-#: modules/Checkup.psm1:176 modules/Cleanup.psm1:2689 modules/Schedule.psm1:802 modules/Schedule.psm1:806
+#: modules/Checkup.psm1:176 modules/Cleanup.psm1:2689 modules/Schedule.psm1:809 modules/Schedule.psm1:813
 msgid "Temporários do Windows"
 msgstr ""
 
@@ -2054,7 +2058,7 @@ msgid "Limpeza"
 msgstr ""
 
 #. {0} = "$($listing.Reason)"
-#: modules/Cleanup.psm1:562 modules/Cleanup.psm1:1063 modules/Schedule.psm1:732
+#: modules/Cleanup.psm1:562 modules/Cleanup.psm1:1063 modules/Schedule.psm1:738
 msgid "Não foi possível ler a pasta: {0}"
 msgstr ""
 
@@ -2062,19 +2066,19 @@ msgstr ""
 msgid "um dia"
 msgstr ""
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3740 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3787 modules/NetworkTools.psm1:1498
 msgid "dia"
 msgstr ""
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3740 modules/NetworkTools.psm1:1498
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2013 modules/Core.psm1:3787 modules/NetworkTools.psm1:1498
 msgid "dias"
 msgstr ""
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3736
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3783
 msgid "hora"
 msgstr ""
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:3736
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3783
 msgid "horas"
 msgstr ""
 
@@ -2082,14 +2086,14 @@ msgstr ""
 msgid "Não foi possível localizar a pasta a limpar (variável de ambiente ausente)."
 msgstr ""
 
-#: modules/Cleanup.psm1:1045 modules/Schedule.psm1:715
+#: modules/Cleanup.psm1:1045 modules/Schedule.psm1:721
 msgid "pasta não localizada"
 msgstr ""
 
 #. {0} = "$Path"
 #. {0} = "$downloadsPath"
 #. {0} = "$path"
-#: modules/Cleanup.psm1:1050 modules/Cleanup.psm1:1948 modules/Cleanup.psm1:3278 modules/Schedule.psm1:721
+#: modules/Cleanup.psm1:1050 modules/Cleanup.psm1:1948 modules/Cleanup.psm1:3278 modules/Schedule.psm1:727
 msgid "Pasta recusada por segurança: {0}"
 msgstr ""
 
@@ -2097,17 +2101,17 @@ msgstr ""
 msgid "Ela não parece uma pasta de temporários: verifique a variável de ambiente TEMP."
 msgstr ""
 
-#: modules/Cleanup.psm1:1052 modules/Cleanup.psm1:1950 modules/CleanupTools.psm1:592 modules/Schedule.psm1:722
+#: modules/Cleanup.psm1:1052 modules/Cleanup.psm1:1950 modules/CleanupTools.psm1:592 modules/Schedule.psm1:728
 msgid "pasta recusada por segurança"
 msgstr ""
 
 #. {0} = "$Path"
 #. {0} = "$path"
-#: modules/Cleanup.psm1:1055 modules/CleanupTools.psm1:583 modules/Schedule.psm1:725
+#: modules/Cleanup.psm1:1055 modules/CleanupTools.psm1:583 modules/Schedule.psm1:731
 msgid "Pasta não encontrada: {0}"
 msgstr ""
 
-#: modules/Cleanup.psm1:1056 modules/CleanupTools.psm1:584 modules/Schedule.psm1:726
+#: modules/Cleanup.psm1:1056 modules/CleanupTools.psm1:584 modules/Schedule.psm1:732
 msgid "pasta não encontrada"
 msgstr ""
 
@@ -2115,7 +2119,7 @@ msgstr ""
 msgid "Se a pasta for do sistema, feche o TechInfoCare, abra de novo e aceite o aviso do Windows."
 msgstr ""
 
-#: modules/Cleanup.psm1:1065 modules/Cleanup.psm1:1958 modules/Schedule.psm1:733
+#: modules/Cleanup.psm1:1065 modules/Cleanup.psm1:1958 modules/Schedule.psm1:739
 msgid "pasta ilegível"
 msgstr ""
 
@@ -2192,12 +2196,12 @@ msgid "liberou {0}"
 msgstr ""
 
 #. {0} = "$($outcome.Skipped)"
-#: modules/Cleanup.psm1:1121 modules/Schedule.psm1:752
+#: modules/Cleanup.psm1:1121 modules/Schedule.psm1:758
 msgid "; {0} em uso"
 msgstr ""
 
 #. {0} = "$($outcome.Skipped)"
-#: modules/Cleanup.psm1:1124 modules/Schedule.psm1:753
+#: modules/Cleanup.psm1:1124 modules/Schedule.psm1:759
 msgid "nenhum item removido; {0} em uso"
 msgstr ""
 
@@ -2859,11 +2863,11 @@ msgstr ""
 msgid "{0} em {1}"
 msgstr ""
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1185
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1213
 msgid "arquivo"
 msgstr ""
 
-#: modules/Cleanup.psm1:2342 modules/Install.psm1:1185
+#: modules/Cleanup.psm1:2342 modules/Install.psm1:1213
 msgid "arquivos"
 msgstr ""
 
@@ -2950,7 +2954,7 @@ msgstr ""
 msgid "Não foi possível revisar as pastas: {0}."
 msgstr ""
 
-#: modules/Cleanup.psm1:2421 modules/Launcher.psm1:752 modules/Maintenance.psm1:847 modules/Maintenance.psm1:1668
+#: modules/Cleanup.psm1:2421 modules/Launcher.psm1:780 modules/Maintenance.psm1:847 modules/Maintenance.psm1:1668
 msgid "nada mudou"
 msgstr ""
 
@@ -3029,7 +3033,7 @@ msgstr ""
 msgid "Limpar os componentes agora?"
 msgstr ""
 
-#: modules/Cleanup.psm1:2687 modules/Schedule.psm1:793 modules/Schedule.psm1:797
+#: modules/Cleanup.psm1:2687 modules/Schedule.psm1:800 modules/Schedule.psm1:804
 msgid "Temporários do usuário"
 msgstr ""
 
@@ -3492,11 +3496,11 @@ msgstr ""
 msgid "atalhos foram"
 msgstr ""
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1151
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1179
 msgid "atalho removido"
 msgstr ""
 
-#: modules/CleanupTools.psm1:227 modules/Install.psm1:1151
+#: modules/CleanupTools.psm1:227 modules/Install.psm1:1179
 msgid "atalhos removidos"
 msgstr ""
 
@@ -3855,7 +3859,7 @@ msgstr ""
 msgid "Não foi possível procurar os restos: {0}."
 msgstr ""
 
-#: modules/CleanupTools.psm1:1275 modules/Repair.psm1:1112
+#: modules/CleanupTools.psm1:1275 modules/Repair.psm1:1164
 msgid "a do Windows"
 msgstr ""
 
@@ -4115,7 +4119,7 @@ msgstr ""
 msgid "Nada a fazer"
 msgstr ""
 
-#: modules/Console.psm1:1308 modules/Repair.psm1:468 modules/Security.psm1:876
+#: modules/Console.psm1:1308 modules/Repair.psm1:520 modules/Security.psm1:876
 msgid "Esta ação exige privilégios de Administrador."
 msgstr ""
 
@@ -4149,7 +4153,7 @@ msgstr ""
 msgid "abra a janela do TechInfoCare (pelo atalho ou pelo TechInfoCare.cmd) e responda Não ao aviso do Windows: ela abre sem Administrador"
 msgstr ""
 
-#: modules/Console.psm1:1440 modules/Repair.psm1:435
+#: modules/Console.psm1:1440 modules/Repair.psm1:462
 msgid "Deseja continuar?"
 msgstr ""
 
@@ -4239,237 +4243,241 @@ msgstr ""
 msgid "As preferências do TechInfoCare existem, mas não puderam ser lidas."
 msgstr ""
 
-#: modules/Core.psm1:882
+#: modules/Core.psm1:865
+msgid "Persistência só com escolha explícita: ligue pela tela do item, marcando a opção no instalador ou com um comando seu. Nada foi ligado sozinho."
+msgstr ""
+
+#: modules/Core.psm1:929
 msgid "Perfil Servidor: esta ação altera o sistema e foi recusada antes de rodar. Neste perfil o TechInfoCare só lê, diagnostica e gera relatório."
 msgstr ""
 
 #. {0} = "$Name"
-#: modules/Core.psm1:885
+#: modules/Core.psm1:932
 msgid "Perfil Servidor: '{0}' altera o sistema e foi recusada antes de rodar. Neste perfil o TechInfoCare só lê, diagnostica e gera relatório."
 msgstr ""
 
 #. {0} = "$Name"
-#: modules/Core.psm1:919
+#: modules/Core.psm1:966
 msgid "Perfil Técnico: '{0}' altera o sistema e precisa de confirmação explícita antes de rodar."
 msgstr ""
 
 #. {0} = "$shown"
-#: modules/Core.psm1:947
+#: modules/Core.psm1:994
 msgid "Perfil Técnico: '{0}' altera o sistema. Executar mesmo assim?"
 msgstr ""
 
-#: modules/Core.psm1:1440 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
+#: modules/Core.psm1:1487 modules/NetworkTools.psm1:837 modules/NetworkTools.psm1:848 gui/MainWindow.Pages.ps1:487
 msgid "Automático"
 msgstr ""
 
 #. {0} = "$path"
-#: modules/Core.psm1:1925
+#: modules/Core.psm1:1972
 msgid "{0} (alterado)"
 msgstr ""
 
 #. {0} = "$path"
-#: modules/Core.psm1:1926
+#: modules/Core.psm1:1973
 msgid "{0} (faltando)"
 msgstr ""
 
 #. {0} = "$status"
-#: modules/Core.psm1:1955
+#: modules/Core.psm1:2002
 msgid "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida ({0}). Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned."
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Core.psm1:1968
+#: modules/Core.psm1:2015
 msgid "A conferência de integridade do TechInfoCare falhou: {0}. Ele não vai rodar com arquivos alterados ou faltando. Extraia ou instale de novo a partir de uma cópia íntegra."
 msgstr ""
 
-#: modules/Core.psm1:2000
+#: modules/Core.psm1:2047
 msgid "Esta cópia do TechInfoCare não tem assinatura digital. Ela funciona para uso próprio, mas o Windows pode mostrar avisos de segurança. A cópia assinada dispensa esses avisos nas máquinas com o certificado instalado. Este aviso aparece uma vez por versão."
 msgstr ""
 
-#: modules/Core.psm1:2055
+#: modules/Core.psm1:2102
 msgid "  O TechInfoCare precisa da permissão de Administrador para cuidar do PC."
 msgstr ""
 
-#: modules/Core.psm1:2056
+#: modules/Core.psm1:2103
 msgid "  Clique em Sim no aviso do Windows: o TechInfoCare continua numa janela nova."
 msgstr ""
 
-#: modules/Core.psm1:2063
+#: modules/Core.psm1:2110
 msgid "  Não foi possível identificar o caminho do script principal."
 msgstr ""
 
-#: modules/Core.psm1:2064
+#: modules/Core.psm1:2111
 msgid "  Execute o TechInfoCare a partir de um arquivo .ps1 salvo."
 msgstr ""
 
-#: modules/Core.psm1:2089
+#: modules/Core.psm1:2136
 msgid "  Sem a permissão de Administrador, o TechInfoCare não pode continuar no terminal."
 msgstr ""
 
-#: modules/Core.psm1:2090
+#: modules/Core.psm1:2137
 msgid "  Abra o TechInfoCare-Console.cmd de novo e clique em Sim no aviso do Windows."
 msgstr ""
 
 #. {0} = "$($script:WinForgeBuild)" | {1} = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::Invarian | {2} = "$env:COMPUTERNAME" | {3} = "$($PSVersionTable.PSVersion)"
-#: modules/Core.psm1:2828
+#: modules/Core.psm1:2875
 msgid "TechInfoCare Build {0} - {1} - {2} - PowerShell {3}"
 msgstr ""
 
-#: modules/Core.psm1:2829
+#: modules/Core.psm1:2876
 msgid "o log não pôde ser aberto"
 msgstr ""
 
-#: modules/Core.psm1:2888
+#: modules/Core.psm1:2935
 msgid "[fora do log]"
 msgstr ""
 
 #. {0} = "$Value"
-#: modules/Core.psm1:3055
+#: modules/Core.psm1:3102
 msgid "o valor {0} não cabe num DWORD do registro"
 msgstr ""
 
-#: modules/Core.psm1:3452
+#: modules/Core.psm1:3499
 msgid "o TechInfoCare está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do TechInfoCare"
 msgstr ""
 
 #. {0} = "$head" | {1} = "$last"
-#: modules/Core.psm1:3650
+#: modules/Core.psm1:3697
 msgid "{0} e {1}"
 msgstr ""
 
 #. {0} = "$($list[0..2] -join ', ')" | {1} = "$(Format-WinForgeNumber -Value ($list.Count - 3))"
 #. {0} = "$(@($list[0..5]) -join ', ')" | {1} = "$($list.Count - 6)"
 #. {0} = "$(@($Names | Select-Object -First 3) -join ', ')" | {1} = "$($Names.Count - 3)"
-#: modules/Core.psm1:3666 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
+#: modules/Core.psm1:3713 modules/Maintenance.psm1:617 modules/Maintenance.psm1:1726
 msgid "{0} e mais {1}"
 msgstr ""
 
 #. {0} = "$Verb" | {1} = "$(Join-WinForgeList -Items $Names)"
-#: modules/Core.psm1:3681
+#: modules/Core.psm1:3728
 msgid "{0} {1}?"
 msgstr ""
 
 #. {0} = "$Verb" | {1} = "$($Names.Count)" | {2} = "$Many"
-#: modules/Core.psm1:3684
+#: modules/Core.psm1:3731
 msgid "{0} os {1} {2} marcados?"
 msgstr ""
 
-#: modules/Core.psm1:3726
+#: modules/Core.psm1:3773
 msgid "com data no futuro"
 msgstr ""
 
-#: modules/Core.psm1:3728
+#: modules/Core.psm1:3775
 msgid "agora há pouco"
 msgstr ""
 
-#: modules/Core.psm1:3732 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3779 modules/WindowsUpdate.psm1:570
 msgid "minuto"
 msgstr ""
 
-#: modules/Core.psm1:3732 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3779 modules/WindowsUpdate.psm1:570
 msgid "minutos"
 msgstr ""
 
-#: modules/Core.psm1:3744
+#: modules/Core.psm1:3791
 msgid "mês"
 msgstr ""
 
-#: modules/Core.psm1:3744
+#: modules/Core.psm1:3791
 msgid "meses"
 msgstr ""
 
-#: modules/Core.psm1:3748
+#: modules/Core.psm1:3795
 msgid "ano"
 msgstr ""
 
-#: modules/Core.psm1:3748
+#: modules/Core.psm1:3795
 msgid "anos"
 msgstr ""
 
 #. {0} = "$amount" | {1} = "$word"
-#: modules/Core.psm1:3753
+#: modules/Core.psm1:3800
 msgid "há {0} {1}"
 msgstr ""
 
-#: modules/Core.psm1:3792
+#: modules/Core.psm1:3839
 msgid "Não há itens para escolher."
 msgstr ""
 
 #. {0} = "$part"
-#: modules/Core.psm1:3811
+#: modules/Core.psm1:3858
 msgid "O intervalo '{0}' está invertido."
 msgstr ""
 
 #. {0} = "$part"
-#: modules/Core.psm1:3822
+#: modules/Core.psm1:3869
 msgid "'{0}' não é um número nem um intervalo válido."
 msgstr ""
 
 #. {0} = "$value" | {1} = "$Maximum"
-#: modules/Core.psm1:3827
+#: modules/Core.psm1:3874
 msgid "O número {0} está fora da lista (1 a {1})."
 msgstr ""
 
 #. {0} = "$FilePath"
-#: modules/Core.psm1:3876 modules/Core.psm1:4032
+#: modules/Core.psm1:3923 modules/Core.psm1:4079
 msgid "O programa '{0}' não foi encontrado neste PC."
 msgstr ""
 
 #. {0} = "$FilePath" | {1} = "$($Arguments -join ' ')" | {2} = "$exitCode"
-#: modules/Core.psm1:3899
+#: modules/Core.psm1:3946
 msgid "Comando '{0} {1}' finalizou com código {2}."
 msgstr ""
 
-#: modules/Core.psm1:4023
+#: modules/Core.psm1:4070
 msgid "não feche o TechInfoCare até terminar"
 msgstr ""
 
 #. {0} = "$($item.Name)"
-#: modules/Core.psm1:4112
+#: modules/Core.psm1:4159
 msgid "Há itens em uso em '{0}'."
 msgstr ""
 
-#: modules/Core.psm1:4163
+#: modules/Core.psm1:4210
 msgid "não foi possível criar uma pasta temporária protegida"
 msgstr ""
 
 #. {0} = "$limit"
 #. {0} = "$TimeoutSeconds"
 #. {0} = "$([int]$limit.TotalSeconds)"
-#: modules/Core.psm1:4441 modules/Core.psm1:4491 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
+#: modules/Core.psm1:4488 modules/Core.psm1:4538 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
 msgid "o Windows não respondeu em {0} segundos"
 msgstr ""
 
-#: modules/Core.psm1:4497
+#: modules/Core.psm1:4544
 msgid "o Windows não respondeu"
 msgstr ""
 
-#: modules/Core.psm1:4865
+#: modules/Core.psm1:4912
 msgid "O Explorer do Windows não pôde ser encerrado."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"
-#: modules/Core.psm1:4886
+#: modules/Core.psm1:4933
 msgid "o Windows não o abriu de novo sozinho, e aberto pelo TechInfoCare ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer"
 msgstr ""
 
-#: modules/Core.psm1:4907
+#: modules/Core.psm1:4954
 msgid "O Explorer do Windows não reiniciou no tempo esperado."
 msgstr ""
 
-#: modules/Core.psm1:4933
+#: modules/Core.psm1:4980
 msgid "powercfg.exe não foi encontrado."
 msgstr ""
 
-#: modules/Core.psm1:4980
+#: modules/Core.psm1:5027
 msgid "Não foi possível definir o plano de energia como Alto desempenho."
 msgstr ""
 
-#: modules/Core.psm1:5118
+#: modules/Core.psm1:5165
 msgid "Não foi possível ler o registro da última manutenção."
 msgstr ""
 
-#: modules/Core.psm1:5575
+#: modules/Core.psm1:5622
 msgid "A mudança foi feita, mas não entrou no Histórico de mudanças: o arquivo dele está em uso ou não pôde ser gravado."
 msgstr ""
 
@@ -4617,7 +4625,7 @@ msgstr ""
 msgid "Windows"
 msgstr ""
 
-#: modules/Diagnostics.psm1:631 modules/Launcher.psm1:807 modules/Launcher.psm1:914 modules/Launcher.psm1:921
+#: modules/Diagnostics.psm1:631 modules/Launcher.psm1:835 modules/Launcher.psm1:942 modules/Launcher.psm1:949
 msgid "Versão"
 msgstr ""
 
@@ -5684,7 +5692,7 @@ msgstr ""
 msgid "Ver as telas azuis"
 msgstr ""
 
-#: modules/Diagnostics.psm1:2893 modules/Repair.psm1:1363 modules/Repair.psm1:1371
+#: modules/Diagnostics.psm1:2893 modules/Repair.psm1:1415 modules/Repair.psm1:1423
 msgid "Ver a saúde dos discos"
 msgstr ""
 
@@ -6319,7 +6327,7 @@ msgstr ""
 msgid "para {0}"
 msgstr ""
 
-#: modules/Drivers.psm1:413 modules/Performance.psm1:1085 modules/SetupWindow.psm1:275
+#: modules/Drivers.psm1:413 modules/Performance.psm1:1085 modules/SetupWindow.psm1:278
 msgid "Concluir"
 msgstr ""
 
@@ -6933,11 +6941,11 @@ msgstr ""
 msgid "Avisa quando o disco enche, a proteção desliga ou o disco começa a falhar"
 msgstr ""
 
-#: modules/Home.psm1:1146 modules/Repair.psm1:1792 modules/WindowsFeatures.psm1:262 modules/WindowsFeatures.psm1:293
+#: modules/Home.psm1:1146 modules/Repair.psm1:1844 modules/WindowsFeatures.psm1:262 modules/WindowsFeatures.psm1:293
 msgid "Ligar"
 msgstr ""
 
-#: modules/Home.psm1:1150 modules/Navigation.psm1:301 modules/Schedule.psm1:570 modules/Schedule.psm1:646
+#: modules/Home.psm1:1150 modules/Launcher.psm1:604 modules/Navigation.psm1:301 modules/Schedule.psm1:575
 msgid "Manutenção agendada"
 msgstr ""
 
@@ -6945,7 +6953,7 @@ msgstr ""
 msgid "Uma vez por mês, apaga os temporários e salva um relatório"
 msgstr ""
 
-#: modules/Home.psm1:1150 modules/Maintenance.psm1:1476 modules/Repair.psm1:1336
+#: modules/Home.psm1:1150 modules/Maintenance.psm1:1476 modules/Repair.psm1:1388
 msgid "Agendar"
 msgstr ""
 
@@ -6989,115 +6997,134 @@ msgid "Sem instalar"
 msgstr ""
 
 #. {0} = "$($outcome.Error)" | {1} = "$($outcome.BackupFolder)"
-#: modules/Install.psm1:878
+#: modules/Install.psm1:883
 msgid "Não foi possível instalar ({0}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {1}."
 msgstr ""
 
 #. {0} = "$($outcome.Error)" | {1} = "$Current"
-#: modules/Install.psm1:879
+#: modules/Install.psm1:884
 msgid "Não foi possível instalar ({0}). Nada mudou: o TechInfoCare continua na versão {1}."
 msgstr ""
 
 #. {0} = "$($outcome.Error)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:880 modules/Software.psm1:3830
+#: modules/Install.psm1:885 modules/Software.psm1:3830
 msgid "Não foi possível instalar: {0}."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:893
+#: modules/Install.psm1:898
 msgid "O TechInfoCare não entrou em Aplicativos instalados: {0}"
 msgstr ""
 
 #. {0} = "$(if ($place.Id -eq 'Desktop') { (Get-WinForgeText 'na Área de Trabalho') } else { (Get-W | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
 #. {0} = "$(Get-WinForgeShortcutPlaceText -Place $place)" | {1} = "$why"
-#: modules/Install.psm1:907 modules/Launcher.psm1:475
+#: modules/Install.psm1:912 modules/Launcher.psm1:475
 msgid "Não foi possível criar o atalho {0}: {1}"
 msgstr ""
 
-#: modules/Install.psm1:907 modules/Launcher.psm1:210 modules/Launcher.psm1:508
+#: modules/Install.psm1:912 modules/Launcher.psm1:210 modules/Launcher.psm1:508
 msgid "na Área de Trabalho"
 msgstr ""
 
-#: modules/Install.psm1:907 modules/Launcher.psm1:211 modules/Launcher.psm1:508
+#: modules/Install.psm1:912 modules/Launcher.psm1:211 modules/Launcher.psm1:508
 msgid "no Menu Iniciar"
 msgstr ""
 
-#: modules/Install.psm1:933
+#: modules/Install.psm1:938
 msgid "O monitor na bandeja passa a abrir da pasta instalada."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:943
+#: modules/Install.psm1:948
 msgid "O monitor na bandeja continua abrindo da pasta antiga ({0}); para trocar, use Sobre o TechInfoCare > Monitor na bandeja."
 msgstr ""
 
-#: modules/Install.psm1:954
+#: modules/Install.psm1:959
 msgid "A manutenção agendada rodava o TechInfoCare de outra pasta; ela passa a rodar o da pasta instalada."
 msgstr ""
 
-#: modules/Install.psm1:1091
+#: modules/Install.psm1:972
+msgid "Monitor na bandeja ligado (abre com o Windows). Para desligar: Sobre o TechInfoCare > Monitor na bandeja."
+msgstr ""
+
+#. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
+#: modules/Install.psm1:976
+msgid "O monitor na bandeja não foi ligado: {0}. Dá para ligar depois em Sobre o TechInfoCare > Monitor na bandeja."
+msgstr ""
+
+#. {0} = "$EnableScheduleDay"
+#: modules/Install.psm1:983
+msgid "Manutenção agendada ligada (todo dia {0}). Para desligar: Manutenção > Manutenção agendada."
+msgstr ""
+
+#. {0} = "$($scheduled.Detail)"
+#: modules/Install.psm1:986
+msgid "A manutenção agendada não foi ligada: {0}. Dá para ligar depois em Manutenção > Manutenção agendada."
+msgstr ""
+
+#: modules/Install.psm1:1119
 msgid "monitor na bandeja desligado"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1094
+#: modules/Install.psm1:1122
 msgid "monitor na bandeja: {0}"
 msgstr ""
 
-#: modules/Install.psm1:1103
+#: modules/Install.psm1:1131
 msgid "manutenção agendada removida"
 msgstr ""
 
 #. {0} = "$($removed.Detail)"
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1103 modules/Install.psm1:1107
+#: modules/Install.psm1:1131 modules/Install.psm1:1135
 msgid "manutenção agendada: {0}"
 msgstr ""
 
 #. {0} = "$link" | {1} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1147
+#: modules/Install.psm1:1175
 msgid "atalho {0}: {1}"
 msgstr ""
 
-#: modules/Install.psm1:1175
+#: modules/Install.psm1:1203
 msgid "saiu de Aplicativos instalados"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1179
+#: modules/Install.psm1:1207
 msgid "Aplicativos instalados: {0}"
 msgstr ""
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1184
+#: modules/Install.psm1:1212
 msgid "1 arquivo não pôde ser apagado de {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeCount -Count $failed.Count -One (Get-WinForgeText 'arquivo') -Many (Get- | {1} = "$Root"
-#: modules/Install.psm1:1185
+#: modules/Install.psm1:1213
 msgid "{0} não puderam ser apagados de {1}"
 msgstr ""
 
-#: modules/Install.psm1:1186
+#: modules/Install.psm1:1214
 msgid "o TechInfoCare continua em Configurações > Aplicativos: desinstale de novo por lá para terminar"
 msgstr ""
 
-#: modules/Install.psm1:1189
+#: modules/Install.psm1:1217
 msgid "arquivos do TechInfoCare apagados"
 msgstr ""
 
 #. {0} = "$Root"
-#: modules/Install.psm1:1192
+#: modules/Install.psm1:1220
 msgid "a pasta {0} ficou, com o que não é do TechInfoCare"
 msgstr ""
 
-#: modules/Install.psm1:1204
+#: modules/Install.psm1:1232
 msgid "dados do TechInfoCare apagados"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Install.psm1:1207
+#: modules/Install.psm1:1235
 msgid "dados do TechInfoCare: {0}"
 msgstr ""
 
@@ -7576,7 +7603,7 @@ msgstr ""
 msgid "Atalho atualizado só {0}"
 msgstr ""
 
-#: modules/Launcher.psm1:513 modules/Launcher.psm1:852
+#: modules/Launcher.psm1:513 modules/Launcher.psm1:880
 msgid "Atalho criado"
 msgstr ""
 
@@ -7662,210 +7689,243 @@ msgstr ""
 msgid "não foi possível conferir as permissões de {0}"
 msgstr ""
 
-#: modules/Launcher.psm1:584 modules/Launcher.psm1:974
+#: modules/Launcher.psm1:587
+msgid "Ligado (abre com o Windows); desligar em Monitor na bandeja, aqui embaixo"
+msgstr ""
+
+#: modules/Launcher.psm1:588
+msgid "Desligado na inicialização do Windows"
+msgstr ""
+
+#: modules/Launcher.psm1:589
+msgid "Ligado de outra pasta do TechInfoCare; confira em Monitor na bandeja"
+msgstr ""
+
+#: modules/Launcher.psm1:590 modules/Security.psm1:576 modules/Security.psm1:718 modules/Security.psm1:3068
+msgid "Desligado"
+msgstr ""
+
+#: modules/Launcher.psm1:600 modules/Schedule.psm1:912
+msgid "Não foi possível consultar o Agendador de Tarefas"
+msgstr ""
+
+#: modules/Launcher.psm1:601
+msgid "Desligada (nada roda sozinho)"
+msgstr ""
+
+#: modules/Launcher.psm1:602
+msgid "Desligada no Agendador de Tarefas"
+msgstr ""
+
+#. {0} = "$($schedule.Day)"
+#: modules/Launcher.psm1:603
+msgid "Ligada (todo dia {0}, às 12h); desligar em Manutenção > Manutenção agendada"
+msgstr ""
+
+#: modules/Launcher.psm1:612 modules/Launcher.psm1:1002
 msgid "WinForge original"
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $legacy)"
-#: modules/Launcher.psm1:584 modules/Launcher.psm1:974
+#: modules/Launcher.psm1:612 modules/Launcher.psm1:1002
 msgid "Também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem."
 msgstr ""
 
 #. {0} = "$($writers -join ', ')"
-#: modules/Launcher.psm1:591
+#: modules/Launcher.psm1:619
 msgid "Outras contas deste PC ({0}) podem alterar os arquivos do TechInfoCare, que roda como Administrador: se mais alguém usa este PC, extraia o TechInfoCare de novo em Arquivos de Programas e crie o atalho de lá."
 msgstr ""
 
-#: modules/Launcher.psm1:725 modules/Navigation.psm1:641 gui/MainWindow.Pages.ps1:541
+#: modules/Launcher.psm1:753 modules/Navigation.psm1:641 gui/MainWindow.Pages.ps1:541
 msgid "Idioma"
 msgstr ""
 
-#: modules/Launcher.psm1:734
+#: modules/Launcher.psm1:762
 msgid "Escolhido"
 msgstr ""
 
-#: modules/Launcher.psm1:735
+#: modules/Launcher.psm1:763
 msgid "Em uso agora"
 msgstr ""
 
-#: modules/Launcher.psm1:742
+#: modules/Launcher.psm1:770
 msgid "a escolha atual"
 msgstr ""
 
-#: modules/Launcher.psm1:748
+#: modules/Launcher.psm1:776
 msgid "Em que idioma o TechInfoCare deve abrir?"
 msgstr ""
 
-#: modules/Launcher.psm1:759
+#: modules/Launcher.psm1:787
 msgid "o idioma escolhido já era esse"
 msgstr ""
 
-#: modules/Launcher.psm1:764
+#: modules/Launcher.psm1:792
 msgid "não foi possível guardar a escolha do idioma"
 msgstr ""
 
-#: modules/Launcher.psm1:765
+#: modules/Launcher.psm1:793
 msgid "O idioma não mudou"
 msgstr ""
 
 #. {0} = "$($chosen.Label)"
-#: modules/Launcher.psm1:769
+#: modules/Launcher.psm1:797
 msgid "idioma escolhido: {0}; vale quando o TechInfoCare abrir de novo"
 msgstr ""
 
 #. {0} = "$($chosen.Label)"
-#: modules/Launcher.psm1:770
+#: modules/Launcher.psm1:798
 msgid "Idioma escolhido: {0}"
 msgstr ""
 
-#: modules/Launcher.psm1:770
+#: modules/Launcher.psm1:798
 msgid "Vale quando o TechInfoCare abrir de novo."
 msgstr ""
 
-#: modules/Launcher.psm1:779
+#: modules/Launcher.psm1:807
 msgid "pasta de dados"
 msgstr ""
 
-#: modules/Launcher.psm1:783
+#: modules/Launcher.psm1:811
 msgid "monitor na inicialização"
 msgstr ""
 
-#: modules/Launcher.psm1:790
+#: modules/Launcher.psm1:818
 msgid "tarefa de manutenção mensal"
 msgstr ""
 
-#: modules/Launcher.psm1:802 modules/Launcher.psm1:858 modules/Navigation.psm1:624
+#: modules/Launcher.psm1:830 modules/Launcher.psm1:886 modules/Navigation.psm1:624
 msgid "Versão e pastas"
 msgstr ""
 
-#: modules/Launcher.psm1:806
+#: modules/Launcher.psm1:834
 msgid "TechInfoCare, da 2HBorges"
 msgstr ""
 
-#: modules/Launcher.psm1:808 modules/Launcher.psm1:916
+#: modules/Launcher.psm1:836 modules/Launcher.psm1:944
 msgid "Licença"
 msgstr ""
 
-#: modules/Launcher.psm1:808 modules/Launcher.psm1:916
+#: modules/Launcher.psm1:836 modules/Launcher.psm1:944
 msgid "GNU GPL v3; baseado no WinForge, de Guilherme Henn"
 msgstr ""
 
-#: modules/Launcher.psm1:809 modules/Launcher.psm1:917
+#: modules/Launcher.psm1:837 modules/Launcher.psm1:945
 msgid "Projeto"
 msgstr ""
 
-#: modules/Launcher.psm1:810
+#: modules/Launcher.psm1:838
 msgid "Pasta do TechInfoCare"
 msgstr ""
 
-#: modules/Launcher.psm1:812 modules/Launcher.psm1:939 modules/Launcher.psm1:943
+#: modules/Launcher.psm1:840 modules/Launcher.psm1:967 modules/Launcher.psm1:971
 msgid "Instalação"
 msgstr ""
 
-#: modules/Launcher.psm1:814 modules/Launcher.psm1:960 modules/Launcher.psm1:965 TechInfoCare.Gui.ps1:768
+#: modules/Launcher.psm1:842 modules/Launcher.psm1:988 modules/Launcher.psm1:993 TechInfoCare.Gui.ps1:768
 msgid "Administrador"
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $legacy)"
-#: modules/Launcher.psm1:818
+#: modules/Launcher.psm1:846
 msgid "O WinForge original também está neste PC ({0}). Nada dele foi removido ou desativado; os dois coexistem. Para desligar o monitor ou a tarefa antigos, use o próprio WinForge."
 msgstr ""
 
-#: modules/Launcher.psm1:821
+#: modules/Launcher.psm1:849
 msgid "Pastas"
 msgstr ""
 
-#: modules/Launcher.psm1:822
+#: modules/Launcher.psm1:850
 msgid "Logs e relatórios"
 msgstr ""
 
-#: modules/Launcher.psm1:827
+#: modules/Launcher.psm1:855
 msgid "Log desta sessão"
 msgstr ""
 
-#: modules/Launcher.psm1:830 modules/Launcher.psm1:877 modules/Launcher.psm1:882 modules/Launcher.psm1:887
+#: modules/Launcher.psm1:858 modules/Launcher.psm1:905 modules/Launcher.psm1:910 modules/Launcher.psm1:915
 msgid "Atalho"
 msgstr ""
 
-#: modules/Launcher.psm1:835
+#: modules/Launcher.psm1:863
 msgid "O arquivo assets\\TechInfoCare.ico não foi encontrado; os atalhos usam o ícone do PowerShell."
 msgstr ""
 
-#: modules/Launcher.psm1:845
+#: modules/Launcher.psm1:873
 msgid "O TechInfoCare está aberto com a conta de outro Administrador: a Área de Trabalho e o Menu Iniciar seriam os dessa conta."
 msgstr ""
 
-#: modules/Launcher.psm1:852
+#: modules/Launcher.psm1:880
 msgid "Sem atalho"
 msgstr ""
 
-#: modules/Launcher.psm1:852
+#: modules/Launcher.psm1:880
 msgid "Atalho do instalador, para todos os usuários"
 msgstr ""
 
-#: modules/Launcher.psm1:852
+#: modules/Launcher.psm1:880
 msgid "Atalho de outra pasta do TechInfoCare; crie de novo"
 msgstr ""
 
-#: modules/Launcher.psm1:852
+#: modules/Launcher.psm1:880
 msgid "Atalho precisa ser atualizado; crie de novo"
 msgstr ""
 
-#: modules/Launcher.psm1:858
+#: modules/Launcher.psm1:886
 msgid "o ícone assets\\TechInfoCare.ico não foi encontrado"
 msgstr ""
 
-#: modules/Launcher.psm1:859
+#: modules/Launcher.psm1:887
 msgid "O ícone do TechInfoCare não foi encontrado"
 msgstr ""
 
-#: modules/Launcher.psm1:860
+#: modules/Launcher.psm1:888
 msgid "Os atalhos usam o ícone do PowerShell até você extrair a pasta inteira do TechInfoCare de novo."
 msgstr ""
 
-#: modules/Launcher.psm1:877
+#: modules/Launcher.psm1:905
 msgid "O Windows não informou as pastas do atalho"
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $stale)"
-#: modules/Launcher.psm1:882
+#: modules/Launcher.psm1:910
 msgid "O de {0} abre outra pasta do TechInfoCare; use Criar atalho do TechInfoCare"
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $outdated)"
-#: modules/Launcher.psm1:887
+#: modules/Launcher.psm1:915
 msgid "O de {0} precisa ser atualizado; use Criar atalho do TechInfoCare"
 msgstr ""
 
-#: modules/Launcher.psm1:891
+#: modules/Launcher.psm1:919
 msgid "Ainda não criado; use Criar atalho do TechInfoCare"
 msgstr ""
 
-#: modules/Launcher.psm1:915
+#: modules/Launcher.psm1:943
 msgid "Marca"
 msgstr ""
 
-#: modules/Launcher.psm1:949
+#: modules/Launcher.psm1:977
 msgid "Ícone"
 msgstr ""
 
-#: modules/Launcher.psm1:949
+#: modules/Launcher.psm1:977
 msgid "O arquivo do ícone (assets\\TechInfoCare.ico) não foi encontrado; extraia a pasta inteira do TechInfoCare de novo"
 msgstr ""
 
-#: modules/Launcher.psm1:960
+#: modules/Launcher.psm1:988
 msgid "Não nesta janela; as ações que alteram o sistema pedem a permissão de novo"
 msgstr ""
 
-#: modules/Launcher.psm1:969 modules/Schedule.psm1:920
+#: modules/Launcher.psm1:997 modules/Schedule.psm1:928
 msgid "Conta"
 msgstr ""
 
-#: modules/Launcher.psm1:969
+#: modules/Launcher.psm1:997
 msgid "O TechInfoCare está aberto com a conta de outro Administrador; atalhos, pastas e o monitor são os dessa conta"
 msgstr ""
 
-#: modules/Launcher.psm1:980
+#: modules/Launcher.psm1:1008
 msgid "Outras contas deste PC podem alterar os arquivos do TechInfoCare; se mais alguém usa o PC, extraia o TechInfoCare de novo em Arquivos de Programas"
 msgstr ""
 
@@ -8021,7 +8081,7 @@ msgstr ""
 msgid "não dá para desfazer"
 msgstr ""
 
-#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:1051 modules/Navigation.psm1:445 modules/Repair.psm1:694
+#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:1051 modules/Navigation.psm1:445 modules/Repair.psm1:746
 msgid "Reparar o Windows"
 msgstr ""
 
@@ -8053,7 +8113,7 @@ msgstr ""
 msgid "desinstalar a atualização ou pelo ponto de restauração"
 msgstr ""
 
-#: modules/Maintenance.psm1:254 modules/Navigation.psm1:460 modules/Repair.psm1:1524
+#: modules/Maintenance.psm1:254 modules/Navigation.psm1:460 modules/Repair.psm1:1576
 msgid "Detectar dispositivos e drivers"
 msgstr ""
 
@@ -8145,7 +8205,7 @@ msgstr ""
 msgid "alto se refizer a rede: pode afetar VPN e pedir reinício"
 msgstr ""
 
-#: modules/Maintenance.psm1:270 modules/Navigation.psm1:454 modules/Repair.psm1:1179 modules/Repair.psm1:1208
+#: modules/Maintenance.psm1:270 modules/Navigation.psm1:454 modules/Repair.psm1:1231 modules/Repair.psm1:1260
 msgid "Procurar erros no disco"
 msgstr ""
 
@@ -8739,7 +8799,7 @@ msgstr ""
 msgid " e {0} ignoradas"
 msgstr ""
 
-#: modules/Maintenance.psm1:1800 modules/Navigation.psm1:295 modules/Repair.psm1:1463
+#: modules/Maintenance.psm1:1800 modules/Navigation.psm1:295 modules/Repair.psm1:1515
 msgid "Otimizar"
 msgstr ""
 
@@ -9765,7 +9825,7 @@ msgstr ""
 msgid "Conserta arquivos danificados do Windows (com o DISM e o SFC); costuma levar de 20 a 60 minutos e não apaga nada seu"
 msgstr ""
 
-#: modules/Navigation.psm1:448 modules/Repair.psm1:643
+#: modules/Navigation.psm1:448 modules/Repair.psm1:695
 msgid "Reparar os componentes do Windows"
 msgstr ""
 
@@ -9781,7 +9841,7 @@ msgstr ""
 msgid "Restaura os arquivos-base do Windows pela internet (o DISM, com o Windows Update); leva de 10 a 30 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:451 modules/Repair.psm1:712
+#: modules/Navigation.psm1:451 modules/Repair.psm1:764
 msgid "Verificar os arquivos do Windows"
 msgstr ""
 
@@ -9837,7 +9897,7 @@ msgstr ""
 msgid "Procura hardware novo e instala os drivers que já estejam disponíveis"
 msgstr ""
 
-#: modules/Navigation.psm1:463 modules/Repair.psm1:1704
+#: modules/Navigation.psm1:463 modules/Repair.psm1:1756
 msgid "Destravar a impressão"
 msgstr ""
 
@@ -9929,7 +9989,7 @@ msgstr ""
 msgid "Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS"
 msgstr ""
 
-#: modules/Navigation.psm1:484 modules/Repair.psm1:743 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
+#: modules/Navigation.psm1:484 modules/Repair.psm1:795 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
 msgid "Corrigir o Windows Update"
 msgstr ""
 
@@ -12924,7 +12984,7 @@ msgstr ""
 msgid "Marque os programas que devem ser fechados"
 msgstr ""
 
-#: modules/Performance.psm1:1102 modules/Performance.psm1:1111 modules/Performance.psm1:1113 modules/SetupWindow.psm1:252
+#: modules/Performance.psm1:1102 modules/Performance.psm1:1111 modules/Performance.psm1:1113 modules/SetupWindow.psm1:255
 msgid "Fechar"
 msgstr ""
 
@@ -13380,7 +13440,7 @@ msgstr ""
 msgid "Quais aplicativos remover?"
 msgstr ""
 
-#: modules/PreinstalledApps.psm1:275 modules/PreinstalledApps.psm1:284 modules/PreinstalledApps.psm1:293 modules/Schedule.psm1:1026
+#: modules/PreinstalledApps.psm1:275 modules/PreinstalledApps.psm1:284 modules/PreinstalledApps.psm1:293 modules/Schedule.psm1:1034
 msgid "Remover"
 msgstr ""
 
@@ -13644,929 +13704,933 @@ msgstr ""
 msgid "não executado"
 msgstr ""
 
-#: modules/Repair.psm1:390 modules/Repair.psm1:810
+#: modules/Repair.psm1:390 modules/Repair.psm1:862
 msgid "falhou"
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Repair.psm1:391 modules/Repair.psm1:812
+#: modules/Repair.psm1:391 modules/Repair.psm1:864
 msgid "falhou ({0})"
 msgstr ""
 
+#: modules/Repair.psm1:495
+msgid "ferramenta fora do catálogo conhecido do TechInfoCare; o pedido foi recusado"
+msgstr ""
+
 #. {0} = "$FilePath"
-#: modules/Repair.psm1:472
+#: modules/Repair.psm1:524
 msgid "Comando não encontrado: {0}"
 msgstr ""
 
-#: modules/Repair.psm1:473 modules/Repair.psm1:1220
+#: modules/Repair.psm1:525 modules/Repair.psm1:1272
 msgid "comando não encontrado"
 msgstr ""
 
 #. {0} = "$MinimumVersion"
-#: modules/Repair.psm1:477
+#: modules/Repair.psm1:529
 msgid "esta função exige o {0} ou mais novo"
 msgstr ""
 
 #. {0} = "$MinimumVersion"
-#: modules/Repair.psm1:478
+#: modules/Repair.psm1:530
 msgid "Esta função exige o {0} ou mais novo."
 msgstr ""
 
-#: modules/Repair.psm1:509
+#: modules/Repair.psm1:561
 msgid "em andamento; não feche o TechInfoCare até terminar"
 msgstr ""
 
 #. {0} = "$Title" | {1} = "$($_.Exception.Message)"
-#: modules/Repair.psm1:557
+#: modules/Repair.psm1:609
 msgid "Ocorreu um erro ao executar '{0}': {1}"
 msgstr ""
 
-#: modules/Repair.psm1:583
+#: modules/Repair.psm1:635
 msgid "O Windows espera um reinício para terminar uma atualização: o reparo só roda depois de reiniciar."
 msgstr ""
 
-#: modules/Repair.psm1:584
+#: modules/Repair.psm1:636
 msgid "o Windows espera um reinício para terminar uma atualização; o reparo só roda depois de reiniciar"
 msgstr ""
 
-#: modules/Repair.psm1:585 modules/Repair.psm1:747
+#: modules/Repair.psm1:637 modules/Repair.psm1:799
 msgid "Reinicie antes de reparar"
 msgstr ""
 
-#: modules/Repair.psm1:586
+#: modules/Repair.psm1:638
 msgid "Reiniciar agora deixa o Windows pronto para o reparo."
 msgstr ""
 
-#: modules/Repair.psm1:587
+#: modules/Repair.psm1:639
 msgid "Reinicialização solicitada pelo TechInfoCare antes do reparo do Windows."
 msgstr ""
 
-#: modules/Repair.psm1:588
+#: modules/Repair.psm1:640
 msgid "Reinicialização não iniciada. Depois de reiniciar, rode o reparo de novo."
 msgstr ""
 
-#: modules/Repair.psm1:627
+#: modules/Repair.psm1:679
 msgid "Componentes do Windows reparados"
 msgstr ""
 
-#: modules/Repair.psm1:627
+#: modules/Repair.psm1:679
 msgid "Agora, verifique os arquivos do Windows: o reparo deles usa os componentes consertados."
 msgstr ""
 
-#: modules/Repair.psm1:628
+#: modules/Repair.psm1:680
 msgid "Verificar os arquivos"
 msgstr ""
 
-#: modules/Repair.psm1:631
+#: modules/Repair.psm1:683
 msgid "Componentes do Windows em ordem"
 msgstr ""
 
-#: modules/Repair.psm1:631
+#: modules/Repair.psm1:683
 msgid "Não havia nada para reparar."
 msgstr ""
 
-#: modules/Repair.psm1:635 modules/Repair.psm1:861
+#: modules/Repair.psm1:687 modules/Repair.psm1:913
 msgid "Reinicie para concluir o reparo"
 msgstr ""
 
-#: modules/Repair.psm1:635 modules/Repair.psm1:861
+#: modules/Repair.psm1:687 modules/Repair.psm1:913
 msgid "O reparo dos componentes do Windows termina ao reiniciar."
 msgstr ""
 
-#: modules/Repair.psm1:646
+#: modules/Repair.psm1:698
 msgid "Repara os componentes do Windows, pela internet, em 10 a 30 minutos."
 msgstr ""
 
-#: modules/Repair.psm1:647
+#: modules/Repair.psm1:699
 msgid "Parar um tempo em 20% ou 62% é normal."
 msgstr ""
 
-#: modules/Repair.psm1:648 modules/Repair.psm1:919
+#: modules/Repair.psm1:700 modules/Repair.psm1:971
 msgid "Iniciar o reparo agora?"
 msgstr ""
 
-#: modules/Repair.psm1:649
+#: modules/Repair.psm1:701
 msgid "Ligue o carregador: o reparo pode levar até meia hora."
 msgstr ""
 
-#: modules/Repair.psm1:684
+#: modules/Repair.psm1:736
 msgid "Próximo passo: use Reparo > Reparar o Windows."
 msgstr ""
 
-#: modules/Repair.psm1:693 modules/Repair.psm1:852
+#: modules/Repair.psm1:745 modules/Repair.psm1:904
 msgid "Arquivos corrompidos sem reparo"
 msgstr ""
 
-#: modules/Repair.psm1:693
+#: modules/Repair.psm1:745
 msgid "Reparar o Windows conserta também os componentes de onde saem os arquivos bons."
 msgstr ""
 
-#: modules/Repair.psm1:697
+#: modules/Repair.psm1:749
 msgid "Reinicie e verifique de novo"
 msgstr ""
 
-#: modules/Repair.psm1:697
+#: modules/Repair.psm1:749
 msgid "Há um reparo do Windows pendente, que termina ao reiniciar."
 msgstr ""
 
-#: modules/Repair.psm1:704
+#: modules/Repair.psm1:756
 msgid "Arquivos reparados"
 msgstr ""
 
-#: modules/Repair.psm1:704
+#: modules/Repair.psm1:756
 msgid "Havia arquivos corrompidos, e o Windows os reparou."
 msgstr ""
 
-#: modules/Repair.psm1:705
+#: modules/Repair.psm1:757
 msgid "Nenhum arquivo corrompido"
 msgstr ""
 
-#: modules/Repair.psm1:705
+#: modules/Repair.psm1:757
 msgid "Os arquivos protegidos do Windows estão em ordem."
 msgstr ""
 
-#: modules/Repair.psm1:706
+#: modules/Repair.psm1:758
 msgid "Verificação concluída"
 msgstr ""
 
-#: modules/Repair.psm1:706 modules/Repair.psm1:847
+#: modules/Repair.psm1:758 modules/Repair.psm1:899
 msgid "Terminou sem erros."
 msgstr ""
 
-#: modules/Repair.psm1:715
+#: modules/Repair.psm1:767
 msgid "Verifica os arquivos protegidos do Windows e repara os corrompidos, em 5 a 20 minutos."
 msgstr ""
 
-#: modules/Repair.psm1:716 modules/Repair.psm1:1243
+#: modules/Repair.psm1:768 modules/Repair.psm1:1295
 msgid "Iniciar a verificação agora?"
 msgstr ""
 
-#: modules/Repair.psm1:716 modules/Repair.psm1:1243 modules/Security.psm1:2453
+#: modules/Repair.psm1:768 modules/Repair.psm1:1295 modules/Security.psm1:2453
 msgid "Verificar"
 msgstr ""
 
-#: modules/Repair.psm1:717
+#: modules/Repair.psm1:769
 msgid "Ligue o carregador: a verificação pode levar até 20 minutos."
 msgstr ""
 
-#: modules/Repair.psm1:742
+#: modules/Repair.psm1:794
 msgid "Windows Update desativado"
 msgstr ""
 
-#: modules/Repair.psm1:742
+#: modules/Repair.psm1:794
 msgid "O reparo precisa dele para baixar os arquivos (erro 0x80070422)."
 msgstr ""
 
-#: modules/Repair.psm1:747
+#: modules/Repair.psm1:799
 msgid "Reinicie o PC e rode o reparo de novo."
 msgstr ""
 
-#: modules/Repair.psm1:753
+#: modules/Repair.psm1:805
 msgid "Os componentes do Windows não foram reparados"
 msgstr ""
 
-#: modules/Repair.psm1:774
+#: modules/Repair.psm1:826
 msgid "A verificação não conseguiu rodar"
 msgstr ""
 
-#: modules/Repair.psm1:840
+#: modules/Repair.psm1:892
 msgid "Windows reparado"
 msgstr ""
 
-#: modules/Repair.psm1:844
+#: modules/Repair.psm1:896
 msgid "Nenhum problema encontrado"
 msgstr ""
 
-#: modules/Repair.psm1:844
+#: modules/Repair.psm1:896
 msgid "Os componentes e os arquivos do Windows estão em ordem."
 msgstr ""
 
-#: modules/Repair.psm1:847
+#: modules/Repair.psm1:899
 msgid "Reparo concluído"
 msgstr ""
 
-#: modules/Repair.psm1:852
+#: modules/Repair.psm1:904
 msgid "Mesmo depois do reparo, sobraram arquivos que o Windows não conseguiu consertar."
 msgstr ""
 
-#: modules/Repair.psm1:853 modules/WindowsUpdate.psm1:2252
+#: modules/Repair.psm1:905 modules/WindowsUpdate.psm1:2252
 msgid "Abrir a Recuperação"
 msgstr ""
 
-#: modules/Repair.psm1:857
+#: modules/Repair.psm1:909
 msgid "Reinicie e repita o reparo"
 msgstr ""
 
-#: modules/Repair.psm1:857
+#: modules/Repair.psm1:909
 msgid "Há um reparo do Windows pendente: depois de reiniciar, repita o reparo."
 msgstr ""
 
-#: modules/Repair.psm1:899
+#: modules/Repair.psm1:951
 msgid "O reparo do Windows exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Repair.psm1:913
+#: modules/Repair.psm1:965
 msgid "Leva de 20 a 60 minutos (mais num HD). Dá para usar o PC, mas não o desligue."
 msgstr ""
 
-#: modules/Repair.psm1:916
+#: modules/Repair.psm1:968
 msgid "Ligue o carregador: o reparo pode levar até uma hora."
 msgstr ""
 
-#: modules/Repair.psm1:942
+#: modules/Repair.psm1:994
 msgid "Resumo do reparo"
 msgstr ""
 
-#: modules/Repair.psm1:955
+#: modules/Repair.psm1:1007
 msgid "Se o problema continuar: Reparo > Restauração do Sistema ou Reparo > Recuperação."
 msgstr ""
 
-#: modules/Repair.psm1:962
+#: modules/Repair.psm1:1014
 msgid "componentes do Windows"
 msgstr ""
 
-#: modules/Repair.psm1:962
+#: modules/Repair.psm1:1014
 msgid "arquivos do Windows"
 msgstr ""
 
-#: modules/Repair.psm1:971
+#: modules/Repair.psm1:1023
 msgid "uma das etapas terminou com ressalvas"
 msgstr ""
 
-#: modules/Repair.psm1:974
+#: modules/Repair.psm1:1026
 msgid "ainda há arquivos corrompidos que o Windows não conseguiu reparar"
 msgstr ""
 
-#: modules/Repair.psm1:978
+#: modules/Repair.psm1:1030
 msgid "há um reparo do Windows pendente; depois de reiniciar, repita o reparo"
 msgstr ""
 
-#: modules/Repair.psm1:981
+#: modules/Repair.psm1:1033
 msgid "o reparo termina na próxima reinicialização"
 msgstr ""
 
-#: modules/Repair.psm1:992
+#: modules/Repair.psm1:1044
 msgid "os componentes do Windows foram reparados"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Repair.psm1:1004
+#: modules/Repair.psm1:1056
 msgid "Ocorreu um erro durante o reparo: {0}"
 msgstr ""
 
 #. {0} = "$(if ($drive.Label) { ', ' + $drive.Label })"
-#: modules/Repair.psm1:1112
+#: modules/Repair.psm1:1164
 msgid "disco externo (USB){0}"
 msgstr ""
 
-#: modules/Repair.psm1:1112
+#: modules/Repair.psm1:1164
 msgid "disco do PC"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $drive.Free)" | {1} = "$(Format-WinForgeBytes -Bytes $drive.Size)"
-#: modules/Repair.psm1:1113
+#: modules/Repair.psm1:1165
 msgid " · {0} livres de {1}"
 msgstr ""
 
 #. {0} = "$($drive.Drive)"
-#: modules/Repair.psm1:1114
+#: modules/Repair.psm1:1166
 msgid "Unidade {0}"
 msgstr ""
 
-#: modules/Repair.psm1:1119
+#: modules/Repair.psm1:1171
 msgid "Qual unidade verificar?"
 msgstr ""
 
 #. {0} = "$command"
-#: modules/Repair.psm1:1147
+#: modules/Repair.psm1:1199
 msgid "comando não encontrado: {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeExitCode -ExitCode $schedule.ExitCode)"
-#: modules/Repair.psm1:1154
+#: modules/Repair.psm1:1206
 msgid "o chkntfs não aceitou o agendamento (código {0})"
 msgstr ""
 
 #. {0} = "$Drive" | {1} = "$(Format-WinForgeExitCode -ExitCode $mark.ExitCode)"
-#: modules/Repair.psm1:1160
+#: modules/Repair.psm1:1212
 msgid "o fsutil não marcou a unidade {0} para reparo (código {1})"
 msgstr ""
 
 #. {0} = "$Drive"
-#: modules/Repair.psm1:1178
+#: modules/Repair.psm1:1230
 msgid "Reparo da unidade {0} agendado: use Reiniciar (não Desligar) e não desligue o PC até o Windows abrir."
 msgstr ""
 
 #. {0} = "$Drive"
 #. {0} = "$drive"
-#: modules/Repair.psm1:1179 modules/Repair.psm1:1345
+#: modules/Repair.psm1:1231 modules/Repair.psm1:1397
 msgid "reparo da unidade {0} agendado para a próxima inicialização"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Repair.psm1:1183
+#: modules/Repair.psm1:1235
 msgid "Não foi possível agendar o reparo: {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1215
+#: modules/Repair.psm1:1267
 msgid "Procurar erros no disco exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Repair.psm1:1219
+#: modules/Repair.psm1:1271
 msgid "Comando não encontrado: chkdsk.exe"
 msgstr ""
 
-#: modules/Repair.psm1:1227
+#: modules/Repair.psm1:1279
 msgid "lendo os discos do PC"
 msgstr ""
 
-#: modules/Repair.psm1:1235
+#: modules/Repair.psm1:1287
 msgid "Unidade"
 msgstr ""
 
-#: modules/Repair.psm1:1236
+#: modules/Repair.psm1:1288
 msgid "Modo"
 msgstr ""
 
-#: modules/Repair.psm1:1236
+#: modules/Repair.psm1:1288
 msgid "Verificação online (não exige reiniciar)"
 msgstr ""
 
-#: modules/Repair.psm1:1237
+#: modules/Repair.psm1:1289
 msgid "Leva poucos minutos num SSD, mais num HD."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1248
+#: modules/Repair.psm1:1300
 msgid "verificando a unidade {0}; não feche o TechInfoCare até terminar"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1265 modules/Repair.psm1:1293
+#: modules/Repair.psm1:1317 modules/Repair.psm1:1345
 msgid "erros foram encontrados e corrigidos na unidade {0}"
 msgstr ""
 
 #. {0} = "$codeText"
-#: modules/Repair.psm1:1282
+#: modules/Repair.psm1:1334
 msgid "A verificação do disco foi interrompida antes de terminar (código {0})."
 msgstr ""
 
 #. {0} = "$codeText"
-#: modules/Repair.psm1:1283
+#: modules/Repair.psm1:1335
 msgid "a verificação do disco foi interrompida (código {0})"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1287 modules/Repair.psm1:1299
+#: modules/Repair.psm1:1339 modules/Repair.psm1:1351
 msgid "Nenhum erro foi encontrado na unidade {0}."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1288 modules/Repair.psm1:1300
+#: modules/Repair.psm1:1340 modules/Repair.psm1:1352
 msgid "nenhum erro foi encontrado na unidade {0}"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1289 modules/Repair.psm1:1301
+#: modules/Repair.psm1:1341 modules/Repair.psm1:1353
 msgid "Nenhum erro na unidade {0}"
 msgstr ""
 
-#: modules/Repair.psm1:1289
+#: modules/Repair.psm1:1341
 msgid "A verificação online terminou sem encontrar problemas."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1292
+#: modules/Repair.psm1:1344
 msgid "Erros foram encontrados e corrigidos na unidade {0}."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1294
+#: modules/Repair.psm1:1346
 msgid "Erros corrigidos na unidade {0}"
 msgstr ""
 
-#: modules/Repair.psm1:1294
+#: modules/Repair.psm1:1346
 msgid "O Windows corrigiu os erros sem precisar reiniciar."
 msgstr ""
 
-#: modules/Repair.psm1:1301
+#: modules/Repair.psm1:1353
 msgid "Só havia uma limpeza interna do disco, que não pede reparo."
 msgstr ""
 
-#: modules/Repair.psm1:1306
+#: modules/Repair.psm1:1358
 msgid "Não deu para verificar ou corrigir tudo com o Windows em uso (código 3)."
 msgstr ""
 
 #. {0} = "$codeText"
-#: modules/Repair.psm1:1310
+#: modules/Repair.psm1:1362
 msgid "A verificação terminou com um código desconhecido ({0}); por segurança, o reparo ao reiniciar é oferecido."
 msgstr ""
 
-#: modules/Repair.psm1:1313
+#: modules/Repair.psm1:1365
 msgid "A verificação encontrou problemas que só um reparo ao reiniciar corrige."
 msgstr ""
 
-#: modules/Repair.psm1:1318
+#: modules/Repair.psm1:1370
 msgid "O reparo roda ao reiniciar, antes de o Windows abrir, e pode levar horas: não desligue o PC até o Windows abrir."
 msgstr ""
 
-#: modules/Repair.psm1:1321
+#: modules/Repair.psm1:1373
 msgid "Erros no disco podem ser sinal de que ele está falhando: antes de agendar, copie seus arquivos importantes e veja Diagnóstico > Saúde dos discos."
 msgstr ""
 
-#: modules/Repair.psm1:1325
+#: modules/Repair.psm1:1377
 msgid "Ligue o carregador antes de reiniciar: o reparo do disco pode levar horas."
 msgstr ""
 
-#: modules/Repair.psm1:1333
+#: modules/Repair.psm1:1385
 msgid "O agendamento do reparo vem no fim do Otimizar."
 msgstr ""
 
-#: modules/Repair.psm1:1334
+#: modules/Repair.psm1:1386
 msgid "reparo ao reiniciar pendente"
 msgstr ""
 
-#: modules/Repair.psm1:1336
+#: modules/Repair.psm1:1388
 msgid "Agendar o reparo para a próxima reinicialização?"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1341
+#: modules/Repair.psm1:1393
 msgid "A unidade {0} é um disco externo: deixe-o conectado ao reiniciar, ou o reparo não roda."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1346
+#: modules/Repair.psm1:1398
 msgid "Reparo da unidade {0} agendado"
 msgstr ""
 
 #. {0} = "$(if ($external) { (Get-WinForgeText ' Deixe o disco externo conectado.') })"
-#: modules/Repair.psm1:1347
+#: modules/Repair.psm1:1399
 msgid "Ele roda ao reiniciar, antes de o Windows abrir: use Reiniciar, e não Desligar.{0}"
 msgstr ""
 
-#: modules/Repair.psm1:1347
+#: modules/Repair.psm1:1399
 msgid " Deixe o disco externo conectado."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1351
+#: modules/Repair.psm1:1403
 msgid "Reiniciar agora já faz o reparo da unidade {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1352
+#: modules/Repair.psm1:1404
 msgid "Reinicialização solicitada pelo TechInfoCare para o reparo do disco."
 msgstr ""
 
-#: modules/Repair.psm1:1353
+#: modules/Repair.psm1:1405
 msgid "Reinicialização não iniciada. O reparo roda quando você reiniciar o PC (use Reiniciar, não Desligar)."
 msgstr ""
 
-#: modules/Repair.psm1:1360
+#: modules/Repair.psm1:1412
 msgid "não foi possível agendar o reparo"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1361 modules/Repair.psm1:1369
+#: modules/Repair.psm1:1413 modules/Repair.psm1:1421
 msgid "A unidade {0} precisa de reparo"
 msgstr ""
 
-#: modules/Repair.psm1:1362
+#: modules/Repair.psm1:1414
 msgid "O Windows não aceitou o agendamento do reparo. Antes de tentar de novo, copie seus arquivos importantes."
 msgstr ""
 
-#: modules/Repair.psm1:1367
+#: modules/Repair.psm1:1419
 msgid "Reparo não agendado; para agendar depois, rode esta verificação de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1368
+#: modules/Repair.psm1:1420
 msgid "reparo ao reiniciar não agendado"
 msgstr ""
 
-#: modules/Repair.psm1:1370
+#: modules/Repair.psm1:1422
 msgid "O reparo não foi agendado; para agendar, rode a verificação de novo. Antes, copie seus arquivos importantes."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Repair.psm1:1378
+#: modules/Repair.psm1:1430
 msgid "A verificação do disco falhou: {0}"
 msgstr ""
 
-#: modules/Repair.psm1:1426
+#: modules/Repair.psm1:1478
 msgid "lendo o tipo do disco"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1434
+#: modules/Repair.psm1:1486
 msgid "Na unidade {0} (um SSD), o Windows faz a manutenção que mantém o SSD rápido. Costuma levar segundos."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1435
+#: modules/Repair.psm1:1487
 msgid "Na unidade {0} (um HD), o Windows desfragmenta o disco. Pode levar de minutos a horas."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1436
+#: modules/Repair.psm1:1488
 msgid "Na unidade {0}, o Windows faz a manutenção do SSD (segundos) ou desfragmenta o HD (pode demorar)."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1440
+#: modules/Repair.psm1:1492
 msgid "Unidade {0} otimizada"
 msgstr ""
 
-#: modules/Repair.psm1:1442
+#: modules/Repair.psm1:1494
 msgid "O Windows fez a manutenção que mantém o SSD rápido."
 msgstr ""
 
-#: modules/Repair.psm1:1443
+#: modules/Repair.psm1:1495
 msgid "O Windows desfragmentou o disco."
 msgstr ""
 
-#: modules/Repair.psm1:1444
+#: modules/Repair.psm1:1496
 msgid "O Windows fez a otimização certa para o tipo do disco."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1446
+#: modules/Repair.psm1:1498
 msgid "A unidade {0} não foi otimizada"
 msgstr ""
 
-#: modules/Repair.psm1:1449
+#: modules/Repair.psm1:1501
 msgid "Ligue o carregador: desfragmentar um HD pode levar horas."
 msgstr ""
 
 #. {0} = "$($Matches[1])"
-#: modules/Repair.psm1:1454
+#: modules/Repair.psm1:1506
 msgid "O Windows terminou a otimização com o código {0}."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1463
+#: modules/Repair.psm1:1515
 msgid "Otimizar a unidade {0} agora?"
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Repair.psm1:1464
+#: modules/Repair.psm1:1516
 msgid "a unidade {0} foi otimizada"
 msgstr ""
 
-#: modules/Repair.psm1:1505
+#: modules/Repair.psm1:1557
 msgid "O Windows procurou dispositivos novos e alterações de hardware."
 msgstr ""
 
-#: modules/Repair.psm1:1508
+#: modules/Repair.psm1:1560
 msgid "dispositivo ainda com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1508
+#: modules/Repair.psm1:1560
 msgid "dispositivos ainda com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1509
+#: modules/Repair.psm1:1561
 msgid "Ver os dispositivos com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1512
+#: modules/Repair.psm1:1564
 msgid "Nenhum dispositivo com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1515
+#: modules/Repair.psm1:1567
 msgid "Busca concluída"
 msgstr ""
 
-#: modules/Repair.psm1:1518
+#: modules/Repair.psm1:1570
 msgid "Reinicie para terminar a instalação"
 msgstr ""
 
-#: modules/Repair.psm1:1518
+#: modules/Repair.psm1:1570
 msgid "O Windows termina de instalar os drivers encontrados ao reiniciar."
 msgstr ""
 
-#: modules/Repair.psm1:1527
+#: modules/Repair.psm1:1579
 msgid "Pede ao Windows que procure dispositivos novos e instale os drivers que já tiver."
 msgstr ""
 
-#: modules/Repair.psm1:1528
+#: modules/Repair.psm1:1580
 msgid "o Windows procurou dispositivos novos e alterações de hardware"
 msgstr ""
 
-#: modules/Repair.psm1:1531
+#: modules/Repair.psm1:1583
 msgid "Procurar dispositivos agora?"
 msgstr ""
 
-#: modules/Repair.psm1:1531
+#: modules/Repair.psm1:1583
 msgid "Procurar"
 msgstr ""
 
-#: modules/Repair.psm1:1532
+#: modules/Repair.psm1:1584
 msgid "esperando o Windows terminar de instalar os drivers encontrados (até 20 segundos)"
 msgstr ""
 
-#: modules/Repair.psm1:1533
+#: modules/Repair.psm1:1585
 msgid "Windows 10 versão 2004"
 msgstr ""
 
-#: modules/Repair.psm1:1534
+#: modules/Repair.psm1:1586
 msgid "Em Diagnóstico > Gerenciador de Dispositivos, menu Ação, use 'Verificar se há alterações de hardware': faz o mesmo."
 msgstr ""
 
-#: modules/Repair.psm1:1578
+#: modules/Repair.psm1:1630
 msgid "o Windows procurou dispositivos novos e alterações de hardware; nenhum dispositivo com problema"
 msgstr ""
 
 #. {0} = "$($real.Count - $shown.Count)"
-#: modules/Repair.psm1:1583
+#: modules/Repair.psm1:1635
 msgid "; e mais {0}"
 msgstr ""
 
-#: modules/Repair.psm1:1585
+#: modules/Repair.psm1:1637
 msgid "Ainda aparece com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1585
+#: modules/Repair.psm1:1637
 msgid "Ainda aparecem com problema"
 msgstr ""
 
-#: modules/Repair.psm1:1587
+#: modules/Repair.psm1:1639
 msgid "Confira de novo em alguns minutos em Diagnóstico > Dispositivos com problema."
 msgstr ""
 
-#: modules/Repair.psm1:1591
+#: modules/Repair.psm1:1643
 msgid "Reinicie o PC para o Windows terminar de preparar um dispositivo."
 msgstr ""
 
-#: modules/Repair.psm1:1595
+#: modules/Repair.psm1:1647
 msgid "dispositivo ainda aparece"
 msgstr ""
 
-#: modules/Repair.psm1:1595
+#: modules/Repair.psm1:1647
 msgid "dispositivos ainda aparecem"
 msgstr ""
 
 #. {0} = "$countText"
-#: modules/Repair.psm1:1598
+#: modules/Repair.psm1:1650
 msgid "o Windows procurou dispositivos novos e alterações de hardware; {0} com problema"
 msgstr ""
 
 #. {0} = "$countText"
-#: modules/Repair.psm1:1601
+#: modules/Repair.psm1:1653
 msgid "a busca terminou, mas {0} com problema"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Repair.psm1:1712
+#: modules/Repair.psm1:1764
 msgid "Não foi possível destravar a impressão: {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1728
+#: modules/Repair.psm1:1780
 msgid "Destravar a impressão exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Repair.psm1:1735
+#: modules/Repair.psm1:1787
 msgid "o Windows não respondeu sobre o serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1735
+#: modules/Repair.psm1:1787
 msgid "o serviço de impressão (Spooler de Impressão) não existe neste Windows"
 msgstr ""
 
-#: modules/Repair.psm1:1741
+#: modules/Repair.psm1:1793
 msgid "O serviço de impressão (Spooler de Impressão) está desativado: sem ele, o Windows não imprime."
 msgstr ""
 
-#: modules/Repair.psm1:1742
+#: modules/Repair.psm1:1794
 msgid "O TechInfoCare não liga um serviço desativado. Se você não o desativou, veja qual programa fez isso."
 msgstr ""
 
-#: modules/Repair.psm1:1743
+#: modules/Repair.psm1:1795
 msgid "o serviço de impressão está desativado"
 msgstr ""
 
-#: modules/Repair.psm1:1744
+#: modules/Repair.psm1:1796
 msgid "O serviço de impressão está desativado"
 msgstr ""
 
-#: modules/Repair.psm1:1744
+#: modules/Repair.psm1:1796
 msgid "Sem ele, o Windows não imprime. O TechInfoCare não liga um serviço desativado."
 msgstr ""
 
-#: modules/Repair.psm1:1753
+#: modules/Repair.psm1:1805
 msgid "esperando o serviço de impressão"
 msgstr ""
 
 #. {0} = "$wait"
 #. {0} = "$TimeoutSeconds"
-#: modules/Repair.psm1:1757 modules/WindowsUpdate.psm1:2085
+#: modules/Repair.psm1:1809 modules/WindowsUpdate.psm1:2085
 msgid "continua parando depois de {0} segundos"
 msgstr ""
 
 #. {0} = "$wait"
 #. {0} = "$TimeoutSeconds"
-#: modules/Repair.psm1:1757 modules/WindowsUpdate.psm1:2085
+#: modules/Repair.psm1:1809 modules/WindowsUpdate.psm1:2085
 msgid "continua ligando depois de {0} segundos"
 msgstr ""
 
 #. {0} = "$how"
-#: modules/Repair.psm1:1758
+#: modules/Repair.psm1:1810
 msgid "O serviço de impressão está travado: {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1759 modules/Repair.psm1:1885
+#: modules/Repair.psm1:1811 modules/Repair.psm1:1937
 msgid "Reinicie o PC e tente imprimir de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1760
+#: modules/Repair.psm1:1812
 msgid "o serviço de impressão está travado"
 msgstr ""
 
-#: modules/Repair.psm1:1761 modules/Repair.psm1:1887
+#: modules/Repair.psm1:1813 modules/Repair.psm1:1939
 msgid "A impressão não foi destravada"
 msgstr ""
 
-#: modules/Repair.psm1:1761
+#: modules/Repair.psm1:1813
 msgid "O serviço de impressão está travado. Reinicie o PC e tente imprimir de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1775 modules/Security.psm1:718 modules/Security.psm1:3065 modules/Security.psm1:3078
+#: modules/Repair.psm1:1827 modules/Security.psm1:718 modules/Security.psm1:3065 modules/Security.psm1:3078
 msgid "Ligado"
 msgstr ""
 
-#: modules/Repair.psm1:1777
+#: modules/Repair.psm1:1829
 msgid "Reiniciar o serviço de impressão agora?"
 msgstr ""
 
-#: modules/Repair.psm1:1778
+#: modules/Repair.psm1:1830
 msgid "Reiniciar"
 msgstr ""
 
-#: modules/Repair.psm1:1779
+#: modules/Repair.psm1:1831
 msgid "Opção (ENTER = só reiniciar)"
 msgstr ""
 
-#: modules/Repair.psm1:1780
+#: modules/Repair.psm1:1832
 msgid "Reiniciar o serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1781
+#: modules/Repair.psm1:1833
 msgid "Apagar a fila e reiniciar o serviço"
 msgstr ""
 
-#: modules/Repair.psm1:1782
+#: modules/Repair.psm1:1834
 msgid "serviço de impressão reiniciado"
 msgstr ""
 
 #. {0} = "$Documents"
-#: modules/Repair.psm1:1783
+#: modules/Repair.psm1:1835
 msgid "fila esvaziada ({0}) e serviço de impressão reiniciado"
 msgstr ""
 
 #. {0} = "$Kept"
-#: modules/Repair.psm1:1784
+#: modules/Repair.psm1:1836
 msgid "O serviço de impressão foi reiniciado, mas {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1789
+#: modules/Repair.psm1:1841
 msgid "Parado"
 msgstr ""
 
-#: modules/Repair.psm1:1791
+#: modules/Repair.psm1:1843
 msgid "Ligar o serviço de impressão agora?"
 msgstr ""
 
-#: modules/Repair.psm1:1793
+#: modules/Repair.psm1:1845
 msgid "Opção (ENTER = só ligar)"
 msgstr ""
 
-#: modules/Repair.psm1:1794
+#: modules/Repair.psm1:1846
 msgid "Ligar o serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1795
+#: modules/Repair.psm1:1847
 msgid "Apagar a fila e ligar o serviço"
 msgstr ""
 
-#: modules/Repair.psm1:1796
+#: modules/Repair.psm1:1848
 msgid "serviço de impressão ligado"
 msgstr ""
 
 #. {0} = "$Documents"
-#: modules/Repair.psm1:1797
+#: modules/Repair.psm1:1849
 msgid "fila esvaziada ({0}) e serviço de impressão ligado"
 msgstr ""
 
 #. {0} = "$Kept"
-#: modules/Repair.psm1:1798
+#: modules/Repair.psm1:1850
 msgid "O serviço de impressão foi ligado, mas {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1803
+#: modules/Repair.psm1:1855
 msgid "Serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1804
+#: modules/Repair.psm1:1856
 msgid "Documentos na fila"
 msgstr ""
 
-#: modules/Repair.psm1:1807
+#: modules/Repair.psm1:1859
 msgid "Pasta da fila"
 msgstr ""
 
-#: modules/Repair.psm1:1817
+#: modules/Repair.psm1:1869
 msgid "Como destravar?"
 msgstr ""
 
-#: modules/Repair.psm1:1818
+#: modules/Repair.psm1:1870
 msgid "os documentos continuam na fila"
 msgstr ""
 
-#: modules/Repair.psm1:1819
+#: modules/Repair.psm1:1871
 msgid "documento não será impresso"
 msgstr ""
 
-#: modules/Repair.psm1:1819
+#: modules/Repair.psm1:1871
 msgid "documentos não serão impressos"
 msgstr ""
 
-#: modules/Repair.psm1:1845
+#: modules/Repair.psm1:1897
 msgid "parando o serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1850
+#: modules/Repair.psm1:1902
 msgid "esvaziando a fila de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1861
+#: modules/Repair.psm1:1913
 msgid "ligando o serviço de impressão"
 msgstr ""
 
-#: modules/Repair.psm1:1877
+#: modules/Repair.psm1:1929
 msgid "documento"
 msgstr ""
 
-#: modules/Repair.psm1:1877
+#: modules/Repair.psm1:1929
 msgid "documentos"
 msgstr ""
 
-#: modules/Repair.psm1:1884
+#: modules/Repair.psm1:1936
 msgid "O serviço de impressão não parou em 30 segundos; a fila ficou como estava."
 msgstr ""
 
-#: modules/Repair.psm1:1886
+#: modules/Repair.psm1:1938
 msgid "o serviço de impressão não parou em 30 segundos"
 msgstr ""
 
-#: modules/Repair.psm1:1887
+#: modules/Repair.psm1:1939
 msgid "O serviço de impressão não parou. Reinicie o PC e tente imprimir de novo."
 msgstr ""
 
 #. {0} = "$startProblem"
-#: modules/Repair.psm1:1891
+#: modules/Repair.psm1:1943
 msgid "O serviço de impressão não ligou de novo: {0}."
 msgstr ""
 
-#: modules/Repair.psm1:1891
+#: modules/Repair.psm1:1943
 msgid "O serviço de impressão não ligou de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1892 modules/Repair.psm1:1894
+#: modules/Repair.psm1:1944 modules/Repair.psm1:1946
 msgid "Reinicie o PC para o Windows ligá-lo."
 msgstr ""
 
-#: modules/Repair.psm1:1893
+#: modules/Repair.psm1:1945
 msgid "o serviço de impressão não ligou de novo; reinicie o PC"
 msgstr ""
 
-#: modules/Repair.psm1:1894
+#: modules/Repair.psm1:1946
 msgid "O serviço de impressão não ligou"
 msgstr ""
 
-#: modules/Repair.psm1:1898
+#: modules/Repair.psm1:1950
 msgid "arquivo da fila não saiu"
 msgstr ""
 
-#: modules/Repair.psm1:1898
+#: modules/Repair.psm1:1950
 msgid "arquivos da fila não saíram"
 msgstr ""
 
-#: modules/Repair.psm1:1901
+#: modules/Repair.psm1:1953
 msgid "A fila foi esvaziada só em parte"
 msgstr ""
 
-#: modules/Repair.psm1:1901
+#: modules/Repair.psm1:1953
 msgid "Reinicie o PC e use esta ação de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1907
+#: modules/Repair.psm1:1959
 msgid "Tente imprimir de novo. Se continuar travada, use esta ação de novo e apague a fila."
 msgstr ""
 
-#: modules/Repair.psm1:1907
+#: modules/Repair.psm1:1959
 msgid "Tente imprimir de novo."
 msgstr ""
 
-#: modules/Repair.psm1:1910
+#: modules/Repair.psm1:1962
 msgid "Fila de impressão esvaziada"
 msgstr ""
 
@@ -15069,336 +15133,344 @@ msgstr ""
 msgid "a última execução não funcionou"
 msgstr ""
 
-#: modules/Schedule.psm1:534
+#: modules/Schedule.psm1:539
 msgid "Criar a tarefa agendada exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Schedule.psm1:545
+#: modules/Schedule.psm1:550
 msgid "Não foi possível descobrir qual usuário está usando o PC."
 msgstr ""
 
 #. {0} = "$($command.WorkingDirectory)" | {1} = "$(Join-WinForgeList -Items $writers)" | {2} = "$user"
-#: modules/Schedule.psm1:552
+#: modules/Schedule.psm1:557
 msgid "A pasta do TechInfoCare ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}."
 msgstr ""
 
-#: modules/Schedule.psm1:554
+#: modules/Schedule.psm1:559
 msgid "Extraia o TechInfoCare de novo em Arquivos de Programas (C:\\Program Files) e agende de lá."
 msgstr ""
 
-#: modules/Schedule.psm1:555
+#: modules/Schedule.psm1:560
 msgid "a pasta do TechInfoCare pode ser alterada por outras contas"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:563
+#: modules/Schedule.psm1:568
 msgid "Não foi possível criar a tarefa agendada: {0}"
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)" | {2} = "$user"
-#: modules/Schedule.psm1:567
+#: modules/Schedule.psm1:572
 msgid "Manutenção agendada para todo dia {0}, às {1}h, com a conta {2}."
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)"
-#: modules/Schedule.psm1:569
+#: modules/Schedule.psm1:574
 msgid "agendada para todo dia {0}, às {1}h"
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)"
 #. {0} = "$($status.Day)" | {1} = "$($script:WinForgeScheduleHour)"
-#: modules/Schedule.psm1:570 modules/Schedule.psm1:910
+#: modules/Schedule.psm1:575 modules/Schedule.psm1:918
 msgid "todo dia {0}, às {1}h"
 msgstr ""
 
-#: modules/Schedule.psm1:600
+#: modules/Schedule.psm1:605
 msgid "Remover a tarefa agendada exige privilégios de Administrador."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:615 modules/Schedule.psm1:638
+#: modules/Schedule.psm1:620 modules/Schedule.psm1:643
 msgid "Não foi possível remover a tarefa agendada: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:627
+#: modules/Schedule.psm1:632
 msgid "A manutenção agendada já não existia. Nada vai rodar sozinho."
 msgstr ""
 
-#: modules/Schedule.psm1:628
+#: modules/Schedule.psm1:633
 msgid "o agendamento já não existia; nada roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:643
+#: modules/Schedule.psm1:649
 msgid "Manutenção agendada removida. Nada mais vai rodar sozinho."
 msgstr ""
 
-#: modules/Schedule.psm1:645
+#: modules/Schedule.psm1:651
 msgid "agendamento removido; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:646
+#: modules/Schedule.psm1:652
 msgid "removida; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:714
+#: modules/Schedule.psm1:720
 msgid "Não foi possível localizar a pasta a limpar: a variável de ambiente que a indica não está definida."
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:740
+#: modules/Schedule.psm1:746
 msgid "Com mais de {0} dias"
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:743
+#: modules/Schedule.psm1:749
 msgid "Nada com mais de {0} dias para limpar."
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:744
+#: modules/Schedule.psm1:750
 msgid "nada com mais de {0} dias"
 msgstr ""
 
 #. {0} = "$Days" | {1} = "$detail"
-#: modules/Schedule.psm1:755
+#: modules/Schedule.psm1:761
 msgid "Temporários com mais de {0} dias: {1}."
 msgstr ""
 
 #. {0} = "$Title" | {1} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:762
+#: modules/Schedule.psm1:768
 msgid "Falha na limpeza ({0}): {1}"
 msgstr ""
 
+#: modules/Schedule.psm1:788
+msgid "Perfil Técnico: a manutenção agendada não roda sozinha; rode a limpeza na tela, com confirmação."
+msgstr ""
+
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:796
+#: modules/Schedule.psm1:803
 msgid "Falha na limpeza dos temporários do usuário: {0}"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:805
+#: modules/Schedule.psm1:812
 msgid "Falha na limpeza dos temporários do Windows: {0}"
 msgstr ""
 
 #. {0} = "$(if ($html) { $html } else { (Get-WinForgeText 'sem caminho') })"
-#: modules/Schedule.psm1:830
+#: modules/Schedule.psm1:837
 msgid "o arquivo do relatório não foi gravado ({0})"
 msgstr ""
 
-#: modules/Schedule.psm1:830
+#: modules/Schedule.psm1:837
 msgid "sem caminho"
 msgstr ""
 
 #. {0} = "$reportPath"
-#: modules/Schedule.psm1:834
+#: modules/Schedule.psm1:841
 msgid "Relatório salvo em: {0}"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:838
+#: modules/Schedule.psm1:845
 msgid "Não foi possível salvar o relatório: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:848
+#: modules/Schedule.psm1:855
 msgid "nada foi feito"
 msgstr ""
 
-#: modules/Schedule.psm1:851
+#: modules/Schedule.psm1:858
 msgid "parte do trabalho falhou"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:868
+#: modules/Schedule.psm1:875
 msgid "Não foi possível gravar o registro desta execução: {0}"
 msgstr ""
 
 #. {0} = "$($script:WinForgeScheduleHour)" | {1} = "$($script:WinForgeScheduleTempDays)"
-#: modules/Schedule.psm1:894
+#: modules/Schedule.psm1:901
 msgid "Uma vez por mês, às {0}h (ou depois que você entrar no Windows, se o PC estava desligado), apaga os temporários com mais de {1} dias e salva um relatório. Nada mais muda; no notebook, só na tomada."
 msgstr ""
 
-#: modules/Schedule.psm1:904 modules/Schedule.psm1:907 modules/Schedule.psm1:912
+#: modules/Schedule.psm1:902
+msgid "Ela nasce desligada: só existe se você escolher um dia aqui. Para desligar, volte aqui e escolha Remover o agendamento."
+msgstr ""
+
+#: modules/Schedule.psm1:912 modules/Schedule.psm1:915 modules/Schedule.psm1:920
 msgid "Tarefa mensal"
 msgstr ""
 
-#: modules/Schedule.psm1:904
-msgid "Não foi possível consultar o Agendador de Tarefas"
-msgstr ""
-
-#: modules/Schedule.psm1:907
+#: modules/Schedule.psm1:915
 msgid "Não agendada"
 msgstr ""
 
-#: modules/Schedule.psm1:910
+#: modules/Schedule.psm1:918
 msgid "mensal"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:911
+#: modules/Schedule.psm1:919
 msgid "Desligada no Agendador de Tarefas ({0})"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:911
+#: modules/Schedule.psm1:919
 msgid "Ativa, mas a tarefa não vai funcionar ({0})"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:911
+#: modules/Schedule.psm1:919
 msgid "Ativa ({0})"
 msgstr ""
 
-#: modules/Schedule.psm1:916
+#: modules/Schedule.psm1:924
 msgid "Próxima execução"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:922
+#: modules/Schedule.psm1:930
 msgid "Este agendamento é da conta {0} e limpa os temporários dela: criar ou remover aqui mexe no dela."
 msgstr ""
 
 #. {0} = "$($status.ScriptPath)"
-#: modules/Schedule.psm1:926
+#: modules/Schedule.psm1:934
 msgid "A tarefa roda o TechInfoCare de uma pasta que não existe mais ({0}). Até ser recriada, ela falha todo mês."
 msgstr ""
 
 #. {0} = "$($status.ScriptPath)"
-#: modules/Schedule.psm1:929
+#: modules/Schedule.psm1:937
 msgid "A tarefa roda o TechInfoCare de outra pasta ({0}), não deste. Se aquela pasta for apagada, a tarefa passa a falhar."
 msgstr ""
 
-#: modules/Schedule.psm1:933
+#: modules/Schedule.psm1:941
 msgid "Para recriar a tarefa com esta pasta do TechInfoCare, escolha o dia abaixo."
 msgstr ""
 
-#: modules/Schedule.psm1:936
+#: modules/Schedule.psm1:944
 msgid "Para religar, escolha o dia abaixo: a tarefa é criada de novo, ligada."
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $writers)"
-#: modules/Schedule.psm1:944
+#: modules/Schedule.psm1:952
 msgid "A pasta que a tarefa roda pode ser alterada por outras contas deste PC ({0}). Remova o agendamento, ou extraia o TechInfoCare de novo em Arquivos de Programas (C:\\Program Files) e agende de lá."
 msgstr ""
 
-#: modules/Schedule.psm1:964 modules/Schedule.psm1:972 modules/Schedule.psm1:976 modules/Schedule.psm1:984
+#: modules/Schedule.psm1:972 modules/Schedule.psm1:980 modules/Schedule.psm1:984 modules/Schedule.psm1:992
 msgid "Última execução"
 msgstr ""
 
 #. {0} = "$when" | {1} = "$ago"
-#: modules/Schedule.psm1:972
+#: modules/Schedule.psm1:980
 msgid "{0} ({1}); não funcionou"
 msgstr ""
 
-#: modules/Schedule.psm1:975
+#: modules/Schedule.psm1:983
 msgid "; terminou com ressalvas"
 msgstr ""
 
 #. {0} = "$when" | {1} = "$ago" | {2} = "$(Format-WinForgeBytes -Bytes $lastRun.FreedBytes)" | {3} = "$outcome"
-#: modules/Schedule.psm1:976
+#: modules/Schedule.psm1:984
 msgid "{0} ({1}), liberou {2}{3}"
 msgstr ""
 
-#: modules/Schedule.psm1:980
+#: modules/Schedule.psm1:988
 msgid "Relatório"
 msgstr ""
 
-#: modules/Schedule.psm1:984
+#: modules/Schedule.psm1:992
 msgid "Ainda não executou"
 msgstr ""
 
 #. {0} = "$day"
-#: modules/Schedule.psm1:993
+#: modules/Schedule.psm1:1001
 msgid "Dia {0} (atual)"
 msgstr ""
 
 #. {0} = "$day"
-#: modules/Schedule.psm1:993
+#: modules/Schedule.psm1:1001
 msgid "Dia {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:997
+#: modules/Schedule.psm1:1005
 msgid "recria a tarefa com esta pasta do TechInfoCare"
 msgstr ""
 
-#: modules/Schedule.psm1:997
+#: modules/Schedule.psm1:1005
 msgid "liga a tarefa de novo, neste dia"
 msgstr ""
 
-#: modules/Schedule.psm1:997
+#: modules/Schedule.psm1:1005
 msgid "o dia de agora; escolher de novo recria a tarefa"
 msgstr ""
 
-#: modules/Schedule.psm1:1013
+#: modules/Schedule.psm1:1021
 msgid "Remover o agendamento"
 msgstr ""
 
-#: modules/Schedule.psm1:1013
+#: modules/Schedule.psm1:1021
 msgid "a tarefa sai do Agendador de Tarefas; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:1018
+#: modules/Schedule.psm1:1026
 msgid "Trocar o dia ou remover?"
 msgstr ""
 
-#: modules/Schedule.psm1:1018
+#: modules/Schedule.psm1:1026
 msgid "Em que dia do mês?"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1025
+#: modules/Schedule.psm1:1033
 msgid "Remover o agendamento da conta {0}?"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1025
+#: modules/Schedule.psm1:1033
 msgid "Substituir o agendamento da conta {0} pelo seu?"
 msgstr ""
 
-#: modules/Schedule.psm1:1026
+#: modules/Schedule.psm1:1034
 msgid "Substituir"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1029
+#: modules/Schedule.psm1:1037
 msgid "O agendamento da conta {0} ficou como estava."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:1042
+#: modules/Schedule.psm1:1057
 msgid "Ocorreu um erro na manutenção agendada: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:1131
+#: modules/Schedule.psm1:1146
 msgid "Tarefa de uma vez só do TechInfoCare: roda um comando com a sua conta, sem Administrador, e é apagada quando ele termina."
 msgstr ""
 
-#: modules/Schedule.psm1:1483
+#: modules/Schedule.psm1:1498
+msgid "execução sem Administrador só roda o winget (instalar, atualizar ou desinstalar); o pedido foi recusado"
+msgstr ""
+
+#: modules/Schedule.psm1:1509
 msgid "falta o arquivo TechInfoCare.Unelevated.ps1 na pasta do TechInfoCare"
 msgstr ""
 
-#: modules/Schedule.psm1:1491
+#: modules/Schedule.psm1:1517
 msgid "não foi possível ler a conta que abriu o TechInfoCare"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Schedule.psm1:1529
+#: modules/Schedule.psm1:1555
 msgid "o Agendador de Tarefas não aceitou a tarefa: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:1545 modules/Schedule.psm1:1555
+#: modules/Schedule.psm1:1571 modules/Schedule.psm1:1581
 msgid "o resultado da execução não pôde ser conferido"
 msgstr ""
 
 #. {0} = "$($text.Substring(1).Trim().TrimEnd('.'))"
-#: modules/Schedule.psm1:1548
+#: modules/Schedule.psm1:1574
 msgid "o programa não abriu: {0}"
 msgstr ""
 
 #. {0} = "$($script:WinForgeLimitedStartSeconds)"
-#: modules/Schedule.psm1:1567
+#: modules/Schedule.psm1:1593
 msgid "a execução sem Administrador não começou em {0} segundos"
 msgstr ""
 
-#: modules/Schedule.psm1:1579
+#: modules/Schedule.psm1:1605
 msgid "a execução terminou sem dizer o resultado"
 msgstr ""
 
@@ -15567,10 +15639,6 @@ msgstr ""
 
 #: modules/Security.psm1:575
 msgid "Windows Defender em modo passivo"
-msgstr ""
-
-#: modules/Security.psm1:576 modules/Security.psm1:718 modules/Security.psm1:3068 modules/Security.psm1:3074
-msgid "Desligado"
 msgstr ""
 
 #. {0} = "$($Antivirus.SignatureVersion)"
@@ -17296,7 +17364,7 @@ msgid "Este instalador é da versão {0}."
 msgstr ""
 
 #. {0} = "$Current"
-#: modules/SetupWindow.psm1:167 TechInfoCare.Setup.ps1:498
+#: modules/SetupWindow.psm1:167 TechInfoCare.Setup.ps1:501
 msgid "O TechInfoCare instalado já está numa versão mais nova ({0})."
 msgstr ""
 
@@ -17305,7 +17373,7 @@ msgstr ""
 msgid "Instalar a {0} mesmo assim"
 msgstr ""
 
-#: modules/SetupWindow.psm1:173 TechInfoCare.Setup.ps1:490
+#: modules/SetupWindow.psm1:173 TechInfoCare.Setup.ps1:493
 msgid "Instalar o TechInfoCare"
 msgstr ""
 
@@ -17317,149 +17385,165 @@ msgstr ""
 msgid "Criar um atalho na Área de Trabalho"
 msgstr ""
 
-#: modules/SetupWindow.psm1:192
+#: modules/SetupWindow.psm1:178
+msgid "Ligar o monitor na bandeja"
+msgstr ""
+
+#: modules/SetupWindow.psm1:178
+msgid "Abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Desligar: Sobre o TechInfoCare > Monitor na bandeja"
+msgstr ""
+
+#: modules/SetupWindow.psm1:179
+msgid "Ligar a manutenção agendada mensal"
+msgstr ""
+
+#: modules/SetupWindow.psm1:179
+msgid "Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Desligar: Manutenção > Manutenção agendada"
+msgstr ""
+
+#: modules/SetupWindow.psm1:195
 msgid "Continua sozinho assim que o TechInfoCare fechar."
 msgstr ""
 
-#: modules/SetupWindow.psm1:193 TechInfoCare.Setup.ps1:331
+#: modules/SetupWindow.psm1:196 TechInfoCare.Setup.ps1:332
 msgid "O TechInfoCare está aberto. Feche a janela (ou o menu) do TechInfoCare para continuar."
 msgstr ""
 
-#: modules/SetupWindow.psm1:207
+#: modules/SetupWindow.psm1:210
 msgid "Atualizando o TechInfoCare"
 msgstr ""
 
-#: modules/SetupWindow.psm1:208
+#: modules/SetupWindow.psm1:211
 msgid "Reinstalando o TechInfoCare"
 msgstr ""
 
-#: modules/SetupWindow.psm1:209
+#: modules/SetupWindow.psm1:212
 msgid "Instalando o TechInfoCare"
 msgstr ""
 
-#: modules/SetupWindow.psm1:239
+#: modules/SetupWindow.psm1:242
 msgid "Não foi possível atualizar"
 msgstr ""
 
-#: modules/SetupWindow.psm1:239 modules/WindowsUpdate.psm1:1597
+#: modules/SetupWindow.psm1:242 modules/WindowsUpdate.psm1:1597
 msgid "Não foi possível instalar"
 msgstr ""
 
 #. {0} = "$($Outcome.BackupFolder)"
-#: modules/SetupWindow.psm1:247
+#: modules/SetupWindow.psm1:250
 msgid "Alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {0}."
 msgstr ""
 
 #. {0} = "$Current"
-#: modules/SetupWindow.psm1:248
+#: modules/SetupWindow.psm1:251
 msgid "Nada mudou: o TechInfoCare continua na versão {0}."
 msgstr ""
 
-#: modules/SetupWindow.psm1:256
+#: modules/SetupWindow.psm1:259
 msgid "TechInfoCare atualizado"
 msgstr ""
 
-#: modules/SetupWindow.psm1:257
+#: modules/SetupWindow.psm1:260
 msgid "TechInfoCare reinstalado"
 msgstr ""
 
-#: modules/SetupWindow.psm1:258
+#: modules/SetupWindow.psm1:261
 msgid "TechInfoCare instalado"
 msgstr ""
 
 #. {0} = "$Build"
-#: modules/SetupWindow.psm1:261
+#: modules/SetupWindow.psm1:264
 msgid "Agora na versão {0}."
 msgstr ""
 
-#: modules/SetupWindow.psm1:261
+#: modules/SetupWindow.psm1:264
 msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos."
 msgstr ""
 
 #. {0} = "$Source"
-#: modules/SetupWindow.psm1:265 TechInfoCare.Setup.ps1:536
+#: modules/SetupWindow.psm1:268 TechInfoCare.Setup.ps1:547
 msgid "A pasta extraída do zip já pode ser apagada: {0}"
 msgstr ""
 
-#: modules/SetupWindow.psm1:274
+#: modules/SetupWindow.psm1:277
 msgid "Abrir o TechInfoCare agora"
 msgstr ""
 
-#: modules/SetupWindow.psm1:287 TechInfoCare.Setup.ps1:375 TechInfoCare.Setup.ps1:387
+#: modules/SetupWindow.psm1:290 TechInfoCare.Setup.ps1:376 TechInfoCare.Setup.ps1:388
 msgid "Desinstalar o TechInfoCare"
 msgstr ""
 
-#: modules/SetupWindow.psm1:288
+#: modules/SetupWindow.psm1:291
 msgid "Os arquivos do programa, os atalhos, o monitor na bandeja e a manutenção agendada saem deste PC."
 msgstr ""
 
-#: modules/SetupWindow.psm1:290 TechInfoCare.Setup.ps1:397
+#: modules/SetupWindow.psm1:293 TechInfoCare.Setup.ps1:398
 msgid "Os ajustes do Windows que o TechInfoCare aplicou continuam. Para voltar ao que era antes, use Ajustes do Windows > Desfazer ajustes do TechInfoCare antes de desinstalar."
 msgstr ""
 
-#: modules/SetupWindow.psm1:291
+#: modules/SetupWindow.psm1:294
 msgid "Apagar também os dados do TechInfoCare"
 msgstr ""
 
 #. {0} = "$DataFolder"
-#: modules/SetupWindow.psm1:291
+#: modules/SetupWindow.psm1:294
 msgid "Históricos, relatórios, logs e backups em {0}"
 msgstr ""
 
-#: modules/SetupWindow.psm1:292 modules/SetupWindow.psm1:343 modules/Software.psm1:3622 modules/Software.psm1:3636
+#: modules/SetupWindow.psm1:295 modules/SetupWindow.psm1:346 modules/Software.psm1:3622 modules/Software.psm1:3636
 msgid "Desinstalar"
 msgstr ""
 
-#: modules/SetupWindow.psm1:299
+#: modules/SetupWindow.psm1:302
 msgid "Desinstalando o TechInfoCare"
 msgstr ""
 
-#: modules/SetupWindow.psm1:315
+#: modules/SetupWindow.psm1:318
 msgid "TechInfoCare desinstalado"
 msgstr ""
 
-#: modules/SetupWindow.psm1:319
+#: modules/SetupWindow.psm1:322
 msgid "Desinstalado em parte"
 msgstr ""
 
-#: modules/SetupWindow.psm1:319
+#: modules/SetupWindow.psm1:322
 msgid "O que não saiu está na lista."
 msgstr ""
 
-#: modules/SetupWindow.psm1:328
+#: modules/SetupWindow.psm1:331
 msgid "Nada para desinstalar"
 msgstr ""
 
 #. {0} = "$Root"
-#: modules/SetupWindow.psm1:328 TechInfoCare.Setup.ps1:390
+#: modules/SetupWindow.psm1:331 TechInfoCare.Setup.ps1:391
 msgid "Não há um TechInfoCare nesta pasta: {0}"
 msgstr ""
 
-#: modules/SetupWindow.psm1:340
+#: modules/SetupWindow.psm1:343
 msgid "O TechInfoCare já está instalado"
 msgstr ""
 
-#: modules/SetupWindow.psm1:341
+#: modules/SetupWindow.psm1:344
 msgid "Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr ""
 
-#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:252
+#: modules/SetupWindow.psm1:357 TechInfoCare.Setup.ps1:253
 msgid "Desinstalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr ""
 
-#: modules/SetupWindow.psm1:354 TechInfoCare.Setup.ps1:252
+#: modules/SetupWindow.psm1:357 TechInfoCare.Setup.ps1:253
 msgid "Instalar o TechInfoCare pede a permissão de Administrador, e o pedido do Windows foi recusado."
 msgstr ""
 
-#: modules/SetupWindow.psm1:356
+#: modules/SetupWindow.psm1:359
 msgid "Precisa do Administrador"
 msgstr ""
 
-#: modules/SetupWindow.psm1:357
+#: modules/SetupWindow.psm1:360
 msgid "Pedir de novo"
 msgstr ""
 
-#: modules/SetupWindow.psm1:368
+#: modules/SetupWindow.psm1:371
 msgid "O instalador encontrou um erro"
 msgstr ""
 
@@ -23628,7 +23712,7 @@ msgstr ""
 msgid "Texto: não foi gravado ({0})"
 msgstr ""
 
-#: TechInfoCare.Console.ps1:359 TechInfoCare.Console.ps1:424 TechInfoCare.Setup.ps1:246
+#: TechInfoCare.Console.ps1:359 TechInfoCare.Console.ps1:424 TechInfoCare.Setup.ps1:247
 msgid "Pressione qualquer tecla para fechar..."
 msgstr ""
 
@@ -23775,89 +23859,97 @@ msgid ""
 "Detalhe técnico: {0}"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:333
+#: TechInfoCare.Setup.ps1:334
 msgid "Já fechou?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:400 TechInfoCare.Setup.ps1:606
+#: TechInfoCare.Setup.ps1:401 TechInfoCare.Setup.ps1:617
 msgid "Desinstalar o TechInfoCare?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:401 TechInfoCare.Setup.ps1:408
+#: TechInfoCare.Setup.ps1:402 TechInfoCare.Setup.ps1:409
 msgid "Nada foi desinstalado."
 msgstr ""
 
 #. {0} = "$data"
-#: TechInfoCare.Setup.ps1:405
+#: TechInfoCare.Setup.ps1:406
 msgid "Apagar também os dados do TechInfoCare (históricos, relatórios, logs e backups em {0})?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:412
+#: TechInfoCare.Setup.ps1:413
 msgid "Desinstalando..."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:422
+#: TechInfoCare.Setup.ps1:423
 msgid "TechInfoCare desinstalado."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:426
+#: TechInfoCare.Setup.ps1:427
 msgid "O TechInfoCare foi desinstalado em parte; o que ficou está acima."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:494
+#: TechInfoCare.Setup.ps1:497
 msgid "Instalada agora"
 msgstr ""
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:499
+#: TechInfoCare.Setup.ps1:502
 msgid "Instalar a versão {0} por cima mesmo assim?"
 msgstr ""
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:502
+#: TechInfoCare.Setup.ps1:505
 msgid "Atualizar o TechInfoCare para a versão {0}?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:505
+#: TechInfoCare.Setup.ps1:508
 msgid "Instalar o TechInfoCare?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:509 TechInfoCare.Setup.ps1:516
+#: TechInfoCare.Setup.ps1:512 TechInfoCare.Setup.ps1:527
 msgid "Nada foi instalado."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:513
+#: TechInfoCare.Setup.ps1:516
 msgid "Criar também um atalho na Área de Trabalho?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:520
+#: TechInfoCare.Setup.ps1:522
+msgid "Ligar o monitor na bandeja? Ele abre com o Windows e só lê, avisando quando o PC precisa de cuidado. Para desligar: Sobre o TechInfoCare > Monitor na bandeja."
+msgstr ""
+
+#: TechInfoCare.Setup.ps1:523
+msgid "Ligar a manutenção agendada mensal? Todo dia 1, às 12h, apaga temporários com mais de 7 dias e salva um relatório. Para desligar: Manutenção > Manutenção agendada."
+msgstr ""
+
+#: TechInfoCare.Setup.ps1:531
 msgid "Copiando os arquivos..."
 msgstr ""
 
 #. {0} = "$Build"
-#: TechInfoCare.Setup.ps1:532
+#: TechInfoCare.Setup.ps1:543
 msgid "TechInfoCare atualizado para a versão {0}."
 msgstr ""
 
 #. {0} = "$Root"
-#: TechInfoCare.Setup.ps1:532
+#: TechInfoCare.Setup.ps1:543
 msgid "TechInfoCare instalado em {0}."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:533
+#: TechInfoCare.Setup.ps1:544
 msgid "Ele está no Menu Iniciar e em Configurações > Aplicativos, de onde também se desinstala."
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:541
+#: TechInfoCare.Setup.ps1:552
 msgid "Abrir o TechInfoCare agora?"
 msgstr ""
 
-#: TechInfoCare.Setup.ps1:604
+#: TechInfoCare.Setup.ps1:615
 msgid "O TechInfoCare já está instalado nesta pasta. Para atualizar, abra o TechInfoCare-Setup.cmd da pasta da versão nova."
 msgstr ""
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: TechInfoCare.Setup.ps1:633
+#: TechInfoCare.Setup.ps1:644
 msgid "O instalador encontrou um erro: {0}"
 msgstr ""
 
