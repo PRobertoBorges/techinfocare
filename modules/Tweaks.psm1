@@ -4600,7 +4600,7 @@ function Invoke-WinForgeTweakToggle {
     $verb = $(if ($turnsOn) { (Get-WinForgeText 'ativar') } else { (Get-WinForgeText 'desativar') })
     $done = $(if ($turnsOn) { (Get-WinForgeText 'ativado') } else { (Get-WinForgeText 'desativado') })
 
-    $question = (Get-WinForgeText "Deseja {0} `"{1}`"?" "$verb" "$feature")
+    $question = (Get-WinForgeText "Deseja {0} `"{1}`"? {2} Dá para voltar pela mesma chave." "$verb" "$feature" "$about")
     $yesLabel = $(if ($turnsOn) { (Get-WinForgeText 'Ativar') } else { (Get-WinForgeText 'Desativar') })
 
     # Sem o estado lido, a chave não diz nada: a pergunta diz o que vai acontecer, mesmo vinda da janela.
@@ -4623,7 +4623,7 @@ function Invoke-WinForgeTweakToggle {
 
     # Pedem uma confirmação própria, com Não como padrão: no notebook, o ajuste que gasta bateria; e a política que alguém
     # gravou neste PC.
-    $defaultKey = "S"
+    $defaultKey = "N"
 
     if ($needsExtraConfirmation -or $foreignPolicy) {
         $question = $(if ($foreignPolicy) { (Get-WinForgeText "Uma política deste PC (da empresa ou de outro programa) define esta opção. Deseja {0} `"{1}`" mesmo assim?" "$verb" "$feature") } else { (Get-WinForgeText "No notebook, isto afeta a bateria (veja o aviso acima). Deseja {0} `"{1}`" mesmo assim?" "$verb" "$feature") })

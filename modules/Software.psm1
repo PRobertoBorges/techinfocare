@@ -1595,7 +1595,7 @@ function Get-WinForgeWingetUpgradePlan {
         # Sem tabela reconhecida (formato inesperado do winget): o que ele mostrou fica nos detalhes técnicos.
         Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível ler a lista do winget; ela está nos detalhes técnicos.')
         $options = @(
-            @{ Key = "S"; Label = (Get-WinForgeText 'Atualizar tudo o que o winget oferecer'); Accent = $true },
+            @{ Key = "S"; Label = (Get-WinForgeText 'Atualizar tudo o que o winget oferecer') },
             @{ Key = "E"; Label = (Get-WinForgeText 'Digitar os IDs'); Description = (Get-WinForgeText 'um ou mais IDs do winget, separados por vírgula') },
             @{ Key = "N"; Label = (Get-WinForgeText 'Não atualizar'); Exit = $true }
         )
@@ -1755,7 +1755,16 @@ function Invoke-WinForgeWingetUpgradePlan {
                 return $result
             }
 
-            # Sem a lista (o winget mostrou um formato que o TechInfoCare não lê): o winget atualiza tudo de uma vez.
+            # Sem a lista (o winget mostrou um formato que o TechInfoCare não lê): atualizar tudo de uma vez é
+            # alto impacto sem itemização. Só com confirmação própria (padrão Não) ou plano aprovado que inclua
+            # o item; fora disso, recusa registrada e nada roda (lote 7).
+            if (-not (Confirm-WinForgeHighImpact -Id "updates.winget-all" -PlanItemId @("updates.winget", "winget") `
+                    -Message (Get-WinForgeText 'A lista do winget não pôde ser lida. Atualizar tudo o que ele oferecer, sem escolher item a item? Programa atualizado não volta à versão anterior por aqui.') `
+                    -YesLabel (Get-WinForgeText 'Atualizar tudo') -NoLabel (Get-WinForgeText 'Não atualizar'))) {
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Nenhum programa foi atualizado.')
+                return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário'))
+            }
+
             $arguments = Get-WinForgeWingetArguments -Operation UpgradeAll
 
             Write-Host ""
