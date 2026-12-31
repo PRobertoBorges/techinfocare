@@ -97,6 +97,10 @@ function New-GuiTweakRow {
     $toggle.VerticalAlignment = "Center"
     $toggle.ToolTip = $(if ($otherAccount) { (Get-WinForgeText 'Vale para o perfil do usuário, e o WinForge está elevado com outra conta.') } elseif ($byPolicy) { (Get-WinForgeText 'Quem decide é uma política da empresa ou de outro programa: o Windows ignora esta chave.') } elseif ($needsAdmin) { (Get-WinForgeText 'Ligue para ativar e desligue para desativar. Pede Administrador ao executar.') } else { (Get-WinForgeText 'Ligue para ativar e desligue para desativar.') })
     if ($otherAccount -or $byPolicy) { $toggle.IsEnabled = $false }
+    if (Test-WinForgeServerProfile) {
+        $toggle.IsEnabled = $false
+        $toggle.ToolTip = (Get-WinForgeText 'Perfil Servidor: somente leitura; ajustes não são alterados aqui.')
+    }
     Set-GuiAutomationName -Element $toggle -Name $Tweak.Name
 
     # O leitor de tela lê também o que o ajuste faz (a frase inteira), não só o nome.

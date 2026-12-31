@@ -113,8 +113,8 @@ Describe 'Scripts' {
     }
 
     It 'no function is defined twice' {
-        # Get-WinForgeStartupText is in the console and in the window on purpose: it runs when a file may be missing.
-        $names = @($scripts | ForEach-Object { Get-FunctionNames $_.FullName } | Where-Object { $_ -ne 'Get-WinForgeStartupText' })
+        # Get-WinForgeStartupText and Get-WinForgeStartupProfile are in the console and in the window on purpose: they run when a file may be missing / before the modules load.
+        $names = @($scripts | ForEach-Object { Get-FunctionNames $_.FullName } | Where-Object { $_ -notin @('Get-WinForgeStartupText', 'Get-WinForgeStartupProfile') })
         $repeated = @($names | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
 
         $names.Count | Should -BeGreaterThan 1000

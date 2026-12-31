@@ -525,6 +525,12 @@ function Register-WinForgeScheduledMaintenance {
         [string]$Root = (Get-WinForgeAppRoot)
     )
 
+    # Perfil Servidor: tarefa mensal desligada/recusada, sem persistência.
+    if (Test-WinForgeServerProfile) {
+        Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=Register-WinForgeScheduledMaintenance"
+        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeProfileRefusalText -Name 'Manutenção agendada'))
+    }
+
     if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'Criar a tarefa agendada exige privilégios de Administrador.'))) {
         return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador'))
     }
@@ -769,6 +775,14 @@ function Invoke-WinForgeScheduledMaintenance {
     estiver com privilégios de Administrador) e salva o relatório. Nunca pergunta nada, nunca esvazia a Lixeira. Devolve
     um WinForge.Result e grava o registro da execução.
     #>
+    # Perfil Servidor (e Windows Server): a tarefa não limpa nada, mesmo se já existir de antes.
+    if (Test-WinForgeServerProfile) {
+        Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=Invoke-WinForgeScheduledMaintenance"
+        $refused = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeProfileRefusalText -Name 'Manutenção agendada')
+        $refused.Etapa = (Get-WinForgeText 'Manutenção agendada')
+        return $refused
+    }
+
     $runAt = Get-Date
     $parts = @()
 
@@ -1457,6 +1471,9 @@ function Invoke-WinForgeLimited {
         [Parameter(Mandatory)][string]$FilePath,
         [string[]]$Arguments = @()
     )
+
+    # Executor genérico: mutação para o perfil, mesmo sem elevação.
+    [void](Assert-WinForgeMutationAllowed -Name "Invoke-WinForgeLimited $FilePath")
 
     $outcome = [PSCustomObject]@{ Ran = $false; ExitCode = $null; Lines = @(); Reason = "" }
     $root = [string](Get-WinForgeAppRoot)

@@ -33,6 +33,14 @@ function Invoke-WinForgeNavItem {
     )
 
     try {
+        # Trava de perfil no despacho do console: Servidor recusa mutação, Tecnico confirma antes (registrado).
+        $access = Get-WinForgeNavAccess -Item $Item
+        if (-not (Confirm-WinForgeProfileMutation -Access $access -Name ([string]$Item.Id) -Label ([string]$Item.Label))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada foi executado.')
+            Wait-WinForgeKey
+            return
+        }
+
         if ($Item.Kind -eq "Shortcut") {
             Show-WinForgeHeader $Item.Label
             [void](Open-WinForgeShortcut -Name $Item.Shortcut)
@@ -58,6 +66,9 @@ function Show-WinForgePageMenu {
         $Page
     )
 
+    # Perfil Servidor: o menu só oferece o que o despacho deixaria rodar (a mesma classificação do gate).
+    $visibleItems = @($Page.Items | Where-Object { Test-WinForgeNavItemAllowed -Item $_ })
+
     while ($true) {
         Show-WinForgeHeader $Page.Title
         Write-WinForgeWrappedLine -Text $Page.Summary -Color DarkGray
@@ -66,11 +77,11 @@ function Show-WinForgePageMenu {
         $options = @()
         $position = 0
         $group = $null
-        $labelWidth = Get-WinForgeMenuLabelWidth -Items @($Page.Items | ForEach-Object { @{ Label = $_.Label; Recommended = $_.Accent; Description = $_.Description } })
+        $labelWidth = Get-WinForgeMenuLabelWidth -Items @($visibleItems | ForEach-Object { @{ Label = $_.Label; Recommended = $_.Accent; Description = $_.Description } })
 
         # As seções da página ("Liberar espaço", "Ferramentas do Windows") separam os itens, como na janela; a numeração
         # segue direto de uma seção para a outra.
-        foreach ($item in $Page.Items) {
+        foreach ($item in $visibleItems) {
             $position++
 
             if ([string]$item.Group -and [string]$item.Group -ne $group) {
@@ -95,7 +106,7 @@ function Show-WinForgePageMenu {
             return
         }
 
-        Invoke-WinForgeNavItem -Item $Page.Items[[int]$choice - 1]
+        Invoke-WinForgeNavItem -Item $visibleItems[[int]$choice - 1]
 
     }
 }
@@ -129,6 +140,14 @@ function Show-WinForgeTweaksMenu {
 
     $page = Get-WinForgeNavPage -Id $PageId
     $letters = Get-WinForgeTweaksMenuLetters -PageId $PageId
+
+    # Perfil Servidor: ajuste é mutação; a tela nem oferece as chaves.
+    if (Test-WinForgeServerProfile) {
+        Show-WinForgeHeader $page.Title
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeProfileRefusalText -Name ([string]$page.Title))
+        Wait-WinForgeKey
+        return
+    }
 
     while ($true) {
         Show-WinForgeHeader $page.Title
@@ -240,8 +259,10 @@ function Show-WinForgeTweaksMenu {
                 Invoke-WinForgeNavItem -Item ($page.Items | Where-Object { $_.Id -eq $letterId } | Select-Object -First 1)
             }
             else {
-                Reset-WinForgeOutcome
-                Invoke-WinForgeTweakToggle -Tweak (Get-WinForgeTweakById -Id $overview[[int]$choice - 1].Id)
+                if (Confirm-WinForgeProfileMutation -Access "Mutation" -Name "Invoke-WinForgeTweakToggle" -Label ([string]$overview[[int]$choice - 1].Name)) {
+                    Reset-WinForgeOutcome
+                    Invoke-WinForgeTweakToggle -Tweak (Get-WinForgeTweakById -Id $overview[[int]$choice - 1].Id)
+                }
             }
         }
         catch {

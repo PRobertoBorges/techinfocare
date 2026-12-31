@@ -1309,6 +1309,8 @@ function Read-WinForgeWifiProfiles {
 
 
 function Show-WinForgeWifiPassword {
+    # Credencial não sai no perfil Servidor, nem chamando a função direto.
+    [void](Assert-WinForgeMutationAllowed -Name "Show-WinForgeWifiPassword")
     $title = (Get-WinForgeText 'Senha do Wi-Fi')
     Enter-WinForgeAction -Title $title
 

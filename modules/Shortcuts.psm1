@@ -138,6 +138,19 @@ function Open-WinForgeShortcut {
         throw "Atalho desconhecido: $Name"
     }
 
+    # Perfil Servidor: painel que muda o sistema não abre, venha o pedido de onde vier.
+    if (Test-WinForgeServerProfile) {
+        $access = "Mutation"
+        if (Get-Command -Name Get-WinForgeShortcutAccess -CommandType Function -ErrorAction SilentlyContinue) {
+            $access = Get-WinForgeShortcutAccess -Name $Name
+        }
+        if ($access -ne "Read") {
+            Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor atalho=$Name"
+            if (-not $Quiet) { Write-WinForgeStatus -Type Warning -Message (Get-WinForgeProfileRefusalText -Name $Name) }
+            return $false
+        }
+    }
+
     $shortcut = $script:WinForgeShortcuts[$Name]
     $script:WinForgeShortcutLastError = ""
 

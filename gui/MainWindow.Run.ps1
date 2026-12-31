@@ -459,6 +459,12 @@ function Request-GuiAdministrator {
 
     if ($script:IsAdmin) { return $true }
 
+    # Perfil Servidor não pede elevação: a leitura parcial é reportada, sem forçar o UAC.
+    if (Test-WinForgeServerProfile) {
+        Write-WinForgeProfileLog -Message "ELEVACAO-RECUSADA perfil=Servidor acao=$Action"
+        return $false
+    }
+
     $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default Yes -Title (Get-WinForgeText 'Reabrir como Administrador?') -Text (Get-WinForgeText "{0}`n`nPara continuar, o WinForge precisa ser reaberto como Administrador, na mesma página." "$Reason") `
         -YesText (Get-WinForgeText 'Reabrir') -YesIcon "admin" -NoText (Get-WinForgeText 'Cancelar')
 
@@ -548,6 +554,29 @@ function Start-GuiAction {
         return
     }
 
+    # Trava de perfil no despacho da janela: Servidor recusa mutação com mensagem clara; Tecnico confirma aqui na
+    # tela (padrão Não) e a confirmação vai registrada para o runspace. O GuiHost confere de novo.
+    $profileAccess = Get-WinForgeCommandAccess -Command $Command
+    $profileConfirmed = $false
+
+    if ($profileAccess -ne "Read") {
+        if (Test-WinForgeServerProfile) {
+            Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=$Command"
+            [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'Perfil Servidor: somente leitura') -Text (Get-WinForgeProfileRefusalText -Name $Label))
+            return
+        }
+
+        if ((Get-WinForgeProfile) -eq "Tecnico") {
+            $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default No -Title (Get-WinForgeText 'Perfil Técnico') -Text (Get-WinForgeText "'{0}' altera o sistema. Executar mesmo assim?" "$Label") -YesText (Get-WinForgeText 'Executar') -NoText (Get-WinForgeText 'Cancelar')
+            if ($answer -ne "Yes") {
+                Write-WinForgeProfileLog -Message "CANCELADO perfil=Tecnico acao=$Command"
+                return
+            }
+            $profileConfirmed = $true
+            Write-WinForgeProfileLog -Message "CONFIRMADO perfil=Tecnico acao=$Command"
+        }
+    }
+
     if ($RequiresAdmin -and -not (Request-GuiAdministrator -Reason (Get-WinForgeText 'A ação ''{0}'' precisa de permissão de Administrador.' "$Label") -Action $NavId)) {
         return
     }
@@ -609,7 +638,7 @@ function Start-GuiAction {
             [void]$runView.Focus()
         }
 
-        $started = Start-WinForgeGuiCommand -Session $script:GuiSession -Command $Command -Columns (Get-GuiOutputColumns)
+        $started = Start-WinForgeGuiCommand -Session $script:GuiSession -Command $Command -Columns (Get-GuiOutputColumns) -ProfileConfirmed:$profileConfirmed
 
         if (-not $started) { throw (Get-WinForgeText 'Já existe uma ação em execução.') }
 
@@ -665,6 +694,24 @@ function Open-GuiShortcut {
     param ([Parameter(Mandatory)][string]$Name, [string]$Title = "")
 
     if ([string]::IsNullOrWhiteSpace($Title)) { $Title = $Name }
+
+    # Atalho para painel que muda o sistema também passa pelo gate de perfil.
+    if ((Get-WinForgeShortcutAccess -Name $Name) -ne "Read") {
+        if (Test-WinForgeServerProfile) {
+            Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor atalho=$Name"
+            [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText 'Perfil Servidor: somente leitura') -Text (Get-WinForgeProfileRefusalText -Name $Title))
+            return
+        }
+
+        if ((Get-WinForgeProfile) -eq "Tecnico") {
+            $answer = Show-GuiMessage -Buttons YesNo -Icon Question -Default No -Title (Get-WinForgeText 'Perfil Técnico') -Text (Get-WinForgeText "'{0}' abre um painel que altera o sistema. Abrir mesmo assim?" "$Title") -YesText (Get-WinForgeText 'Abrir') -NoText (Get-WinForgeText 'Cancelar')
+            if ($answer -ne "Yes") {
+                Write-WinForgeProfileLog -Message "CANCELADO perfil=Tecnico atalho=$Name"
+                return
+            }
+            Write-WinForgeProfileLog -Message "CONFIRMADO perfil=Tecnico atalho=$Name"
+        }
+    }
 
     $opened = $false
 

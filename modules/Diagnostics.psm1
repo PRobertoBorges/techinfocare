@@ -1097,7 +1097,7 @@ function Show-WinForgeStartupInfo {
         # A lista de modos de energia (suspensão, hibernação...) é a do powercfg, no idioma do Windows.
         if (Get-Command "powercfg.exe" -ErrorAction SilentlyContinue) {
             Write-Host ""
-            $exitCode = Invoke-WinForgeNative -FilePath "powercfg.exe" -Arguments @("/a") -IgnoreExitCode -PassThru
+            $exitCode = Invoke-WinForgeNative -FilePath "powercfg.exe" -Arguments @("/a") -IgnoreExitCode -PassThru -ReadOnly
 
             if ($exitCode -ne 0) {
                 Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível listar os modos de energia (powercfg finalizou com código {0}).' "$exitCode")

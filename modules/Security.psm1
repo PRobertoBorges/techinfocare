@@ -3566,6 +3566,8 @@ function Get-WinForgeBitLockerStateText {
 
 
 function Show-WinForgeBitLockerKey {
+    # Credencial não sai no perfil Servidor, nem chamando a função direto.
+    [void](Assert-WinForgeMutationAllowed -Name "Show-WinForgeBitLockerKey")
     $title = (Get-WinForgeText 'Chave de recuperação do BitLocker')
     Enter-WinForgeAction -Title $title
 

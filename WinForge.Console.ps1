@@ -47,7 +47,11 @@ param (
 
     [string]$Language,
 
-    [switch]$PauseAtEnd
+    [switch]$PauseAtEnd,
+
+    # Perfil de uso: Casa (padrão), Tecnico (mutação só com confirmação registrada) ou Servidor (somente leitura).
+    # Num Windows Server a sessão é Servidor sempre. A escolha fica guardada nas preferências.
+    [string]$Profile = ""
 )
 
 $ErrorActionPreference = "Continue"
@@ -110,6 +114,50 @@ function Get-WinForgeStartupText {
     return $Text
 }
 
+
+function Get-WinForgeStartupProfile {
+    # O perfil antes dos módulos carregarem (a elevação é decidida aqui): parâmetro, WINFORGE_PROFILE, a preferência
+    # gravada e, por cima de tudo, Windows Server força Servidor. A mesma função está nos dois pontos de entrada, de
+    # propósito, como Get-WinForgeStartupText. Depois dos módulos, Initialize-WinForgeProfile resolve de novo.
+    param ([AllowEmptyString()][string]$Requested = "")
+
+    $normalize = {
+        param ([AllowEmptyString()][string]$Value)
+        switch (([string]$Value).Trim().ToLowerInvariant().Replace("é", "e")) {
+            "casa" { return "Casa" }
+            "tecnico" { return "Tecnico" }
+            "servidor" { return "Servidor" }
+            default { return "" }
+        }
+    }
+
+    try {
+        $type = [string](Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "InstallationType" -ErrorAction Stop).InstallationType
+        if ($type -match "(?i)server") { return "Servidor" }
+    }
+    catch {
+        Write-Verbose "Perfil: InstallationType não lido: $($_.Exception.Message)"
+    }
+
+    $chosen = & $normalize $Requested
+    if ($chosen) { return $chosen }
+    $chosen = & $normalize ([string]$env:WINFORGE_PROFILE)
+    if ($chosen) { return $chosen }
+
+    try {
+        $settingsPath = [System.IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), "WinForge", "settings.json")
+        if ([System.IO.File]::Exists($settingsPath)) {
+            $text = [System.IO.File]::ReadAllText($settingsPath)
+            if ($text -match '"Profile"\s*:\s*"([^"]+)"') { return (& $normalize $Matches[1]) }
+        }
+    }
+    catch {
+        Write-Verbose "Perfil: preferência não lida: $($_.Exception.Message)"
+    }
+
+    return "Casa"
+}
+
 # O idioma pedido vale para este processo (e para a reabertura como Administrador, que o recebe de novo).
 if (-not [string]::IsNullOrWhiteSpace($Language)) {
     if ($Language.Trim().ToLowerInvariant() -notin @("pt", "en", "es")) {
@@ -132,6 +180,14 @@ if ($matchedAction.Count -eq 0) {
 }
 
 $Action = $matchedAction[0]
+
+if (-not [string]::IsNullOrWhiteSpace($Profile) -and $Profile.Trim().ToLowerInvariant().Replace("é", "e") -notin @("casa", "tecnico", "servidor")) {
+    Write-Host (Get-WinForgeStartupText 'Perfil desconhecido: ''{0}''. Use -Profile Casa, Tecnico ou Servidor.' "$Profile") -ForegroundColor Red
+    exit $failureCode
+}
+
+$startupProfile = Get-WinForgeStartupProfile -Requested $Profile
+$env:WINFORGE_PROFILE = $startupProfile
 
 $wrongArgument = ""
 if ($Json -and $Action -ne "Check") { $wrongArgument = (Get-WinForgeStartupText 'O -Json só vale com -Action Check (a verificação rápida).') }
@@ -213,6 +269,7 @@ catch {
 }
 
 Initialize-WinForgeEnvironment
+[void](Initialize-WinForgeProfile -Profile $Profile)
 
 # --- Administrador -----------------------------------------------------------------------------------
 # Uma pasta de relatório relativa ("-ReportDirectory .\saida") vale a partir de onde o comando foi digitado: o .cmd
@@ -232,6 +289,10 @@ if (-not [string]::IsNullOrWhiteSpace($Language)) {
     $relaunchArguments += "-Language $Language"
 }
 
+if (-not [string]::IsNullOrWhiteSpace($Profile)) {
+    $relaunchArguments += "-Profile $Profile"
+}
+
 if (-not [string]::IsNullOrWhiteSpace($ReportDirectory)) {
     # Numa unidade de rede mapeada, como \\servidor\pasta: a execução elevada não enxerga a letra da unidade.
     $relaunchArguments += "-ReportDirectory $(ConvertTo-WinForgeCommandLineArgument -Value (ConvertTo-WinForgeUncPath -Path $ReportDirectory))"
@@ -244,7 +305,7 @@ if ($Action -eq "Report") {
 # O atalho é criado pela pessoa que executa (a Área de Trabalho dela); elevar poderia usar o perfil de outro usuário.
 # A manutenção agendada roda em segundo plano com o usuário logado e sem elevação, então não há quem aprove o pedido.
 # A verificação rápida só lê e é feita para scripts: reabrir como Administrador abriria outra janela e perderia a saída.
-if ($Action -notin "Shortcut", "ScheduledMaintenance", "Check") {
+if ($startupProfile -ne "Servidor" -and $Action -notin "Shortcut", "ScheduledMaintenance", "Check") {
     Restart-WinForgeAsAdministrator -ScriptPath $PSCommandPath -ExtraArguments $relaunchArguments
 }
 
@@ -273,10 +334,18 @@ try {
         }
     }
     elseif ($Action -eq "ScheduledMaintenance") {
-        $scheduled = @(Invoke-WinForgeScheduledMaintenance) | Select-Object -Last 1
-
-        if ($scheduled.Kind -eq "Failed") {
+        # Mutação sem tela: Servidor recusa e Tecnico também (não há quem confirme numa tarefa).
+        if ((Get-WinForgeProfile) -ne "Casa") {
+            Write-WinForgeProfileLog -Message "RECUSADO perfil=$(Get-WinForgeProfile) acao=ScheduledMaintenance"
+            Write-Host (Get-WinForgeText 'A manutenção agendada altera o sistema e não roda no perfil {0}.' "$(Get-WinForgeProfile)") -ForegroundColor Red
             $exitCode = 1
+        }
+        else {
+            $scheduled = @(Invoke-WinForgeScheduledMaintenance) | Select-Object -Last 1
+
+            if ($scheduled.Kind -eq "Failed") {
+                $exitCode = 1
+            }
         }
     }
     elseif ($Action -eq "Check") {
@@ -292,9 +361,15 @@ try {
         $exitCode = [int]$check.ExitCode
     }
     elseif ($Action -eq "Shortcut") {
-        $shortcut = New-WinForgeAppShortcut -Location Desktop -Embedded -PassThru
+        if (-not (Confirm-WinForgeProfileMutation -Access "Mutation" -Name "New-WinForgeAppShortcut" -Label (Get-WinForgeText 'Criar o atalho do WinForge'))) {
+            $exitCode = 1
+            $shortcut = $null
+        }
+        else {
+            $shortcut = New-WinForgeAppShortcut -Location Desktop -Embedded -PassThru
+        }
 
-        if ($shortcut.Kind -eq "Failed") {
+        if ($null -ne $shortcut -and $shortcut.Kind -eq "Failed") {
             $exitCode = 1
         }
     }

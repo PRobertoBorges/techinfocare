@@ -709,6 +709,15 @@ function Show-WinForgeChangeHistory {
             Write-Host ""
         }
 
+        if (Test-WinForgeServerProfile) {
+            # Perfil Servidor só lê o histórico: desfazer é mutação e não é oferecido.
+            if ($undoable.Count -gt 0) {
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Perfil Servidor: o histórico é só para leitura; desfazer fica para os perfis Casa e Técnico.')
+            }
+            Exit-WinForgeAction
+            return
+        }
+
         if ($undoable.Count -eq 0) {
             # Limpezas e desinstalações não têm volta.
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhuma das mudanças anotadas pode ser desfeita por aqui; os ajustes saem em Ajustes do Windows > Desfazer ajustes do WinForge.')

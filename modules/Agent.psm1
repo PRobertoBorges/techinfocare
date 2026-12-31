@@ -24,7 +24,10 @@ function Get-WinForgeAgentActionIds {
     # app.monitor (Configurar o monitor) e cleanup.custom (Limpeza personalizada, do aviso de pouco espaço) só mostram a
     # tela de escolha: nada muda sem um clique nelas. Sem checagem de versão nova nem de catálogo online (TechInfoCare 4,
     # Fase 2, lote 1): o monitor não consulta o repositório do autor original.
-    return @("performance.boost", "cleanup.quick", "cleanup.custom", "maintenance.checkup", "diagnostics.pending-reboot", "security.status", "diagnostics.windows-support", "updates.winget", "app.monitor", "diagnostics.disk-health", "diagnostics.memory-test", "diagnostics.blue-screens")
+    $ids = @("performance.boost", "cleanup.quick", "cleanup.custom", "maintenance.checkup", "diagnostics.pending-reboot", "security.status", "diagnostics.windows-support", "updates.winget", "app.monitor", "diagnostics.disk-health", "diagnostics.memory-test", "diagnostics.blue-screens")
+
+    # Perfil Servidor: o monitor nem oferece o que altera o sistema (e o IPC recusa de novo, no GuiHost).
+    return @($ids | Where-Object { Test-WinForgeNavItemAllowed -Id $_ })
 }
 
 
@@ -119,6 +122,9 @@ function Start-WinForgeAgent {
     #>
     param ([string]$Root = (Get-WinForgeAppRoot))
 
+    # Perfil Servidor: monitor desligado, sem abrir nem configurar persistência.
+    [void](Assert-WinForgeMutationAllowed -Name "Start-WinForgeAgent")
+
     $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value (Get-WinForgeAgentScriptPath -Root $Root))"
 
     try {
@@ -183,6 +189,8 @@ function Enable-WinForgeAgent {
     "Blocked" (com a conta de outro Administrador: só fica configurado) ou "StartFailed" (configurado, mas o Windows não
     deixou abrir agora). Sem conseguir gravar a entrada, lança um erro em português e nada muda.
     #>
+    [void](Assert-WinForgeMutationAllowed -Name "Enable-WinForgeAgent")
+
     if (-not (Test-Path -LiteralPath (Get-WinForgeAgentScriptPath) -PathType Leaf)) {
         throw (Get-WinForgeText 'o arquivo WinForge.Agent.ps1 não está na pasta do WinForge')
     }

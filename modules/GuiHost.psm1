@@ -945,6 +945,7 @@ if (-not $global:WinForgeGuiReady) {
     }
 
     Initialize-WinForgeEnvironment
+    Set-WinForgeProfileFlowConfirmed -Confirmed ([bool]$WinForgeGuiProfileConfirmed)
 
     # Sem o log (a pasta sem permissão, o disco cheio), a ação roda do mesmo jeito.
     try { [void](Start-WinForgeLogging) } catch { }
@@ -956,6 +957,9 @@ if (-not $global:WinForgeGuiReady) {
 try { Reset-WinForgeOutcome } catch { }
 
 try {
+    # Trava de perfil conferida de novo aqui dentro (o despacho já conferiu): comando-string não pula o gate.
+    [void](Assert-WinForgeProfileAllows -Access (Get-WinForgeCommandAccess -Command $WinForgeGuiCommand) -Name $WinForgeGuiCommand)
+
     # O comando vem da tabela de navegação do próprio WinForge; vira um scriptblock para aceitar parâmetros.
     $commandBlock = [scriptblock]::Create($WinForgeGuiCommand)
     & $commandBlock | Out-Default
@@ -1048,6 +1052,12 @@ function Send-WinForgeWindowRequest {
 
     if ($Action -notmatch '^[a-z0-9][a-z0-9.-]*$') { $Action = "" }
 
+    # Perfil Servidor não pede ação que altera o sistema à janela aberta: só traz a janela para a frente.
+    if ($Action -and -not (Test-WinForgeNavItemAllowed -Id $Action)) {
+        Write-WinForgeProfileLog -Message "IPC-RECUSADO perfil=$(Get-WinForgeProfile) acao=$Action"
+        $Action = ""
+    }
+
     $root = ""
     $app = ""
 
@@ -1110,6 +1120,17 @@ function Receive-WinForgeWindowRequest {
 
     $action = [string](Get-WinForgeJsonValue -Object $document -Name "Action" -Default "")
     if ($action -notmatch '^[a-z0-9][a-z0-9.-]*$') { $action = "" }
+
+    # Allowlist do IPC: só as ações que o monitor oferece, e só as que o perfil da sessão pode rodar. O pedido vem
+    # de um arquivo que qualquer programa da conta grava sem elevação, e a janela pode estar elevada.
+    if ($action) {
+        $allowed = @()
+        try { $allowed = @(Get-WinForgeAgentActionIds) } catch { $allowed = @() }
+        if ($action -notin $allowed -or -not (Test-WinForgeNavItemAllowed -Id $action)) {
+            Write-WinForgeProfileLog -Message "IPC-RECUSADO perfil=$(Get-WinForgeProfile) acao=$action"
+            $action = ""
+        }
+    }
 
     return [PSCustomObject]@{ Action = $action; Root = $root; App = $app }
 }
@@ -1188,8 +1209,14 @@ function Start-WinForgeGuiCommand {
         [Parameter(Mandatory)]
         [string]$Command,
 
-        [int]$Columns = 100
+        [int]$Columns = 100,
+
+        # A confirmação do perfil Tecnico, já dada na tela pela janela (Start-GuiAction).
+        [switch]$ProfileConfirmed
     )
+
+    # Trava de perfil no despacho: Servidor recusa mutação e Tecnico sem confirmação não começa, antes do runspace.
+    [void](Assert-WinForgeProfileAllows -Access (Get-WinForgeCommandAccess -Command $Command) -Name $Command -Confirmed:$ProfileConfirmed)
 
     if ($Session.Status -eq "Running") {
         return $false
@@ -1204,6 +1231,7 @@ function Start-WinForgeGuiCommand {
     $proxy.SetVariable("WinForgeGuiCommand", $Command)
     $proxy.SetVariable("WinForgeGuiModuleRoot", $Session.ModuleRoot)
     $proxy.SetVariable("WinForgeGuiModules", $Session.Modules)
+    $proxy.SetVariable("WinForgeGuiProfileConfirmed", [bool]$ProfileConfirmed)
 
     $ps = [System.Management.Automation.PowerShell]::Create()
     $ps.Runspace = $Session.Runspace
@@ -1748,6 +1776,12 @@ function Start-WinForgeGuiRead {
     )
 
     if ($null -ne $Reader.Ps) { return $false }
+
+    # O leitor em segundo plano é só de leitura, em qualquer perfil: comando de mutação não entra por aqui.
+    if ((Get-WinForgeCommandAccess -Command $Command) -ne "Read") {
+        Write-WinForgeProfileLog -Message "LEITOR-RECUSADO perfil=$(Get-WinForgeProfile) acao=$Command"
+        return $false
+    }
 
     $ps = [System.Management.Automation.PowerShell]::Create()
     $ps.Runspace = $Reader.Runspace

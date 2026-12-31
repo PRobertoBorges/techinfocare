@@ -78,6 +78,14 @@ catch {
     exit 1
 }
 
+# Perfil Servidor: o monitor fica desligado e nem abre, mesmo com a entrada em Run de antes.
+[void](Initialize-WinForgeProfile)
+if (Test-WinForgeServerProfile) {
+    Write-WinForgeProfileLog -Message "MONITOR-RECUSADO perfil=Servidor"
+    $script:Mutex.ReleaseMutex()
+    exit 0
+}
+
 $script:StopSignal = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, (Get-WinForgeAgentStopEventName))
 # Sem o estado guardado, é a primeira vez que o monitor abre neste usuário: um balão diz que ele está ali.
 $script:FirstRun = -not (Test-Path -LiteralPath (Get-WinForgeAgentStatePath) -PathType Leaf)

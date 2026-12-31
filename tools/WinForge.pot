@@ -7,459 +7,459 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: modules/Agent.psm1:127
+#: modules/Agent.psm1:133
 msgid "Monitor do WinForge"
 msgstr ""
 
-#: modules/Agent.psm1:136
+#: modules/Agent.psm1:142
 msgid "o Windows não deixou abrir o monitor agora"
 msgstr ""
 
-#: modules/Agent.psm1:187
+#: modules/Agent.psm1:195
 msgid "o arquivo WinForge.Agent.ps1 não está na pasta do WinForge"
 msgstr ""
 
-#: modules/Agent.psm1:194
+#: modules/Agent.psm1:202
 msgid "o caminho da pasta do WinForge é longo demais para o Windows abrir o monitor sozinho; mova a pasta do WinForge para um caminho mais curto"
 msgstr ""
 
-#: modules/Agent.psm1:207
+#: modules/Agent.psm1:215
 msgid "o Windows não deixou gravar a entrada que faz o monitor abrir com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:286
+#: modules/Agent.psm1:294
 msgid "o Windows não deixou remover a entrada que faz o monitor abrir com o Windows"
 msgstr ""
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Agent.psm1:435 modules/Reports.psm1:307 gui/MainWindow.Home.ps1:240
+#: modules/Agent.psm1:443 modules/Reports.psm1:307 gui/MainWindow.Home.ps1:240
 msgid "HH:mm"
 msgstr ""
 
 #. {0} = "$time"
-#: modules/Agent.psm1:437
+#: modules/Agent.psm1:445
 msgid "hoje, às {0}"
 msgstr ""
 
 #. {0} = "$time"
-#: modules/Agent.psm1:438
+#: modules/Agent.psm1:446
 msgid "amanhã, às {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeDateTime -When $Until -Pattern 'dd/MM')" | {1} = "$time"
-#: modules/Agent.psm1:440
+#: modules/Agent.psm1:448
 msgid "{0}, às {1}"
 msgstr ""
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Agent.psm1:440 gui/MainWindow.Home.ps1:245
+#: modules/Agent.psm1:448 gui/MainWindow.Home.ps1:245
 msgid "dd/MM"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until ([datetime]$PausedUntil) -Now $Now)"
-#: modules/Agent.psm1:483
+#: modules/Agent.psm1:491
 msgid "WinForge: avisos pausados até {0}"
 msgstr ""
 
-#: modules/Agent.psm1:484
+#: modules/Agent.psm1:492
 msgid "WinForge: conferindo o PC..."
 msgstr ""
 
-#: modules/Agent.psm1:485
+#: modules/Agent.psm1:493
 msgid "WinForge: nada pedindo atenção"
 msgstr ""
 
 #. {0} = "$($sorted[0].Title)" | {1} = "$(Format-WinForgeCount -Count ($sorted.Count - 1) -One (Get-WinForgeText 'aviso') -Many (
-#: modules/Agent.psm1:487
+#: modules/Agent.psm1:495
 msgid "WinForge: {0} e mais {1}"
 msgstr ""
 
-#: modules/Agent.psm1:487
+#: modules/Agent.psm1:495
 msgid "aviso"
 msgstr ""
 
-#: modules/Agent.psm1:487
+#: modules/Agent.psm1:495
 msgid "avisos"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until $Until -Now $Now)"
-#: modules/Agent.psm1:503
+#: modules/Agent.psm1:511
 msgid "O WinForge volta a avisar {0}. Para retomar antes, use o menu do ícone."
 msgstr ""
 
 #. {0} = "$drive"
-#: modules/Agent.psm1:578
+#: modules/Agent.psm1:586
 msgid "Pouco espaço no disco {0}"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeBytes -Bytes $space.FreeBytes)" | {1} = "$drive"
-#: modules/Agent.psm1:578
+#: modules/Agent.psm1:586
 msgid "Restam {0} livres no disco do Windows ({1}). Clique para ver o que dá para apagar."
 msgstr ""
 
-#: modules/Agent.psm1:583 modules/Checkup.psm1:66 modules/Checkup.psm1:420 modules/Checkup.psm1:423
+#: modules/Agent.psm1:591 modules/Checkup.psm1:66 modules/Checkup.psm1:420 modules/Checkup.psm1:423
 msgid "Reinício pendente"
 msgstr ""
 
-#: modules/Agent.psm1:583
+#: modules/Agent.psm1:591
 msgid "O Windows espera o PC reiniciar para terminar uma atualização ou mudança. Clique para ver o motivo."
 msgstr ""
 
-#: modules/Agent.psm1:597
+#: modules/Agent.psm1:605
 msgid "O WinForge ainda não verificou este PC. Clique para verificar."
 msgstr ""
 
-#: modules/Agent.psm1:597
+#: modules/Agent.psm1:605
 msgid "Faz mais de um mês sem verificação. Clique para verificar o PC."
 msgstr ""
 
-#: modules/Agent.psm1:599
+#: modules/Agent.psm1:607
 msgid "Hora de cuidar do PC"
 msgstr ""
 
-#: modules/Agent.psm1:608
+#: modules/Agent.psm1:616
 msgid "Ameaça encontrada"
 msgstr ""
 
-#: modules/Agent.psm1:608
+#: modules/Agent.psm1:616
 msgid "O antivírus encontrou uma ameaça que ainda está ativa. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:612
+#: modules/Agent.psm1:620
 msgid "PC sem antivírus ativo"
 msgstr ""
 
-#: modules/Agent.psm1:612
+#: modules/Agent.psm1:620
 msgid "Nenhum antivírus está protegendo o PC. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:616
+#: modules/Agent.psm1:624
 msgid "Proteção em tempo real desligada"
 msgstr ""
 
-#: modules/Agent.psm1:616
+#: modules/Agent.psm1:624
 msgid "O Windows Defender não está vigiando os arquivos abertos. Clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:632
+#: modules/Agent.psm1:640
 msgid "Windows sem atualizações de segurança"
 msgstr ""
 
-#: modules/Agent.psm1:632 modules/Checkup.psm1:64 modules/Checkup.psm1:340 modules/Checkup.psm1:352
+#: modules/Agent.psm1:640 modules/Checkup.psm1:64 modules/Checkup.psm1:340 modules/Checkup.psm1:352
 msgid "Suporte do Windows"
 msgstr ""
 
 #. {0} = "$($issue.Text)"
-#: modules/Agent.psm1:634
+#: modules/Agent.psm1:642
 msgid "{0}. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:651 modules/Checkup.psm1:63 modules/Checkup.psm1:253 modules/Checkup.psm1:283
+#: modules/Agent.psm1:659 modules/Checkup.psm1:63 modules/Checkup.psm1:253 modules/Checkup.psm1:283
 msgid "Programas desatualizados"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'programa tem') -Many (Get-Wi
-#: modules/Agent.psm1:651
+#: modules/Agent.psm1:659
 msgid "{0} versão nova. Clique para atualizar."
 msgstr ""
 
-#: modules/Agent.psm1:651
+#: modules/Agent.psm1:659
 msgid "programa tem"
 msgstr ""
 
-#: modules/Agent.psm1:651
+#: modules/Agent.psm1:659
 msgid "programas têm"
 msgstr ""
 
 #. {0} = "$($disk.Name)" | {1} = "$(Join-WinForgeList -Items $drives)"
 #. {0} = "$(Format-WinForgeDateTime -When $latest.When)" | {1} = "$(if ($latest.Info.Name) { "$code $($latest.Info.Name)" } else { $code })"
-#: modules/Agent.psm1:660 modules/Checkup.psm1:83 modules/Reports.psm1:197
+#: modules/Agent.psm1:668 modules/Checkup.psm1:83 modules/Reports.psm1:197
 msgid "{0} ({1})"
 msgstr ""
 
-#: modules/Agent.psm1:662
+#: modules/Agent.psm1:670
 msgid "Disco pode falhar"
 msgstr ""
 
 #. {0} = "$name" | {1} = "$(Get-WinForgeDiskFailingText -Disk $disk)"
-#: modules/Agent.psm1:662
+#: modules/Agent.psm1:670
 msgid "{0}: {1}. Faça backup dos seus arquivos e clique para ver."
 msgstr ""
 
-#: modules/Agent.psm1:676
+#: modules/Agent.psm1:684
 msgid "O PC teve uma tela azul"
 msgstr ""
 
 #. {0} = "$($about.Cause)"
-#: modules/Agent.psm1:676
+#: modules/Agent.psm1:684
 msgid "Causa provável: {0}. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:706
+#: modules/Agent.psm1:714
 msgid "O teste de memória achou erros"
 msgstr ""
 
-#: modules/Agent.psm1:706
+#: modules/Agent.psm1:714
 msgid "A memória (RAM) tem defeito: é a causa provável de telas azuis e travamentos. Clique para ver o que fazer."
 msgstr ""
 
-#: modules/Agent.psm1:711
+#: modules/Agent.psm1:719
 msgid "Teste de memória sem erros"
 msgstr ""
 
-#: modules/Agent.psm1:711
+#: modules/Agent.psm1:719
 msgid "O Diagnóstico de Memória do Windows não achou problemas na RAM."
 msgstr ""
 
-#: modules/Agent.psm1:793 modules/Agent.psm1:859 modules/Agent.psm1:886 modules/Home.psm1:1146
+#: modules/Agent.psm1:801 modules/Agent.psm1:867 modules/Agent.psm1:894 modules/Home.psm1:1146
 msgid "Monitor na bandeja"
 msgstr ""
 
-#: modules/Agent.psm1:808 modules/Agent.psm1:815 modules/Console.psm1:1462 modules/Diagnostics.psm1:649
+#: modules/Agent.psm1:816 modules/Agent.psm1:823 modules/Console.psm1:1468 modules/Diagnostics.psm1:649
 msgid "Sim"
 msgstr ""
 
-#: modules/Agent.psm1:809
+#: modules/Agent.psm1:817
 msgid "Não: foi ligado de outra pasta do WinForge; Ligar o monitor passa a usar esta"
 msgstr ""
 
-#: modules/Agent.psm1:810
+#: modules/Agent.psm1:818
 msgid "Não: desligado em Configurações, Aplicativos, Inicialização (ou no Gerenciador de Tarefas); Ligar o monitor religa"
 msgstr ""
 
-#: modules/Agent.psm1:811 modules/Agent.psm1:815 modules/Console.psm1:1463 modules/Diagnostics.psm1:649
+#: modules/Agent.psm1:819 modules/Agent.psm1:823 modules/Console.psm1:1469 modules/Diagnostics.psm1:649
 msgid "Não"
 msgstr ""
 
-#: modules/Agent.psm1:814
+#: modules/Agent.psm1:822
 msgid "Começa com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:815
+#: modules/Agent.psm1:823
 msgid "Aberto agora"
 msgstr ""
 
-#: modules/Agent.psm1:816
+#: modules/Agent.psm1:824
 msgid "Avisos"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeAgentPauseEnd -Until $pausedUntil)"
-#: modules/Agent.psm1:816
+#: modules/Agent.psm1:824
 msgid "Pausados até {0}"
 msgstr ""
 
-#: modules/Agent.psm1:821
+#: modules/Agent.psm1:829
 msgid "O monitor fica perto do relógio e avisa quando o PC precisa de cuidado; nada muda sem você clicar."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Agent.psm1:825
+#: modules/Agent.psm1:833
 msgid "O WinForge está aberto com a conta de outro Administrador. Para ligar ou desligar o monitor na sua conta, {0}."
 msgstr ""
 
-#: modules/Agent.psm1:836 modules/Agent.psm1:841
+#: modules/Agent.psm1:844 modules/Agent.psm1:849
 msgid "Desligar o monitor"
 msgstr ""
 
-#: modules/Agent.psm1:836
+#: modules/Agent.psm1:844
 msgid "Fecha o ícone e não abre mais com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:837
+#: modules/Agent.psm1:845
 msgid "Abrir agora"
 msgstr ""
 
-#: modules/Agent.psm1:837
+#: modules/Agent.psm1:845
 msgid "Ele está configurado, mas não está aberto"
 msgstr ""
 
-#: modules/Agent.psm1:840
+#: modules/Agent.psm1:848
 msgid "Ligar o monitor"
 msgstr ""
 
-#: modules/Agent.psm1:840
+#: modules/Agent.psm1:848
 msgid "Abre agora e passa a abrir com o Windows"
 msgstr ""
 
-#: modules/Agent.psm1:841
+#: modules/Agent.psm1:849
 msgid "Fecha o ícone e tira a entrada que sobrou"
 msgstr ""
 
-#: modules/Agent.psm1:846 WinForge.Agent.ps1:481
+#: modules/Agent.psm1:854 WinForge.Agent.ps1:489
 msgid "Retomar os avisos"
 msgstr ""
 
-#: modules/Agent.psm1:846
+#: modules/Agent.psm1:854
 msgid "Os avisos voltam na próxima conferência"
 msgstr ""
 
 #. XAML Content
-#: modules/Agent.psm1:849 modules/GuiHost.psm1:1657 modules/Launcher.psm1:730 modules/Menus.psm1:87
+#: modules/Agent.psm1:857 modules/GuiHost.psm1:1685 modules/Launcher.psm1:730 modules/Menus.psm1:98
 msgid "Voltar"
 msgstr ""
 
-#: modules/Agent.psm1:851 modules/Security.psm1:3654 modules/Startup.psm1:882
+#: modules/Agent.psm1:859 modules/Security.psm1:3656 modules/Startup.psm1:882
 msgid "O que deseja fazer?"
 msgstr ""
 
-#: modules/Agent.psm1:851 modules/Security.psm1:3654
+#: modules/Agent.psm1:859 modules/Security.psm1:3656
 msgid "Opção (0 ou Enter = voltar)"
 msgstr ""
 
-#: modules/Agent.psm1:859
+#: modules/Agent.psm1:867
 msgid "ligado (abre com o Windows)"
 msgstr ""
 
-#: modules/Agent.psm1:866
+#: modules/Agent.psm1:874
 msgid "Monitor ligado; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
 msgstr ""
 
-#: modules/Agent.psm1:867
+#: modules/Agent.psm1:875
 msgid "monitor ligado"
 msgstr ""
 
-#: modules/Agent.psm1:868 modules/Agent.psm1:873
+#: modules/Agent.psm1:876 modules/Agent.psm1:881
 msgid "Monitor ligado"
 msgstr ""
 
-#: modules/Agent.psm1:868 modules/Agent.psm1:907
+#: modules/Agent.psm1:876 modules/Agent.psm1:915
 msgid "Se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
 msgstr ""
 
-#: modules/Agent.psm1:871
+#: modules/Agent.psm1:879
 msgid "Monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows."
 msgstr ""
 
-#: modules/Agent.psm1:872
+#: modules/Agent.psm1:880
 msgid "monitor ligado; o ícone aparece em instantes ou na próxima entrada no Windows"
 msgstr ""
 
-#: modules/Agent.psm1:873
+#: modules/Agent.psm1:881
 msgid "O ícone aparece em instantes ou na próxima entrada no Windows."
 msgstr ""
 
-#: modules/Agent.psm1:876
+#: modules/Agent.psm1:884
 msgid "Monitor ligado, mas o Windows não deixou abri-lo agora: ele abre sozinho na próxima vez que você entrar no Windows."
 msgstr ""
 
-#: modules/Agent.psm1:877
+#: modules/Agent.psm1:885
 msgid "monitor ligado, mas não abriu agora; abre na próxima entrada no Windows"
 msgstr ""
 
-#: modules/Agent.psm1:878
+#: modules/Agent.psm1:886
 msgid "Monitor ligado, mas não abriu agora"
 msgstr ""
 
-#: modules/Agent.psm1:878 modules/Agent.psm1:912
+#: modules/Agent.psm1:886 modules/Agent.psm1:920
 msgid "Ele abre sozinho na próxima vez que você entrar no Windows."
 msgstr ""
 
-#: modules/Agent.psm1:886 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:396
+#: modules/Agent.psm1:894 modules/Reports.psm1:270 modules/WindowsFeatures.psm1:333 modules/WindowsFeatures.psm1:396
 msgid "desligado"
 msgstr ""
 
-#: modules/Agent.psm1:893
+#: modules/Agent.psm1:901
 msgid "Monitor desligado."
 msgstr ""
 
-#: modules/Agent.psm1:894
+#: modules/Agent.psm1:902
 msgid "monitor desligado"
 msgstr ""
 
-#: modules/Agent.psm1:895
+#: modules/Agent.psm1:903
 msgid "Monitor desligado"
 msgstr ""
 
-#: modules/Agent.psm1:895
+#: modules/Agent.psm1:903
 msgid "O ícone fechou e não abre mais com o Windows."
 msgstr ""
 
-#: modules/Agent.psm1:895
+#: modules/Agent.psm1:903
 msgid "Ele não abre mais com o Windows."
 msgstr ""
 
-#: modules/Agent.psm1:898
+#: modules/Agent.psm1:906
 msgid "O monitor não abre mais com o Windows, mas o ícone aberto não fechou: feche pelo menu dele, em Fechar o monitor."
 msgstr ""
 
-#: modules/Agent.psm1:899
+#: modules/Agent.psm1:907
 msgid "o ícone aberto não fechou; feche pelo menu dele"
 msgstr ""
 
-#: modules/Agent.psm1:900
+#: modules/Agent.psm1:908
 msgid "O ícone do monitor não fechou"
 msgstr ""
 
-#: modules/Agent.psm1:900
+#: modules/Agent.psm1:908
 msgid "Ele não abre mais com o Windows; feche o ícone pelo menu dele, em Fechar o monitor."
 msgstr ""
 
-#: modules/Agent.psm1:905
+#: modules/Agent.psm1:913
 msgid "Monitor aberto; se o ícone não aparecer, ele está na setinha (^) ao lado do relógio."
 msgstr ""
 
-#: modules/Agent.psm1:906
+#: modules/Agent.psm1:914
 msgid "monitor aberto"
 msgstr ""
 
-#: modules/Agent.psm1:907
+#: modules/Agent.psm1:915
 msgid "Monitor aberto"
 msgstr ""
 
-#: modules/Agent.psm1:910
+#: modules/Agent.psm1:918
 msgid "O ícone não apareceu agora; ele abre sozinho na próxima entrada no Windows."
 msgstr ""
 
-#: modules/Agent.psm1:911
+#: modules/Agent.psm1:919
 msgid "o ícone não apareceu agora; abre na próxima entrada no Windows"
 msgstr ""
 
-#: modules/Agent.psm1:912
+#: modules/Agent.psm1:920
 msgid "O ícone não apareceu agora"
 msgstr ""
 
-#: modules/Agent.psm1:917
+#: modules/Agent.psm1:925
 msgid "Avisos retomados."
 msgstr ""
 
-#: modules/Agent.psm1:918
+#: modules/Agent.psm1:926
 msgid "avisos retomados"
 msgstr ""
 
-#: modules/Agent.psm1:919
+#: modules/Agent.psm1:927
 msgid "Avisos retomados"
 msgstr ""
 
-#: modules/Agent.psm1:919
+#: modules/Agent.psm1:927
 msgid "Eles voltam na próxima conferência do monitor."
 msgstr ""
 
-#: modules/Agent.psm1:925
+#: modules/Agent.psm1:933
 msgid "com a conta de outro Administrador, o monitor só muda com o WinForge aberto sem Administrador"
 msgstr ""
 
-#: modules/Agent.psm1:928 modules/Backup.psm1:765 modules/Backup.psm1:774 modules/Backup.psm1:1431
+#: modules/Agent.psm1:936 modules/Backup.psm1:765 modules/Backup.psm1:774 modules/Backup.psm1:1431
 msgid "cancelado pelo usuário"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Agent.psm1:934
+#: modules/Agent.psm1:942
 msgid "Não foi possível mudar o monitor: {0}."
 msgstr ""
 
-#: modules/Agent.psm1:937
+#: modules/Agent.psm1:945
 msgid "O monitor não foi ligado"
 msgstr ""
 
-#: modules/Agent.psm1:938
+#: modules/Agent.psm1:946
 msgid "O monitor não foi desligado"
 msgstr ""
 
-#: modules/Agent.psm1:939
+#: modules/Agent.psm1:947
 msgid "O monitor não abriu"
 msgstr ""
 
-#: modules/Agent.psm1:940
+#: modules/Agent.psm1:948
 msgid "Não foi possível mudar o monitor"
 msgstr ""
 
@@ -1133,11 +1133,11 @@ msgstr ""
 #. {0} = "$added" | {1} = "$(Format-WinForgeCount -Count $files.Count -One (Get-WinForgeText 'rede') -Many (Get-WinF
 #. {0} = "$(Format-WinForgeNumber -Value $Current)" | {1} = "$(Format-WinForgeNumber -Value $Total)"
 #. {0} = "$($old.Count)" | {1} = "$(Format-WinForgeCount -Count $entries.Count -One (Get-WinForgeText 'item') -Many (Get-Wi
-#: modules/Backup.psm1:1353 modules/Cleanup.psm1:329 modules/Schedule.psm1:734 modules/WindowsUpdate.psm1:1022
+#: modules/Backup.psm1:1353 modules/Cleanup.psm1:329 modules/Schedule.psm1:740 modules/WindowsUpdate.psm1:1022
 msgid "{0} de {1}"
 msgstr ""
 
-#: modules/Backup.psm1:1358 modules/Navigation.psm1:345
+#: modules/Backup.psm1:1358 modules/Navigation.psm1:534
 msgid "Restaurar a partir de um backup"
 msgstr ""
 
@@ -1233,7 +1233,7 @@ msgstr ""
 msgid "Reparar o Instalador de Aplicativo agora?"
 msgstr ""
 
-#: modules/Backup.psm1:1488 modules/Maintenance.psm1:807 modules/Navigation.psm1:256 modules/Network.psm1:1282
+#: modules/Backup.psm1:1488 modules/Maintenance.psm1:807 modules/Navigation.psm1:445 modules/Network.psm1:1282
 msgid "Reparar"
 msgstr ""
 
@@ -1433,7 +1433,7 @@ msgstr ""
 msgid "{0}: {1}"
 msgstr ""
 
-#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:145 modules/Reports.psm1:118
+#: modules/Checkup.psm1:93 modules/Diagnostics.psm1:2015 modules/Navigation.psm1:334 modules/Reports.psm1:118
 msgid "Saúde dos discos"
 msgstr ""
 
@@ -1500,7 +1500,7 @@ msgstr ""
 msgid "senhas, cookies e histórico ficam; as páginas abrem mais devagar na primeira vez"
 msgstr ""
 
-#: modules/Checkup.psm1:176 modules/Cleanup.psm1:2675 modules/Schedule.psm1:788 modules/Schedule.psm1:792
+#: modules/Checkup.psm1:176 modules/Cleanup.psm1:2675 modules/Schedule.psm1:802 modules/Schedule.psm1:806
 msgid "Temporários do Windows"
 msgstr ""
 
@@ -2049,12 +2049,12 @@ msgstr ""
 msgid "tem {0} e passa do limite da Lixeira desta unidade ({1}): o Windows apagaria em definitivo, então ficou onde estava"
 msgstr ""
 
-#: modules/Cleanup.psm1:545 modules/Navigation.psm1:204
+#: modules/Cleanup.psm1:545 modules/Navigation.psm1:393
 msgid "Limpeza"
 msgstr ""
 
 #. {0} = "$($listing.Reason)"
-#: modules/Cleanup.psm1:562 modules/Cleanup.psm1:1063 modules/Schedule.psm1:726
+#: modules/Cleanup.psm1:562 modules/Cleanup.psm1:1063 modules/Schedule.psm1:732
 msgid "Não foi possível ler a pasta: {0}"
 msgstr ""
 
@@ -2062,19 +2062,19 @@ msgstr ""
 msgid "um dia"
 msgstr ""
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2002 modules/Core.psm1:2963 modules/NetworkTools.psm1:1488
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2002 modules/Core.psm1:3183 modules/NetworkTools.psm1:1490
 msgid "dia"
 msgstr ""
 
-#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2002 modules/Core.psm1:2963 modules/NetworkTools.psm1:1488
+#: modules/Cleanup.psm1:1013 modules/Cleanup.psm1:2002 modules/Core.psm1:3183 modules/NetworkTools.psm1:1490
 msgid "dias"
 msgstr ""
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:2959
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3179
 msgid "hora"
 msgstr ""
 
-#: modules/Cleanup.psm1:1015 modules/Core.psm1:2959
+#: modules/Cleanup.psm1:1015 modules/Core.psm1:3179
 msgid "horas"
 msgstr ""
 
@@ -2082,14 +2082,14 @@ msgstr ""
 msgid "Não foi possível localizar a pasta a limpar (variável de ambiente ausente)."
 msgstr ""
 
-#: modules/Cleanup.psm1:1045 modules/Schedule.psm1:709
+#: modules/Cleanup.psm1:1045 modules/Schedule.psm1:715
 msgid "pasta não localizada"
 msgstr ""
 
 #. {0} = "$Path"
 #. {0} = "$downloadsPath"
 #. {0} = "$path"
-#: modules/Cleanup.psm1:1050 modules/Cleanup.psm1:1937 modules/Cleanup.psm1:3261 modules/Schedule.psm1:715
+#: modules/Cleanup.psm1:1050 modules/Cleanup.psm1:1937 modules/Cleanup.psm1:3261 modules/Schedule.psm1:721
 msgid "Pasta recusada por segurança: {0}"
 msgstr ""
 
@@ -2097,17 +2097,17 @@ msgstr ""
 msgid "Ela não parece uma pasta de temporários: verifique a variável de ambiente TEMP."
 msgstr ""
 
-#: modules/Cleanup.psm1:1052 modules/Cleanup.psm1:1939 modules/CleanupTools.psm1:592 modules/Schedule.psm1:716
+#: modules/Cleanup.psm1:1052 modules/Cleanup.psm1:1939 modules/CleanupTools.psm1:592 modules/Schedule.psm1:722
 msgid "pasta recusada por segurança"
 msgstr ""
 
 #. {0} = "$Path"
 #. {0} = "$path"
-#: modules/Cleanup.psm1:1055 modules/CleanupTools.psm1:583 modules/Schedule.psm1:719
+#: modules/Cleanup.psm1:1055 modules/CleanupTools.psm1:583 modules/Schedule.psm1:725
 msgid "Pasta não encontrada: {0}"
 msgstr ""
 
-#: modules/Cleanup.psm1:1056 modules/CleanupTools.psm1:584 modules/Schedule.psm1:720
+#: modules/Cleanup.psm1:1056 modules/CleanupTools.psm1:584 modules/Schedule.psm1:726
 msgid "pasta não encontrada"
 msgstr ""
 
@@ -2115,7 +2115,7 @@ msgstr ""
 msgid "Se a pasta for do sistema, feche o WinForge, abra de novo e aceite o aviso do Windows."
 msgstr ""
 
-#: modules/Cleanup.psm1:1065 modules/Cleanup.psm1:1947 modules/Schedule.psm1:727
+#: modules/Cleanup.psm1:1065 modules/Cleanup.psm1:1947 modules/Schedule.psm1:733
 msgid "pasta ilegível"
 msgstr ""
 
@@ -2192,12 +2192,12 @@ msgid "liberou {0}"
 msgstr ""
 
 #. {0} = "$($outcome.Skipped)"
-#: modules/Cleanup.psm1:1121 modules/Schedule.psm1:746
+#: modules/Cleanup.psm1:1121 modules/Schedule.psm1:752
 msgid "; {0} em uso"
 msgstr ""
 
 #. {0} = "$($outcome.Skipped)"
-#: modules/Cleanup.psm1:1124 modules/Schedule.psm1:747
+#: modules/Cleanup.psm1:1124 modules/Schedule.psm1:753
 msgid "nenhum item removido; {0} em uso"
 msgstr ""
 
@@ -2223,7 +2223,7 @@ msgstr ""
 msgid "Limpar temporários do Windows"
 msgstr ""
 
-#: modules/Cleanup.psm1:1216 modules/Cleanup.psm1:1221 modules/Cleanup.psm1:1366 modules/Navigation.psm1:214
+#: modules/Cleanup.psm1:1216 modules/Cleanup.psm1:1221 modules/Cleanup.psm1:1366 modules/Navigation.psm1:403
 msgid "Esvaziar a Lixeira"
 msgstr ""
 
@@ -2332,7 +2332,7 @@ msgstr ""
 msgid "{0} liberados"
 msgstr ""
 
-#: modules/Cleanup.psm1:1520 modules/Maintenance.psm1:252 modules/Navigation.psm1:205 WinForge.Agent.ps1:478
+#: modules/Cleanup.psm1:1520 modules/Maintenance.psm1:252 modules/Navigation.psm1:394 WinForge.Agent.ps1:486
 msgid "Limpeza rápida"
 msgstr ""
 
@@ -2547,7 +2547,7 @@ msgstr ""
 msgid "itens menores"
 msgstr ""
 
-#: modules/Cleanup.psm1:1919 modules/Cleanup.psm1:2103 modules/Navigation.psm1:217
+#: modules/Cleanup.psm1:1919 modules/Cleanup.psm1:2103 modules/Navigation.psm1:406
 msgid "Limpar a pasta Downloads"
 msgstr ""
 
@@ -2901,7 +2901,7 @@ msgstr ""
 
 #. {0} = "$(@($keys | Select-Object -First ($keys.Count - 1)) -join ', ')" | {1} = "$($keys[$keys.Count - 1])"
 #. {0} = "$($parts[0..($parts.Count - 2)] -join ', ')" | {1} = "$($parts[-1])"
-#: modules/Cleanup.psm1:2351 modules/Console.psm1:1399
+#: modules/Cleanup.psm1:2351 modules/Console.psm1:1405
 msgid "{0} ou {1}"
 msgstr ""
 
@@ -2923,7 +2923,7 @@ msgstr ""
 msgid "Organize a pasta na janela aberta e depois continue."
 msgstr ""
 
-#: modules/Cleanup.psm1:2368 modules/GuiHost.psm1:1593 modules/GuiHost.psm1:1637 modules/Maintenance.psm1:571
+#: modules/Cleanup.psm1:2368 modules/GuiHost.psm1:1621 modules/GuiHost.psm1:1665 modules/Maintenance.psm1:571
 msgid "Continuar"
 msgstr ""
 
@@ -3013,7 +3013,7 @@ msgstr ""
 msgid "Reinicialização não iniciada. Depois de reiniciar, rode a limpeza de novo."
 msgstr ""
 
-#: modules/Cleanup.psm1:2490 modules/Maintenance.psm1:238 modules/Maintenance.psm1:923 modules/Navigation.psm1:232
+#: modules/Cleanup.psm1:2490 modules/Maintenance.psm1:238 modules/Maintenance.psm1:923 modules/Navigation.psm1:421
 msgid "Limpar componentes do Windows"
 msgstr ""
 
@@ -3029,7 +3029,7 @@ msgstr ""
 msgid "Limpar os componentes agora?"
 msgstr ""
 
-#: modules/Cleanup.psm1:2673 modules/Schedule.psm1:779 modules/Schedule.psm1:783
+#: modules/Cleanup.psm1:2673 modules/Schedule.psm1:793 modules/Schedule.psm1:797
 msgid "Temporários do usuário"
 msgstr ""
 
@@ -3153,7 +3153,7 @@ msgstr ""
 msgid "Medindo o que pode ser liberado"
 msgstr ""
 
-#: modules/Cleanup.psm1:2896 modules/Navigation.psm1:208
+#: modules/Cleanup.psm1:2896 modules/Navigation.psm1:397
 msgid "Analisar uso de espaço"
 msgstr ""
 
@@ -3267,7 +3267,7 @@ msgstr ""
 msgid "Ocorreu um erro ao analisar o espaço: {0}"
 msgstr ""
 
-#: modules/Cleanup.psm1:3059 modules/Navigation.psm1:211
+#: modules/Cleanup.psm1:3059 modules/Navigation.psm1:400
 msgid "Limpeza personalizada"
 msgstr ""
 
@@ -3414,7 +3414,7 @@ msgstr ""
 msgid "Menu Iniciar (todos os usuários)"
 msgstr ""
 
-#: modules/CleanupTools.psm1:119 modules/Maintenance.psm1:254 modules/Maintenance.psm1:747 modules/Navigation.psm1:223
+#: modules/CleanupTools.psm1:119 modules/Maintenance.psm1:254 modules/Maintenance.psm1:747 modules/Navigation.psm1:412
 msgid "Remover atalhos quebrados"
 msgstr ""
 
@@ -3558,7 +3558,7 @@ msgstr ""
 msgid "Cole o caminho da pasta (ENTER cancela)"
 msgstr ""
 
-#: modules/CleanupTools.psm1:566 modules/Navigation.psm1:226
+#: modules/CleanupTools.psm1:566 modules/Navigation.psm1:415
 msgid "Encontrar arquivos duplicados"
 msgstr ""
 
@@ -3859,7 +3859,7 @@ msgstr ""
 msgid "a do Windows"
 msgstr ""
 
-#: modules/CleanupTools.psm1:1297 modules/CleanupTools.psm1:1382 modules/Navigation.psm1:235
+#: modules/CleanupTools.psm1:1297 modules/CleanupTools.psm1:1382 modules/Navigation.psm1:424
 msgid "Apagar o espaço livre"
 msgstr ""
 
@@ -3986,7 +3986,7 @@ msgstr ""
 msgid "Manutenção, diagnóstico e ajustes do Windows"
 msgstr ""
 
-#: modules/Console.psm1:284 WinForge.Gui.ps1:683
+#: modules/Console.psm1:284 WinForge.Gui.ps1:736
 msgid "Sem Administrador"
 msgstr ""
 
@@ -4023,197 +4023,201 @@ msgstr ""
 msgid "  Nenhuma etapa foi executada."
 msgstr ""
 
-#: modules/Console.psm1:774 modules/Console.psm1:1013 modules/Maintenance.psm1:2164 modules/Network.psm1:1106
+#: modules/Console.psm1:774 modules/Console.psm1:1019 modules/Maintenance.psm1:2164 modules/Network.psm1:1106
 msgid "Falhou"
 msgstr ""
 
-#: modules/Console.psm1:775 modules/Console.psm1:1011
+#: modules/Console.psm1:775 modules/Console.psm1:1017
 msgid "Ignorado"
 msgstr ""
 
-#: modules/Console.psm1:954
+#: modules/Console.psm1:899
+msgid "cancelado no perfil Técnico"
+msgstr ""
+
+#: modules/Console.psm1:960
 msgid " Reinicie o PC e tente de novo."
 msgstr ""
 
-#: modules/Console.psm1:956
+#: modules/Console.psm1:962
 msgid " Reinicie o PC para concluir."
 msgstr ""
 
-#: modules/Console.psm1:1012 modules/Diagnostics.psm1:1787 modules/Diagnostics.psm1:1848 modules/Diagnostics.psm1:2035
+#: modules/Console.psm1:1018 modules/Diagnostics.psm1:1787 modules/Diagnostics.psm1:1848 modules/Diagnostics.psm1:2035
 msgid "Atenção"
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Console.psm1:1208
+#: modules/Console.psm1:1214
 msgid "Concluído: {0}."
 msgstr ""
 
-#: modules/Console.psm1:1208 modules/GuiHost.psm1:2051
+#: modules/Console.psm1:1214 modules/GuiHost.psm1:2085
 msgid "Concluído com sucesso."
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Console.psm1:1209
+#: modules/Console.psm1:1215
 msgid "Concluído com ressalvas: {0}."
 msgstr ""
 
-#: modules/Console.psm1:1209
+#: modules/Console.psm1:1215
 msgid "Concluído com ressalvas; revise a saída."
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Console.psm1:1210
+#: modules/Console.psm1:1216
 msgid "Não foi concluído: {0}."
 msgstr ""
 
-#: modules/Console.psm1:1210
+#: modules/Console.psm1:1216
 msgid "Não foi concluído; revise a saída."
 msgstr ""
 
 #. {0} = "$detail"
-#: modules/Console.psm1:1214
+#: modules/Console.psm1:1220
 msgid "Nada foi feito: {0}."
 msgstr ""
 
-#: modules/Console.psm1:1214
+#: modules/Console.psm1:1220
 msgid "Nada a fazer."
 msgstr ""
 
-#: modules/Console.psm1:1216
+#: modules/Console.psm1:1222
 msgid "Concluído."
 msgstr ""
 
-#: modules/Console.psm1:1259 modules/Maintenance.psm1:1695
+#: modules/Console.psm1:1265 modules/Maintenance.psm1:1695
 msgid "operação cancelada"
 msgstr ""
 
-#: modules/Console.psm1:1270 modules/Console.psm1:1275 modules/GuiHost.psm1:1898 modules/GuiHost.psm1:1933
+#: modules/Console.psm1:1276 modules/Console.psm1:1281 modules/GuiHost.psm1:1932 modules/GuiHost.psm1:1967
 msgid "Concluído"
 msgstr ""
 
-#: modules/Console.psm1:1271 modules/GuiHost.psm1:1937 modules/GuiHost.psm1:1938
+#: modules/Console.psm1:1277 modules/GuiHost.psm1:1971 modules/GuiHost.psm1:1972
 msgid "Concluído com ressalvas"
 msgstr ""
 
-#: modules/Console.psm1:1272 modules/GuiHost.psm1:1941 modules/GuiHost.psm1:1942 gui/MainWindow.Run.ps1:432
+#: modules/Console.psm1:1278 modules/GuiHost.psm1:1975 modules/GuiHost.psm1:1976 gui/MainWindow.Run.ps1:432
 msgid "Não foi concluído"
 msgstr ""
 
-#: modules/Console.psm1:1274
+#: modules/Console.psm1:1280
 msgid "Cancelado"
 msgstr ""
 
-#: modules/Console.psm1:1274
+#: modules/Console.psm1:1280
 msgid "Reiniciando"
 msgstr ""
 
-#: modules/Console.psm1:1274 modules/GuiHost.psm1:1945
+#: modules/Console.psm1:1280 modules/GuiHost.psm1:1979
 msgid "Nada a fazer"
 msgstr ""
 
-#: modules/Console.psm1:1302 modules/Repair.psm1:465 modules/Security.psm1:876
+#: modules/Console.psm1:1308 modules/Repair.psm1:465 modules/Security.psm1:876
 msgid "Esta ação exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Console.psm1:1310
+#: modules/Console.psm1:1316
 msgid "      Feche o WinForge e abra-o novamente como Administrador."
 msgstr ""
 
-#: modules/Console.psm1:1330
+#: modules/Console.psm1:1336
 msgid "Pressione qualquer tecla para continuar..."
 msgstr ""
 
 #. {0} = "$($numbers[0])" | {1} = "$($numbers[-1])"
-#: modules/Console.psm1:1382
+#: modules/Console.psm1:1388
 msgid "um número de {0} a {1}"
 msgstr ""
 
-#: modules/Console.psm1:1413
+#: modules/Console.psm1:1419
 msgid "A Proteção de Administrador do Windows está ligada: como Administrador, o WinForge roda numa conta escondida do Windows, e não na sua."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeUnelevatedHint)"
-#: modules/Console.psm1:1416
+#: modules/Console.psm1:1422
 msgid "Para o que é da sua conta, {0}."
 msgstr ""
 
-#: modules/Console.psm1:1424
+#: modules/Console.psm1:1430
 msgid "feche o WinForge, abra de novo e responda Não ao aviso do Windows: a janela abre sem Administrador"
 msgstr ""
 
-#: modules/Console.psm1:1427
+#: modules/Console.psm1:1433
 msgid "abra a janela do WinForge (pelo atalho ou pelo WinForge.cmd) e responda Não ao aviso do Windows: ela abre sem Administrador"
 msgstr ""
 
-#: modules/Console.psm1:1434 modules/Repair.psm1:434
+#: modules/Console.psm1:1440 modules/Repair.psm1:434
 msgid "Deseja continuar?"
 msgstr ""
 
-#: modules/Console.psm1:1474
+#: modules/Console.psm1:1480
 msgid "S/n"
 msgstr ""
 
-#: modules/Console.psm1:1475
+#: modules/Console.psm1:1481
 msgid "s/N"
 msgstr ""
 
-#: modules/Console.psm1:1476
+#: modules/Console.psm1:1482
 msgid "S/N"
 msgstr ""
 
-#: modules/Console.psm1:1509
+#: modules/Console.psm1:1515
 msgid "  Digite S ou N e tecle Enter."
 msgstr ""
 
-#: modules/Console.psm1:1512
+#: modules/Console.psm1:1518
 msgid "  Opção inválida. Digite S ou N e tecle Enter."
 msgstr ""
 
-#: modules/Console.psm1:1517 modules/Console.psm1:1667 modules/Console.psm1:1782
+#: modules/Console.psm1:1523 modules/Console.psm1:1673 modules/Console.psm1:1788
 msgid "Nenhuma resposta válida foi informada."
 msgstr ""
 
-#: modules/Console.psm1:1574
+#: modules/Console.psm1:1580
 msgid "Selecione uma opção"
 msgstr ""
 
-#: modules/Console.psm1:1629
+#: modules/Console.psm1:1635
 msgid "Opção"
 msgstr ""
 
 #. {0} = "$keyHint"
-#: modules/Console.psm1:1660
+#: modules/Console.psm1:1666
 msgid "  Digite {0} e tecle Enter."
 msgstr ""
 
 #. {0} = "$keyHint"
-#: modules/Console.psm1:1663
+#: modules/Console.psm1:1669
 msgid "  Opção inválida. Digite {0} e tecle Enter."
 msgstr ""
 
-#: modules/Console.psm1:1685
+#: modules/Console.psm1:1691
 msgid "Selecione os itens"
 msgstr ""
 
-#: modules/Console.psm1:1713 modules/Tweaks.psm1:3830
+#: modules/Console.psm1:1719 modules/Tweaks.psm1:3830
 msgid "Pular"
 msgstr ""
 
-#: modules/Console.psm1:1740
+#: modules/Console.psm1:1746
 msgid " T = todos."
 msgstr ""
 
-#: modules/Console.psm1:1741
+#: modules/Console.psm1:1747
 msgid " 0 = nenhum."
 msgstr ""
 
 #. {0} = "$allHint" | {1} = "$noneHint"
-#: modules/Console.psm1:1742
+#: modules/Console.psm1:1748
 msgid "  Informe números separados por vírgula ou intervalos (ex.: 1,3,5-7).{0}{1} ENTER = cancelar."
 msgstr ""
 
 #. {0} = "$($preselected.Count)"
-#: modules/Console.psm1:1745
+#: modules/Console.psm1:1751
 msgid "  P = usar os já marcados com * ({0})."
 msgstr ""
 
@@ -4230,194 +4234,213 @@ msgstr ""
 msgid "As preferências do WinForge existem, mas não puderam ser lidas."
 msgstr ""
 
-#: modules/Core.psm1:1033 modules/NetworkTools.psm1:829 modules/NetworkTools.psm1:840 gui/MainWindow.Pages.ps1:487
+#: modules/Core.psm1:798
+msgid "Perfil Servidor: esta ação altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório."
+msgstr ""
+
+#. {0} = "$Name"
+#: modules/Core.psm1:801
+msgid "Perfil Servidor: '{0}' altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório."
+msgstr ""
+
+#. {0} = "$Name"
+#: modules/Core.psm1:828
+msgid "Perfil Técnico: '{0}' altera o sistema e precisa de confirmação explícita antes de rodar."
+msgstr ""
+
+#. {0} = "$shown"
+#: modules/Core.psm1:856
+msgid "Perfil Técnico: '{0}' altera o sistema. Executar mesmo assim?"
+msgstr ""
+
+#: modules/Core.psm1:1239 modules/NetworkTools.psm1:829 modules/NetworkTools.psm1:840 gui/MainWindow.Pages.ps1:487
 msgid "Automático"
 msgstr ""
 
-#: modules/Core.psm1:1286
+#: modules/Core.psm1:1498
 msgid "  O WinForge precisa da permissão de Administrador para cuidar do PC."
 msgstr ""
 
-#: modules/Core.psm1:1287
+#: modules/Core.psm1:1499
 msgid "  Clique em Sim no aviso do Windows: o WinForge continua numa janela nova."
 msgstr ""
 
-#: modules/Core.psm1:1294
+#: modules/Core.psm1:1506
 msgid "  Não foi possível identificar o caminho do script principal."
 msgstr ""
 
-#: modules/Core.psm1:1295
+#: modules/Core.psm1:1507
 msgid "  Execute o WinForge a partir de um arquivo .ps1 salvo."
 msgstr ""
 
-#: modules/Core.psm1:1320
+#: modules/Core.psm1:1532
 msgid "  Sem a permissão de Administrador, o WinForge não pode continuar no terminal."
 msgstr ""
 
-#: modules/Core.psm1:1321
+#: modules/Core.psm1:1533
 msgid "  Abra o WinForge-Console.cmd de novo e clique em Sim no aviso do Windows."
 msgstr ""
 
 #. {0} = "$($script:WinForgeBuild)" | {1} = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::Invarian | {2} = "$env:COMPUTERNAME" | {3} = "$($PSVersionTable.PSVersion)"
-#: modules/Core.psm1:2058
+#: modules/Core.psm1:2271
 msgid "WinForge Build {0} - {1} - {2} - PowerShell {3}"
 msgstr ""
 
-#: modules/Core.psm1:2059
+#: modules/Core.psm1:2272
 msgid "o log não pôde ser aberto"
 msgstr ""
 
-#: modules/Core.psm1:2118
+#: modules/Core.psm1:2331
 msgid "[fora do log]"
 msgstr ""
 
 #. {0} = "$Value"
-#: modules/Core.psm1:2285
+#: modules/Core.psm1:2498
 msgid "o valor {0} não cabe num DWORD do registro"
 msgstr ""
 
-#: modules/Core.psm1:2675
+#: modules/Core.psm1:2895
 msgid "o WinForge está aberto num PowerShell de 32 bits, que enxerga outra parte do registro e das pastas do sistema; feche e abra de novo pelo atalho do WinForge"
 msgstr ""
 
 #. {0} = "$head" | {1} = "$last"
-#: modules/Core.psm1:2873
+#: modules/Core.psm1:3093
 msgid "{0} e {1}"
 msgstr ""
 
 #. {0} = "$($list[0..2] -join ', ')" | {1} = "$(Format-WinForgeNumber -Value ($list.Count - 3))"
 #. {0} = "$(@($list[0..5]) -join ', ')" | {1} = "$($list.Count - 6)"
 #. {0} = "$(@($Names | Select-Object -First 3) -join ', ')" | {1} = "$($Names.Count - 3)"
-#: modules/Core.psm1:2889 modules/Maintenance.psm1:507 modules/Maintenance.psm1:1611
+#: modules/Core.psm1:3109 modules/Maintenance.psm1:507 modules/Maintenance.psm1:1611
 msgid "{0} e mais {1}"
 msgstr ""
 
 #. {0} = "$Verb" | {1} = "$(Join-WinForgeList -Items $Names)"
-#: modules/Core.psm1:2904
+#: modules/Core.psm1:3124
 msgid "{0} {1}?"
 msgstr ""
 
 #. {0} = "$Verb" | {1} = "$($Names.Count)" | {2} = "$Many"
-#: modules/Core.psm1:2907
+#: modules/Core.psm1:3127
 msgid "{0} os {1} {2} marcados?"
 msgstr ""
 
-#: modules/Core.psm1:2949
+#: modules/Core.psm1:3169
 msgid "com data no futuro"
 msgstr ""
 
-#: modules/Core.psm1:2951
+#: modules/Core.psm1:3171
 msgid "agora há pouco"
 msgstr ""
 
-#: modules/Core.psm1:2955 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3175 modules/WindowsUpdate.psm1:570
 msgid "minuto"
 msgstr ""
 
-#: modules/Core.psm1:2955 modules/WindowsUpdate.psm1:570
+#: modules/Core.psm1:3175 modules/WindowsUpdate.psm1:570
 msgid "minutos"
 msgstr ""
 
-#: modules/Core.psm1:2967
+#: modules/Core.psm1:3187
 msgid "mês"
 msgstr ""
 
-#: modules/Core.psm1:2967
+#: modules/Core.psm1:3187
 msgid "meses"
 msgstr ""
 
-#: modules/Core.psm1:2971
+#: modules/Core.psm1:3191
 msgid "ano"
 msgstr ""
 
-#: modules/Core.psm1:2971
+#: modules/Core.psm1:3191
 msgid "anos"
 msgstr ""
 
 #. {0} = "$amount" | {1} = "$word"
-#: modules/Core.psm1:2976
+#: modules/Core.psm1:3196
 msgid "há {0} {1}"
 msgstr ""
 
-#: modules/Core.psm1:3015
+#: modules/Core.psm1:3235
 msgid "Não há itens para escolher."
 msgstr ""
 
 #. {0} = "$part"
-#: modules/Core.psm1:3034
+#: modules/Core.psm1:3254
 msgid "O intervalo '{0}' está invertido."
 msgstr ""
 
 #. {0} = "$part"
-#: modules/Core.psm1:3045
+#: modules/Core.psm1:3265
 msgid "'{0}' não é um número nem um intervalo válido."
 msgstr ""
 
 #. {0} = "$value" | {1} = "$Maximum"
-#: modules/Core.psm1:3050
+#: modules/Core.psm1:3270
 msgid "O número {0} está fora da lista (1 a {1})."
 msgstr ""
 
 #. {0} = "$FilePath"
-#: modules/Core.psm1:3094 modules/Core.psm1:3250
+#: modules/Core.psm1:3319 modules/Core.psm1:3475
 msgid "O programa '{0}' não foi encontrado neste PC."
 msgstr ""
 
 #. {0} = "$FilePath" | {1} = "$($Arguments -join ' ')" | {2} = "$exitCode"
-#: modules/Core.psm1:3117
+#: modules/Core.psm1:3342
 msgid "Comando '{0} {1}' finalizou com código {2}."
 msgstr ""
 
-#: modules/Core.psm1:3241
+#: modules/Core.psm1:3466
 msgid "não feche o WinForge até terminar"
 msgstr ""
 
 #. {0} = "$($item.Name)"
-#: modules/Core.psm1:3324
+#: modules/Core.psm1:3555
 msgid "Há itens em uso em '{0}'."
 msgstr ""
 
-#: modules/Core.psm1:3375
+#: modules/Core.psm1:3606
 msgid "não foi possível criar uma pasta temporária protegida"
 msgstr ""
 
 #. {0} = "$limit"
 #. {0} = "$TimeoutSeconds"
 #. {0} = "$([int]$limit.TotalSeconds)"
-#: modules/Core.psm1:3653 modules/Core.psm1:3703 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
+#: modules/Core.psm1:3884 modules/Core.psm1:3934 modules/Diagnostics.psm1:2732 modules/WindowsFeatures.psm1:217
 msgid "o Windows não respondeu em {0} segundos"
 msgstr ""
 
-#: modules/Core.psm1:3709
+#: modules/Core.psm1:3940
 msgid "o Windows não respondeu"
 msgstr ""
 
-#: modules/Core.psm1:4076
+#: modules/Core.psm1:4308
 msgid "O Explorer do Windows não pôde ser encerrado."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeJsonValue -Object $session -Name 'User' -Default '')"
-#: modules/Core.psm1:4097
+#: modules/Core.psm1:4329
 msgid "o Windows não o abriu de novo sozinho, e aberto pelo WinForge ele seria da conta {0}; para trazê-lo de volta, tecle Ctrl + Shift + Esc e, no Gerenciador de Tarefas, use Executar nova tarefa com explorer"
 msgstr ""
 
-#: modules/Core.psm1:4118
+#: modules/Core.psm1:4350
 msgid "O Explorer do Windows não reiniciou no tempo esperado."
 msgstr ""
 
-#: modules/Core.psm1:4143
+#: modules/Core.psm1:4376
 msgid "powercfg.exe não foi encontrado."
 msgstr ""
 
-#: modules/Core.psm1:4190
+#: modules/Core.psm1:4423
 msgid "Não foi possível definir o plano de energia como Alto desempenho."
 msgstr ""
 
-#: modules/Core.psm1:4328
+#: modules/Core.psm1:4561
 msgid "Não foi possível ler o registro da última manutenção."
 msgstr ""
 
-#: modules/Core.psm1:4785
+#: modules/Core.psm1:5018
 msgid "A mudança foi feita, mas não entrou no Histórico de mudanças: o arquivo dele está em uso ou não pôde ser gravado."
 msgstr ""
 
@@ -4521,7 +4544,7 @@ msgstr ""
 msgid "Não foi possível conferir"
 msgstr ""
 
-#: modules/Diagnostics.psm1:516 modules/Navigation.psm1:133
+#: modules/Diagnostics.psm1:516 modules/Navigation.psm1:322
 msgid "Sobre este PC"
 msgstr ""
 
@@ -4686,7 +4709,7 @@ msgstr ""
 msgid "a placa de vídeo está sem o driver do fabricante"
 msgstr ""
 
-#: modules/Diagnostics.psm1:743 modules/Drivers.psm1:50 modules/Navigation.psm1:289
+#: modules/Diagnostics.psm1:743 modules/Drivers.psm1:50 modules/Navigation.psm1:478
 msgid "Atualizar drivers"
 msgstr ""
 
@@ -4836,7 +4859,7 @@ msgstr ""
 msgid "Dispositivo sem nome"
 msgstr ""
 
-#: modules/Diagnostics.psm1:877 modules/Navigation.psm1:359 modules/NetworkTools.psm1:1391
+#: modules/Diagnostics.psm1:877 modules/Navigation.psm1:548 modules/NetworkTools.psm1:1393
 msgid "Rede"
 msgstr ""
 
@@ -4908,7 +4931,7 @@ msgstr ""
 msgid "Leitor de cartão"
 msgstr ""
 
-#: modules/Diagnostics.psm1:895 modules/Navigation.psm1:148
+#: modules/Diagnostics.psm1:895 modules/Navigation.psm1:337
 msgid "Dispositivos com problema"
 msgstr ""
 
@@ -4988,7 +5011,7 @@ msgstr ""
 msgid "Não foi possível consultar os dispositivos: {0}"
 msgstr ""
 
-#: modules/Diagnostics.psm1:990 modules/Navigation.psm1:142
+#: modules/Diagnostics.psm1:990 modules/Navigation.psm1:331
 msgid "Discos e espaço livre"
 msgstr ""
 
@@ -5013,7 +5036,7 @@ msgstr ""
 msgid "Sem efeito: a hibernação está desligada, e a Inicialização Rápida depende dela"
 msgstr ""
 
-#: modules/Diagnostics.psm1:1065 modules/Navigation.psm1:166
+#: modules/Diagnostics.psm1:1065 modules/Navigation.psm1:355
 msgid "Tempo ligado e energia"
 msgstr ""
 
@@ -5389,7 +5412,7 @@ msgstr ""
 msgid "Na tomada"
 msgstr ""
 
-#: modules/Diagnostics.psm1:2442 modules/Navigation.psm1:151
+#: modules/Diagnostics.psm1:2442 modules/Navigation.psm1:340
 msgid "Saúde da bateria"
 msgstr ""
 
@@ -5401,7 +5424,7 @@ msgstr ""
 msgid "Este computador não tem bateria (ou o Windows não consegue enxergá-la)."
 msgstr ""
 
-#: modules/Diagnostics.psm1:2458 modules/NetworkTools.psm1:1642 modules/Reports.psm1:231
+#: modules/Diagnostics.psm1:2458 modules/NetworkTools.psm1:1644 modules/Reports.psm1:231
 msgid "Agora"
 msgstr ""
 
@@ -5558,7 +5581,7 @@ msgid "{0} vezes"
 msgstr ""
 
 #. padrão de data (Format-WinForgeDateTime)
-#: modules/Diagnostics.psm1:2638 modules/Journal.psm1:702 modules/Journal.psm1:771
+#: modules/Diagnostics.psm1:2638 modules/Journal.psm1:702 modules/Journal.psm1:780
 msgid "dd/MM HH:mm"
 msgstr ""
 
@@ -5572,7 +5595,7 @@ msgstr ""
 msgid "{0}, a última em {1}"
 msgstr ""
 
-#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:157 modules/Reports.psm1:391
+#: modules/Diagnostics.psm1:2835 modules/Navigation.psm1:346 modules/Reports.psm1:391
 msgid "Eventos críticos (7 dias)"
 msgstr ""
 
@@ -5818,7 +5841,7 @@ msgstr ""
 msgid "Isto não quer dizer que não haja telas azuis. Abra o Visualizador de Eventos (eventvwr.msc) para conferir."
 msgstr ""
 
-#: modules/Diagnostics.psm1:3233 modules/Navigation.psm1:154
+#: modules/Diagnostics.psm1:3233 modules/Navigation.psm1:343
 msgid "Teste de memória"
 msgstr ""
 
@@ -6146,7 +6169,7 @@ msgstr ""
 msgid "a página de drivers da AMD"
 msgstr ""
 
-#: modules/Drivers.psm1:323 modules/Navigation.psm1:292
+#: modules/Drivers.psm1:323 modules/Navigation.psm1:481
 msgid "Ferramentas do fabricante"
 msgstr ""
 
@@ -6365,96 +6388,96 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: modules/GuiHost.psm1:1132
+#: modules/GuiHost.psm1:1153
 msgid "Pressione Continuar para prosseguir."
 msgstr ""
 
-#: modules/GuiHost.psm1:1133
+#: modules/GuiHost.psm1:1154
 msgid "AVISO: "
 msgstr ""
 
-#: modules/GuiHost.psm1:1134
+#: modules/GuiHost.psm1:1155
 msgid "DETALHE: "
 msgstr ""
 
-#: modules/GuiHost.psm1:1135
+#: modules/GuiHost.psm1:1156
 msgid "DEPURAÇÃO: "
 msgstr ""
 
-#: modules/GuiHost.psm1:1136
+#: modules/GuiHost.psm1:1157
 msgid "cancelado"
 msgstr ""
 
-#: modules/GuiHost.psm1:1137
+#: modules/GuiHost.psm1:1158
 msgid "nenhum item"
 msgstr ""
 
-#: modules/GuiHost.psm1:1138
+#: modules/GuiHost.psm1:1159
 msgid "Entrada"
 msgstr ""
 
-#: modules/GuiHost.psm1:1139
+#: modules/GuiHost.psm1:1160
 msgid "Entrada protegida"
 msgstr ""
 
-#: modules/GuiHost.psm1:1140
+#: modules/GuiHost.psm1:1161
 msgid "Escolha uma opção"
 msgstr ""
 
-#: modules/GuiHost.psm1:1141
+#: modules/GuiHost.psm1:1162
 msgid "Credenciais não são solicitadas pela interface do WinForge."
 msgstr ""
 
-#: modules/GuiHost.psm1:1419
+#: modules/GuiHost.psm1:1447
 msgid "Ferramentas que ainda estavam rodando foram encerradas."
 msgstr ""
 
-#: modules/GuiHost.psm1:1640
+#: modules/GuiHost.psm1:1668
 msgid "Pular as etapas restantes"
 msgstr ""
 
 #. {0} = "$clock"
-#: modules/GuiHost.psm1:1879
+#: modules/GuiHost.psm1:1913
 msgid " Duração: {0}."
 msgstr ""
 
-#: modules/GuiHost.psm1:1915 modules/GuiHost.psm1:1917
+#: modules/GuiHost.psm1:1949 modules/GuiHost.psm1:1951
 msgid "Interrompido"
 msgstr ""
 
-#: modules/GuiHost.psm1:1918
+#: modules/GuiHost.psm1:1952
 msgid "A ação foi interrompida. O que já tinha sido feito continua feito; a etapa em andamento ficou incompleta."
 msgstr ""
 
-#: modules/GuiHost.psm1:1924 modules/GuiHost.psm1:1926
+#: modules/GuiHost.psm1:1958 modules/GuiHost.psm1:1960
 msgid "Terminou com erro"
 msgstr ""
 
-#: modules/GuiHost.psm1:1927
+#: modules/GuiHost.psm1:1961
 msgid "A ação terminou com erro. Veja os detalhes técnicos."
 msgstr ""
 
-#: modules/GuiHost.psm1:1934
+#: modules/GuiHost.psm1:1968
 msgid "Tudo certo"
 msgstr ""
 
-#: modules/GuiHost.psm1:2013
+#: modules/GuiHost.psm1:2047
 msgid "O que já tinha sido feito continua feito; a etapa em andamento ficou incompleta."
 msgstr ""
 
-#: modules/GuiHost.psm1:2046
+#: modules/GuiHost.psm1:2080
 msgid "A ação terminou com um erro inesperado. Veja os detalhes técnicos."
 msgstr ""
 
-#: modules/GuiHost.psm1:2052
+#: modules/GuiHost.psm1:2086
 msgid "Algumas etapas pediram atenção; veja os detalhes técnicos."
 msgstr ""
 
-#: modules/GuiHost.psm1:2053
+#: modules/GuiHost.psm1:2087
 msgid "Veja os detalhes técnicos para saber o motivo."
 msgstr ""
 
-#: modules/GuiHost.psm1:2056
+#: modules/GuiHost.psm1:2090
 msgid "Não havia nada a fazer."
 msgstr ""
 
@@ -6873,7 +6896,7 @@ msgstr ""
 msgid "Ligar"
 msgstr ""
 
-#: modules/Home.psm1:1150 modules/Navigation.psm1:112 modules/Schedule.psm1:564 modules/Schedule.psm1:640
+#: modules/Home.psm1:1150 modules/Navigation.psm1:301 modules/Schedule.psm1:570 modules/Schedule.psm1:646
 msgid "Manutenção agendada"
 msgstr ""
 
@@ -7248,7 +7271,7 @@ msgstr ""
 msgid "programas marcados como estavam antes"
 msgstr ""
 
-#: modules/Journal.psm1:664 modules/Navigation.psm1:124
+#: modules/Journal.psm1:664 modules/Navigation.psm1:313
 msgid "Histórico de mudanças"
 msgstr ""
 
@@ -7284,73 +7307,77 @@ msgstr ""
 msgid "mudanças mais antigas"
 msgstr ""
 
-#: modules/Journal.psm1:714
+#: modules/Journal.psm1:715
+msgid "Perfil Servidor: o histórico é só para leitura; desfazer fica para os perfis Casa e Técnico."
+msgstr ""
+
+#: modules/Journal.psm1:723
 msgid "Nenhuma das mudanças anotadas pode ser desfeita por aqui; os ajustes saem em Ajustes do Windows > Desfazer ajustes do WinForge."
 msgstr ""
 
-#: modules/Journal.psm1:728
+#: modules/Journal.psm1:737
 msgid "O que desfazer?"
 msgstr ""
 
-#: modules/Journal.psm1:728 modules/Tweaks.psm1:3846 modules/Tweaks.psm1:3851
+#: modules/Journal.psm1:737 modules/Tweaks.psm1:3846 modules/Tweaks.psm1:3851
 msgid "Desfazer"
 msgstr ""
 
-#: modules/Journal.psm1:731
+#: modules/Journal.psm1:740
 msgid "Nada foi desfeito."
 msgstr ""
 
-#: modules/Journal.psm1:745
+#: modules/Journal.psm1:754
 msgid "Desfeito"
 msgstr ""
 
 #. contexto: mudança | {0} = "$(Get-WinForgeText ([string]$change.Action))" | {1} = "$(Format-WinForgeDateTime -When $change.At -Pattern 'dd/MM HH:mm')"
-#: modules/Journal.psm1:771
+#: modules/Journal.psm1:780
 msgctxt "mudança"
 msgid "{0} de {1}"
 msgstr ""
 
 #. {0} = "$($result.Etapa)" | {1} = "$($result.Detail)"
-#: modules/Journal.psm1:779
+#: modules/Journal.psm1:788
 msgid "{0}: {1}; a mudança continua na lista para tentar de novo."
 msgstr ""
 
-#: modules/Journal.psm1:804
+#: modules/Journal.psm1:813
 msgid "mudança desfeita"
 msgstr ""
 
-#: modules/Journal.psm1:804
+#: modules/Journal.psm1:813
 msgid "mudanças desfeitas"
 msgstr ""
 
-#: modules/Journal.psm1:807
+#: modules/Journal.psm1:816
 msgid "nenhuma mudança foi desfeita"
 msgstr ""
 
 #. {0} = "$($partial[0].Detail)"
-#: modules/Journal.psm1:810
+#: modules/Journal.psm1:819
 msgid "{0}; a mudança continua na lista para tentar de novo"
 msgstr ""
 
 #. {0} = "$($failed.Count + $partial.Count)" | {1} = "$($results.Count)"
-#: modules/Journal.psm1:813
+#: modules/Journal.psm1:822
 msgid "{0} de {1} não foram desfeitas por completo"
 msgstr ""
 
-#: modules/Journal.psm1:822 modules/Tweaks.psm1:4709
+#: modules/Journal.psm1:831 modules/Tweaks.psm1:4709
 msgid "Reiniciar o Explorador de Arquivos agora para ver a mudança?"
 msgstr ""
 
-#: modules/Journal.psm1:822 modules/Tweaks.psm1:3640
+#: modules/Journal.psm1:831 modules/Tweaks.psm1:3640
 msgid "Reiniciar o Explorador de Arquivos agora para ver as mudanças?"
 msgstr ""
 
-#: modules/Journal.psm1:826 modules/Tweaks.psm1:3643 modules/Tweaks.psm1:4716 modules/Tweaks.psm1:4936
+#: modules/Journal.psm1:835 modules/Tweaks.psm1:3643 modules/Tweaks.psm1:4716 modules/Tweaks.psm1:4936
 msgid "o Explorador não reiniciou"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Journal.psm1:831 modules/Maintenance.psm1:2248
+#: modules/Journal.psm1:840 modules/Maintenance.psm1:2248
 msgid "Não foi possível ler o histórico: {0}"
 msgstr ""
 
@@ -7586,7 +7613,7 @@ msgstr ""
 msgid "Outras contas deste PC ({0}) podem alterar os arquivos do WinForge, que roda como Administrador: se mais alguém usa este PC, extraia o WinForge de novo em Arquivos de Programas e crie o atalho de lá."
 msgstr ""
 
-#: modules/Launcher.psm1:709 modules/Navigation.psm1:452 gui/MainWindow.Pages.ps1:541
+#: modules/Launcher.psm1:709 modules/Navigation.psm1:641 gui/MainWindow.Pages.ps1:541
 msgid "Idioma"
 msgstr ""
 
@@ -7632,7 +7659,7 @@ msgstr ""
 msgid "Vale quando o WinForge abrir de novo."
 msgstr ""
 
-#: modules/Launcher.psm1:761 modules/Launcher.psm1:810 modules/Navigation.psm1:435
+#: modules/Launcher.psm1:761 modules/Launcher.psm1:810 modules/Navigation.psm1:624
 msgid "Versão e pastas"
 msgstr ""
 
@@ -7644,7 +7671,7 @@ msgstr ""
 msgid "Instalação"
 msgstr ""
 
-#: modules/Launcher.psm1:771 modules/Launcher.psm1:909 modules/Launcher.psm1:914 WinForge.Gui.ps1:683
+#: modules/Launcher.psm1:771 modules/Launcher.psm1:909 modules/Launcher.psm1:914 WinForge.Gui.ps1:736
 msgid "Administrador"
 msgstr ""
 
@@ -7730,7 +7757,7 @@ msgstr ""
 msgid "Não nesta janela; as ações que alteram o sistema pedem a permissão de novo"
 msgstr ""
 
-#: modules/Launcher.psm1:918 modules/Schedule.psm1:906
+#: modules/Launcher.psm1:918 modules/Schedule.psm1:920
 msgid "Conta"
 msgstr ""
 
@@ -7774,15 +7801,15 @@ msgstr ""
 msgid "Otimização (1 = rápida, 2 = recomendada, 3 = completa, X = cancelar; ENTER = recomendada)"
 msgstr ""
 
-#: modules/Maintenance.psm1:223 modules/Navigation.psm1:121 modules/Navigation.psm1:403 modules/Tweaks.psm1:3164
+#: modules/Maintenance.psm1:223 modules/Navigation.psm1:310 modules/Navigation.psm1:592 modules/Tweaks.psm1:3164
 msgid "Criar ponto de restauração"
 msgstr ""
 
-#: modules/Maintenance.psm1:225 modules/Navigation.psm1:325 modules/Software.psm1:3528 modules/Software.psm1:3540
+#: modules/Maintenance.psm1:225 modules/Navigation.psm1:514 modules/Software.psm1:3528 modules/Software.psm1:3540
 msgid "Desinstalar programas"
 msgstr ""
 
-#: modules/Maintenance.psm1:227 modules/Navigation.psm1:328 modules/PreinstalledApps.psm1:241 modules/PreinstalledApps.psm1:257
+#: modules/Maintenance.psm1:227 modules/Navigation.psm1:517 modules/PreinstalledApps.psm1:241 modules/PreinstalledApps.psm1:257
 msgid "Remover aplicativos do Windows"
 msgstr ""
 
@@ -7790,15 +7817,15 @@ msgstr ""
 msgid "Revisar o que abre com o Windows"
 msgstr ""
 
-#: modules/Maintenance.psm1:234 modules/Navigation.psm1:187 modules/Security.psm1:2117 modules/Security.psm1:2129
+#: modules/Maintenance.psm1:234 modules/Navigation.psm1:376 modules/Security.psm1:2117 modules/Security.psm1:2129
 msgid "Atualizar o antivírus"
 msgstr ""
 
-#: modules/Maintenance.psm1:236 modules/Navigation.psm1:190 modules/Security.psm1:2429 modules/Security.psm1:2450
+#: modules/Maintenance.psm1:236 modules/Navigation.psm1:379 modules/Security.psm1:2429 modules/Security.psm1:2450
 msgid "Verificar vírus"
 msgstr ""
 
-#: modules/Maintenance.psm1:240 modules/Maintenance.psm1:941 modules/Navigation.psm1:256 modules/Repair.psm1:687
+#: modules/Maintenance.psm1:240 modules/Maintenance.psm1:941 modules/Navigation.psm1:445 modules/Repair.psm1:687
 msgid "Reparar o Windows"
 msgstr ""
 
@@ -7806,7 +7833,7 @@ msgstr ""
 msgid "Atualizar o Windows"
 msgstr ""
 
-#: modules/Maintenance.psm1:244 modules/Navigation.psm1:271 modules/Repair.psm1:1503
+#: modules/Maintenance.psm1:244 modules/Navigation.psm1:460 modules/Repair.psm1:1503
 msgid "Detectar dispositivos e drivers"
 msgstr ""
 
@@ -7818,19 +7845,19 @@ msgstr ""
 msgid "Atualizar os navegadores"
 msgstr ""
 
-#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:899 modules/Navigation.psm1:304 modules/Software.psm1:2804
+#: modules/Maintenance.psm1:250 modules/Maintenance.psm1:899 modules/Navigation.psm1:493 modules/Software.psm1:2804
 msgid "Atualizar aplicativos da Microsoft Store"
 msgstr ""
 
-#: modules/Maintenance.psm1:258 modules/Navigation.psm1:378 modules/Network.psm1:641 modules/Network.psm1:646
+#: modules/Maintenance.psm1:258 modules/Navigation.psm1:567 modules/Network.psm1:641 modules/Network.psm1:646
 msgid "Reparar a rede"
 msgstr ""
 
-#: modules/Maintenance.psm1:260 modules/Navigation.psm1:265 modules/Repair.psm1:1164 modules/Repair.psm1:1191
+#: modules/Maintenance.psm1:260 modules/Navigation.psm1:454 modules/Repair.psm1:1164 modules/Repair.psm1:1191
 msgid "Procurar erros no disco"
 msgstr ""
 
-#: modules/Maintenance.psm1:262 modules/Maintenance.psm1:264 modules/Maintenance.psm1:777 modules/Navigation.psm1:268
+#: modules/Maintenance.psm1:262 modules/Maintenance.psm1:264 modules/Maintenance.psm1:777 modules/Navigation.psm1:457
 msgid "Otimizar o disco do sistema"
 msgstr ""
 
@@ -8343,7 +8370,7 @@ msgstr ""
 msgid " e {0} ignoradas"
 msgstr ""
 
-#: modules/Maintenance.psm1:1685 modules/Navigation.psm1:106 modules/Repair.psm1:1444
+#: modules/Maintenance.psm1:1685 modules/Navigation.psm1:295 modules/Repair.psm1:1444
 msgid "Otimizar"
 msgstr ""
 
@@ -8582,7 +8609,7 @@ msgstr ""
 msgid "Etapa sem nome"
 msgstr ""
 
-#: modules/Maintenance.psm1:2183 modules/Maintenance.psm1:2216 modules/Maintenance.psm1:2249 modules/Navigation.psm1:115
+#: modules/Maintenance.psm1:2183 modules/Maintenance.psm1:2216 modules/Maintenance.psm1:2249 modules/Navigation.psm1:304
 msgid "Histórico de manutenções"
 msgstr ""
 
@@ -8627,1969 +8654,1973 @@ msgstr ""
 msgid "Digite o número e tecle Enter. 0 volta."
 msgstr ""
 
+#: modules/Menus.psm1:39
+msgid "Nada foi executado."
+msgstr ""
+
 #. {0} = "$($Item.Label)" | {1} = "$($_.Exception.Message)"
-#: modules/Menus.psm1:49
+#: modules/Menus.psm1:57
 msgid "Ocorreu um erro em '{0}': {1}"
 msgstr ""
 
-#: modules/Menus.psm1:136
+#: modules/Menus.psm1:155
 msgid "Cada item mostra como o Windows está agora: ativado ou desativado (? = não identificado)."
 msgstr ""
 
-#: modules/Menus.psm1:146
+#: modules/Menus.psm1:165
 msgid "O WinForge está elevado com outra conta: os ajustes do perfil do usuário (com -) ficam de fora."
 msgstr ""
 
-#: modules/Menus.psm1:170
+#: modules/Menus.psm1:189
 msgid "[ativado   ]"
 msgstr ""
 
-#: modules/Menus.psm1:174
+#: modules/Menus.psm1:193
 msgid "[desativado]"
 msgstr ""
 
-#: modules/Menus.psm1:200
+#: modules/Menus.psm1:219
 msgid "  (decidido por uma política deste PC)"
 msgstr ""
 
-#: modules/Menus.psm1:200
+#: modules/Menus.psm1:219
 msgid "  (aviso para notebook ao escolher)"
 msgstr ""
 
-#: modules/Menus.psm1:230
+#: modules/Menus.psm1:249
 msgid "Digite o número de um item para ativar ou desativar, ou a letra de uma ação, e tecle Enter. 0 volta."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Menus.psm1:249 modules/Startup.psm1:1266
+#: modules/Menus.psm1:270 modules/Startup.psm1:1266
 msgid "Ocorreu um erro: {0}"
 msgstr ""
 
-#: modules/Menus.psm1:282 modules/Menus.psm1:285
+#: modules/Menus.psm1:303 modules/Menus.psm1:306
 msgid "Sair"
 msgstr ""
 
-#: modules/Menus.psm1:287
+#: modules/Menus.psm1:308
 msgid "Digite o número e tecle Enter. 0 sai do WinForge."
 msgstr ""
 
-#: modules/Menus.psm1:291
+#: modules/Menus.psm1:312
 msgid "  Saindo do WinForge..."
 msgstr ""
 
-#: modules/Navigation.psm1:105
+#: modules/Navigation.psm1:294
 msgid "Manutenção"
 msgstr ""
 
-#: modules/Navigation.psm1:105
+#: modules/Navigation.psm1:294
 msgid "Cuide do PC e volte atrás se algo der errado."
 msgstr ""
 
-#: modules/Navigation.psm1:106
+#: modules/Navigation.psm1:295
 msgid "Otimizar agora"
 msgstr ""
 
-#: modules/Navigation.psm1:106 modules/Navigation.psm1:109 modules/Navigation.psm1:112 modules/Navigation.psm1:115
+#: modules/Navigation.psm1:295 modules/Navigation.psm1:298 modules/Navigation.psm1:301 modules/Navigation.psm1:304
 msgid "Cuidar do PC"
 msgstr ""
 
-#: modules/Navigation.psm1:107
+#: modules/Navigation.psm1:296
 msgid "manutenção recomendada completa rápida leve profunda windows acelerar lento tudo guiada limpeza reparo atualizar"
 msgstr ""
 
-#: modules/Navigation.psm1:108
+#: modules/Navigation.psm1:297
 msgid "Rápida, recomendada ou completa; você escolhe ao começar"
 msgstr ""
 
-#: modules/Navigation.psm1:108
+#: modules/Navigation.psm1:297
 msgid "A manutenção do PC em três níveis: a rápida, em minutos; a recomendada, para todo mês; e a completa, com o reparo e as revisões"
 msgstr ""
 
-#: modules/Navigation.psm1:110
+#: modules/Navigation.psm1:299
 msgid "escanear examinar scan check-up checkup diagnóstico um clique corrigir problemas saúde"
 msgstr ""
 
-#: modules/Navigation.psm1:111
+#: modules/Navigation.psm1:300
 msgid "Confere o PC e corrige num clique o que é seguro"
 msgstr ""
 
-#: modules/Navigation.psm1:111
+#: modules/Navigation.psm1:300
 msgid "Confere o PC em uma passada e corrige, num clique, o que é seguro"
 msgstr ""
 
-#: modules/Navigation.psm1:113
+#: modules/Navigation.psm1:302
 msgid "automática mensal tarefa sozinha agendar"
 msgstr ""
 
-#: modules/Navigation.psm1:114
+#: modules/Navigation.psm1:303
 msgid "Limpeza leve e relatório todo mês, sem abrir o WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:114
+#: modules/Navigation.psm1:303
 msgid "Uma limpeza leve e um relatório todo mês, sem você abrir o WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:116
+#: modules/Navigation.psm1:305
 msgid "última manutenção tendência espaço duração falhas atenção"
 msgstr ""
 
-#: modules/Navigation.psm1:117
+#: modules/Navigation.psm1:306
 msgid "A última manutenção e a variação de espaço das anteriores"
 msgstr ""
 
-#: modules/Navigation.psm1:117
+#: modules/Navigation.psm1:306
 msgid "A última manutenção, o que pediu atenção nela e a variação de espaço das anteriores"
 msgstr ""
 
-#: modules/Navigation.psm1:118 modules/Shortcuts.psm1:35
+#: modules/Navigation.psm1:307 modules/Shortcuts.psm1:35
 msgid "Agendador de Tarefas"
 msgstr ""
 
-#: modules/Navigation.psm1:119
+#: modules/Navigation.psm1:308
 msgid "taskschd agendar tarefas"
 msgstr ""
 
-#: modules/Navigation.psm1:120
+#: modules/Navigation.psm1:309
 msgid "Abre o Agendador de Tarefas, onde fica a tarefa do WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:120
+#: modules/Navigation.psm1:309
 msgid "Abre o Agendador de Tarefas do Windows, onde a tarefa do WinForge aparece"
 msgstr ""
 
-#: modules/Navigation.psm1:121 modules/Navigation.psm1:124 modules/Navigation.psm1:127
+#: modules/Navigation.psm1:310 modules/Navigation.psm1:313 modules/Navigation.psm1:316
 msgid "Se algo der errado"
 msgstr ""
 
-#: modules/Navigation.psm1:122 modules/Navigation.psm1:404
+#: modules/Navigation.psm1:311 modules/Navigation.psm1:593
 msgid "backup segurança voltar atrás proteção do sistema"
 msgstr ""
 
-#: modules/Navigation.psm1:123
+#: modules/Navigation.psm1:312
 msgid "Guarda o Windows de agora, para voltar a ele depois"
 msgstr ""
 
-#: modules/Navigation.psm1:123
+#: modules/Navigation.psm1:312
 msgid "Guarda o estado do Windows de agora, para voltar a ele depois"
 msgstr ""
 
-#: modules/Navigation.psm1:125
+#: modules/Navigation.psm1:314
 msgid "desfazer voltar atrás reverter restaurar registro backup central de resgate mudanças feitas"
 msgstr ""
 
-#: modules/Navigation.psm1:126
+#: modules/Navigation.psm1:315
 msgid "O que o WinForge mudou no PC; desfaça o que tiver volta"
 msgstr ""
 
-#: modules/Navigation.psm1:127 modules/Navigation.psm1:277 modules/Shortcuts.psm1:28
+#: modules/Navigation.psm1:316 modules/Navigation.psm1:466 modules/Shortcuts.psm1:28
 msgid "Restauração do Sistema"
 msgstr ""
 
-#: modules/Navigation.psm1:128
+#: modules/Navigation.psm1:317
 msgid "voltar desfazer rstrui restore"
 msgstr ""
 
-#: modules/Navigation.psm1:129 modules/Navigation.psm1:279
+#: modules/Navigation.psm1:318 modules/Navigation.psm1:468
 msgid "Abre a janela que volta o PC a um ponto de restauração"
 msgstr ""
 
-#: modules/Navigation.psm1:129 modules/Navigation.psm1:279
+#: modules/Navigation.psm1:318 modules/Navigation.psm1:468
 msgid "Abre a janela do Windows que volta o PC a um ponto de restauração"
 msgstr ""
 
-#: modules/Navigation.psm1:132
+#: modules/Navigation.psm1:321
 msgid "Diagnóstico"
 msgstr ""
 
-#: modules/Navigation.psm1:132
+#: modules/Navigation.psm1:321
 msgid "Veja como o PC está antes de mexer em qualquer coisa."
 msgstr ""
 
-#: modules/Navigation.psm1:133
+#: modules/Navigation.psm1:322
 msgid "Ver detalhes"
 msgstr ""
 
-#: modules/Navigation.psm1:133 modules/Navigation.psm1:136 modules/Navigation.psm1:139
+#: modules/Navigation.psm1:322 modules/Navigation.psm1:325 modules/Navigation.psm1:328
 msgid "Visão geral"
 msgstr ""
 
-#: modules/Navigation.psm1:134
+#: modules/Navigation.psm1:323
 msgid "qual é o meu windows ver a memória do pc cpu ram processador memória gpu placa de vídeo hardware especificações configuração xmp winver"
 msgstr ""
 
-#: modules/Navigation.psm1:135
+#: modules/Navigation.psm1:324
 msgid "Windows, processador, memória, vídeo e discos"
 msgstr ""
 
-#: modules/Navigation.psm1:135
+#: modules/Navigation.psm1:324
 msgid "Windows, processador, memória, placa de vídeo, discos e Secure Boot"
 msgstr ""
 
-#: modules/Navigation.psm1:137
+#: modules/Navigation.psm1:326
 msgid "fim do suporte windows 10 windows 11 atualizações de segurança esu requisitos tpm compatível upgrade versão 24h2 25h2"
 msgstr ""
 
-#: modules/Navigation.psm1:138
+#: modules/Navigation.psm1:327
 msgid "Até quando há atualizações e se dá para ir ao Windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:138
+#: modules/Navigation.psm1:327
 msgid "Até quando este Windows recebe atualizações de segurança e se o PC pode ir para o Windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:139 modules/Reports.psm1:600
+#: modules/Navigation.psm1:328 modules/Reports.psm1:600
 msgid "Exportar relatório"
 msgstr ""
 
-#: modules/Navigation.psm1:140
+#: modules/Navigation.psm1:329
 msgid "salvar html txt relatório laudo"
 msgstr ""
 
-#: modules/Navigation.psm1:141
+#: modules/Navigation.psm1:330
 msgid "Salva o estado do PC em HTML e texto, para guardar ou mandar"
 msgstr ""
 
-#: modules/Navigation.psm1:141
+#: modules/Navigation.psm1:330
 msgid "Salva o estado do PC em HTML e em texto, para guardar ou mandar a quem vai ajudar"
 msgstr ""
 
-#: modules/Navigation.psm1:142 modules/Navigation.psm1:145 modules/Navigation.psm1:148 modules/Navigation.psm1:151
+#: modules/Navigation.psm1:331 modules/Navigation.psm1:334 modules/Navigation.psm1:337 modules/Navigation.psm1:340
 msgid "Hardware"
 msgstr ""
 
-#: modules/Navigation.psm1:143
+#: modules/Navigation.psm1:332
 msgid "armazenamento ssd hdd hd cheio capacidade unidade"
 msgstr ""
 
-#: modules/Navigation.psm1:144
+#: modules/Navigation.psm1:333
 msgid "SSD ou HDD, espaço livre e uso de cada unidade"
 msgstr ""
 
-#: modules/Navigation.psm1:146
+#: modules/Navigation.psm1:335
 msgid "smart temperatura desgaste ssd hdd hd falha"
 msgstr ""
 
-#: modules/Navigation.psm1:147
+#: modules/Navigation.psm1:336
 msgid "Estado, temperatura, desgaste e erros de cada disco"
 msgstr ""
 
-#: modules/Navigation.psm1:149
+#: modules/Navigation.psm1:338
 msgid "driver drivers erro hardware câmera webcam som áudio microfone fone impressora teclado mouse bluetooth pendrive usb reconhecido tela piscando"
 msgstr ""
 
-#: modules/Navigation.psm1:150
+#: modules/Navigation.psm1:339
 msgid "Drivers e hardware com erro"
 msgstr ""
 
-#: modules/Navigation.psm1:152
+#: modules/Navigation.psm1:341
 msgid "notebook laptop carga ciclos desgaste energia"
 msgstr ""
 
-#: modules/Navigation.psm1:153
+#: modules/Navigation.psm1:342
 msgid "Capacidade de hoje e de fábrica, ciclos e carga atual"
 msgstr ""
 
-#: modules/Navigation.psm1:153
+#: modules/Navigation.psm1:342
 msgid "Capacidade de hoje comparada à de fábrica, ciclos de carga e carga atual"
 msgstr ""
 
-#: modules/Navigation.psm1:155
+#: modules/Navigation.psm1:344
 msgid "ram memória mdsched pente defeito tela azul memtest teste"
 msgstr ""
 
-#: modules/Navigation.psm1:156
+#: modules/Navigation.psm1:345
 msgid "Testa a memória (RAM) no próximo reinício"
 msgstr ""
 
-#: modules/Navigation.psm1:156
+#: modules/Navigation.psm1:345
 msgid "Testa a memória (RAM) no próximo reinício; o resultado aparece depois"
 msgstr ""
 
-#: modules/Navigation.psm1:157 modules/Navigation.psm1:160 modules/Navigation.psm1:163 modules/Navigation.psm1:166
+#: modules/Navigation.psm1:346 modules/Navigation.psm1:349 modules/Navigation.psm1:352 modules/Navigation.psm1:355
 msgid "Funcionamento do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:158
+#: modules/Navigation.psm1:347
 msgid "erro tela azul preta travou travando travamento queda de energia falha log reiniciando reiniciou reinício inesperado desliga sozinho desligando desligou visualizador de eventos eventvwr"
 msgstr ""
 
-#: modules/Navigation.psm1:159
+#: modules/Navigation.psm1:348
 msgid "Quedas de energia, tela azul, erros de disco e de hardware"
 msgstr ""
 
-#: modules/Navigation.psm1:161
+#: modules/Navigation.psm1:350
 msgid "tela azul tela preta bsod bugcheck stop code erro travou reiniciou reiniciando reinicia sozinho reinício inesperado minidump"
 msgstr ""
 
-#: modules/Navigation.psm1:162
+#: modules/Navigation.psm1:351
 msgid "Dos últimos 90 dias, com a causa provável"
 msgstr ""
 
-#: modules/Navigation.psm1:162
+#: modules/Navigation.psm1:351
 msgid "As telas azuis (ou pretas) dos últimos 90 dias, com a causa provável e o que fazer"
 msgstr ""
 
-#: modules/Navigation.psm1:164
+#: modules/Navigation.psm1:353
 msgid "reiniciar reboot restart"
 msgstr ""
 
-#: modules/Navigation.psm1:165
+#: modules/Navigation.psm1:354
 msgid "O que espera um reinício e se ele é mesmo necessário"
 msgstr ""
 
-#: modules/Navigation.psm1:165
+#: modules/Navigation.psm1:354
 msgid "O que está esperando um reinício, se ele é mesmo necessário, e reiniciar quando quiser"
 msgstr ""
 
-#: modules/Navigation.psm1:167
+#: modules/Navigation.psm1:356
 msgid "boot lento ligar demora inicialização rápida hibernar hibernação energia uptime"
 msgstr ""
 
-#: modules/Navigation.psm1:168
+#: modules/Navigation.psm1:357
 msgid "Tempo ligado, Inicialização Rápida e hibernação"
 msgstr ""
 
-#: modules/Navigation.psm1:168
+#: modules/Navigation.psm1:357
 msgid "Quanto tempo o PC está ligado, Inicialização Rápida e hibernação"
 msgstr ""
 
-#: modules/Navigation.psm1:169 modules/Shortcuts.psm1:27
+#: modules/Navigation.psm1:358 modules/Shortcuts.psm1:27
 msgid "Monitor de Confiabilidade"
 msgstr ""
 
-#: modules/Navigation.psm1:169 modules/Navigation.psm1:172 modules/Navigation.psm1:277 modules/Navigation.psm1:280
+#: modules/Navigation.psm1:358 modules/Navigation.psm1:361 modules/Navigation.psm1:466 modules/Navigation.psm1:469
 msgid "Ferramentas do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:170
+#: modules/Navigation.psm1:359
 msgid "falhas travamentos histórico confiabilidade perfmon"
 msgstr ""
 
-#: modules/Navigation.psm1:171
+#: modules/Navigation.psm1:360
 msgid "Abre o histórico de falhas do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:172 modules/Shortcuts.psm1:26
+#: modules/Navigation.psm1:361 modules/Shortcuts.psm1:26
 msgid "Gerenciador de Dispositivos"
 msgstr ""
 
-#: modules/Navigation.psm1:173
+#: modules/Navigation.psm1:362
 msgid "devmgmt drivers"
 msgstr ""
 
-#: modules/Navigation.psm1:174
+#: modules/Navigation.psm1:363
 msgid "Abre o Gerenciador de Dispositivos do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:177 modules/Reports.psm1:390 modules/Reports.psm1:892 modules/Reports.psm1:895
+#: modules/Navigation.psm1:366 modules/Reports.psm1:390 modules/Reports.psm1:892 modules/Reports.psm1:895
 msgid "Segurança"
 msgstr ""
 
-#: modules/Navigation.psm1:177
+#: modules/Navigation.psm1:366
 msgid "Veja se o PC está protegido e rode a verificação do Windows."
 msgstr ""
 
-#: modules/Navigation.psm1:178 modules/Security.psm1:670
+#: modules/Navigation.psm1:367 modules/Security.psm1:670
 msgid "Estado da proteção"
 msgstr ""
 
-#: modules/Navigation.psm1:178
+#: modules/Navigation.psm1:367
 msgid "Ver a proteção"
 msgstr ""
 
-#: modules/Navigation.psm1:179
+#: modules/Navigation.psm1:368
 msgid "vírus malware defender firewall antivírus proteção ameaça"
 msgstr ""
 
-#: modules/Navigation.psm1:180
+#: modules/Navigation.psm1:369
 msgid "Antivírus, firewall e ameaças ativas"
 msgstr ""
 
-#: modules/Navigation.psm1:180
+#: modules/Navigation.psm1:369
 msgid "Antivírus, assinaturas, firewall, atualizações pendentes e ameaças ativas"
 msgstr ""
 
-#: modules/Navigation.psm1:181 modules/Security.psm1:3335
+#: modules/Navigation.psm1:370 modules/Security.psm1:3335
 msgid "Auditoria de segurança"
 msgstr ""
 
-#: modules/Navigation.psm1:182
+#: modules/Navigation.psm1:371
 msgid "Senhas, acesso remoto, criptografia e mais, com uma nota"
 msgstr ""
 
-#: modules/Navigation.psm1:182
+#: modules/Navigation.psm1:371
 msgid "Além do antivírus e do firewall, confere senhas, acesso remoto e criptografia, e dá uma nota"
 msgstr ""
 
-#: modules/Navigation.psm1:183
+#: modules/Navigation.psm1:372
 msgid "nota uac smartscreen bitlocker criptografia secure boot remota rdp convidado senha entrada automática exclusões exceções"
 msgstr ""
 
-#: modules/Navigation.psm1:184 modules/Security.psm1:3569 modules/Security.psm1:3663
+#: modules/Navigation.psm1:373 modules/Security.psm1:3571 modules/Security.psm1:3665
 msgid "Chave de recuperação do BitLocker"
 msgstr ""
 
-#: modules/Navigation.psm1:185
+#: modules/Navigation.psm1:374
 msgid "bitlocker chave recuperação criptografia bloqueado recovery key 48 números"
 msgstr ""
 
-#: modules/Navigation.psm1:186
+#: modules/Navigation.psm1:375
 msgid "Se o disco está criptografado; mostra a chave na tela"
 msgstr ""
 
-#: modules/Navigation.psm1:186
+#: modules/Navigation.psm1:375
 msgid "Mostra se o disco está criptografado e a chave de recuperação só na tela, para anotar fora do PC"
 msgstr ""
 
-#: modules/Navigation.psm1:188
+#: modules/Navigation.psm1:377
 msgid "atualizar assinaturas do antivírus vírus malware definições atualizar defender"
 msgstr ""
 
-#: modules/Navigation.psm1:189
+#: modules/Navigation.psm1:378
 msgid "Baixa a lista mais nova de vírus do Windows Defender"
 msgstr ""
 
-#: modules/Navigation.psm1:189
+#: modules/Navigation.psm1:378
 msgid "Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas)"
 msgstr ""
 
-#: modules/Navigation.psm1:190 modules/Navigation.psm1:193 modules/Navigation.psm1:196 modules/Navigation.psm1:199
+#: modules/Navigation.psm1:379 modules/Navigation.psm1:382 modules/Navigation.psm1:385 modules/Navigation.psm1:388
 msgid "Procurar ameaças"
 msgstr ""
 
-#: modules/Navigation.psm1:191
+#: modules/Navigation.psm1:380
 msgid "vírus antivírus malware ransomware trojan scan escanear examinar varredura assinaturas um clique verificação rápida"
 msgstr ""
 
-#: modules/Navigation.psm1:192
+#: modules/Navigation.psm1:381
 msgid "Atualiza e faz a verificação rápida do Windows Defender"
 msgstr ""
 
-#: modules/Navigation.psm1:192
+#: modules/Navigation.psm1:381
 msgid "Atualiza o antivírus e faz a verificação rápida do Windows Defender, em alguns minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:193 modules/Security.psm1:2144 modules/Security.psm1:2182
+#: modules/Navigation.psm1:382 modules/Security.psm1:2144 modules/Security.psm1:2182
 msgid "Verificação completa de vírus"
 msgstr ""
 
-#: modules/Navigation.psm1:194
+#: modules/Navigation.psm1:383
 msgid "vírus malware ransomware trojan scan antivírus escanear examinar horas"
 msgstr ""
 
-#: modules/Navigation.psm1:195
+#: modules/Navigation.psm1:384
 msgid "O Defender examina todos os arquivos; pode levar horas"
 msgstr ""
 
-#: modules/Navigation.psm1:195
+#: modules/Navigation.psm1:384
 msgid "Atualiza o antivírus e o Windows Defender examina todos os arquivos; pode levar horas"
 msgstr ""
 
-#: modules/Navigation.psm1:196 modules/Security.psm1:2319 modules/Security.psm1:2353
+#: modules/Navigation.psm1:385 modules/Security.psm1:2319 modules/Security.psm1:2353
 msgid "Verificar uma pasta"
 msgstr ""
 
-#: modules/Navigation.psm1:197
+#: modules/Navigation.psm1:386
 msgid "vírus malware scan arquivo suspeito suspeita baixado download pendrive pen drive usb cartão de memória"
 msgstr ""
 
-#: modules/Navigation.psm1:198
+#: modules/Navigation.psm1:387
 msgid "O Defender examina uma pasta, um arquivo ou um pendrive"
 msgstr ""
 
-#: modules/Navigation.psm1:198
+#: modules/Navigation.psm1:387
 msgid "Atualiza o antivírus e o Windows Defender examina só a pasta, o arquivo ou o pendrive que você indicar"
 msgstr ""
 
-#: modules/Navigation.psm1:200
+#: modules/Navigation.psm1:389
 msgid "windows security defender firewall vírus offline proteção quarentena histórico"
 msgstr ""
 
-#: modules/Navigation.psm1:201
+#: modules/Navigation.psm1:390
 msgid "Abre o aplicativo do Windows, com a verificação offline"
 msgstr ""
 
-#: modules/Navigation.psm1:201
+#: modules/Navigation.psm1:390
 msgid "Abre o aplicativo do Windows, com a verificação offline e o histórico de proteção"
 msgstr ""
 
-#: modules/Navigation.psm1:204
+#: modules/Navigation.psm1:393
 msgid "Libere espaço, do mais seguro ao mais profundo."
 msgstr ""
 
-#: modules/Navigation.psm1:205
+#: modules/Navigation.psm1:394
 msgid "Limpar agora"
 msgstr ""
 
-#: modules/Navigation.psm1:206
+#: modules/Navigation.psm1:395
 msgid "limpar o computador limpar o pc liberar espaço sem espaço pouco espaço lixo lento temp tmp temporários arquivos apagar limpeza de disco clean cleanup cleaner disk cleanmgr"
 msgstr ""
 
-#: modules/Navigation.psm1:207
+#: modules/Navigation.psm1:396
 msgid "Temporários do usuário e do Windows, e a Lixeira se quiser"
 msgstr ""
 
-#: modules/Navigation.psm1:207
+#: modules/Navigation.psm1:396
 msgid "Temporários do usuário e do Windows e, se você quiser, a Lixeira"
 msgstr ""
 
-#: modules/Navigation.psm1:209
+#: modules/Navigation.psm1:398
 msgid "disco cheio hd cheio o que ocupa espaço maiores pastas tamanho armazenamento ocupa windows.old hiberfil hibernação pagefile memória virtual swapfile"
 msgstr ""
 
-#: modules/Navigation.psm1:210
+#: modules/Navigation.psm1:399
 msgid "O que ocupa o disco e quanto a limpeza libera"
 msgstr ""
 
-#: modules/Navigation.psm1:210
+#: modules/Navigation.psm1:399
 msgid "Mostra o que a limpeza libera, as maiores pastas do perfil e os arquivos grandes do sistema"
 msgstr ""
 
-#: modules/Navigation.psm1:212
+#: modules/Navigation.psm1:401
 msgid "escolher lista tamanhos temporários do usuário temporários do windows cache navegador relatórios de erro otimização de entrega delivery optimization despejo memória dump"
 msgstr ""
 
-#: modules/Navigation.psm1:213
+#: modules/Navigation.psm1:402
 msgid "Escolha item por item, vendo o tamanho de cada um"
 msgstr ""
 
-#: modules/Navigation.psm1:213
+#: modules/Navigation.psm1:402
 msgid "Você marca numa lista, com o tamanho de cada item: temporários, caches, despejos de falhas, Lixeira"
 msgstr ""
 
-#: modules/Navigation.psm1:215
+#: modules/Navigation.psm1:404
 msgid "limpar a lixeira lixo excluídos apagados"
 msgstr ""
 
-#: modules/Navigation.psm1:216
+#: modules/Navigation.psm1:405
 msgid "Apaga de vez o que está na Lixeira, em todas as unidades"
 msgstr ""
 
-#: modules/Navigation.psm1:216
+#: modules/Navigation.psm1:405
 msgid "Remove em definitivo o que está na Lixeira, de todas as unidades"
 msgstr ""
 
-#: modules/Navigation.psm1:218
+#: modules/Navigation.psm1:407
 msgid "baixados arquivos antigos apagar excluir remover"
 msgstr ""
 
-#: modules/Navigation.psm1:219
+#: modules/Navigation.psm1:408
 msgid "Prévia e filtro por idade antes de apagar"
 msgstr ""
 
-#: modules/Navigation.psm1:219
+#: modules/Navigation.psm1:408
 msgid "Você vê uma prévia, filtra por idade e escolhe entre a Lixeira e a exclusão"
 msgstr ""
 
-#: modules/Navigation.psm1:220 modules/Shortcuts.psm1:17
+#: modules/Navigation.psm1:409 modules/Shortcuts.psm1:17
 msgid "Configurações de armazenamento"
 msgstr ""
 
-#: modules/Navigation.psm1:221
+#: modules/Navigation.psm1:410
 msgid "sensor de armazenamento configurações espaço"
 msgstr ""
 
-#: modules/Navigation.psm1:222
+#: modules/Navigation.psm1:411
 msgid "Abre a página Armazenamento, nas Configurações"
 msgstr ""
 
-#: modules/Navigation.psm1:222
+#: modules/Navigation.psm1:411
 msgid "Abre Armazenamento, nas Configurações do Windows, onde ficam os arquivos temporários e o Sensor de Armazenamento"
 msgstr ""
 
-#: modules/Navigation.psm1:223 modules/Navigation.psm1:226 modules/Navigation.psm1:229
+#: modules/Navigation.psm1:412 modules/Navigation.psm1:415 modules/Navigation.psm1:418
 msgid "Arrumar o que sobrou"
 msgstr ""
 
-#: modules/Navigation.psm1:224
+#: modules/Navigation.psm1:413
 msgid "atalho quebrado inválido lnk ícone não abre"
 msgstr ""
 
-#: modules/Navigation.psm1:225
+#: modules/Navigation.psm1:414
 msgid "Atalhos que apontam para o que não existe mais"
 msgstr ""
 
-#: modules/Navigation.psm1:225
+#: modules/Navigation.psm1:414
 msgid "Atalhos que apontam para o que não existe mais; eles vão para a Lixeira"
 msgstr ""
 
-#: modules/Navigation.psm1:227
+#: modules/Navigation.psm1:416
 msgid "duplicado duplicados cópia cópias repetidos iguais fotos espaço"
 msgstr ""
 
-#: modules/Navigation.psm1:228
+#: modules/Navigation.psm1:417
 msgid "Arquivos iguais numa pasta; você escolhe o que sai"
 msgstr ""
 
-#: modules/Navigation.psm1:228
+#: modules/Navigation.psm1:417
 msgid "Arquivos iguais (mesmo conteúdo) numa pasta; você escolhe o que vai para a Lixeira"
 msgstr ""
 
-#: modules/Navigation.psm1:230
+#: modules/Navigation.psm1:419
 msgid "sobras resíduos desinstalado pastas vazias appdata program files revo"
 msgstr ""
 
-#: modules/Navigation.psm1:231
+#: modules/Navigation.psm1:420
 msgid "Pastas de programas que o WinForge desinstalou"
 msgstr ""
 
-#: modules/Navigation.psm1:231
+#: modules/Navigation.psm1:420
 msgid "Pastas que sobraram de programas desinstalados pelo WinForge; você escolhe o que vai para a Lixeira"
 msgstr ""
 
-#: modules/Navigation.psm1:232 modules/Navigation.psm1:235
+#: modules/Navigation.psm1:421 modules/Navigation.psm1:424
 msgid "Avançado"
 msgstr ""
 
-#: modules/Navigation.psm1:233
+#: modules/Navigation.psm1:422
 msgid "winsxs dism component store atualizações antigas espaço"
 msgstr ""
 
-#: modules/Navigation.psm1:234
+#: modules/Navigation.psm1:423
 msgid "Versões antigas que as atualizações deixaram"
 msgstr ""
 
-#: modules/Navigation.psm1:234
+#: modules/Navigation.psm1:423
 msgid "Remove da pasta WinSxS, com o DISM, as versões antigas de componentes que as atualizações substituíram"
 msgstr ""
 
-#: modules/Navigation.psm1:236
+#: modules/Navigation.psm1:425
 msgid "cipher apagar com segurança vender doar sobrescrever definitivo"
 msgstr ""
 
-#: modules/Navigation.psm1:237
+#: modules/Navigation.psm1:426
 msgid "Impede recuperar o que já foi apagado do disco"
 msgstr ""
 
-#: modules/Navigation.psm1:237
+#: modules/Navigation.psm1:426
 msgid "Sobrescreve o espaço livre do disco: o que já foi apagado não pode mais ser trazido de volta"
 msgstr ""
 
-#: modules/Navigation.psm1:240
+#: modules/Navigation.psm1:429
 msgid "Desempenho"
 msgstr ""
 
-#: modules/Navigation.psm1:240
+#: modules/Navigation.psm1:429
 msgid "Deixe o PC mais leve agora e veja o que está pesando."
 msgstr ""
 
-#: modules/Navigation.psm1:241 modules/Performance.psm1:224 WinForge.Agent.ps1:477
+#: modules/Navigation.psm1:430 modules/Performance.psm1:224 WinForge.Agent.ps1:485
 msgid "Acelerar agora"
 msgstr ""
 
-#: modules/Navigation.psm1:241
+#: modules/Navigation.psm1:430
 msgid "Acelerar"
 msgstr ""
 
-#: modules/Navigation.psm1:241 modules/Navigation.psm1:244
+#: modules/Navigation.psm1:430 modules/Navigation.psm1:433
 msgid "Deixar o PC mais leve"
 msgstr ""
 
-#: modules/Navigation.psm1:242
+#: modules/Navigation.psm1:431
 msgid "lento lentidão trava travando congela turbo boost otimizar rápido pc"
 msgstr ""
 
-#: modules/Navigation.psm1:243
+#: modules/Navigation.psm1:432
 msgid "Apaga os temporários e mostra o que está pesando"
 msgstr ""
 
-#: modules/Navigation.psm1:243
+#: modules/Navigation.psm1:432
 msgid "Apaga os seus temporários e mostra os programas que mais pesam agora, num clique"
 msgstr ""
 
-#: modules/Navigation.psm1:244 modules/Performance.psm1:1019
+#: modules/Navigation.psm1:433 modules/Performance.psm1:1019
 msgid "Programas pesando agora"
 msgstr ""
 
-#: modules/Navigation.psm1:245
+#: modules/Navigation.psm1:434
 msgid "processos processo pesados pesado cpu processador memória ram cheia liberar limpar otimizar memória travando lento fechar encerrar uso alto disco 100% esquentando quente temperatura superaquecendo superaquecimento ventoinha cooler barulho"
 msgstr ""
 
-#: modules/Navigation.psm1:246
+#: modules/Navigation.psm1:435
 msgid "O que mais usa processador e memória agora"
 msgstr ""
 
-#: modules/Navigation.psm1:246
+#: modules/Navigation.psm1:435
 msgid "O que mais usa o processador e a memória neste momento; você pode fechar o que quiser"
 msgstr ""
 
-#: modules/Navigation.psm1:247 modules/Navigation.psm1:336 modules/Startup.psm1:1003
+#: modules/Navigation.psm1:436 modules/Navigation.psm1:525 modules/Startup.psm1:1003
 msgid "Gerenciar inicialização"
 msgstr ""
 
-#: modules/Navigation.psm1:247 modules/Navigation.psm1:250
+#: modules/Navigation.psm1:436 modules/Navigation.psm1:439
 msgid "Para o PC continuar leve"
 msgstr ""
 
-#: modules/Navigation.psm1:248 modules/Navigation.psm1:337
+#: modules/Navigation.psm1:437 modules/Navigation.psm1:526
 msgid "programas que abrem sozinhos iniciam abrem junto boot demora para ligar msconfig desativar reativar lento lenta lentidão startup abrir iniciar com o windows"
 msgstr ""
 
-#: modules/Navigation.psm1:249 modules/Navigation.psm1:338
+#: modules/Navigation.psm1:438 modules/Navigation.psm1:527
 msgid "O que abre junto com o Windows; desligue o que não precisa"
 msgstr ""
 
-#: modules/Navigation.psm1:249 modules/Navigation.psm1:338
+#: modules/Navigation.psm1:438 modules/Navigation.psm1:527
 msgid "O que abre junto com o Windows; desligar o que não precisa deixa o PC leve desde o início"
 msgstr ""
 
-#: modules/Navigation.psm1:250 modules/Shortcuts.psm1:36
+#: modules/Navigation.psm1:439 modules/Shortcuts.psm1:36
 msgid "Gerenciador de Tarefas"
 msgstr ""
 
-#: modules/Navigation.psm1:251
+#: modules/Navigation.psm1:440
 msgid "taskmgr task manager ctrl shift esc processos desempenho"
 msgstr ""
 
-#: modules/Navigation.psm1:252
+#: modules/Navigation.psm1:441
 msgid "Abre o Gerenciador de Tarefas do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:252
+#: modules/Navigation.psm1:441
 msgid "Abre o Gerenciador de Tarefas do Windows; os gráficos de uso ficam na aba Desempenho"
 msgstr ""
 
-#: modules/Navigation.psm1:255 modules/WindowsUpdate.psm1:978
+#: modules/Navigation.psm1:444 modules/WindowsUpdate.psm1:978
 msgid "Reparo"
 msgstr ""
 
-#: modules/Navigation.psm1:255
+#: modules/Navigation.psm1:444
 msgid "Conserte o Windows, o disco, os dispositivos e a impressão."
 msgstr ""
 
-#: modules/Navigation.psm1:256 modules/Navigation.psm1:259 modules/Navigation.psm1:262
+#: modules/Navigation.psm1:445 modules/Navigation.psm1:448 modules/Navigation.psm1:451
 msgid "Arquivos do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:257
+#: modules/Navigation.psm1:446
 msgid "dism sfc corrigir consertar arquivos corrompidos corrupção erro windows travando instável tela azul"
 msgstr ""
 
-#: modules/Navigation.psm1:258
+#: modules/Navigation.psm1:447
 msgid "Conserta arquivos do Windows; leva de 20 a 60 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:258
+#: modules/Navigation.psm1:447
 msgid "Conserta arquivos danificados do Windows (com o DISM e o SFC); costuma levar de 20 a 60 minutos e não apaga nada seu"
 msgstr ""
 
-#: modules/Navigation.psm1:259 modules/Repair.psm1:638
+#: modules/Navigation.psm1:448 modules/Repair.psm1:638
 msgid "Reparar os componentes do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:260
+#: modules/Navigation.psm1:449
 msgid "dism reparar imagem e componentes corrompida componente store restorehealth cleanup-image update com erro atualização falhando travado travada falhou"
 msgstr ""
 
-#: modules/Navigation.psm1:261
+#: modules/Navigation.psm1:450
 msgid "Restaura a base do Windows pela internet; 10 a 30 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:261
+#: modules/Navigation.psm1:450
 msgid "Restaura os arquivos-base do Windows pela internet (o DISM, com o Windows Update); leva de 10 a 30 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:262 modules/Repair.psm1:705
+#: modules/Navigation.psm1:451 modules/Repair.psm1:705
 msgid "Verificar os arquivos do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:263
+#: modules/Navigation.psm1:452
 msgid "sfc scannow arquivos do sistema corrompidos arquivos protegidos integridade verificar integridade cbs"
 msgstr ""
 
-#: modules/Navigation.psm1:264
+#: modules/Navigation.psm1:453
 msgid "Confere e conserta os arquivos protegidos; 5 a 20 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:264
+#: modules/Navigation.psm1:453
 msgid "Confere os arquivos protegidos do Windows e conserta os danificados (o SFC); leva de 5 a 20 minutos"
 msgstr ""
 
-#: modules/Navigation.psm1:265 modules/Navigation.psm1:268 modules/Navigation.psm1:271 modules/Navigation.psm1:274
+#: modules/Navigation.psm1:454 modules/Navigation.psm1:457 modules/Navigation.psm1:460 modules/Navigation.psm1:463
 msgid "Disco e dispositivos"
 msgstr ""
 
-#: modules/Navigation.psm1:266
+#: modules/Navigation.psm1:455
 msgid "chkdsk verificar o sistema de arquivos erros setores defeituosos bad sector verificar hd com problema ntfs fsutil disco corrompido"
 msgstr ""
 
-#: modules/Navigation.psm1:267
+#: modules/Navigation.psm1:456
 msgid "Confere a organização dos arquivos, sem reiniciar o PC"
 msgstr ""
 
-#: modules/Navigation.psm1:267
+#: modules/Navigation.psm1:456
 msgid "Confere o sistema de arquivos sem reiniciar (o CHKDSK); se o reparo precisar de um reinício, pergunta antes"
 msgstr ""
 
-#: modules/Navigation.psm1:269
+#: modules/Navigation.psm1:458
 msgid "trim ssd desfragmentar desfragmentação hdd defrag otimizar a unidade do sistema disco lento"
 msgstr ""
 
-#: modules/Navigation.psm1:270
+#: modules/Navigation.psm1:459
 msgid "O que o Windows já faz toda semana, feito agora"
 msgstr ""
 
-#: modules/Navigation.psm1:270
+#: modules/Navigation.psm1:459
 msgid "O que o Windows já faz sozinho toda semana (o TRIM num SSD, desfragmentar num HD), feito agora"
 msgstr ""
 
-#: modules/Navigation.psm1:272
+#: modules/Navigation.psm1:461
 msgid "driver drivers hardware novo pnp pnputil usb não reconhecido dispositivo não reconhecido"
 msgstr ""
 
-#: modules/Navigation.psm1:273
+#: modules/Navigation.psm1:462
 msgid "Procura hardware novo e instala os drivers disponíveis"
 msgstr ""
 
-#: modules/Navigation.psm1:273
+#: modules/Navigation.psm1:462
 msgid "Procura hardware novo e instala os drivers que já estejam disponíveis"
 msgstr ""
 
-#: modules/Navigation.psm1:274 modules/Repair.psm1:1683
+#: modules/Navigation.psm1:463 modules/Repair.psm1:1683
 msgid "Destravar a impressão"
 msgstr ""
 
-#: modules/Navigation.psm1:275
+#: modules/Navigation.psm1:464
 msgid "impressora não imprime impressora não funciona impressora parada fila de impressão travada presa documento preso cancelar impressão spooler spool"
 msgstr ""
 
-#: modules/Navigation.psm1:276
+#: modules/Navigation.psm1:465
 msgid "Reinicia o serviço de impressão; apagar a fila é escolha sua"
 msgstr ""
 
-#: modules/Navigation.psm1:276
+#: modules/Navigation.psm1:465
 msgid "Para a impressora que não imprime: reinicia o serviço de impressão (o Spooler) e, se você escolher, esvazia a fila"
 msgstr ""
 
-#: modules/Navigation.psm1:278
+#: modules/Navigation.psm1:467
 msgid "voltar rstrui desfazer"
 msgstr ""
 
-#: modules/Navigation.psm1:280 modules/Shortcuts.psm1:29
+#: modules/Navigation.psm1:469 modules/Shortcuts.psm1:29
 msgid "Recuperação"
 msgstr ""
 
-#: modules/Navigation.psm1:281
+#: modules/Navigation.psm1:470
 msgid "restaurar pc restaurar o pc restaurar este pc reinstalar formatar inicialização avançada modo de segurança reset"
 msgstr ""
 
-#: modules/Navigation.psm1:282
+#: modules/Navigation.psm1:471
 msgid "Abre a Recuperação: restaurar o PC e inicialização avançada"
 msgstr ""
 
-#: modules/Navigation.psm1:282
+#: modules/Navigation.psm1:471
 msgid "Abre a Recuperação do Windows: restaurar o PC e a inicialização avançada"
 msgstr ""
 
-#: modules/Navigation.psm1:285
+#: modules/Navigation.psm1:474
 msgid "Atualizações"
 msgstr ""
 
-#: modules/Navigation.psm1:285
+#: modules/Navigation.psm1:474
 msgid "Windows, drivers, Microsoft Store e programas."
 msgstr ""
 
-#: modules/Navigation.psm1:286 modules/WindowsUpdate.psm1:1619
+#: modules/Navigation.psm1:475 modules/WindowsUpdate.psm1:1619
 msgid "Instalar atualizações do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:286 modules/WindowsUpdate.psm1:2484
+#: modules/Navigation.psm1:475 modules/WindowsUpdate.psm1:2484
 msgid "Procurar atualizações"
 msgstr ""
 
-#: modules/Navigation.psm1:286 modules/Navigation.psm1:289 modules/Navigation.psm1:292 modules/Navigation.psm1:295
+#: modules/Navigation.psm1:475 modules/Navigation.psm1:478 modules/Navigation.psm1:481 modules/Navigation.psm1:484
 msgid "Windows e drivers"
 msgstr ""
 
-#: modules/Navigation.psm1:287
+#: modules/Navigation.psm1:476
 msgid "baixar instalar atualizar windows update pendentes progresso reiniciar atualização atualizações pendente kb cumulativa segurança patch desatualizado pc"
 msgstr ""
 
-#: modules/Navigation.psm1:288
+#: modules/Navigation.psm1:477
 msgid "Procura, baixa e instala aqui mesmo as atualizações"
 msgstr ""
 
-#: modules/Navigation.psm1:288
+#: modules/Navigation.psm1:477
 msgid "Procura, baixa e instala aqui mesmo as atualizações pendentes, com o progresso na tela"
 msgstr ""
 
-#: modules/Navigation.psm1:290
+#: modules/Navigation.psm1:479
 msgid "driver drivers placa de vídeo som rede wifi bluetooth chipset desatualizado opcionais"
 msgstr ""
 
-#: modules/Navigation.psm1:291
+#: modules/Navigation.psm1:480
 msgid "Drivers do Windows Update; você marca quais instalar"
 msgstr ""
 
-#: modules/Navigation.psm1:291
+#: modules/Navigation.psm1:480
 msgid "Procura drivers no Windows Update e instala os que você marcar; os opcionais vêm desmarcados"
 msgstr ""
 
-#: modules/Navigation.psm1:293
+#: modules/Navigation.psm1:482
 msgid "dell lenovo hp intel nvidia amd geforce radeon fabricante bios firmware support assistant command update"
 msgstr ""
 
-#: modules/Navigation.psm1:294
+#: modules/Navigation.psm1:483
 msgid "O programa oficial do fabricante para drivers e BIOS"
 msgstr ""
 
-#: modules/Navigation.psm1:294
+#: modules/Navigation.psm1:483
 msgid "Indica o programa oficial do fabricante do PC e da placa de vídeo, que acha drivers e BIOS"
 msgstr ""
 
-#: modules/Navigation.psm1:295 modules/Repair.psm1:736 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
+#: modules/Navigation.psm1:484 modules/Repair.psm1:736 modules/WindowsUpdate.psm1:978 modules/WindowsUpdate.psm1:1516
 msgid "Corrigir o Windows Update"
 msgstr ""
 
-#: modules/Navigation.psm1:296
+#: modules/Navigation.psm1:485
 msgid "o windows não atualiza windows update não funciona não consigo atualizar erro falha falhou falhando travado atualização travada preso parado cache softwaredistribution catroot2 resetar redefinir consertar"
 msgstr ""
 
-#: modules/Navigation.psm1:297
+#: modules/Navigation.psm1:486
 msgid "Quando as atualizações falham: refaz o cache e os serviços"
 msgstr ""
 
-#: modules/Navigation.psm1:297
+#: modules/Navigation.psm1:486
 msgid "Quando as atualizações falham ou travam: refaz o cache do Windows Update e religa os serviços"
 msgstr ""
 
-#: modules/Navigation.psm1:298 modules/Navigation.psm1:301 modules/Navigation.psm1:304
+#: modules/Navigation.psm1:487 modules/Navigation.psm1:490 modules/Navigation.psm1:493
 msgid "Programas e aplicativos"
 msgstr ""
 
-#: modules/Navigation.psm1:299
+#: modules/Navigation.psm1:488
 msgid "winget atualizar programas apps upgrade todos tudo desatualizado desatualizados navegador chrome firefox"
 msgstr ""
 
-#: modules/Navigation.psm1:300
+#: modules/Navigation.psm1:489
 msgid "Os que têm versão nova; você escolhe quais"
 msgstr ""
 
-#: modules/Navigation.psm1:300
+#: modules/Navigation.psm1:489
 msgid "Mostra os programas com versão nova no winget e atualiza os que você escolher"
 msgstr ""
 
-#: modules/Navigation.psm1:301 modules/Software.psm1:2141
+#: modules/Navigation.psm1:490 modules/Software.psm1:2141
 msgid "Manter programas na versão atual"
 msgstr ""
 
-#: modules/Navigation.psm1:302
+#: modules/Navigation.psm1:491
 msgid "não atualizar segurar bloquear travar fixar congelar versão antiga pin winget pausar atualização de programa"
 msgstr ""
 
-#: modules/Navigation.psm1:303
+#: modules/Navigation.psm1:492
 msgid "Marque os programas que o WinForge não deve atualizar"
 msgstr ""
 
-#: modules/Navigation.psm1:303
+#: modules/Navigation.psm1:492
 msgid "Marque os programas que devem ficar na versão de agora: eles saem das atualizações do WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:305
+#: modules/Navigation.psm1:494
 msgid "loja aplicativos apps"
 msgstr ""
 
-#: modules/Navigation.psm1:306
+#: modules/Navigation.psm1:495
 msgid "Pede à Microsoft Store as atualizações dos aplicativos"
 msgstr ""
 
-#: modules/Navigation.psm1:306
+#: modules/Navigation.psm1:495
 msgid "Pede à Microsoft Store as atualizações dos aplicativos e abre a lista para acompanhar"
 msgstr ""
 
-#: modules/Navigation.psm1:307 modules/Security.psm1:725 modules/Security.psm1:726 modules/Security.psm1:732
+#: modules/Navigation.psm1:496 modules/Security.psm1:725 modules/Security.psm1:726 modules/Security.psm1:732
 msgid "Windows Update"
 msgstr ""
 
-#: modules/Navigation.psm1:308
+#: modules/Navigation.psm1:497
 msgid "windows update atualizar configurações patch desatualizado verificar pausar adiar desativar atualizações"
 msgstr ""
 
-#: modules/Navigation.psm1:309
+#: modules/Navigation.psm1:498
 msgid "Abre o Windows Update nas Configurações do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:310 modules/Shortcuts.psm1:13
+#: modules/Navigation.psm1:499 modules/Shortcuts.psm1:13
 msgid "Atualizações opcionais"
 msgstr ""
 
-#: modules/Navigation.psm1:311
+#: modules/Navigation.psm1:500
 msgid "opcionais prévia preview recursos"
 msgstr ""
 
-#: modules/Navigation.psm1:312
+#: modules/Navigation.psm1:501
 msgid "Abre as opcionais: drivers e prévias da próxima atualização"
 msgstr ""
 
-#: modules/Navigation.psm1:312
+#: modules/Navigation.psm1:501
 msgid "Abre nas Configurações do Windows as opcionais: drivers e prévias da próxima atualização"
 msgstr ""
 
-#: modules/Navigation.psm1:315
+#: modules/Navigation.psm1:504
 msgid "Programas"
 msgstr ""
 
-#: modules/Navigation.psm1:315
+#: modules/Navigation.psm1:504
 msgid "Instale, remova e organize o que roda no PC."
 msgstr ""
 
-#: modules/Navigation.psm1:316 modules/Software.psm1:3756 modules/Software.psm1:3772
+#: modules/Navigation.psm1:505 modules/Software.psm1:3756 modules/Software.psm1:3772
 msgid "Instalar programas essenciais"
 msgstr ""
 
-#: modules/Navigation.psm1:316
+#: modules/Navigation.psm1:505
 msgid "Escolher"
 msgstr ""
 
-#: modules/Navigation.psm1:316 modules/Navigation.psm1:319 modules/Navigation.psm1:322 modules/Navigation.psm1:325
+#: modules/Navigation.psm1:505 modules/Navigation.psm1:508 modules/Navigation.psm1:511 modules/Navigation.psm1:514
 msgid "Instalar e remover"
 msgstr ""
 
-#: modules/Navigation.psm1:317
+#: modules/Navigation.psm1:506
 msgid "instalar baixar navegador chrome firefox 7zip 7-zip vlc pdf acrobat libreoffice zoom git aplicativos discord steam vscode code python node nodejs java jdk powershell notepad everything powertoys"
 msgstr ""
 
-#: modules/Navigation.psm1:318
+#: modules/Navigation.psm1:507
 msgid "Navegadores, leitor de PDF, 7-Zip, VLC e outros comuns"
 msgstr ""
 
-#: modules/Navigation.psm1:318
+#: modules/Navigation.psm1:507
 msgid "Escolha numa lista de programas comuns, como navegadores, leitor de PDF, 7-Zip e VLC"
 msgstr ""
 
-#: modules/Navigation.psm1:319 modules/Software.psm1:3030
+#: modules/Navigation.psm1:508 modules/Software.psm1:3030
 msgid "Buscar e instalar programas"
 msgstr ""
 
-#: modules/Navigation.psm1:320
+#: modules/Navigation.psm1:509
 msgid "pesquisar procurar instalar baixar winget app"
 msgstr ""
 
-#: modules/Navigation.psm1:321
+#: modules/Navigation.psm1:510
 msgid "Procura um programa pelo nome e instala o que você marcar"
 msgstr ""
 
-#: modules/Navigation.psm1:322 modules/Software.psm1:2921
+#: modules/Navigation.psm1:511 modules/Software.psm1:2921
 msgid "Listar programas instalados"
 msgstr ""
 
-#: modules/Navigation.psm1:323
+#: modules/Navigation.psm1:512
 msgid "winget lista programas apps instalados"
 msgstr ""
 
-#: modules/Navigation.psm1:324
+#: modules/Navigation.psm1:513
 msgid "Os programas instalados e quantos têm versão nova"
 msgstr ""
 
-#: modules/Navigation.psm1:324
+#: modules/Navigation.psm1:513
 msgid "Conta os programas instalados e quantos têm versão nova, com a lista completa do winget"
 msgstr ""
 
-#: modules/Navigation.psm1:326
+#: modules/Navigation.psm1:515
 msgid "remover apagar excluir tirar programa tirar programas tirar um programa app uninstall"
 msgstr ""
 
-#: modules/Navigation.psm1:327
+#: modules/Navigation.psm1:516
 msgid "Lista os programas e remove os que você marcar"
 msgstr ""
 
-#: modules/Navigation.psm1:329
+#: modules/Navigation.psm1:518
 msgid "bloatware pré-instalados candy crush xbox spotify tiktok teams clima notícias cortana bing linkedin office copilot outlook"
 msgstr ""
 
-#: modules/Navigation.psm1:330
+#: modules/Navigation.psm1:519
 msgid "Os aplicativos que vêm com o PC; remove só os marcados"
 msgstr ""
 
-#: modules/Navigation.psm1:330
+#: modules/Navigation.psm1:519
 msgid "Mostra os aplicativos que vêm com o PC e remove só os que você marcar"
 msgstr ""
 
-#: modules/Navigation.psm1:331 modules/Software.psm1:1878 modules/Software.psm1:1906 modules/Software.psm1:1923
+#: modules/Navigation.psm1:520 modules/Software.psm1:1878 modules/Software.psm1:1906 modules/Software.psm1:1923
 msgid "Reparar o Instalador de Aplicativo"
 msgstr ""
 
-#: modules/Navigation.psm1:332
+#: modules/Navigation.psm1:521
 msgid "winget não encontrado não reconhecido sumiu falta app installer registrar consertar"
 msgstr ""
 
-#: modules/Navigation.psm1:333
+#: modules/Navigation.psm1:522
 msgid "Registra de novo o winget quando ele some do PC"
 msgstr ""
 
-#: modules/Navigation.psm1:333
+#: modules/Navigation.psm1:522
 msgid "Registra de novo o winget para esta conta, como a Microsoft indica; se não resolver, abre a Microsoft Store"
 msgstr ""
 
-#: modules/Navigation.psm1:336 modules/Navigation.psm1:339
+#: modules/Navigation.psm1:525 modules/Navigation.psm1:528
 msgid "Inicialização e recursos"
 msgstr ""
 
-#: modules/Navigation.psm1:339 modules/WindowsFeatures.psm1:186 modules/WindowsFeatures.psm1:198 modules/WindowsFeatures.psm1:204
+#: modules/Navigation.psm1:528 modules/WindowsFeatures.psm1:186 modules/WindowsFeatures.psm1:198 modules/WindowsFeatures.psm1:204
 msgid "Recursos opcionais do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:340
+#: modules/Navigation.psm1:529
 msgid "wsl hyper-v sandbox virtualização net framework telnet smb smb1 powershell ativar desativar"
 msgstr ""
 
-#: modules/Navigation.psm1:341
+#: modules/Navigation.psm1:530
 msgid "Liga ou desliga WSL, Hyper-V, Windows Sandbox, .NET 3.5..."
 msgstr ""
 
-#: modules/Navigation.psm1:341
+#: modules/Navigation.psm1:530
 msgid "Liga ou desliga recursos como WSL, Hyper-V, Windows Sandbox e .NET 3.5"
 msgstr ""
 
-#: modules/Navigation.psm1:342 modules/Navigation.psm1:345
+#: modules/Navigation.psm1:531 modules/Navigation.psm1:534
 msgid "Backup e formatação"
 msgstr ""
 
-#: modules/Navigation.psm1:343
+#: modules/Navigation.psm1:532
 msgid "fazer backup dos meus arquivos fotos documentos formatar reinstalar windows drivers wifi pendrive exportar lista"
 msgstr ""
 
-#: modules/Navigation.psm1:344
+#: modules/Navigation.psm1:533
 msgid "Programas, drivers e ajustes; fotos e documentos à parte"
 msgstr ""
 
-#: modules/Navigation.psm1:344
+#: modules/Navigation.psm1:533
 msgid "Guarda a lista de programas, os drivers e os ajustes; fotos e documentos você copia à parte"
 msgstr ""
 
-#: modules/Navigation.psm1:346
+#: modules/Navigation.psm1:535
 msgid "formatar reinstalar windows drivers wifi importar"
 msgstr ""
 
-#: modules/Navigation.psm1:347
+#: modules/Navigation.psm1:536
 msgid "Reinstala programas e drivers e reaplica os ajustes"
 msgstr ""
 
-#: modules/Navigation.psm1:347
+#: modules/Navigation.psm1:536
 msgid "Reinstala os programas e os drivers e reaplica os ajustes de um backup do WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:348 modules/Shortcuts.psm1:19
+#: modules/Navigation.psm1:537 modules/Shortcuts.psm1:19
 msgid "Aplicativos instalados"
 msgstr ""
 
-#: modules/Navigation.psm1:349
+#: modules/Navigation.psm1:538
 msgid "remover desinstalar lista apps"
 msgstr ""
 
-#: modules/Navigation.psm1:350
+#: modules/Navigation.psm1:539
 msgid "Abre a lista completa nas Configurações, para desinstalar"
 msgstr ""
 
-#: modules/Navigation.psm1:350
+#: modules/Navigation.psm1:539
 msgid "Abre nas Configurações do Windows, em Aplicativos, a lista completa, com a opção de desinstalar"
 msgstr ""
 
-#: modules/Navigation.psm1:351 modules/Shortcuts.psm1:25
+#: modules/Navigation.psm1:540 modules/Shortcuts.psm1:25
 msgid "Programas e Recursos"
 msgstr ""
 
-#: modules/Navigation.psm1:352
+#: modules/Navigation.psm1:541
 msgid "painel de controle appwiz desinstalar clássico"
 msgstr ""
 
-#: modules/Navigation.psm1:353
+#: modules/Navigation.psm1:542
 msgid "Abre o painel de controle clássico, para programas antigos"
 msgstr ""
 
-#: modules/Navigation.psm1:354 modules/Shortcuts.psm1:18
+#: modules/Navigation.psm1:543 modules/Shortcuts.psm1:18
 msgid "Aplicativos de inicialização"
 msgstr ""
 
-#: modules/Navigation.psm1:355
+#: modules/Navigation.psm1:544
 msgid "iniciar inicialização abrir boot startup"
 msgstr ""
 
-#: modules/Navigation.psm1:356
+#: modules/Navigation.psm1:545
 msgid "Abre nas Configurações o que abre junto com o Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:356
+#: modules/Navigation.psm1:545
 msgid "Abre nas Configurações do Windows, em Aplicativos, Inicialização, o que abre junto com o Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:359
+#: modules/Navigation.psm1:548
 msgid "Veja, teste, meça e conserte a conexão."
 msgstr ""
 
-#: modules/Navigation.psm1:360 modules/Network.psm1:1951
+#: modules/Navigation.psm1:549 modules/Network.psm1:1951
 msgid "Informações de rede"
 msgstr ""
 
-#: modules/Navigation.psm1:360 modules/Navigation.psm1:363 modules/Navigation.psm1:366 modules/Navigation.psm1:369
+#: modules/Navigation.psm1:549 modules/Navigation.psm1:552 modules/Navigation.psm1:555 modules/Navigation.psm1:558
 msgid "Ver e testar"
 msgstr ""
 
-#: modules/Navigation.psm1:361
+#: modules/Navigation.psm1:550
 msgid "ip gateway adaptador mac endereço internet dns meu público ipconfig placa proxy ssid banda canal"
 msgstr ""
 
-#: modules/Navigation.psm1:362
+#: modules/Navigation.psm1:551
 msgid "Adaptadores, Wi-Fi, IP, DNS, gateway, proxy e IP público"
 msgstr ""
 
-#: modules/Navigation.psm1:362
+#: modules/Navigation.psm1:551
 msgid "Adaptadores, rede Wi-Fi, IP, DNS, gateway, proxy e IP público"
 msgstr ""
 
-#: modules/Navigation.psm1:363 modules/Network.psm1:688 modules/Network.psm1:1867
+#: modules/Navigation.psm1:552 modules/Network.psm1:688 modules/Network.psm1:1867
 msgid "Testar a conexão"
 msgstr ""
 
-#: modules/Navigation.psm1:363
+#: modules/Navigation.psm1:552
 msgid "Testar agora"
 msgstr ""
 
-#: modules/Navigation.psm1:364
+#: modules/Navigation.psm1:553
 msgid "ping testar conectividade latência perda de pacotes sem internet não tem internet não tenho internet não entra na internet internet parou site não abre página não carrega conexão teste lag alto jogo roteador"
 msgstr ""
 
-#: modules/Navigation.psm1:365
+#: modules/Navigation.psm1:554
 msgid "Se a internet responde e se a conexão está estável"
 msgstr ""
 
-#: modules/Navigation.psm1:365
+#: modules/Navigation.psm1:554
 msgid "Diz se a internet responde (o ping) e se a conexão está estável ou perdendo dados"
 msgstr ""
 
-#: modules/Navigation.psm1:366 modules/Network.psm1:1691
+#: modules/Navigation.psm1:555 modules/Network.psm1:1691
 msgid "Testar velocidade da internet"
 msgstr ""
 
-#: modules/Navigation.psm1:367
+#: modules/Navigation.psm1:556
 msgid "speedtest internet lenta wifi download upload mbps banda teste"
 msgstr ""
 
-#: modules/Navigation.psm1:368
+#: modules/Navigation.psm1:557
 msgid "Latência, download e upload (usa cerca de 35 MB)"
 msgstr ""
 
-#: modules/Navigation.psm1:369 modules/NetworkTools.psm1:1152
+#: modules/Navigation.psm1:558 modules/NetworkTools.psm1:1152
 msgid "Relatório de Wi-Fi"
 msgstr ""
 
-#: modules/Navigation.psm1:370
+#: modules/Navigation.psm1:559
 msgid "wlan quedas desconexoes sinal wireless wifi wi-fi sem fio caindo cai caiu desconectando instável fraco"
 msgstr ""
 
-#: modules/Navigation.psm1:371
+#: modules/Navigation.psm1:560
 msgid "Relatório do Windows com as quedas do Wi-Fi recentes"
 msgstr ""
 
-#: modules/Navigation.psm1:371
+#: modules/Navigation.psm1:560
 msgid "Gera o relatório do Windows com as sessões e as quedas do Wi-Fi dos últimos dias"
 msgstr ""
 
-#: modules/Navigation.psm1:372 modules/NetworkTools.psm1:1312
+#: modules/Navigation.psm1:561 modules/NetworkTools.psm1:1314
 msgid "Senha do Wi-Fi"
 msgstr ""
 
-#: modules/Navigation.psm1:373
+#: modules/Navigation.psm1:562
 msgid "senha wifi wi-fi chave rede sem fio password esqueci visitante"
 msgstr ""
 
-#: modules/Navigation.psm1:374
+#: modules/Navigation.psm1:563
 msgid "Mostra a senha de uma rede Wi-Fi salva neste PC, só na tela"
 msgstr ""
 
-#: modules/Navigation.psm1:375 modules/NetworkTools.psm1:1555
+#: modules/Navigation.psm1:564 modules/NetworkTools.psm1:1557
 msgid "Acertar a data e a hora"
 msgstr ""
 
-#: modules/Navigation.psm1:375 modules/Navigation.psm1:378 modules/Navigation.psm1:381 modules/Navigation.psm1:384
+#: modules/Navigation.psm1:564 modules/Navigation.psm1:567 modules/Navigation.psm1:570 modules/Navigation.psm1:573
 msgid "Consertar e configurar"
 msgstr ""
 
-#: modules/Navigation.psm1:376
+#: modules/Navigation.psm1:565
 msgid "relógio hora errada data errada horário sincronizar ntp w32time fuso relógio atrasado adiantado erro de certificado"
 msgstr ""
 
-#: modules/Navigation.psm1:377
+#: modules/Navigation.psm1:566
 msgid "Sincroniza o relógio do PC com o servidor de hora agora"
 msgstr ""
 
-#: modules/Navigation.psm1:377
+#: modules/Navigation.psm1:566
 msgid "Pede ao Windows para sincronizar o relógio agora e confere a hora num servidor da Microsoft"
 msgstr ""
 
-#: modules/Navigation.psm1:379
+#: modules/Navigation.psm1:568
 msgid "reparar rede e dns internet não funciona o wifi não funciona site não abre página não carrega conecta conectar sem conexão caiu queda wifi wi-fi fio winsock flushdns ipconfig reset renovar reiniciar redefinir dhcp netsh roteador"
 msgstr ""
 
-#: modules/Navigation.psm1:380
+#: modules/Navigation.psm1:569
 msgid "Refaz as configurações de rede; IP e DNS fixos ficam"
 msgstr ""
 
-#: modules/Navigation.psm1:380
+#: modules/Navigation.psm1:569
 msgid "Para quando a internet não funciona: refaz as configurações de rede; IP e DNS fixos são mantidos"
 msgstr ""
 
-#: modules/Navigation.psm1:381 modules/NetworkTools.psm1:713 modules/NetworkTools.psm1:1045
+#: modules/Navigation.psm1:570 modules/NetworkTools.psm1:713 modules/NetworkTools.psm1:1045
 msgid "Trocar o servidor DNS"
 msgstr ""
 
-#: modules/Navigation.psm1:382
+#: modules/Navigation.psm1:571
 msgid "cloudflare google quad9 1.1.1.1 8.8.8.8 1.1.1.3 lento sites família filtro adulto controle parental bloquear"
 msgstr ""
 
-#: modules/Navigation.psm1:383
+#: modules/Navigation.psm1:572
 msgid "Mede o DNS e troca por Cloudflare, Google ou Quad9"
 msgstr ""
 
-#: modules/Navigation.psm1:383
+#: modules/Navigation.psm1:572
 msgid "Mede o tempo de resposta e troca para Cloudflare, Google, Quad9 ou o filtro para famílias"
 msgstr ""
 
-#: modules/Navigation.psm1:384 modules/NetworkTools.psm1:995 modules/NetworkTools.psm1:1015
+#: modules/Navigation.psm1:573 modules/NetworkTools.psm1:995 modules/NetworkTools.psm1:1015
 msgid "Desfazer a troca de DNS"
 msgstr ""
 
-#: modules/Navigation.psm1:385
+#: modules/Navigation.psm1:574
 msgid "voltar restaurar dns original automatico"
 msgstr ""
 
-#: modules/Navigation.psm1:386
+#: modules/Navigation.psm1:575
 msgid "Devolve o DNS de antes da troca feita pelo WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:386
+#: modules/Navigation.psm1:575
 msgid "Devolve o DNS que o PC usava antes da troca feita pelo WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:389 modules/Navigation.psm1:1049
+#: modules/Navigation.psm1:578 modules/Navigation.psm1:1238
 msgid "Ajustes do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:390
+#: modules/Navigation.psm1:579
 msgid "Mudanças reversíveis, com backup do valor original."
 msgstr ""
 
-#: modules/Navigation.psm1:391 modules/Tweaks.psm1:3684
+#: modules/Navigation.psm1:580 modules/Tweaks.psm1:3684
 msgid "Aplicar ajustes recomendados"
 msgstr ""
 
-#: modules/Navigation.psm1:392
+#: modules/Navigation.psm1:581
 msgid "extensão extensões publicidade anúncios propaganda sugestões"
 msgstr ""
 
-#: modules/Navigation.psm1:393
+#: modules/Navigation.psm1:582
 msgid "Extensões à vista e menos dicas e sugestões; você escolhe"
 msgstr ""
 
-#: modules/Navigation.psm1:393
+#: modules/Navigation.psm1:582
 msgid "Mostra as extensões de arquivos e tira dicas, sugestões e o ID de publicidade; você escolhe quais"
 msgstr ""
 
-#: modules/Navigation.psm1:394 modules/Tweaks.psm1:3988
+#: modules/Navigation.psm1:583 modules/Tweaks.psm1:3988
 msgid "Perfis de ajustes"
 msgstr ""
 
-#: modules/Navigation.psm1:395
+#: modules/Navigation.psm1:584
 msgid "perfil essencial trabalho jogos privacidade notebook conjunto telemetria rastreamento"
 msgstr ""
 
-#: modules/Navigation.psm1:396
+#: modules/Navigation.psm1:585
 msgid "Essencial, Trabalho, Jogos, Privacidade e Notebook"
 msgstr ""
 
-#: modules/Navigation.psm1:396
+#: modules/Navigation.psm1:585
 msgid "Conjuntos prontos: Essencial, Trabalho, Jogos, Privacidade e Notebook; você escolhe o que aplicar"
 msgstr ""
 
-#: modules/Navigation.psm1:397 modules/Tweaks.psm1:5282
+#: modules/Navigation.psm1:586 modules/Tweaks.psm1:5282
 msgid "Teclas que trocam o idioma do teclado"
 msgstr ""
 
-#: modules/Navigation.psm1:397 modules/Navigation.psm1:400 modules/Tweaks.psm1:1314 modules/Tweaks.psm1:1634
+#: modules/Navigation.psm1:586 modules/Navigation.psm1:589 modules/Tweaks.psm1:1314 modules/Tweaks.psm1:1634
 msgid "Notificações e teclado"
 msgstr ""
 
-#: modules/Navigation.psm1:398
+#: modules/Navigation.psm1:587
 msgid "alt shift ctrl trocar mudar idioma teclado layout abnt abnt2 internacional muda troca sozinho"
 msgstr ""
 
-#: modules/Navigation.psm1:399
+#: modules/Navigation.psm1:588
 msgid "Alt + Shift, Ctrl + Shift, as duas ou nenhuma"
 msgstr ""
 
-#: modules/Navigation.psm1:399
+#: modules/Navigation.psm1:588
 msgid "Escolhe as teclas que trocam o idioma e o teclado: Alt + Shift, Ctrl + Shift, as duas ou nenhuma"
 msgstr ""
 
-#: modules/Navigation.psm1:400 modules/Shortcuts.psm1:24
+#: modules/Navigation.psm1:589 modules/Shortcuts.psm1:24
 msgid "Notificações e Não incomodar"
 msgstr ""
 
-#: modules/Navigation.psm1:401
+#: modules/Navigation.psm1:590
 msgid "assistente de foco silenciar avisos notificação concentração quiet hours"
 msgstr ""
 
-#: modules/Navigation.psm1:402
+#: modules/Navigation.psm1:591
 msgid "Abre as notificações e o Não incomodar nas Configurações"
 msgstr ""
 
-#: modules/Navigation.psm1:402
+#: modules/Navigation.psm1:591
 msgid "Abre nas Configurações do Windows as notificações e o Não incomodar (assistente de foco)"
 msgstr ""
 
-#: modules/Navigation.psm1:405
+#: modules/Navigation.psm1:594
 msgid "Um ponto para voltar atrás se algo der errado"
 msgstr ""
 
-#: modules/Navigation.psm1:406 modules/Tweaks.psm1:4263
+#: modules/Navigation.psm1:595 modules/Tweaks.psm1:4263
 msgid "Exportar ajustes aplicados"
 msgstr ""
 
-#: modules/Navigation.psm1:407
+#: modules/Navigation.psm1:596
 msgid "salvar backup levar outro pc"
 msgstr ""
 
-#: modules/Navigation.psm1:408
+#: modules/Navigation.psm1:597
 msgid "Salva os ajustes aplicados, para repetir em outro PC"
 msgstr ""
 
-#: modules/Navigation.psm1:408
+#: modules/Navigation.psm1:597
 msgid "Salva em um arquivo os ajustes aplicados neste PC, para repetir em outro"
 msgstr ""
 
-#: modules/Navigation.psm1:409 modules/Tweaks.psm1:4364 modules/Tweaks.psm1:4417
+#: modules/Navigation.psm1:598 modules/Tweaks.psm1:4364 modules/Tweaks.psm1:4417
 msgid "Importar ajustes"
 msgstr ""
 
-#: modules/Navigation.psm1:410
+#: modules/Navigation.psm1:599
 msgid "restaurar carregar arquivo outro pc"
 msgstr ""
 
-#: modules/Navigation.psm1:411
+#: modules/Navigation.psm1:600
 msgid "Aplica ajustes de um arquivo exportado; você escolhe quais"
 msgstr ""
 
-#: modules/Navigation.psm1:411
+#: modules/Navigation.psm1:600
 msgid "Aplica ajustes de um arquivo exportado antes, depois de você escolher quais"
 msgstr ""
 
-#: modules/Navigation.psm1:412 modules/Tweaks.psm1:4788
+#: modules/Navigation.psm1:601 modules/Tweaks.psm1:4788
 msgid "Desfazer ajustes do WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:413
+#: modules/Navigation.psm1:602
 msgid "reverter voltar padrão original normal tudo"
 msgstr ""
 
-#: modules/Navigation.psm1:414
+#: modules/Navigation.psm1:603
 msgid "Desfaz tudo o que o WinForge aplicou, usando o backup"
 msgstr ""
 
-#: modules/Navigation.psm1:414
+#: modules/Navigation.psm1:603
 msgid "Desfaz tudo o que o WinForge aplicou aqui e na Personalização, usando o backup"
 msgstr ""
 
-#: modules/Navigation.psm1:420
+#: modules/Navigation.psm1:609
 msgid "Personalização"
 msgstr ""
 
-#: modules/Navigation.psm1:421
+#: modules/Navigation.psm1:610
 msgid "Barra de tarefas, área de trabalho, cores, tela de bloqueio."
 msgstr ""
 
-#: modules/Navigation.psm1:422
+#: modules/Navigation.psm1:611
 msgid "Cor de destaque"
 msgstr ""
 
-#: modules/Navigation.psm1:422 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1441 modules/Tweaks.psm1:1449
+#: modules/Navigation.psm1:611 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1441 modules/Tweaks.psm1:1449
 msgid "Cores e transparência"
 msgstr ""
 
-#: modules/Navigation.psm1:423
+#: modules/Navigation.psm1:612
 msgid "cor accent azul verde roxo vermelho rosa laranja cinza automática colorir"
 msgstr ""
 
-#: modules/Navigation.psm1:424
+#: modules/Navigation.psm1:613
 msgid "Abre as Cores do Windows, onde se escolhe a cor"
 msgstr ""
 
-#: modules/Navigation.psm1:424
+#: modules/Navigation.psm1:613
 msgid "Abre nas Configurações do Windows as Cores, onde se escolhe a cor de destaque"
 msgstr ""
 
-#: modules/Navigation.psm1:425 modules/Shortcuts.psm1:22
+#: modules/Navigation.psm1:614 modules/Shortcuts.psm1:22
 msgid "Tela de bloqueio do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:425 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1511 modules/Tweaks.psm1:1515
+#: modules/Navigation.psm1:614 modules/Tweaks.psm1:1315 modules/Tweaks.psm1:1511 modules/Tweaks.psm1:1515
 msgid "Tela de bloqueio"
 msgstr ""
 
-#: modules/Navigation.psm1:426
+#: modules/Navigation.psm1:615
 msgid "imagem foto destaque do windows spotlight tela de bloqueio lock screen"
 msgstr ""
 
-#: modules/Navigation.psm1:427
+#: modules/Navigation.psm1:616
 msgid "Abre a tela de bloqueio: a imagem e o que aparece nela"
 msgstr ""
 
-#: modules/Navigation.psm1:427
+#: modules/Navigation.psm1:616
 msgid "Abre nas Configurações do Windows a tela de bloqueio: a imagem e o que aparece nela"
 msgstr ""
 
-#: modules/Navigation.psm1:428 modules/Shortcuts.psm1:21
+#: modules/Navigation.psm1:617 modules/Shortcuts.psm1:21
 msgid "Personalização do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:429
+#: modules/Navigation.psm1:618
 msgid "papel de parede tela de fundo temas fonte wallpaper"
 msgstr ""
 
-#: modules/Navigation.psm1:430
+#: modules/Navigation.psm1:619
 msgid "Abre a tela de fundo, os temas, as cores e as fontes"
 msgstr ""
 
-#: modules/Navigation.psm1:430
+#: modules/Navigation.psm1:619
 msgid "Abre nas Configurações do Windows a tela de fundo, os temas, as cores e as fontes"
 msgstr ""
 
-#: modules/Navigation.psm1:433
+#: modules/Navigation.psm1:622
 msgid "Sobre o WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:434
+#: modules/Navigation.psm1:623
 msgid "A versão, o suporte e as preferências do WinForge."
 msgstr ""
 
-#: modules/Navigation.psm1:435 modules/Navigation.psm1:438 modules/Navigation.psm1:441
+#: modules/Navigation.psm1:624 modules/Navigation.psm1:627 modules/Navigation.psm1:630
 msgid "Versão e dados"
 msgstr ""
 
-#: modules/Navigation.psm1:436
+#: modules/Navigation.psm1:625
 msgid "build powershell instalar winforge desinstalar winforge instalação"
 msgstr ""
 
-#: modules/Navigation.psm1:437
+#: modules/Navigation.psm1:626
 msgid "A versão aberta, a pasta dela e onde ficam os logs"
 msgstr ""
 
-#: modules/Navigation.psm1:437
+#: modules/Navigation.psm1:626
 msgid "Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios"
 msgstr ""
 
-#: modules/Navigation.psm1:438 modules/Shortcuts.psm1:40 WinForge.Gui.ps1:797
+#: modules/Navigation.psm1:627 modules/Shortcuts.psm1:40 WinForge.Gui.ps1:850
 msgid "Pasta de logs e relatórios"
 msgstr ""
 
-#: modules/Navigation.psm1:439
+#: modules/Navigation.psm1:628
 msgid "log arquivo txt html"
 msgstr ""
 
-#: modules/Navigation.psm1:440
+#: modules/Navigation.psm1:629
 msgid "Abre a pasta com os logs e os relatórios gerados"
 msgstr ""
 
-#: modules/Navigation.psm1:441 modules/Reports.psm1:983
+#: modules/Navigation.psm1:630 modules/Reports.psm1:983
 msgid "Pacote de suporte"
 msgstr ""
 
-#: modules/Navigation.psm1:442
+#: modules/Navigation.psm1:631
 msgid "suporte ajuda log logs zip problema erro bug enviar mandar técnico"
 msgstr ""
 
-#: modules/Navigation.psm1:443
+#: modules/Navigation.psm1:632
 msgid "Logs, verificação e versões num zip, para quem vai ajudar"
 msgstr ""
 
-#: modules/Navigation.psm1:443
+#: modules/Navigation.psm1:632
 msgid "Junta logs, verificação e versões num zip para mandar a quem vai ajudar"
 msgstr ""
 
-#: modules/Navigation.psm1:444
+#: modules/Navigation.psm1:633
 msgid "Criar atalho"
 msgstr ""
 
-#: modules/Navigation.psm1:444 modules/Navigation.psm1:447 modules/Navigation.psm1:452
+#: modules/Navigation.psm1:633 modules/Navigation.psm1:636 modules/Navigation.psm1:641
 msgid "Integração com o Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:445
+#: modules/Navigation.psm1:634
 msgid "fixar barra tarefas"
 msgstr ""
 
-#: modules/Navigation.psm1:446
+#: modules/Navigation.psm1:635
 msgid "Põe o WinForge na Área de Trabalho ou no Menu Iniciar"
 msgstr ""
 
-#: modules/Navigation.psm1:446
+#: modules/Navigation.psm1:635
 msgid "Coloca o WinForge, com o ícone dele, na Área de Trabalho ou no Menu Iniciar"
 msgstr ""
 
-#: modules/Navigation.psm1:448
+#: modules/Navigation.psm1:637
 msgid "bandeja ícone relógio alertas avisos notificação notificações winforge segundo plano vigiar"
 msgstr ""
 
-#: modules/Navigation.psm1:449
+#: modules/Navigation.psm1:638
 msgid "Avisa perto do relógio quando algo no PC pede atenção"
 msgstr ""
 
-#: modules/Navigation.psm1:449
+#: modules/Navigation.psm1:638
 msgid "Avisa, perto do relógio, quando o disco enche ou falha, a proteção desliga ou falta manutenção"
 msgstr ""
 
-#: modules/Navigation.psm1:454
+#: modules/Navigation.psm1:643
 msgid "Português, inglês ou espanhol; ou o idioma do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:454
+#: modules/Navigation.psm1:643
 msgid "Português, inglês ou espanhol; no automático, o mesmo idioma do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:468
+#: modules/Navigation.psm1:657
 msgid "Cuidar"
 msgstr ""
 
-#: modules/Navigation.psm1:469
+#: modules/Navigation.psm1:658
 msgid "Consertar"
 msgstr ""
 
-#: modules/Navigation.psm1:470
+#: modules/Navigation.psm1:659
 msgid "Proteger"
 msgstr ""
 
-#: modules/Navigation.psm1:471
+#: modules/Navigation.psm1:660
 msgid "Configurar"
 msgstr ""
 
-#: modules/Navigation.psm1:767
+#: modules/Navigation.psm1:956
 msgid "extensao tipo exe pdf nome do arquivo"
 msgstr ""
 
-#: modules/Navigation.psm1:768
+#: modules/Navigation.psm1:957
 msgid "ocultos ocultas escondidos escondidas invisiveis pastas"
 msgstr ""
 
-#: modules/Navigation.psm1:769
+#: modules/Navigation.psm1:958
 msgid "iniciar alinhar centralizar windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:770
+#: modules/Navigation.psm1:959
 msgid "botao direito mostrar mais opcoes windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:771
+#: modules/Navigation.psm1:960
 msgid "dark mode theme tema escuro noite aparencia cores modo claro tema claro light mode"
 msgstr ""
 
-#: modules/Navigation.psm1:772
+#: modules/Navigation.psm1:961
 msgid "efeitos acrilico visual leve desempenho"
 msgstr ""
 
-#: modules/Navigation.psm1:773
+#: modules/Navigation.psm1:962
 msgid "hora relogio"
 msgstr ""
 
-#: modules/Navigation.psm1:774
+#: modules/Navigation.psm1:963
 msgid "noticias clima painel windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:775
+#: modules/Navigation.psm1:964
 msgid "ia inteligencia artificial assistente windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:776
+#: modules/Navigation.psm1:965
 msgid "anuncios propaganda sugestoes notificacoes telemetria"
 msgstr ""
 
-#: modules/Navigation.psm1:777
+#: modules/Navigation.psm1:966
 msgid "bloqueio lock screen spotlight anuncios"
 msgstr ""
 
-#: modules/Navigation.psm1:778
+#: modules/Navigation.psm1:967
 msgid "acesso rapido recentes frequentes historico privacidade arquivos abertos"
 msgstr ""
 
-#: modules/Navigation.psm1:779
+#: modules/Navigation.psm1:968
 msgid "anuncios propaganda onedrive microsoft 365 avisos sincronizacao"
 msgstr ""
 
-#: modules/Navigation.psm1:780
+#: modules/Navigation.psm1:969
 msgid "pesquisa busca destaques ilustracoes noticias datas"
 msgstr ""
 
-#: modules/Navigation.psm1:781
+#: modules/Navigation.psm1:970
 msgid "sensor armazenamento espaco disco cheio limpeza automatica lixeira temporarios"
 msgstr ""
 
-#: modules/Navigation.psm1:782
+#: modules/Navigation.psm1:971
 msgid "segundo plano aplicativos memoria bateria windows 10"
 msgstr ""
 
-#: modules/Navigation.psm1:783
+#: modules/Navigation.psm1:972
 msgid "publicidade anuncios rastreamento telemetria privacidade"
 msgstr ""
 
-#: modules/Navigation.psm1:784
+#: modules/Navigation.psm1:973
 msgid "pesquisa web internet busca menu iniciar"
 msgstr ""
 
-#: modules/Navigation.psm1:785
+#: modules/Navigation.psm1:974
 msgid "ia captura de tela historico privacidade copilot"
 msgstr ""
 
-#: modules/Navigation.psm1:786
+#: modules/Navigation.psm1:975
 msgid "jogo jogos gamer xbox gravacao fps"
 msgstr ""
 
-#: modules/Navigation.psm1:787
+#: modules/Navigation.psm1:976
 msgid "inicializacao rapida hibrida desligar lento boot"
 msgstr ""
 
-#: modules/Navigation.psm1:788
+#: modules/Navigation.psm1:977
 msgid "plano de energia alto desempenho velocidade"
 msgstr ""
 
-#: modules/Navigation.psm1:789
+#: modules/Navigation.psm1:978
 msgid "pcie pci express placa de video ssd travamento energia"
 msgstr ""
 
-#: modules/Navigation.psm1:790
+#: modules/Navigation.psm1:979
 msgid "suspender tela apagar dormir energia"
 msgstr ""
 
-#: modules/Navigation.psm1:791
+#: modules/Navigation.psm1:980
 msgid "hiberfil espaco disco hibernar"
 msgstr ""
 
-#: modules/Navigation.psm1:792
+#: modules/Navigation.psm1:981
 msgid "este computador meu pc acesso rapido explorador abrir"
 msgstr ""
 
-#: modules/Navigation.psm1:793
+#: modules/Navigation.psm1:982
 msgid "finalizar tarefa travado travou fechar programa windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:794
+#: modules/Navigation.psm1:983
 msgid "reproducao automatica autorun pendrive usb seguranca"
 msgstr ""
 
-#: modules/Navigation.psm1:795
+#: modules/Navigation.psm1:984
 msgid "caixa busca pesquisar lupa esconder espaco"
 msgstr ""
 
-#: modules/Navigation.psm1:796
+#: modules/Navigation.psm1:985
 msgid "multitarefa desktops virtuais esconder"
 msgstr ""
 
-#: modules/Navigation.psm1:797
+#: modules/Navigation.psm1:986
 msgid "recomendados recomendacoes menu iniciar sugestoes windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:798
+#: modules/Navigation.psm1:987
 msgid "experiencias personalizadas privacidade dados de diagnostico anuncios"
 msgstr ""
 
-#: modules/Navigation.psm1:799
+#: modules/Navigation.psm1:988
 msgid "feedback opiniao pesquisa avaliacao notificacoes"
 msgstr ""
 
-#: modules/Navigation.psm1:800
+#: modules/Navigation.psm1:989
 msgid "historico de atividades linha do tempo timeline privacidade"
 msgstr ""
 
-#: modules/Navigation.psm1:801
+#: modules/Navigation.psm1:990
 msgid "telemetria dados de diagnostico privacidade coleta envio microsoft"
 msgstr ""
 
-#: modules/Navigation.psm1:802
+#: modules/Navigation.psm1:991
 msgid "rastreamento programas mais usados menu iniciar privacidade"
 msgstr ""
 
-#: modules/Navigation.psm1:803
+#: modules/Navigation.psm1:992
 msgid "voz fala ditado reconhecimento privacidade cortana"
 msgstr ""
 
-#: modules/Navigation.psm1:804
+#: modules/Navigation.psm1:993
 msgid "digitacao teclado caneta escrita dicionario privacidade"
 msgstr ""
 
-#: modules/Navigation.psm1:805
+#: modules/Navigation.psm1:994
 msgid "otimizacao de entrega p2p compartilhar atualizacoes banda internet"
 msgstr ""
 
-#: modules/Navigation.psm1:806
+#: modules/Navigation.psm1:995
 msgid "windows update novidades antecipadas antes previa preview instabilidade recursos assim que saem"
 msgstr ""
 
-#: modules/Navigation.psm1:807
+#: modules/Navigation.psm1:996
 msgid "hags placa de video gpu jogos latencia agendamento"
 msgstr ""
 
-#: modules/Navigation.psm1:808
+#: modules/Navigation.psm1:997
 msgid "agrupar combinar desagrupar botoes janelas rotulos nomes windows 11"
 msgstr ""
 
-#: modules/Navigation.psm1:809
+#: modules/Navigation.psm1:998
 msgid "lixeira icone area de trabalho esconder remover"
 msgstr ""
 
-#: modules/Navigation.psm1:810
+#: modules/Navigation.psm1:999
 msgid "este computador meu icone area de trabalho"
 msgstr ""
 
-#: modules/Navigation.psm1:811
+#: modules/Navigation.psm1:1000
 msgid "cor de destaque colorir barra iniciar"
 msgstr ""
 
-#: modules/Navigation.psm1:812
+#: modules/Navigation.psm1:1001
 msgid "cor de destaque colorir janelas bordas titulo"
 msgstr ""
 
-#: modules/Navigation.psm1:813
+#: modules/Navigation.psm1:1002
 msgid "bloqueio lock screen clima noticias cotacoes widgets"
 msgstr ""
 
-#: modules/Navigation.psm1:814
+#: modules/Navigation.psm1:1003
 msgid "bloqueio lock screen avisos notificacoes privacidade"
 msgstr ""
 
-#: modules/Navigation.psm1:815
+#: modules/Navigation.psm1:1004
 msgid "avisos notificacoes silenciar desativar toast balao"
 msgstr ""
 
-#: modules/Navigation.psm1:816
+#: modules/Navigation.psm1:1005
 msgid "teclas de aderencia shift cinco vezes acessibilidade jogos filtragem alternancia"
 msgstr ""
 
-#: modules/Navigation.psm1:817
+#: modules/Navigation.psm1:1006
 msgid "area de transferencia copiar colar windows v historico"
 msgstr ""
 
-#: modules/Navigation.psm1:818
+#: modules/Navigation.psm1:1007
 msgid "modo de jogo jogos gamer desempenho fps"
 msgstr ""
 
-#: modules/Navigation.psm1:819
+#: modules/Navigation.psm1:1008
 msgid "mouse aceleracao precisao do ponteiro mira jogos fps"
 msgstr ""
 
-#: modules/Navigation.psm1:1000
+#: modules/Navigation.psm1:1189
 msgid "Aparência do WinForge"
 msgstr ""
 
-#: modules/Navigation.psm1:1001
+#: modules/Navigation.psm1:1190
 msgid "Claro, escuro ou automático, acompanhando o tema do Windows"
 msgstr ""
 
-#: modules/Navigation.psm1:1002
+#: modules/Navigation.psm1:1191
 msgid "tema modo escuro claro noturno cores automatico"
 msgstr ""
 
-#: modules/Navigation.psm1:1007 modules/Reports.psm1:347 modules/Reports.psm1:350 modules/Reports.psm1:488
+#: modules/Navigation.psm1:1196 modules/Reports.psm1:347 modules/Reports.psm1:350 modules/Reports.psm1:488
 msgid "Saúde do PC"
 msgstr ""
 
-#: modules/Navigation.psm1:1008
+#: modules/Navigation.psm1:1197
 msgid "A nota de 0 a 100, o que pesa nela e o que fazer"
 msgstr ""
 
-#: modules/Navigation.psm1:1009
+#: modules/Navigation.psm1:1198
 msgid "nota de saude estado do pc pontuacao resumo"
 msgstr ""
 
-#: modules/Navigation.psm1:1035
+#: modules/Navigation.psm1:1224
 msgid "ativar desativar ligar desligar"
 msgstr ""
 
-#: modules/Navigation.psm1:1137 WinForge.Gui.ps1:671 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
+#: modules/Navigation.psm1:1326 WinForge.Gui.ps1:724 gui/MainWindow.Home.ps1:15 gui/MainWindow.HomeCards.ps1:869
 msgid "Início"
 msgstr ""
 
-#: modules/Navigation.psm1:1137
+#: modules/Navigation.psm1:1326
 msgid "O estado do PC, a nota de saúde e os atalhos mais procurados."
 msgstr ""
 
-#: modules/Navigation.psm1:1986
+#: modules/Navigation.psm1:2176
 msgid "Ir para a página"
 msgstr ""
 
-#: modules/Navigation.psm1:2029
+#: modules/Navigation.psm1:2219
 msgid "Continue digitando: a busca começa na segunda letra"
 msgstr ""
 
 #. {0} = "$text"
-#: modules/Navigation.psm1:2033
+#: modules/Navigation.psm1:2223
 msgid "Nada encontrado para '{0}'"
 msgstr ""
 
 #. {0} = "$(Format-WinForgeSearchQuote -Text $Corrected)" | {1} = "$text"
-#: modules/Navigation.psm1:2035
+#: modules/Navigation.psm1:2225
 msgid "'{0}' (você digitou '{1}')"
 msgstr ""
 
-#: modules/Navigation.psm1:2036
+#: modules/Navigation.psm1:2226
 msgid "Enter abre"
 msgstr ""
 
-#: modules/Navigation.psm1:2036
+#: modules/Navigation.psm1:2226
 msgid "Enter abre o primeiro"
 msgstr ""
 
-#: modules/Navigation.psm1:2037
+#: modules/Navigation.psm1:2227
 msgid "Enter seleciona"
 msgstr ""
 
-#: modules/Navigation.psm1:2037
+#: modules/Navigation.psm1:2227
 msgid "Enter seleciona o primeiro"
 msgstr ""
 
-#: modules/Navigation.psm1:2040
+#: modules/Navigation.psm1:2230
 msgid "o mais próximo"
 msgstr ""
 
 #. {0} = "$Shown"
-#: modules/Navigation.psm1:2040
+#: modules/Navigation.psm1:2230
 msgid "os {0} mais próximos"
 msgstr ""
 
 #. {0} = "$what" | {1} = "$closest" | {2} = "$enter"
-#: modules/Navigation.psm1:2041
+#: modules/Navigation.psm1:2231
 msgid "Nada tem todas as palavras de {0}; {1} · {2}"
 msgstr ""
 
 #. {0} = "$what" | {1} = "$enter"
-#: modules/Navigation.psm1:2044
+#: modules/Navigation.psm1:2234
 msgid "1 resultado para {0} · {1}"
 msgstr ""
 
 #. {0} = "$Shown" | {1} = "$Total" | {2} = "$what" | {3} = "$enter"
-#: modules/Navigation.psm1:2045
+#: modules/Navigation.psm1:2235
 msgid "Mostrando os {0} melhores de {1} resultados para {2} · {3}"
 msgstr ""
 
 #. {0} = "$Total" | {1} = "$what" | {2} = "$enter"
-#: modules/Navigation.psm1:2047
+#: modules/Navigation.psm1:2237
 msgid "{0} resultados para {1} · {2}"
 msgstr ""
 
-#: modules/Navigation.psm1:2054
+#: modules/Navigation.psm1:2244
 msgid "pc lento"
 msgstr ""
 
-#: modules/Navigation.psm1:2054
+#: modules/Navigation.psm1:2244
 msgid "sem espaço"
 msgstr ""
 
-#: modules/Navigation.psm1:2054
+#: modules/Navigation.psm1:2244
 msgid "internet lenta"
 msgstr ""
 
-#: modules/Navigation.psm1:2054 modules/Security.psm1:1153
+#: modules/Navigation.psm1:2244 modules/Security.psm1:1153
 msgid "vírus"
 msgstr ""
 
 #. {0} = "$(($Index + 1) % 10)"
-#: modules/Navigation.psm1:2069
+#: modules/Navigation.psm1:2259
 msgid "Ctrl+{0}"
 msgstr ""
 
@@ -11969,319 +12000,319 @@ msgstr ""
 msgid "o Windows não entregou as redes Wi-Fi ({0}); se o PC tem Wi-Fi, confira se ele está ligado"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1318
+#: modules/NetworkTools.psm1:1320
 msgid "Ver a senha do Wi-Fi exige privilégios de Administrador."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1334
+#: modules/NetworkTools.psm1:1336
 msgid "Este PC não tem adaptador de Wi-Fi: sem ele, o Windows não mostra as redes salvas."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1335
+#: modules/NetworkTools.psm1:1337
 msgid "este PC não tem Wi-Fi"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1336
+#: modules/NetworkTools.psm1:1338
 msgid "Este PC não tem Wi-Fi"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1336
+#: modules/NetworkTools.psm1:1338
 msgid "Sem adaptador de Wi-Fi, não há redes salvas para mostrar."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1339
+#: modules/NetworkTools.psm1:1341
 msgid "Nenhuma rede Wi-Fi salva neste PC (ou ele não tem Wi-Fi)."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1340
+#: modules/NetworkTools.psm1:1342
 msgid "nenhuma rede Wi-Fi salva"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1341
+#: modules/NetworkTools.psm1:1343
 msgid "Nenhuma rede Wi-Fi salva"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1341
+#: modules/NetworkTools.psm1:1343
 msgid "O Windows guarda a senha de uma rede quando o PC se conecta a ela."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1367 modules/NetworkTools.psm1:1409
+#: modules/NetworkTools.psm1:1369 modules/NetworkTools.psm1:1411
 msgid "rede aberta, sem senha"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1368
+#: modules/NetworkTools.psm1:1370
 msgid "rede de empresa: a senha é a da sua conta, e não fica guardada"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1369 modules/NetworkTools.psm1:1403
+#: modules/NetworkTools.psm1:1371 modules/NetworkTools.psm1:1405
 msgid "o Windows não entregou a senha desta rede"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1370
+#: modules/NetworkTools.psm1:1372
 msgid "conectada agora"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1382
+#: modules/NetworkTools.psm1:1384
 msgid "De qual rede?"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1394
+#: modules/NetworkTools.psm1:1396
 msgid "Senha"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1396
+#: modules/NetworkTools.psm1:1398
 msgid "A senha aparece só na tela: ela não vai para o log do WinForge."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1398
+#: modules/NetworkTools.psm1:1400
 msgid "senha mostrada na tela"
 msgstr ""
 
 #. {0} = "$($chosen.Ssid)"
-#: modules/NetworkTools.psm1:1399
+#: modules/NetworkTools.psm1:1401
 msgid "Senha de {0}"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1399
+#: modules/NetworkTools.psm1:1401
 msgid "A senha está no resumo, abaixo; ela não vai para o log do WinForge."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1402
+#: modules/NetworkTools.psm1:1404
 msgid "O Windows não entregou a senha desta rede em texto: ela não pode ser mostrada daqui."
 msgstr ""
 
 #. {0} = "$($chosen.Ssid)"
-#: modules/NetworkTools.psm1:1404
+#: modules/NetworkTools.psm1:1406
 msgid "A senha de {0} não pôde ser mostrada"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1404
+#: modules/NetworkTools.psm1:1406
 msgid "O Windows não a entregou em texto."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1407
+#: modules/NetworkTools.psm1:1409
 msgid "Esta rede é aberta: não tem senha."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1407
+#: modules/NetworkTools.psm1:1409
 msgid "Esta é uma rede de empresa: entra com o usuário e a senha da sua conta, e o Windows não guarda uma senha da rede."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1409
+#: modules/NetworkTools.psm1:1411
 msgid "rede de empresa, sem senha guardada"
 msgstr ""
 
 #. {0} = "$($chosen.Ssid)"
-#: modules/NetworkTools.psm1:1413
+#: modules/NetworkTools.psm1:1415
 msgid "{0} não tem senha"
 msgstr ""
 
 #. {0} = "$($chosen.Ssid)"
-#: modules/NetworkTools.psm1:1413
+#: modules/NetworkTools.psm1:1415
 msgid "{0} não guarda senha"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1414
+#: modules/NetworkTools.psm1:1416
 msgid "É uma rede aberta."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1414
+#: modules/NetworkTools.psm1:1416
 msgid "É uma rede de empresa: entra com o usuário e a senha da sua conta."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/NetworkTools.psm1:1421
+#: modules/NetworkTools.psm1:1423
 msgid "Não foi possível ler as redes Wi-Fi: {0}."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1486
+#: modules/NetworkTools.psm1:1488
 msgid "Certo"
 msgstr ""
 
 #. {0} = "$amount"
-#: modules/NetworkTools.psm1:1490
+#: modules/NetworkTools.psm1:1492
 msgid "{0} adiantado"
 msgstr ""
 
 #. {0} = "$amount"
-#: modules/NetworkTools.psm1:1492
+#: modules/NetworkTools.psm1:1494
 msgid "{0} atrasado"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1504
+#: modules/NetworkTools.psm1:1506
 msgid "Hora no PC"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1505
+#: modules/NetworkTools.psm1:1507
 msgid "Fuso horário"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1506
+#: modules/NetworkTools.psm1:1508
 msgid "Relógio"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1506
+#: modules/NetworkTools.psm1:1508
 msgid "Não foi possível medir (sem resposta do servidor da Microsoft)"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1562
+#: modules/NetworkTools.psm1:1564
 msgid "Acertar a data e a hora exige privilégios de Administrador."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1570
+#: modules/NetworkTools.psm1:1572
 msgid "o Windows não respondeu sobre o serviço Horário do Windows"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1570
+#: modules/NetworkTools.psm1:1572
 msgid "o serviço Horário do Windows não existe neste Windows"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1581
+#: modules/NetworkTools.psm1:1583
 msgid "conferindo a hora"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1584
+#: modules/NetworkTools.psm1:1586
 msgid "Antes"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1594
+#: modules/NetworkTools.psm1:1596
 msgid "O serviço Horário do Windows está desativado: o relógio não se acerta sozinho. O WinForge não liga um serviço desativado."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1597
+#: modules/NetworkTools.psm1:1599
 msgid "O Windows está configurado para não sincronizar o relógio. A sincronização automática fica em Configurações > Hora e idioma > Data e hora."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1600
+#: modules/NetworkTools.psm1:1602
 msgid "sincronizando o relógio"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/NetworkTools.psm1:1608
+#: modules/NetworkTools.psm1:1610
 msgid "O serviço Horário do Windows não respondeu: {0}."
 msgstr ""
 
 #. {0} = "$((Get-WinForgeClockOffsetText -Seconds $after).ToLowerInvariant())"
-#: modules/NetworkTools.psm1:1620
+#: modules/NetworkTools.psm1:1622
 msgid "O relógio continua errado: {0}."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1622
+#: modules/NetworkTools.psm1:1624
 msgid "Pôr o relógio na hora do servidor da Microsoft agora?"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1622
+#: modules/NetworkTools.psm1:1624
 msgid "Acertar"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/NetworkTools.psm1:1632
+#: modules/NetworkTools.psm1:1634
 msgid "O Windows não deixou mudar o relógio: {0}."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1644
+#: modules/NetworkTools.psm1:1646
 msgid "Servidor de hora"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1647 modules/NetworkTools.psm1:1656
+#: modules/NetworkTools.psm1:1649 modules/NetworkTools.psm1:1658
 msgid "relógio posto na hora do servidor da Microsoft"
 msgstr ""
 
 #. {0} = "$source"
-#: modules/NetworkTools.psm1:1647
+#: modules/NetworkTools.psm1:1649
 msgid "relógio sincronizado com {0}"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1647 modules/NetworkTools.psm1:1656
+#: modules/NetworkTools.psm1:1649 modules/NetworkTools.psm1:1658
 msgid "relógio sincronizado"
 msgstr ""
 
 #. {0} = "$([System.TimeZoneInfo]::Local.DisplayName)"
-#: modules/NetworkTools.psm1:1661
+#: modules/NetworkTools.psm1:1663
 msgid "Fuso horário: {0}."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1663
+#: modules/NetworkTools.psm1:1665
 msgid "O serviço Horário do Windows está desativado: com o tempo, o relógio volta a errar."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1664
+#: modules/NetworkTools.psm1:1666
 msgid "O Windows está configurado para não sincronizar o relógio: com o tempo, ele volta a errar. A sincronização automática fica em Configurações > Hora e idioma > Data e hora."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1665
+#: modules/NetworkTools.psm1:1667
 msgid "O Windows não recebeu a hora do servidor dele. Confira a internet; uma rede que bloqueia a porta UDP 123 também impede."
 msgstr ""
 
 #. {0} = "$source"
-#: modules/NetworkTools.psm1:1669
+#: modules/NetworkTools.psm1:1671
 msgid "relógio certo, sincronizado com {0}"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1669
+#: modules/NetworkTools.psm1:1671
 msgid "relógio certo e sincronizado"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1670
+#: modules/NetworkTools.psm1:1672
 msgid "O relógio está certo"
 msgstr ""
 
 #. {0} = "$source"
-#: modules/NetworkTools.psm1:1670
+#: modules/NetworkTools.psm1:1672
 msgid "Sincronizado com {0}."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1674
+#: modules/NetworkTools.psm1:1676
 msgid "o relógio está certo, mas o Windows não sincronizou"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1675
+#: modules/NetworkTools.psm1:1677
 msgid "O relógio está certo, mas não sincroniza"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1680
+#: modules/NetworkTools.psm1:1682
 msgid "Neste PC de empresa, a hora vem do domínio, e o Windows a acerta aos poucos: confira em alguns minutos e, se continuar, fale com o suporte de TI."
 msgstr ""
 
-#: modules/NetworkTools.psm1:1680
+#: modules/NetworkTools.psm1:1682
 msgid "Acerte em Configurações > Hora e idioma > Data e hora."
 msgstr ""
 
 #. {0} = "$offText"
-#: modules/NetworkTools.psm1:1682
+#: modules/NetworkTools.psm1:1684
 msgid "o relógio continua errado: {0}"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1683
+#: modules/NetworkTools.psm1:1685
 msgid "O relógio continua errado"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1687
+#: modules/NetworkTools.psm1:1689
 msgid "o Windows sincronizou o relógio"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1688
+#: modules/NetworkTools.psm1:1690
 msgid "O Windows sincronizou o relógio"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1692
+#: modules/NetworkTools.psm1:1694
 msgid "o serviço Horário do Windows está desativado"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1692
+#: modules/NetworkTools.psm1:1694
 msgid "o Windows está configurado para não sincronizar o relógio"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1692
+#: modules/NetworkTools.psm1:1694
 msgid "o Windows não recebeu a hora do servidor"
 msgstr ""
 
-#: modules/NetworkTools.psm1:1693
+#: modules/NetworkTools.psm1:1695
 msgid "O relógio não foi sincronizado"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/NetworkTools.psm1:1697
+#: modules/NetworkTools.psm1:1699
 msgid "Não foi possível acertar a data e a hora: {0}."
 msgstr ""
 
@@ -12996,7 +13027,7 @@ msgstr ""
 msgid "Quais aplicativos remover?"
 msgstr ""
 
-#: modules/PreinstalledApps.psm1:275 modules/PreinstalledApps.psm1:284 modules/PreinstalledApps.psm1:293 modules/Schedule.psm1:1012
+#: modules/PreinstalledApps.psm1:275 modules/PreinstalledApps.psm1:284 modules/PreinstalledApps.psm1:293 modules/Schedule.psm1:1026
 msgid "Remover"
 msgstr ""
 
@@ -14681,336 +14712,336 @@ msgstr ""
 msgid "a última execução não funcionou"
 msgstr ""
 
-#: modules/Schedule.psm1:528
+#: modules/Schedule.psm1:534
 msgid "Criar a tarefa agendada exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Schedule.psm1:539
+#: modules/Schedule.psm1:545
 msgid "Não foi possível descobrir qual usuário está usando o PC."
 msgstr ""
 
 #. {0} = "$($command.WorkingDirectory)" | {1} = "$(Join-WinForgeList -Items $writers)" | {2} = "$user"
-#: modules/Schedule.psm1:546
+#: modules/Schedule.psm1:552
 msgid "A pasta do WinForge ({0}) pode ser alterada por outras contas deste PC ({1}). A tarefa rodaria o que estiver nela todo mês com a conta {2}."
 msgstr ""
 
-#: modules/Schedule.psm1:548
+#: modules/Schedule.psm1:554
 msgid "Extraia o WinForge de novo em Arquivos de Programas (C:\\Program Files) e agende de lá."
 msgstr ""
 
-#: modules/Schedule.psm1:549
+#: modules/Schedule.psm1:555
 msgid "a pasta do WinForge pode ser alterada por outras contas"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:557
+#: modules/Schedule.psm1:563
 msgid "Não foi possível criar a tarefa agendada: {0}"
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)" | {2} = "$user"
-#: modules/Schedule.psm1:561
+#: modules/Schedule.psm1:567
 msgid "Manutenção agendada para todo dia {0}, às {1}h, com a conta {2}."
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)"
-#: modules/Schedule.psm1:563
+#: modules/Schedule.psm1:569
 msgid "agendada para todo dia {0}, às {1}h"
 msgstr ""
 
 #. {0} = "$Day" | {1} = "$($script:WinForgeScheduleHour)"
 #. {0} = "$($status.Day)" | {1} = "$($script:WinForgeScheduleHour)"
-#: modules/Schedule.psm1:564 modules/Schedule.psm1:896
+#: modules/Schedule.psm1:570 modules/Schedule.psm1:910
 msgid "todo dia {0}, às {1}h"
 msgstr ""
 
-#: modules/Schedule.psm1:594
+#: modules/Schedule.psm1:600
 msgid "Remover a tarefa agendada exige privilégios de Administrador."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:609 modules/Schedule.psm1:632
+#: modules/Schedule.psm1:615 modules/Schedule.psm1:638
 msgid "Não foi possível remover a tarefa agendada: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:621
+#: modules/Schedule.psm1:627
 msgid "A manutenção agendada já não existia. Nada vai rodar sozinho."
 msgstr ""
 
-#: modules/Schedule.psm1:622
+#: modules/Schedule.psm1:628
 msgid "o agendamento já não existia; nada roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:637
+#: modules/Schedule.psm1:643
 msgid "Manutenção agendada removida. Nada mais vai rodar sozinho."
 msgstr ""
 
-#: modules/Schedule.psm1:639
+#: modules/Schedule.psm1:645
 msgid "agendamento removido; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:640
+#: modules/Schedule.psm1:646
 msgid "removida; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:708
+#: modules/Schedule.psm1:714
 msgid "Não foi possível localizar a pasta a limpar: a variável de ambiente que a indica não está definida."
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:734
+#: modules/Schedule.psm1:740
 msgid "Com mais de {0} dias"
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:737
+#: modules/Schedule.psm1:743
 msgid "Nada com mais de {0} dias para limpar."
 msgstr ""
 
 #. {0} = "$Days"
-#: modules/Schedule.psm1:738
+#: modules/Schedule.psm1:744
 msgid "nada com mais de {0} dias"
 msgstr ""
 
 #. {0} = "$Days" | {1} = "$detail"
-#: modules/Schedule.psm1:749
+#: modules/Schedule.psm1:755
 msgid "Temporários com mais de {0} dias: {1}."
 msgstr ""
 
 #. {0} = "$Title" | {1} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:756
+#: modules/Schedule.psm1:762
 msgid "Falha na limpeza ({0}): {1}"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:782
+#: modules/Schedule.psm1:796
 msgid "Falha na limpeza dos temporários do usuário: {0}"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:791
+#: modules/Schedule.psm1:805
 msgid "Falha na limpeza dos temporários do Windows: {0}"
 msgstr ""
 
 #. {0} = "$(if ($html) { $html } else { (Get-WinForgeText 'sem caminho') })"
-#: modules/Schedule.psm1:816
+#: modules/Schedule.psm1:830
 msgid "o arquivo do relatório não foi gravado ({0})"
 msgstr ""
 
-#: modules/Schedule.psm1:816
+#: modules/Schedule.psm1:830
 msgid "sem caminho"
 msgstr ""
 
 #. {0} = "$reportPath"
-#: modules/Schedule.psm1:820
+#: modules/Schedule.psm1:834
 msgid "Relatório salvo em: {0}"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:824
+#: modules/Schedule.psm1:838
 msgid "Não foi possível salvar o relatório: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:834
+#: modules/Schedule.psm1:848
 msgid "nada foi feito"
 msgstr ""
 
-#: modules/Schedule.psm1:837
+#: modules/Schedule.psm1:851
 msgid "parte do trabalho falhou"
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:854
+#: modules/Schedule.psm1:868
 msgid "Não foi possível gravar o registro desta execução: {0}"
 msgstr ""
 
 #. {0} = "$($script:WinForgeScheduleHour)" | {1} = "$($script:WinForgeScheduleTempDays)"
-#: modules/Schedule.psm1:880
+#: modules/Schedule.psm1:894
 msgid "Uma vez por mês, às {0}h (ou depois que você entrar no Windows, se o PC estava desligado), apaga os temporários com mais de {1} dias e salva um relatório. Nada mais muda; no notebook, só na tomada."
 msgstr ""
 
-#: modules/Schedule.psm1:890 modules/Schedule.psm1:893 modules/Schedule.psm1:898
+#: modules/Schedule.psm1:904 modules/Schedule.psm1:907 modules/Schedule.psm1:912
 msgid "Tarefa mensal"
 msgstr ""
 
-#: modules/Schedule.psm1:890
+#: modules/Schedule.psm1:904
 msgid "Não foi possível consultar o Agendador de Tarefas"
 msgstr ""
 
-#: modules/Schedule.psm1:893
+#: modules/Schedule.psm1:907
 msgid "Não agendada"
 msgstr ""
 
-#: modules/Schedule.psm1:896
+#: modules/Schedule.psm1:910
 msgid "mensal"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:897
+#: modules/Schedule.psm1:911
 msgid "Desligada no Agendador de Tarefas ({0})"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:897
+#: modules/Schedule.psm1:911
 msgid "Ativa, mas a tarefa não vai funcionar ({0})"
 msgstr ""
 
 #. {0} = "$when"
-#: modules/Schedule.psm1:897
+#: modules/Schedule.psm1:911
 msgid "Ativa ({0})"
 msgstr ""
 
-#: modules/Schedule.psm1:902
+#: modules/Schedule.psm1:916
 msgid "Próxima execução"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:908
+#: modules/Schedule.psm1:922
 msgid "Este agendamento é da conta {0} e limpa os temporários dela: criar ou remover aqui mexe no dela."
 msgstr ""
 
 #. {0} = "$($status.ScriptPath)"
-#: modules/Schedule.psm1:912
+#: modules/Schedule.psm1:926
 msgid "A tarefa roda o WinForge de uma pasta que não existe mais ({0}). Até ser recriada, ela falha todo mês."
 msgstr ""
 
 #. {0} = "$($status.ScriptPath)"
-#: modules/Schedule.psm1:915
+#: modules/Schedule.psm1:929
 msgid "A tarefa roda o WinForge de outra pasta ({0}), não deste. Se aquela pasta for apagada, a tarefa passa a falhar."
 msgstr ""
 
-#: modules/Schedule.psm1:919
+#: modules/Schedule.psm1:933
 msgid "Para recriar a tarefa com esta pasta do WinForge, escolha o dia abaixo."
 msgstr ""
 
-#: modules/Schedule.psm1:922
+#: modules/Schedule.psm1:936
 msgid "Para religar, escolha o dia abaixo: a tarefa é criada de novo, ligada."
 msgstr ""
 
 #. {0} = "$(Join-WinForgeList -Items $writers)"
-#: modules/Schedule.psm1:930
+#: modules/Schedule.psm1:944
 msgid "A pasta que a tarefa roda pode ser alterada por outras contas deste PC ({0}). Remova o agendamento, ou extraia o WinForge de novo em Arquivos de Programas (C:\\Program Files) e agende de lá."
 msgstr ""
 
-#: modules/Schedule.psm1:950 modules/Schedule.psm1:958 modules/Schedule.psm1:962 modules/Schedule.psm1:970
+#: modules/Schedule.psm1:964 modules/Schedule.psm1:972 modules/Schedule.psm1:976 modules/Schedule.psm1:984
 msgid "Última execução"
 msgstr ""
 
 #. {0} = "$when" | {1} = "$ago"
-#: modules/Schedule.psm1:958
+#: modules/Schedule.psm1:972
 msgid "{0} ({1}); não funcionou"
 msgstr ""
 
-#: modules/Schedule.psm1:961
+#: modules/Schedule.psm1:975
 msgid "; terminou com ressalvas"
 msgstr ""
 
 #. {0} = "$when" | {1} = "$ago" | {2} = "$(Format-WinForgeBytes -Bytes $lastRun.FreedBytes)" | {3} = "$outcome"
-#: modules/Schedule.psm1:962
+#: modules/Schedule.psm1:976
 msgid "{0} ({1}), liberou {2}{3}"
 msgstr ""
 
-#: modules/Schedule.psm1:966
+#: modules/Schedule.psm1:980
 msgid "Relatório"
 msgstr ""
 
-#: modules/Schedule.psm1:970
+#: modules/Schedule.psm1:984
 msgid "Ainda não executou"
 msgstr ""
 
 #. {0} = "$day"
-#: modules/Schedule.psm1:979
+#: modules/Schedule.psm1:993
 msgid "Dia {0} (atual)"
 msgstr ""
 
 #. {0} = "$day"
-#: modules/Schedule.psm1:979
+#: modules/Schedule.psm1:993
 msgid "Dia {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:983
+#: modules/Schedule.psm1:997
 msgid "recria a tarefa com esta pasta do WinForge"
 msgstr ""
 
-#: modules/Schedule.psm1:983
+#: modules/Schedule.psm1:997
 msgid "liga a tarefa de novo, neste dia"
 msgstr ""
 
-#: modules/Schedule.psm1:983
+#: modules/Schedule.psm1:997
 msgid "o dia de agora; escolher de novo recria a tarefa"
 msgstr ""
 
-#: modules/Schedule.psm1:999
+#: modules/Schedule.psm1:1013
 msgid "Remover o agendamento"
 msgstr ""
 
-#: modules/Schedule.psm1:999
+#: modules/Schedule.psm1:1013
 msgid "a tarefa sai do Agendador de Tarefas; nada mais roda sozinho"
 msgstr ""
 
-#: modules/Schedule.psm1:1004
+#: modules/Schedule.psm1:1018
 msgid "Trocar o dia ou remover?"
 msgstr ""
 
-#: modules/Schedule.psm1:1004
+#: modules/Schedule.psm1:1018
 msgid "Em que dia do mês?"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1011
+#: modules/Schedule.psm1:1025
 msgid "Remover o agendamento da conta {0}?"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1011
+#: modules/Schedule.psm1:1025
 msgid "Substituir o agendamento da conta {0} pelo seu?"
 msgstr ""
 
-#: modules/Schedule.psm1:1012
+#: modules/Schedule.psm1:1026
 msgid "Substituir"
 msgstr ""
 
 #. {0} = "$($status.Owner)"
-#: modules/Schedule.psm1:1015
+#: modules/Schedule.psm1:1029
 msgid "O agendamento da conta {0} ficou como estava."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: modules/Schedule.psm1:1028
+#: modules/Schedule.psm1:1042
 msgid "Ocorreu um erro na manutenção agendada: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:1117
+#: modules/Schedule.psm1:1131
 msgid "Tarefa de uma vez só do WinForge: roda um comando com a sua conta, sem Administrador, e é apagada quando ele termina."
 msgstr ""
 
-#: modules/Schedule.psm1:1466
+#: modules/Schedule.psm1:1483
 msgid "falta o arquivo WinForge.Unelevated.ps1 na pasta do WinForge"
 msgstr ""
 
-#: modules/Schedule.psm1:1474
+#: modules/Schedule.psm1:1491
 msgid "não foi possível ler a conta que abriu o WinForge"
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Schedule.psm1:1512
+#: modules/Schedule.psm1:1529
 msgid "o Agendador de Tarefas não aceitou a tarefa: {0}"
 msgstr ""
 
-#: modules/Schedule.psm1:1528 modules/Schedule.psm1:1538
+#: modules/Schedule.psm1:1545 modules/Schedule.psm1:1555
 msgid "o resultado da execução não pôde ser conferido"
 msgstr ""
 
 #. {0} = "$($text.Substring(1).Trim().TrimEnd('.'))"
-#: modules/Schedule.psm1:1531
+#: modules/Schedule.psm1:1548
 msgid "o programa não abriu: {0}"
 msgstr ""
 
 #. {0} = "$($script:WinForgeLimitedStartSeconds)"
-#: modules/Schedule.psm1:1550
+#: modules/Schedule.psm1:1567
 msgid "a execução sem Administrador não começou em {0} segundos"
 msgstr ""
 
-#: modules/Schedule.psm1:1562
+#: modules/Schedule.psm1:1579
 msgid "a execução terminou sem dizer o resultado"
 msgstr ""
 
@@ -16682,177 +16713,177 @@ msgstr ""
 msgid "preparado, esperando ativação"
 msgstr ""
 
-#: modules/Security.psm1:3576
+#: modules/Security.psm1:3578
 msgid "Ler a chave de recuperação do BitLocker exige privilégios de Administrador."
 msgstr ""
 
-#: modules/Security.psm1:3583
+#: modules/Security.psm1:3585
 msgid "Este Windows não tem o BitLocker: não há chave de recuperação."
 msgstr ""
 
-#: modules/Security.psm1:3584
+#: modules/Security.psm1:3586
 msgid "este Windows não tem o BitLocker"
 msgstr ""
 
-#: modules/Security.psm1:3591
+#: modules/Security.psm1:3593
 msgid "Nenhum disco deste PC usa o BitLocker: não há chave de recuperação."
 msgstr ""
 
-#: modules/Security.psm1:3592
+#: modules/Security.psm1:3594
 msgid "nenhum disco com BitLocker"
 msgstr ""
 
-#: modules/Security.psm1:3593
+#: modules/Security.psm1:3595
 msgid "Nenhum disco com BitLocker"
 msgstr ""
 
-#: modules/Security.psm1:3593
+#: modules/Security.psm1:3595
 msgid "Os discos deste PC não estão criptografados; não há chave para mostrar."
 msgstr ""
 
-#: modules/Security.psm1:3597
+#: modules/Security.psm1:3599
 msgid "Discos com BitLocker"
 msgstr ""
 
 #. {0} = "$($_.Id.Substring(0, [Math]::Min(8, $_.Id.Length)))"
-#: modules/Security.psm1:3606
+#: modules/Security.psm1:3608
 msgid "chave {0}"
 msgstr ""
 
-#: modules/Security.psm1:3606
+#: modules/Security.psm1:3608
 msgid "sem chave de recuperação"
 msgstr ""
 
 #. {0} = "$(ConvertTo-WinForgeHeadline -Text (Get-WinForgeBitLockerStateText -State $volume.State)) | {1} = "$keys"
-#: modules/Security.psm1:3607
+#: modules/Security.psm1:3609
 msgid "{0}; {1}"
 msgstr ""
 
-#: modules/Security.psm1:3613
+#: modules/Security.psm1:3615
 msgid "Esperando ativação, a criptografia ainda não protege o disco, e ele abre sem chave. Para ligar, use Configurações, Privacidade e segurança, Criptografia do dispositivo; a chave de recuperação fica guardada na sua conta Microsoft."
 msgstr ""
 
 #. {0} = "$where"
-#: modules/Security.psm1:3624
+#: modules/Security.psm1:3626
 msgid "Abra {0} com a senha (no Explorador de Arquivos) e volte aqui para criar uma chave de recuperação."
 msgstr ""
 
-#: modules/Security.psm1:3625
+#: modules/Security.psm1:3627
 msgid "disco trancado, sem chave de recuperação"
 msgstr ""
 
-#: modules/Security.psm1:3626
+#: modules/Security.psm1:3628
 msgid "Disco trancado"
 msgstr ""
 
 #. {0} = "$where"
-#: modules/Security.psm1:3626
+#: modules/Security.psm1:3628
 msgid "Abra {0} com a senha e volte aqui para criar uma chave de recuperação."
 msgstr ""
 
-#: modules/Security.psm1:3632
+#: modules/Security.psm1:3634
 msgid "criptografia esperando ativação"
 msgstr ""
 
-#: modules/Security.psm1:3633
+#: modules/Security.psm1:3635
 msgid "Criptografia esperando ativação"
 msgstr ""
 
-#: modules/Security.psm1:3633
+#: modules/Security.psm1:3635
 msgid "O disco ainda não está protegido e abre sem chave; não há chave para mostrar."
 msgstr ""
 
-#: modules/Security.psm1:3637
+#: modules/Security.psm1:3639
 msgid "Se o PC pedir a chave (depois de trocar uma peça ou atualizar a BIOS), sem ela os arquivos do disco ficam inacessíveis. Com uma conta Microsoft, uma cópia costuma estar em aka.ms/myrecoverykey."
 msgstr ""
 
-#: modules/Security.psm1:3645
+#: modules/Security.psm1:3647
 msgid "Mostrar na tela"
 msgstr ""
 
-#: modules/Security.psm1:3645
+#: modules/Security.psm1:3647
 msgid "Para anotar fora do PC; a chave não vai para o log do WinForge nem para arquivo"
 msgstr ""
 
-#: modules/Security.psm1:3649
+#: modules/Security.psm1:3651
 msgid "Criar uma chave de recuperação"
 msgstr ""
 
 #. {0} = "$($volume.MountPoint)"
-#: modules/Security.psm1:3663
+#: modules/Security.psm1:3665
 msgid "chave criada para o disco {0}"
 msgstr ""
 
 #. {0} = "$($volume.MountPoint)" | {1} = "$reason"
-#: modules/Security.psm1:3669
+#: modules/Security.psm1:3671
 msgid "Não foi possível criar a chave de recuperação de {0}: {1}."
 msgstr ""
 
 #. {0} = "$($volume.MountPoint)" | {1} = "$reason"
-#: modules/Security.psm1:3670
+#: modules/Security.psm1:3672
 msgid "a chave de {0} não foi criada: {1}"
 msgstr ""
 
 #. {0} = "$($volume.MountPoint)"
-#: modules/Security.psm1:3678
+#: modules/Security.psm1:3680
 msgid "Chave de recuperação criada para o disco {0}."
 msgstr ""
 
-#: modules/Security.psm1:3685
+#: modules/Security.psm1:3687
 msgid "Agora anote a chave nova fora do PC: ela aparece na tela a seguir."
 msgstr ""
 
 #. {0} = "$($volume.MountPoint)" | {1} = "$($key.Id.Substring(0, [Math]::Min(8, $key.Id.Length)))"
-#: modules/Security.psm1:3695
+#: modules/Security.psm1:3697
 msgid "{0} (chave {1})"
 msgstr ""
 
-#: modules/Security.psm1:3699
+#: modules/Security.psm1:3701
 msgid "A chave aparece só na tela: ela não vai para o log do WinForge. Anote e guarde fora do PC."
 msgstr ""
 
-#: modules/Security.psm1:3700
+#: modules/Security.psm1:3702
 msgid "chave mostrada na tela"
 msgstr ""
 
-#: modules/Security.psm1:3701
+#: modules/Security.psm1:3703
 msgid "Chave de recuperação na tela"
 msgstr ""
 
-#: modules/Security.psm1:3701
+#: modules/Security.psm1:3703
 msgid "Ela está no resumo, abaixo, e não vai para o log do WinForge. Anote e guarde fora do PC."
 msgstr ""
 
 #. {0} = "$(Get-WinForgeErrorReason -ErrorRecord $_)"
-#: modules/Security.psm1:3708
+#: modules/Security.psm1:3710
 msgid "Não foi possível ler o BitLocker: {0}."
 msgstr ""
 
 #. {0} = "$where"
-#: modules/Security.psm1:3715
+#: modules/Security.psm1:3717
 msgid "A chave nova de {0} foi criada, mas não foi mostrada na tela."
 msgstr ""
 
 #. {0} = "$where"
-#: modules/Security.psm1:3716
+#: modules/Security.psm1:3718
 msgid "chave criada para {0}, mas não mostrada na tela"
 msgstr ""
 
-#: modules/Security.psm1:3717
+#: modules/Security.psm1:3719
 msgid "Chave criada, sem anotar"
 msgstr ""
 
-#: modules/Security.psm1:3717
+#: modules/Security.psm1:3719
 msgid "Veja a chave agora e anote-a fora do PC."
 msgstr ""
 
-#: modules/Security.psm1:3718
+#: modules/Security.psm1:3720
 msgid "Ver a chave"
 msgstr ""
 
 #. {0} = "$Build"
 #. {0} = "$(Get-WinForgeBuild)"
-#: modules/SetupWindow.psm1:84 WinForge.Gui.ps1:688
+#: modules/SetupWindow.psm1:84 WinForge.Gui.ps1:741
 msgid "Versão {0}"
 msgstr ""
 
@@ -18066,7 +18097,7 @@ msgid "O que deve ficar na versão atual"
 msgstr ""
 
 #. XAML Content
-#: modules/Software.psm1:2256 gui/MainWindow.Run.ps1:591 MainWindow.xaml:1289
+#: modules/Software.psm1:2256 gui/MainWindow.Run.ps1:620 MainWindow.xaml:1289
 msgid "Salvar"
 msgstr ""
 
@@ -23077,165 +23108,179 @@ msgstr ""
 msgid "Não foi possível corrigir o Windows Update: {0}."
 msgstr ""
 
-#: WinForge.Agent.ps1:115
+#: WinForge.Agent.ps1:123
 msgid "A pasta do WinForge não está mais aqui"
 msgstr ""
 
-#: WinForge.Agent.ps1:115
+#: WinForge.Agent.ps1:123
 msgid "Ela mudou de lugar ou foi apagada. Abra o WinForge na pasta nova e ligue o monitor de novo."
 msgstr ""
 
-#: WinForge.Agent.ps1:128
+#: WinForge.Agent.ps1:136
 msgid "O WinForge não abriu"
 msgstr ""
 
-#: WinForge.Agent.ps1:128
+#: WinForge.Agent.ps1:136
 msgid "O Windows não deixou abri-lo agora. Tente de novo pelo atalho do WinForge."
 msgstr ""
 
-#: WinForge.Agent.ps1:196
+#: WinForge.Agent.ps1:204
 msgid "Avisos pausados"
 msgstr ""
 
-#: WinForge.Agent.ps1:256
+#: WinForge.Agent.ps1:264
 msgid "O monitor vai fechar"
 msgstr ""
 
-#: WinForge.Agent.ps1:256
+#: WinForge.Agent.ps1:264
 msgid "A pasta do WinForge mudou de lugar ou foi apagada. Abra o WinForge na pasta nova e ligue o monitor de novo."
 msgstr ""
 
-#: WinForge.Agent.ps1:462
+#: WinForge.Agent.ps1:470
 msgid "Abrir o WinForge"
 msgstr ""
 
-#: WinForge.Agent.ps1:467
+#: WinForge.Agent.ps1:475
 msgid "Nada pedindo atenção"
 msgstr ""
 
-#: WinForge.Agent.ps1:467
+#: WinForge.Agent.ps1:475
 msgid "Conferindo o PC..."
 msgstr ""
 
-#: WinForge.Agent.ps1:481
+#: WinForge.Agent.ps1:489
 msgid "Pausar avisos por 24 horas"
 msgstr ""
 
-#: WinForge.Agent.ps1:482
+#: WinForge.Agent.ps1:490
 msgid "Configurar o monitor..."
 msgstr ""
 
-#: WinForge.Agent.ps1:488
+#: WinForge.Agent.ps1:496
 msgid "Fechar até a próxima entrada no Windows"
 msgstr ""
 
-#: WinForge.Agent.ps1:488
+#: WinForge.Agent.ps1:496
 msgid "Fechar o monitor"
 msgstr ""
 
-#: WinForge.Agent.ps1:517
+#: WinForge.Agent.ps1:525
 msgid "Monitor do WinForge ligado"
 msgstr ""
 
-#: WinForge.Agent.ps1:517
+#: WinForge.Agent.ps1:525
 msgid "O WinForge vai avisar aqui quando algo pedir atenção. Clique com o botão direito no ícone para ver as opções."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:116
+#: WinForge.Console.ps1:164
 msgid "Idioma desconhecido: '{0}'. Use -Language pt, en ou es."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:130
+#: WinForge.Console.ps1:178
 msgid "Ação desconhecida: '{0}'. Use -Action Menu, Report, Shortcut, ScheduledMaintenance ou Check."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:137
+#: WinForge.Console.ps1:185
+msgid "Perfil desconhecido: '{0}'. Use -Profile Casa, Tecnico ou Servidor."
+msgstr ""
+
+#. mensagem de início (antes dos módulos)
+#: WinForge.Console.ps1:193
 msgid "O -Json só vale com -Action Check (a verificação rápida)."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:145
+#: WinForge.Console.ps1:201
 msgid "A pasta de -ReportDirectory não vale: {0}. Tire a barra do fim: -ReportDirectory \"D:\\Relatorios\"."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:173 WinForge.Gui.ps1:222
+#: WinForge.Console.ps1:229 WinForge.Gui.ps1:271
 msgid "O WinForge está sendo instalado agora. Espere terminar; se ele não abrir sozinho, abra de novo."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:177 WinForge.Gui.ps1:225
+#: WinForge.Console.ps1:233 WinForge.Gui.ps1:274
 msgid "Uma instalação do WinForge parou no meio, e alguns arquivos podem ser de versões diferentes. Abra o WinForge-Setup.cmd de uma cópia completa do WinForge para terminar."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:186
+#: WinForge.Console.ps1:242
 msgid "Arquivo de módulos não encontrado: {0}"
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:187
+#: WinForge.Console.ps1:243
 msgid "Extraia o WinForge por completo antes de executar."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:198 WinForge.Gui.ps1:300
+#: WinForge.Console.ps1:254 WinForge.Gui.ps1:352
 msgid "Módulo obrigatório não encontrado: {0}"
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Console.ps1:211
+#: WinForge.Console.ps1:267
 msgid "Não foi possível carregar o WinForge: {0}"
 msgstr ""
 
-#: WinForge.Console.ps1:261
+#: WinForge.Console.ps1:322
 msgid "Gerando relatório..."
 msgstr ""
 
 #. {0} = "$($report.Html)"
-#: WinForge.Console.ps1:264
+#: WinForge.Console.ps1:325
 msgid "HTML : {0}"
 msgstr ""
 
 #. {0} = "$($report.Text)"
-#: WinForge.Console.ps1:267
+#: WinForge.Console.ps1:328
 msgid "Texto: {0}"
 msgstr ""
 
 #. {0} = "$($report.TextProblem)"
-#: WinForge.Console.ps1:268
+#: WinForge.Console.ps1:329
 msgid "Texto: não foi gravado ({0})"
 msgstr ""
 
-#: WinForge.Console.ps1:272 WinForge.Console.ps1:320 WinForge.Setup.ps1:227
+#: WinForge.Console.ps1:333 WinForge.Console.ps1:395 WinForge.Setup.ps1:227
 msgid "Pressione qualquer tecla para fechar..."
 msgstr ""
 
+#. {0} = "$(Get-WinForgeProfile)"
+#: WinForge.Console.ps1:340
+msgid "A manutenção agendada altera o sistema e não roda no perfil {0}."
+msgstr ""
+
+#: WinForge.Console.ps1:364
+msgid "Criar o atalho do WinForge"
+msgstr ""
+
 #. {0} = "$failure"
-#: WinForge.Console.ps1:316
+#: WinForge.Console.ps1:391
 msgid "O WinForge encontrou um erro e precisa fechar: {0}"
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Gui.ps1:259 WinForge.Gui.ps1:269
+#: WinForge.Gui.ps1:311 WinForge.Gui.ps1:321
 msgid "Não foi possível abrir a janela do WinForge. Abra o WinForge de novo."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Gui.ps1:333 WinForge.Gui.ps1:347
+#: WinForge.Gui.ps1:386 WinForge.Gui.ps1:400
 msgid "Arquivo da janela não encontrado: {0}"
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Gui.ps1:361
+#: WinForge.Gui.ps1:414
 msgid "Extraia de novo o WinForge.zip inteiro (Extrair tudo), numa pasta sem colchetes no nome, e abra o WinForge da pasta extraída."
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Gui.ps1:364
+#: WinForge.Gui.ps1:417
 msgid ""
 "O WinForge não abriu porque falta um arquivo dele: {0}.\n"
 "\n"
@@ -23243,7 +23288,7 @@ msgid ""
 msgstr ""
 
 #. mensagem de início (antes dos módulos)
-#: WinForge.Gui.ps1:367
+#: WinForge.Gui.ps1:420
 msgid ""
 "O WinForge não abriu.\n"
 "\n"
@@ -23252,66 +23297,66 @@ msgid ""
 "{1}"
 msgstr ""
 
-#: WinForge.Gui.ps1:485 gui/MainWindow.Home.ps1:418
+#: WinForge.Gui.ps1:538 gui/MainWindow.Home.ps1:418
 msgid "Lendo o PC..."
 msgstr ""
 
-#: WinForge.Gui.ps1:684
+#: WinForge.Gui.ps1:737
 msgid "O WinForge pede o Administrador de novo quando uma ação precisar."
 msgstr ""
 
 #. {0} = "$($runTitle.Text)"
-#: WinForge.Gui.ps1:731
+#: WinForge.Gui.ps1:784
 msgid "Parar \"{0}\"?"
 msgstr ""
 
-#: WinForge.Gui.ps1:731
+#: WinForge.Gui.ps1:784
 msgid "O que já foi feito continua feito, mas a etapa atual fica incompleta. Reparos e instalações em andamento são interrompidos no meio."
 msgstr ""
 
 #. XAML Content
-#: WinForge.Gui.ps1:732 MainWindow.xaml:1109 MainWindow.xaml:1157
+#: WinForge.Gui.ps1:785 MainWindow.xaml:1109 MainWindow.xaml:1157
 msgid "Parar"
 msgstr ""
 
-#: WinForge.Gui.ps1:735 WinForge.Gui.ps1:1085
+#: WinForge.Gui.ps1:788 WinForge.Gui.ps1:1138
 msgid "Interrompendo..."
 msgstr ""
 
-#: WinForge.Gui.ps1:753
+#: WinForge.Gui.ps1:806
 msgid "Copiado"
 msgstr ""
 
-#: WinForge.Gui.ps1:757
+#: WinForge.Gui.ps1:810
 msgid "Não foi possível copiar"
 msgstr ""
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: WinForge.Gui.ps1:757
+#: WinForge.Gui.ps1:810
 msgid ""
 "Outro programa pode estar usando a área de transferência. Tente de novo.\n"
 "\n"
 "Detalhe técnico: {0}"
 msgstr ""
 
-#: WinForge.Gui.ps1:764
+#: WinForge.Gui.ps1:817
 msgid "Salvar a saída"
 msgstr ""
 
-#: WinForge.Gui.ps1:765
+#: WinForge.Gui.ps1:818
 msgid "Texto (*.txt)|*.txt|Todos os arquivos (*.*)|*.*"
 msgstr ""
 
-#: WinForge.Gui.ps1:772
+#: WinForge.Gui.ps1:825
 msgid "Salvo"
 msgstr ""
 
-#: WinForge.Gui.ps1:776
+#: WinForge.Gui.ps1:829
 msgid "Não foi possível salvar"
 msgstr ""
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: WinForge.Gui.ps1:776
+#: WinForge.Gui.ps1:829
 msgid ""
 "Escolha outra pasta ou outro nome e tente de novo.\n"
 "\n"
@@ -23319,24 +23364,24 @@ msgid ""
 msgstr ""
 
 #. {0} = "$($runTitle.Text)"
-#: WinForge.Gui.ps1:1070
+#: WinForge.Gui.ps1:1123
 msgid "\"{0}\" ainda está em andamento"
 msgstr ""
 
-#: WinForge.Gui.ps1:1071
+#: WinForge.Gui.ps1:1124
 msgid "Se você fechar o WinForge agora, a ação é interrompida: o que já foi feito continua feito, mas a etapa atual fica incompleta."
 msgstr ""
 
-#: WinForge.Gui.ps1:1072
+#: WinForge.Gui.ps1:1125
 msgid "Fechar mesmo assim"
 msgstr ""
 
-#: WinForge.Gui.ps1:1118
+#: WinForge.Gui.ps1:1171
 msgid "Algo deu errado na janela do WinForge"
 msgstr ""
 
 #. {0} = "$($eventArgs.Exception.Message)"
-#: WinForge.Gui.ps1:1118
+#: WinForge.Gui.ps1:1171
 msgid ""
 "Se uma ação estava rodando, confira o resultado dela antes de continuar. Se o problema se repetir, feche e abra o WinForge; o log fica em Sobre o WinForge > Pasta de logs e relatórios.\n"
 "\n"
@@ -23507,7 +23552,7 @@ msgstr ""
 
 #. {0} = "$($next.Description)"
 #. {0} = "$about"
-#: gui/MainWindow.HomeCards.ps1:216 gui/MainWindow.Tweaks.ps1:378
+#: gui/MainWindow.HomeCards.ps1:216 gui/MainWindow.Tweaks.ps1:382
 msgid ""
 "{0}\n"
 "Pede Administrador ao executar."
@@ -23626,12 +23671,12 @@ msgstr ""
 #. {0} = "$($Item.Label)"
 #. {0} = "$Label"
 #. {0} = "$($tweak.Name)"
-#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:631 gui/MainWindow.Tweaks.ps1:127
+#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:131
 msgid "\"{0}\" não começou"
 msgstr ""
 
 #. {0} = "$(ConvertTo-WinForgeReadableError -Text $_.Exception.Message)"
-#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:631 gui/MainWindow.Tweaks.ps1:127
+#: gui/MainWindow.Pages.ps1:65 gui/MainWindow.Run.ps1:660 gui/MainWindow.Tweaks.ps1:131
 msgid ""
 "Tente de novo. Se continuar, feche e abra o WinForge.\n"
 "\n"
@@ -23718,7 +23763,7 @@ msgstr ""
 msgid "Esperando a sua resposta"
 msgstr ""
 
-#: gui/MainWindow.Prompts.ps1:28 gui/MainWindow.Run.ps1:571
+#: gui/MainWindow.Prompts.ps1:28 gui/MainWindow.Run.ps1:600
 msgid "Em execução"
 msgstr ""
 
@@ -23740,7 +23785,7 @@ msgstr ""
 msgid "Em execução · {0}"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:61 gui/MainWindow.Run.ps1:351 gui/MainWindow.Run.ps1:577
+#: gui/MainWindow.Run.ps1:61 gui/MainWindow.Run.ps1:351 gui/MainWindow.Run.ps1:606
 msgid "Em andamento"
 msgstr ""
 
@@ -23772,80 +23817,102 @@ msgid ""
 "Detalhe técnico: {0}"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:462
+#: gui/MainWindow.Run.ps1:468
 msgid "Reabrir como Administrador?"
 msgstr ""
 
 #. {0} = "$Reason"
-#: gui/MainWindow.Run.ps1:462
+#: gui/MainWindow.Run.ps1:468
 msgid ""
 "{0}\n"
 "\n"
 "Para continuar, o WinForge precisa ser reaberto como Administrador, na mesma página."
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:463 gui/MainWindow.Theme.ps1:352
+#: gui/MainWindow.Run.ps1:469 gui/MainWindow.Theme.ps1:352
 msgid "Reabrir"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:476
+#: gui/MainWindow.Run.ps1:482
 msgid "O WinForge continua sem Administrador"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:476
+#: gui/MainWindow.Run.ps1:482
 msgid "O Windows não concedeu a permissão. Tente de novo e aceite o aviso do Windows (Controle de Conta de Usuário)."
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:547
+#: gui/MainWindow.Run.ps1:553
 msgid "Já existe uma ação em andamento"
 msgstr ""
 
 #. {0} = "$($runTitle.Text)"
-#: gui/MainWindow.Run.ps1:547
+#: gui/MainWindow.Run.ps1:553
 msgid ""
 "\"{0}\" ainda está rodando. Aguarde terminar ou use Parar.\n"
 "\n"
 "Para voltar a ela, use o botão Ver, na faixa no alto da página."
 msgstr ""
 
+#: gui/MainWindow.Run.ps1:565 gui/MainWindow.Run.ps1:702
+msgid "Perfil Servidor: somente leitura"
+msgstr ""
+
+#: gui/MainWindow.Run.ps1:570 gui/MainWindow.Run.ps1:707
+msgid "Perfil Técnico"
+msgstr ""
+
 #. {0} = "$Label"
-#: gui/MainWindow.Run.ps1:551
+#: gui/MainWindow.Run.ps1:570
+msgid "'{0}' altera o sistema. Executar mesmo assim?"
+msgstr ""
+
+#: gui/MainWindow.Run.ps1:570
+msgid "Executar"
+msgstr ""
+
+#. {0} = "$Label"
+#: gui/MainWindow.Run.ps1:580
 msgid "A ação '{0}' precisa de permissão de Administrador."
 msgstr ""
 
 #. XAML Content
-#: gui/MainWindow.Run.ps1:590 gui/MainWindow.Run.ps1:737 MainWindow.xaml:1288
+#: gui/MainWindow.Run.ps1:619 gui/MainWindow.Run.ps1:784 MainWindow.xaml:1288
 msgid "Copiar"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:614
+#: gui/MainWindow.Run.ps1:643
 msgid "Já existe uma ação em execução."
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:661
+#: gui/MainWindow.Run.ps1:690
 msgid "Abre no Windows"
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:689
+#. {0} = "$Title"
+#: gui/MainWindow.Run.ps1:707
+msgid "'{0}' abre um painel que altera o sistema. Abrir mesmo assim?"
+msgstr ""
+
+#: gui/MainWindow.Run.ps1:736
 msgid "O Explorador de Arquivos não abriu a pasta. Tente abri-la manualmente."
 msgstr ""
 
-#: gui/MainWindow.Run.ps1:689
+#: gui/MainWindow.Run.ps1:736
 msgid "O recurso pode não existir nesta edição do Windows."
 msgstr ""
 
 #. {0} = "$Title"
-#: gui/MainWindow.Run.ps1:690
+#: gui/MainWindow.Run.ps1:737
 msgid "\"{0}\" não abriu"
 msgstr ""
 
 #. {0} = "$($Item.Command)"
-#: gui/MainWindow.Run.ps1:699
+#: gui/MainWindow.Run.ps1:746
 msgid "Comando inválido na navegação: {0}"
 msgstr ""
 
 #. {0} = "$Id"
-#: gui/MainWindow.Run.ps1:715
+#: gui/MainWindow.Run.ps1:762
 msgid "Identificador de ajuste inválido: {0}"
 msgstr ""
 
@@ -23905,46 +23972,50 @@ msgstr ""
 msgid "Ligue para ativar e desligue para desativar."
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:190
+#: gui/MainWindow.Tweaks.ps1:102
+msgid "Perfil Servidor: somente leitura; ajustes não são alterados aqui."
+msgstr ""
+
+#: gui/MainWindow.Tweaks.ps1:194
 msgid "Alterando…"
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:298
+#: gui/MainWindow.Tweaks.ps1:302
 msgid "Lendo o estado atual dos ajustes..."
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:572
+#: gui/MainWindow.Tweaks.ps1:576
 msgid "Mais opções"
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:583
+#: gui/MainWindow.Tweaks.ps1:587
 msgid "Atualizar estado"
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:586
+#: gui/MainWindow.Tweaks.ps1:590
 msgid "Ler os ajustes do Windows de novo (F5)"
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:757
+#: gui/MainWindow.Tweaks.ps1:761
 msgid "Mudam energia e desempenho do PC; em notebook podem gastar bateria. Cada um pode ser desfeito."
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:774 gui/MainWindow.Tweaks.ps1:784
+#: gui/MainWindow.Tweaks.ps1:778 gui/MainWindow.Tweaks.ps1:788
 msgid "Ocultar ajustes avançados"
 msgstr ""
 
 #. {0} = "$($advancedTweaks.Count)"
 #. {0} = "$($sender.Tag.Count)"
-#: gui/MainWindow.Tweaks.ps1:774 gui/MainWindow.Tweaks.ps1:784
+#: gui/MainWindow.Tweaks.ps1:778 gui/MainWindow.Tweaks.ps1:788
 msgid "Mostrar ajustes avançados ({0})"
 msgstr ""
 
-#: gui/MainWindow.Tweaks.ps1:797
+#: gui/MainWindow.Tweaks.ps1:801
 msgid "Não foi possível ler o estado dos ajustes. Use Atualizar estado, logo acima, para tentar de novo."
 msgstr ""
 
 #. {0} = "$($_.Exception.Message)"
-#: gui/MainWindow.Tweaks.ps1:798
+#: gui/MainWindow.Tweaks.ps1:802
 msgid "Detalhe técnico: {0}"
 msgstr ""
 

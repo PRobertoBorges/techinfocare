@@ -42,7 +42,11 @@ param (
 
     [string]$Page = "home",
 
-    [string]$Action = ""
+    [string]$Action = "",
+
+    # Perfil de uso: Casa (padrão), Tecnico (mutação só com confirmação registrada) ou Servidor (somente leitura).
+    # Num Windows Server a sessão é Servidor sempre. A escolha fica guardada nas preferências.
+    [string]$Profile = ""
 )
 
 $ErrorActionPreference = "Continue"
@@ -109,6 +113,50 @@ function Get-WinForgeStartupText {
     if ($args.Count -gt 0) { return [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, $Text, [object[]]$args) }
 
     return $Text
+}
+
+
+function Get-WinForgeStartupProfile {
+    # O perfil antes dos módulos carregarem (a elevação é decidida aqui): parâmetro, WINFORGE_PROFILE, a preferência
+    # gravada e, por cima de tudo, Windows Server força Servidor. A mesma função está nos dois pontos de entrada, de
+    # propósito, como Get-WinForgeStartupText. Depois dos módulos, Initialize-WinForgeProfile resolve de novo.
+    param ([AllowEmptyString()][string]$Requested = "")
+
+    $normalize = {
+        param ([AllowEmptyString()][string]$Value)
+        switch (([string]$Value).Trim().ToLowerInvariant().Replace("é", "e")) {
+            "casa" { return "Casa" }
+            "tecnico" { return "Tecnico" }
+            "servidor" { return "Servidor" }
+            default { return "" }
+        }
+    }
+
+    try {
+        $type = [string](Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "InstallationType" -ErrorAction Stop).InstallationType
+        if ($type -match "(?i)server") { return "Servidor" }
+    }
+    catch {
+        Write-Verbose "Perfil: InstallationType não lido: $($_.Exception.Message)"
+    }
+
+    $chosen = & $normalize $Requested
+    if ($chosen) { return $chosen }
+    $chosen = & $normalize ([string]$env:WINFORGE_PROFILE)
+    if ($chosen) { return $chosen }
+
+    try {
+        $settingsPath = [System.IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), "WinForge", "settings.json")
+        if ([System.IO.File]::Exists($settingsPath)) {
+            $text = [System.IO.File]::ReadAllText($settingsPath)
+            if ($text -match '"Profile"\s*:\s*"([^"]+)"') { return (& $normalize $Matches[1]) }
+        }
+    }
+    catch {
+        Write-Verbose "Perfil: preferência não lida: $($_.Exception.Message)"
+    }
+
+    return "Casa"
 }
 
 function Show-GuiStartupMessage {
@@ -181,6 +229,7 @@ function Start-GuiRelaunch {
     if ($Handover) { $launchArgs += " -Handover" }
     if ($Page -match '^[a-z]+$') { $launchArgs += " -Page $Page" }
     if ($Action -match '^[a-z0-9][a-z0-9.-]*$') { $launchArgs += " -Action $Action" }
+    if ($Profile -match '^(?i)(casa|tecnico|servidor)$') { $launchArgs += " -Profile $Profile" }
 
     try {
         $hostExe = $(if ($Native) { Get-GuiNativePowerShell } else { (Get-Process -Id $PID).Path })
@@ -228,6 +277,9 @@ if ([System.IO.File]::Exists($swapMarker)) {
     exit 0
 }
 
+$startupProfile = Get-WinForgeStartupProfile -Requested $Profile
+$env:WINFORGE_PROFILE = $startupProfile
+
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $isAdmin = (New-Object Security.Principal.WindowsPrincipal $identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $isSta = ([Threading.Thread]::CurrentThread.ApartmentState -eq "STA")
@@ -260,7 +312,7 @@ if (-not $windowOpen -and ((-not $isAdmin -and -not $Relaunched) -or -not $isSta
         exit 1
     }
 
-    if (-not $isAdmin -and (Start-GuiRelaunch -Page $Page -Action $Action -Elevated)) { exit }
+    if ($startupProfile -ne "Servidor" -and -not $isAdmin -and (Start-GuiRelaunch -Page $Page -Action $Action -Elevated)) { exit }
 
     # Aviso do Windows recusado (ou elevação bloqueada): segue sem Administrador, em STA.
     if (-not $isSta) {
@@ -309,6 +361,7 @@ try {
         }
     }
 
+    [void](Initialize-WinForgeProfile -Profile $Profile)
     $openMarks["modules"] = ((Get-Date) - $processStart).TotalSeconds
 
     # Uma janela só: se já há uma aberta, o pedido (e a ação, se veio do monitor) vai para ela, e esta abertura termina.
@@ -319,7 +372,7 @@ try {
     elseif ($windowOpen -and ((-not $isAdmin -and -not $Relaunched) -or -not $isSta)) {
         # A janela que estava aberta fechou enquanto esta carregava: faz o que a partida faria (pedir o Administrador e,
         # recusado, reabrir em STA). A nova execução espera esta terminar para ficar com a trava.
-        if (-not $isAdmin -and -not $Relaunched -and (Start-GuiRelaunch -Page $Page -Action $Action -Elevated -Handover)) { exit 0 }
+        if ($startupProfile -ne "Servidor" -and -not $isAdmin -and -not $Relaunched -and (Start-GuiRelaunch -Page $Page -Action $Action -Elevated -Handover)) { exit 0 }
         if (-not $isSta -and (Start-GuiRelaunch -Page $Page -Action $Action -Handover)) { exit 0 }
     }
 

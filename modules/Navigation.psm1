@@ -18,6 +18,194 @@
 
 $script:WinForgeNavigation = $null
 
+# Classificação de perfil (TechInfoCare 4, Fase 2, lote 2): cada item da navegação é leitura ("Read") ou mutação
+# ("Mutation") para a trava de perfil do Core. A tabela é esta, única: o despacho da janela, o IPC, os menus do
+# console e o filtro das telas leem daqui. Item fora da tabela conta como mutação (fail-closed): item novo nasce
+# travado no perfil Servidor até ser classificado. "Read" inclui gerar relatório, pacote de suporte e backup de
+# inventário (grava arquivo do próprio WinForge, não altera o sistema) e telas de leitura com uma ação interna
+# travada à parte (o desfazer do Histórico de mudanças). Atalho para painel do Windows que muda o sistema é
+# mutação: abrir a porta não é mais leitura do que girar a chave.
+$script:WinForgeNavAccess = @{
+    "maintenance.recommended"    = "Mutation"
+    "maintenance.checkup"        = "Mutation"
+    "maintenance.schedule"       = "Mutation"
+    "maintenance.history"        = "Read"
+    "maintenance.task-scheduler" = "Mutation"
+    "maintenance.restore-point"  = "Mutation"
+    "maintenance.changes"        = "Read"
+    "maintenance.restore"        = "Mutation"
+    "diagnostics.about"          = "Read"
+    "diagnostics.windows-support" = "Read"
+    "diagnostics.report"         = "Read"
+    "diagnostics.disks"          = "Read"
+    "diagnostics.disk-health"    = "Read"
+    "diagnostics.devices"        = "Read"
+    "diagnostics.battery"        = "Read"
+    "diagnostics.memory-test"    = "Mutation"
+    "diagnostics.events"         = "Read"
+    "diagnostics.blue-screens"   = "Read"
+    "diagnostics.pending-reboot" = "Read"
+    "diagnostics.startup"        = "Read"
+    "diagnostics.reliability"    = "Read"
+    "diagnostics.device-manager" = "Mutation"
+    "security.status"            = "Read"
+    "security.audit"             = "Read"
+    "security.bitlocker-key"     = "Mutation"
+    "security.signatures"        = "Mutation"
+    "security.scan"              = "Mutation"
+    "security.full-scan"         = "Mutation"
+    "security.folder-scan"       = "Mutation"
+    "security.windows-security"  = "Mutation"
+    "cleanup.quick"              = "Mutation"
+    "cleanup.space"              = "Mutation"
+    "cleanup.custom"             = "Mutation"
+    "cleanup.recycle-bin"        = "Mutation"
+    "cleanup.downloads"          = "Mutation"
+    "cleanup.storage"            = "Mutation"
+    "cleanup.shortcuts"          = "Mutation"
+    "cleanup.duplicates"         = "Mutation"
+    "cleanup.leftovers"          = "Mutation"
+    "cleanup.components"         = "Mutation"
+    "cleanup.wipe-free"          = "Mutation"
+    "performance.boost"          = "Mutation"
+    "performance.processes"      = "Read"
+    "performance.startup"        = "Mutation"
+    "performance.task-manager"   = "Mutation"
+    "repair.dism-sfc"            = "Mutation"
+    "repair.dism"                = "Mutation"
+    "repair.sfc"                 = "Mutation"
+    "repair.chkdsk"              = "Mutation"
+    "repair.optimize"            = "Mutation"
+    "repair.device-scan"         = "Mutation"
+    "repair.print-queue"         = "Mutation"
+    "repair.system-restore"      = "Mutation"
+    "repair.recovery"            = "Mutation"
+    "updates.install"            = "Mutation"
+    "updates.drivers"            = "Mutation"
+    "updates.vendor-tools"       = "Mutation"
+    "updates.repair"             = "Mutation"
+    "updates.winget"             = "Mutation"
+    "updates.winget-hold"        = "Mutation"
+    "updates.store"              = "Mutation"
+    "updates.windows"            = "Mutation"
+    "updates.optional"           = "Mutation"
+    "software.essentials"        = "Mutation"
+    "software.find"              = "Mutation"
+    "software.list"              = "Read"
+    "software.uninstall"         = "Mutation"
+    "software.remove-apps"       = "Mutation"
+    "software.winget-repair"     = "Mutation"
+    "software.startup-manager"   = "Mutation"
+    "software.features"          = "Mutation"
+    "software.backup"            = "Read"
+    "software.restore"           = "Mutation"
+    "software.installed-apps"    = "Mutation"
+    "software.programs-features" = "Mutation"
+    "software.startup"           = "Mutation"
+    "network.info"               = "Read"
+    "network.ping"               = "Read"
+    "network.speed"              = "Mutation"
+    "network.wifi-report"        = "Read"
+    "network.wifi-password"      = "Mutation"
+    "network.time"               = "Mutation"
+    "network.repair"             = "Mutation"
+    "network.dns"                = "Mutation"
+    "network.dns-undo"           = "Mutation"
+    "tweaks.recommended"         = "Mutation"
+    "tweaks.profiles"            = "Mutation"
+    "tweaks.keyboard-language"   = "Mutation"
+    "tweaks.notifications"       = "Mutation"
+    "tweaks.restore-point"       = "Mutation"
+    "tweaks.export"              = "Read"
+    "tweaks.import"              = "Mutation"
+    "tweaks.revert-all"          = "Mutation"
+    "personalize.accent-color"   = "Mutation"
+    "personalize.lock-screen"    = "Mutation"
+    "personalize.settings"       = "Mutation"
+    "app.about"                  = "Read"
+    "app.logs"                   = "Read"
+    "app.support"                = "Read"
+    "app.shortcut"               = "Mutation"
+    "app.monitor"                = "Mutation"
+    "app.language"               = "Mutation"
+}
+
+# Comandos que o despacho roda sem item próprio na navegação (a chave de um ajuste, os passos do Início, as
+# leituras em segundo plano). Fora daqui e da navegação, mutação.
+$script:WinForgeCommandAccess = @{
+    "Invoke-WinForgeTweakToggle"          = "Mutation"
+    "Set-WinForgeMonitor"                 = "Mutation"
+    "Invoke-WinForgeScheduledMaintenance" = "Mutation"
+    "Read-WinForgeHomeStep"               = "Read"
+    "Initialize-WinForgeGuiHost"          = "Read"
+    "Export-WinForgeReport"               = "Read"
+    "Get-WinForgeCheckReport"             = "Read"
+}
+
+
+function Get-WinForgeNavAccess {
+    # "Read" ou "Mutation" de um item (pelo objeto ou pelo Id). Sem classificação, mutação.
+    param (
+        $Item = $null,
+        [AllowEmptyString()][string]$Id = ""
+    )
+
+    if ([string]::IsNullOrEmpty($Id) -and $null -ne $Item) { $Id = [string]$Item.Id }
+    if ($script:WinForgeNavAccess.ContainsKey($Id)) { return [string]$script:WinForgeNavAccess[$Id] }
+    return "Mutation"
+}
+
+
+function Get-WinForgeCommandAccess {
+    <#
+    "Read" ou "Mutation" de um comando do despacho, que pode vir com parâmetros ("Invoke-WinForgeTweakToggle
+    -Tweak ... -AlreadyConfirmed"): vale a primeira palavra, o nome da função. -Embedded não muda a classe:
+    mutação embutida continua mutação. Atalho do Windows pelo nome (Open-WinForgeShortcut): vale o item dele.
+    #>
+    param ([AllowEmptyString()][AllowNull()][string]$Command)
+
+    $name = ([string]$Command).Trim()
+    if ($name -match '^([A-Za-z]+-[A-Za-z0-9]+)') { $name = $Matches[1] } else { return "Mutation" }
+
+    if ($script:WinForgeCommandAccess.ContainsKey($name)) { return [string]$script:WinForgeCommandAccess[$name] }
+
+    foreach ($page in (Get-WinForgeNavigation)) {
+        foreach ($item in @($page.Items)) {
+            if ([string]$item.Command -eq $name) { return (Get-WinForgeNavAccess -Item $item) }
+        }
+    }
+
+    return "Mutation"
+}
+
+
+function Get-WinForgeShortcutAccess {
+    # "Read" ou "Mutation" de um atalho do Windows pelo nome dele na navegação. Desconhecido, mutação.
+    param ([AllowEmptyString()][AllowNull()][string]$Name)
+
+    foreach ($page in (Get-WinForgeNavigation)) {
+        foreach ($item in @($page.Items)) {
+            if ([string]$item.Shortcut -eq [string]$Name) { return (Get-WinForgeNavAccess -Item $item) }
+        }
+    }
+
+    return "Mutation"
+}
+
+
+function Test-WinForgeNavItemAllowed {
+    # Se o perfil da sessão pode rodar o item: Servidor só leitura; Casa e Tecnico, tudo (o Tecnico confirma no
+    # despacho). É o filtro das telas; a trava de verdade é Assert-WinForgeProfileAllows no despacho.
+    param (
+        $Item = $null,
+        [AllowEmptyString()][string]$Id = ""
+    )
+
+    if (-not (Test-WinForgeServerProfile)) { return $true }
+    return ((Get-WinForgeNavAccess -Item $Item -Id $Id) -eq "Read")
+}
+
+
 
 function New-WinForgeNavItem {
     # Kind = Action (executa uma função do WinForge) ou Shortcut (abre uma janela do Windows).
@@ -64,6 +252,7 @@ function New-WinForgeNavItem {
         Detail        = $Detail
         ListCategory  = $ListCategory
         ButtonText    = $ButtonText
+        Access        = (Get-WinForgeNavAccess -Id $Id)
     }
 }
 
@@ -1904,6 +2093,7 @@ function Test-WinForgeNavItemHidden {
         $HasBattery = $null
     )
 
+    if (-not (Test-WinForgeNavItemAllowed -Id $Id)) { return $true }
     if ($AntivirusMode -eq "Other" -and $Id -in @("security.signatures", "security.scan", "security.full-scan", "security.folder-scan")) { return $true }
     if ($HasBattery -is [bool] -and -not $HasBattery -and $Id -eq "diagnostics.battery") { return $true }
 

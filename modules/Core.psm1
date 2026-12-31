@@ -675,6 +675,212 @@ function Set-WinForgeSetting {
 
 
 # ---------------------------------------------------------------------------
+# Perfis de uso (TechInfoCare 4, Fase 2, lote 2): Casa, Tecnico e Servidor
+# ---------------------------------------------------------------------------
+# A trava de perfil fica no núcleo, não na tela: esconder botão não impede comando nenhum. Quem classifica cada
+# comando da navegação como leitura ou mutação é a tabela única de modules\Navigation.psm1
+# (Get-WinForgeCommandAccess); aqui fica a decisão: Servidor recusa mutação antes de rodar, Tecnico exige
+# confirmação explícita registrada, Casa segue como sempre. Comando desconhecido ou sem classificação conta como
+# mutação (fail-closed): um comando novo nasce travado no Servidor até ser classificado.
+#
+# A escolha vem, nesta ordem: parâmetro de entrada (-Profile), variável WINFORGE_PROFILE (a reabertura e os
+# runspaces herdam), preferência "Profile" do settings.json e, sem nada, Casa. Num Windows Server a sessão é
+# Servidor sempre: parâmetro e preferência não rebaixam. A preferência gravada não é apagada por isso; ela volta a
+# valer num PC comum.
+
+$script:WinForgeProfiles = @("Casa", "Tecnico", "Servidor")
+$script:WinForgeProfile = $null
+$script:WinForgeProfileForcedServer = $false
+$script:WinForgeProfileFlowConfirmed = $false
+
+
+function ConvertTo-WinForgeProfileName {
+    # "tecnico", "Técnico" e "TECNICO" viram "Tecnico"; qualquer outra coisa, "".
+    param ([AllowEmptyString()][AllowNull()][string]$Value)
+
+    $text = ([string]$Value).Trim().ToLowerInvariant().Replace("é", "e")
+    switch ($text) {
+        "casa" { return "Casa" }
+        "tecnico" { return "Tecnico" }
+        "servidor" { return "Servidor" }
+        default { return "" }
+    }
+}
+
+
+function Test-WinForgeWindowsServer {
+    # Windows Server de verdade (não uma edição comum): o ProductType do sistema (2 = controlador de domínio,
+    # 3 = servidor; 1 = estação). Sem resposta, o InstallationType do registro. Fora do Windows, falso.
+    try {
+        $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop | Select-Object -First 1
+        if ($null -ne $os -and $null -ne $os.ProductType) { return ([int]$os.ProductType -in @(2, 3)) }
+    }
+    catch {
+        Write-Verbose "Perfil: ProductType não lido: $($_.Exception.Message)"
+    }
+
+    try {
+        $type = [string](Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "InstallationType" -ErrorAction Stop).InstallationType
+        return ($type -match "(?i)server")
+    }
+    catch {
+        return $false
+    }
+}
+
+
+function Write-WinForgeProfileLog {
+    # O registro das decisões de perfil (recusa no Servidor, confirmação no Tecnico) em logs\perfil.log, além da
+    # tela/log da sessão: é a prova de que a trava agiu. Falha em silêncio: log não pode derrubar a ação.
+    param ([Parameter(Mandatory)][string]$Message)
+
+    try {
+        $directory = Join-Path (Get-WinForgeDataPath) "logs"
+        if (-not (Test-Path -LiteralPath $directory)) { [void](New-Item -Path $directory -ItemType Directory -Force) }
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture)) $Message"
+        Add-Content -LiteralPath (Join-Path $directory "perfil.log") -Value $line -Encoding UTF8
+    }
+    catch {
+        Write-Verbose "Perfil: log não gravado: $($_.Exception.Message)"
+    }
+}
+
+
+function Initialize-WinForgeProfile {
+    <#
+    Resolve o perfil da sessão e o guarda para os runspaces e reaberturas (WINFORGE_PROFILE). -Profile é a escolha
+    explícita da entrada e vira a preferência gravada, menos num Windows Server, onde a sessão é Servidor sem
+    apagar a preferência. -WindowsServer é só para teste: força a detecção sem um servidor de verdade.
+    #>
+    param (
+        [AllowEmptyString()][string]$Profile = "",
+        [switch]$WindowsServer
+    )
+
+    $chosen = ConvertTo-WinForgeProfileName -Value $Profile
+    if ([string]::IsNullOrEmpty($chosen)) { $chosen = ConvertTo-WinForgeProfileName -Value ([string]$env:WINFORGE_PROFILE) }
+    if ([string]::IsNullOrEmpty($chosen)) {
+        try { $chosen = ConvertTo-WinForgeProfileName -Value ([string](Get-WinForgeSetting -Name "Profile" -Default "")) } catch { $chosen = "" }
+    }
+    if ([string]::IsNullOrEmpty($chosen)) { $chosen = "Casa" }
+
+    $script:WinForgeProfileForcedServer = [bool]($WindowsServer -or (Test-WinForgeWindowsServer))
+    if ($script:WinForgeProfileForcedServer) { $chosen = "Servidor" }
+
+    $script:WinForgeProfile = $chosen
+    $script:WinForgeProfileFlowConfirmed = $false
+    $env:WINFORGE_PROFILE = $chosen
+
+    # A escolha explícita fica guardada para a próxima abertura; a forçada pelo servidor, não.
+    if (-not [string]::IsNullOrWhiteSpace($Profile) -and -not $script:WinForgeProfileForcedServer) {
+        [void](Set-WinForgeSetting -Name "Profile" -Value $chosen)
+    }
+
+    return $chosen
+}
+
+
+function Get-WinForgeProfile {
+    if ([string]::IsNullOrEmpty([string]$script:WinForgeProfile)) { [void](Initialize-WinForgeProfile) }
+    return [string]$script:WinForgeProfile
+}
+
+
+function Test-WinForgeServerProfile {
+    return ((Get-WinForgeProfile) -eq "Servidor")
+}
+
+
+function Get-WinForgeProfileRefusalText {
+    param ([AllowEmptyString()][string]$Name = "")
+
+    if ([string]::IsNullOrWhiteSpace($Name)) {
+        return (Get-WinForgeText 'Perfil Servidor: esta ação altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório.')
+    }
+
+    return (Get-WinForgeText 'Perfil Servidor: ''{0}'' altera o sistema e foi recusada antes de rodar. Neste perfil o WinForge só lê, diagnostica e gera relatório.' "$Name")
+}
+
+
+function Assert-WinForgeProfileAllows {
+    <#
+    A trava em si. -Access é "Read" ou "Mutation" (qualquer outra coisa conta como mutação). Servidor + mutação:
+    registra e lança a recusa em pt-BR, antes de qualquer efeito. Tecnico + mutação sem -Confirmed (e sem um fluxo
+    já confirmado): lança pedindo a confirmação explícita, para o despacho perguntar em vez de rodar no escuro.
+    #>
+    param (
+        [AllowEmptyString()][string]$Access = "Mutation",
+        [AllowEmptyString()][string]$Name = "",
+        [switch]$Confirmed
+    )
+
+    if ($Access -eq "Read") { return $true }
+
+    $profile = Get-WinForgeProfile
+
+    if ($profile -eq "Servidor") {
+        Write-WinForgeProfileLog -Message "RECUSADO perfil=Servidor acao=$Name"
+        throw (Get-WinForgeProfileRefusalText -Name $Name)
+    }
+
+    if ($profile -eq "Tecnico" -and -not $Confirmed -and -not $script:WinForgeProfileFlowConfirmed) {
+        Write-WinForgeProfileLog -Message "SEM-CONFIRMACAO perfil=Tecnico acao=$Name"
+        throw (Get-WinForgeText 'Perfil Técnico: ''{0}'' altera o sistema e precisa de confirmação explícita antes de rodar.' "$Name")
+    }
+
+    return $true
+}
+
+
+function Confirm-WinForgeProfileMutation {
+    <#
+    O que o despacho chama antes de rodar: leitura passa; Casa passa (comportamento de sempre); Servidor recusa;
+    Tecnico pergunta na tela/console (padrão Não) e registra a resposta. Confirmado, o fluxo inteiro fica coberto:
+    as etapas internas (-Embedded, ações aninhadas) não perguntam de novo, mas também não rodam sem esta pergunta.
+    Devolve $false quando a pessoa diz Não; a recusa do Servidor lança.
+    #>
+    param (
+        [AllowEmptyString()][string]$Access = "Mutation",
+        [AllowEmptyString()][string]$Name = "",
+        [AllowEmptyString()][string]$Label = ""
+    )
+
+    if ($Access -eq "Read") { return $true }
+
+    $profile = Get-WinForgeProfile
+    if ($profile -eq "Casa") { return $true }
+    if ($profile -eq "Servidor") { return (Assert-WinForgeProfileAllows -Access $Access -Name $Name) }
+    if ($script:WinForgeProfileFlowConfirmed) { return $true }
+
+    $shown = $(if ([string]::IsNullOrWhiteSpace($Label)) { $Name } else { $Label })
+    $answer = Confirm-WinForgeAction -Message (Get-WinForgeText 'Perfil Técnico: ''{0}'' altera o sistema. Executar mesmo assim?' "$shown") -DefaultKey "N"
+
+    if (-not $answer) {
+        Write-WinForgeProfileLog -Message "CANCELADO perfil=Tecnico acao=$Name"
+        return $false
+    }
+
+    $script:WinForgeProfileFlowConfirmed = $true
+    Write-WinForgeProfileLog -Message "CONFIRMADO perfil=Tecnico acao=$Name"
+    return $true
+}
+
+
+function Set-WinForgeProfileFlowConfirmed {
+    # A janela confirma com o diálogo dela (Show-GuiMessage) e avisa aqui; o runspace da ação recebe pelo despacho.
+    param ([bool]$Confirmed = $true)
+    $script:WinForgeProfileFlowConfirmed = $Confirmed
+}
+
+
+function Assert-WinForgeMutationAllowed {
+    # Para os mutadores genéricos do Core: no Servidor eles recusam mesmo chamados direto, fora do despacho.
+    param ([AllowEmptyString()][string]$Name = "")
+    return (Assert-WinForgeProfileAllows -Access "Mutation" -Name $Name -Confirmed:$script:WinForgeProfileFlowConfirmed)
+}
+
+
+# ---------------------------------------------------------------------------
 # Idioma da interface: português, inglês ou espanhol
 # ---------------------------------------------------------------------------
 
@@ -1272,6 +1478,12 @@ function Restart-WinForgeAsAdministrator {
     )
 
     if (Test-WinForgeAdministrator) {
+        return
+    }
+
+    # Perfil Servidor não eleva sozinho: a leitura que faltar é reportada como parcial, sem forçar o UAC.
+    if (Test-WinForgeServerProfile) {
+        Write-WinForgeProfileLog -Message "ELEVACAO-RECUSADA perfil=Servidor"
         return
     }
 
@@ -1948,6 +2160,7 @@ function Test-WinForgeDnsResolution {
 function Initialize-WinForgeEnvironment {
     Set-WinForgeConsoleEncoding
     Enable-WinForgeTls12
+    [void](Initialize-WinForgeProfile)
 }
 
 
@@ -2317,6 +2530,7 @@ function Set-WinForgeRegistryDWord {
         $Value
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Set-WinForgeRegistryDWord")
     $data = ConvertTo-WinForgeRegistryDWord -Value $Value
 
     # -ErrorAction Stop: com a preferência padrão (Continue), um "acesso negado" só escreveria um erro e quem chamou
@@ -2341,6 +2555,7 @@ function Set-WinForgeRegistryBinary {
         [byte[]]$Value
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Set-WinForgeRegistryBinary")
     if (-not (Test-Path -LiteralPath $Path)) {
         [void](New-Item -Path $Path -Force -ErrorAction Stop)
     }
@@ -2389,6 +2604,7 @@ function Set-WinForgeRegistryValue {
         $Value
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Set-WinForgeRegistryValue")
     if ($Kind -eq "DWord") {
         $data = ConvertTo-WinForgeRegistryDWord -Value $Value
     }
@@ -2451,6 +2667,7 @@ function Remove-WinForgeRegistryValue {
         [string]$Name
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Remove-WinForgeRegistryValue")
     if (-not (Test-Path -LiteralPath $Path)) {
         return
     }
@@ -2499,6 +2716,7 @@ function Clear-WinForgeEmptyRegistryKey {
         [string]$Top = ""
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Clear-WinForgeEmptyRegistryKey")
     if ($Top -notlike "HK*:\?*" -or -not "$Path\".StartsWith("$Top\", [StringComparison]::OrdinalIgnoreCase)) { return }
 
     try {
@@ -2540,6 +2758,7 @@ function Set-WinForgeRegistryKeyDefault {
         [string]$Value = ""
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Set-WinForgeRegistryKeyDefault")
     if (-not (Test-Path -LiteralPath $Path)) {
         [void](New-Item -Path $Path -Force -ErrorAction Stop)
     }
@@ -2558,6 +2777,7 @@ function Remove-WinForgeRegistryKey {
         [switch]$OnlyIfEmpty
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Remove-WinForgeRegistryKey")
     if (-not (Test-Path -LiteralPath $Path)) {
         return
     }
@@ -3085,8 +3305,13 @@ function Invoke-WinForgeNative {
 
         [switch]$IgnoreExitCode,
 
-        [switch]$PassThru
+        [switch]$PassThru,
+
+        # Só para consulta que não altera nada (powercfg /a): sem isto, executar programa é mutação para o perfil.
+        [switch]$ReadOnly
     )
+
+    if (-not $ReadOnly) { [void](Assert-WinForgeMutationAllowed -Name "Invoke-WinForgeNative $FilePath") }
 
     # Um programa que não existe não pode parecer um sucesso: com $ErrorActionPreference = Continue (o padrão da janela
     # e do console), o "não reconhecido" do PowerShell não interrompe a função e o código de saída ficaria 0.
@@ -3290,8 +3515,14 @@ function Remove-WinForgeItem {
     #>
     param (
         [Parameter(Mandatory)]
-        [string]$Path
+        [string]$Path,
+
+        # Pasta do próprio WinForge (temporária/de dados, via Remove-WinForgeFolder): limpar o próprio rascunho
+        # continua valendo no perfil Servidor, onde relatório e backup geram arquivos.
+        [switch]$OwnFolder
     )
+
+    if (-not $OwnFolder) { [void](Assert-WinForgeMutationAllowed -Name "Remove-WinForgeItem") }
 
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
 
@@ -3313,7 +3544,7 @@ function Remove-WinForgeItem {
 
     foreach ($child in @($item.EnumerateFileSystemInfos())) {
         try {
-            Remove-WinForgeItem -Path $child.FullName
+            Remove-WinForgeItem -Path $child.FullName -OwnFolder:$OwnFolder
         }
         catch {
             $failed = $true
@@ -3431,7 +3662,7 @@ function Remove-WinForgeFolder {
     if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path)) { return }
 
     try {
-        Remove-WinForgeItem -Path $Path
+        Remove-WinForgeItem -Path $Path -OwnFolder
     }
     catch {
         if (-not $Quiet) { throw }
@@ -4037,6 +4268,7 @@ function Restart-WinForgeExplorerShell {
     # O Windows relança o shell sozinho (no contexto do usuário). Só abrimos o explorer.exe
     # manualmente se isso não acontecer, porque um explorer iniciado por um processo elevado
     # herda privilégios de Administrador.
+    [void](Assert-WinForgeMutationAllowed -Name "Restart-WinForgeExplorerShell")
     $currentSessionId = (Get-Process -Id $PID).SessionId
 
     $getSessionExplorer = {
@@ -4136,6 +4368,7 @@ function Set-WinForgeHighPerformancePowerPlan {
         [switch]$PassThru
     )
 
+    [void](Assert-WinForgeMutationAllowed -Name "Set-WinForgeHighPerformancePowerPlan")
     $outcome = $null
 
     if (-not (Get-Command "powercfg.exe" -ErrorAction SilentlyContinue)) {

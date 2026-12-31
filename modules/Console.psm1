@@ -893,6 +893,12 @@ function Invoke-WinForgeNestedAction {
         [hashtable]$Arguments = @{}
     )
 
+    # Trava de perfil também na ação aninhada: -Embedded não pula a confirmação do Tecnico nem a recusa do
+    # Servidor. Dentro de um fluxo já confirmado no despacho, não pergunta de novo.
+    if (-not (Confirm-WinForgeProfileMutation -Access (Get-WinForgeCommandAccess -Command $Command) -Name $Command)) {
+        return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado no perfil Técnico'))
+    }
+
     $previous = $script:WinForgeNestedResult
     $script:WinForgeNestedResult = $null
     $script:WinForgeNestedDepth++

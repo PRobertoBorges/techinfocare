@@ -199,7 +199,7 @@ function Show-GuiSearchResults {
     # O que a página tira neste PC (as ações do Defender com outro antivírus, a bateria num PC sem ela) também não aparece
     # aqui, e o resumo conta só o que aparece.
     $hidden = Get-GuiHiddenItemState
-    $hits = @(Search-WinForgeNavigation -Query $Query | Where-Object { -not ($_.Kind -eq "Item" -and (Test-WinForgeNavItemHidden -Id ([string]$_.Item.Id) @hidden)) })
+    $hits = @(Search-WinForgeNavigation -Query $Query | Where-Object { -not ($_.Kind -eq "Item" -and (Test-WinForgeNavItemHidden -Id ([string]$_.Item.Id) @hidden)) -and -not ($_.Kind -eq "Tweak" -and (Test-WinForgeServerProfile)) })
     $shown = @($hits | Select-Object -First $script:SearchMaxCards)
     $partial = ($hits.Count -gt 0 -and [bool]$hits[0].Partial)
     $corrected = $(if ($hits.Count -gt 0) { [string]$hits[0].Corrected } else { "" })

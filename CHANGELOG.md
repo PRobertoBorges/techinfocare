@@ -4,7 +4,7 @@ O que mudou em cada versão do WinForge. O detalhe de cada build está no [hist�
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lote 1. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 e 2. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
 
 ### Desligado o autor original
 
@@ -22,6 +22,13 @@ Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn),
 ### Removido
 
 - **Módulo `RegistryCleaner`:** a limpeza de registro já não existia como função; o desfazer das limpezas que versões anteriores fizeram foi preservado dentro do módulo do histórico (`Journal`), com as mesmas conferências de pasta e de chaves.
+
+### Perfis Casa, Técnico e Servidor (lote 2)
+
+- **Trava de perfil no núcleo:** cada ação é classificada como leitura ou mutação numa tabela única. No perfil **Servidor** (forçado num Windows Server), mutação é recusada antes de rodar — no despacho da janela, no menu de texto, no pedido de outra abertura (IPC), nas ações aninhadas e nos mutadores genéricos — com mensagem clara e registro em `logs\perfil.log`. Esconder botão não é a trava: as telas filtram pela mesma classificação, mas quem recusa é o núcleo.
+- **Perfil Técnico:** mutação só com confirmação explícita na tela/console (padrão Não), registrada; o modo embutido (`-Embedded`) não pula a confirmação.
+- **Escolha do perfil:** `-Profile Casa|Tecnico|Servidor` na janela e no console, guardada nas preferências; sem escolha, Casa, como sempre. Num Windows Server a sessão é Servidor mesmo com outra escolha guardada.
+- **Servidor sem persistência nem elevação automática:** monitor na bandeja e tarefa mensal desligados/recusados, sem pedido de Administrador ao abrir; leitura que faltar é reportada como parcial. Senha de Wi-Fi e chave do BitLocker não saem neste perfil; o Histórico de mudanças é só para leitura.
 
 ## 6.0.1 — 26/12/2026
 
