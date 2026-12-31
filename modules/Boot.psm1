@@ -247,7 +247,7 @@ function Show-WinForgeBootPerformance {
         $level = switch ($assessment.Verdict) { "rápido" { "Ok" } "normal" { "Normal" } default { "Warn" } }
         $verdictText = switch ($assessment.Verdict) { "rápido" { Get-WinForgeText 'rápido' } "normal" { Get-WinForgeText 'normal' } default { Get-WinForgeText 'lento' } }
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tempo médio de inicialização') -Level $level `
-            -Value (Get-WinForgeText '{0} s em {1} inicialização(ões) ({2})' "$(Format-WinForgeNumber -Value $assessment.AverageSeconds)" "$($assessment.Count)" "$verdictText")
+            -Value (Get-WinForgeText '{0} s em {1} ({2})' "$(Format-WinForgeNumber -Value $assessment.AverageSeconds)" "$(Format-WinForgeCount -Count $assessment.Count -One (Get-WinForgeText 'inicialização') -Many (Get-WinForgeText 'inicializações'))" "$verdictText")
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Última inicialização') -Value (Get-WinForgeText '{0} s' "$(Format-WinForgeNumber -Value $assessment.LastSeconds)")
         $trendText = switch ($assessment.Trend) { "piorando" { Get-WinForgeText 'piorando' } "melhorando" { Get-WinForgeText 'melhorando' } default { Get-WinForgeText 'estável' } }
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Tendência') -Value $trendText

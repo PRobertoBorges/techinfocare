@@ -306,7 +306,7 @@ function Get-WinForgeAuditFindings {
         $failing = @($diskHealth | Where-Object { [bool](Get-WinForgeAuditDataValue -Data $_ -Name "Failing") })
         if ($failing.Count -gt 0) {
             $findings += New-WinForgeAuditFinding -Id "disco.saude" -Area (Get-WinForgeText 'Discos') -Title (Get-WinForgeText 'Saúde dos discos (SMART)') -Risk "Critico" `
-                -Evidence (Get-WinForgeText '{0} disco(s) com sinal de falha próxima.' "$($failing.Count)") `
+                -Evidence (Get-WinForgeText '{0} com sinal de falha próxima.' "$(Format-WinForgeCount -Count $failing.Count -One (Get-WinForgeText 'disco') -Many (Get-WinForgeText 'discos'))") `
                 -Recommendation (Get-WinForgeText 'Faça backup do que importa agora e troque o disco: sinal de falha não espera.')
         }
         else {
@@ -341,7 +341,7 @@ function Get-WinForgeAuditFindings {
             if ($count -gt 50) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Abra o Visualizador de Eventos e agrupe por origem: volume assim costuma ter uma causa só.') }
             elseif ($count -gt 10) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Confira as origens que mais repetem no Visualizador de Eventos.') }
             $findings += New-WinForgeAuditFinding -Id "eventos.erros" -Area (Get-WinForgeText 'Eventos') -Title (Get-WinForgeText 'Erros recentes no registro do Windows') -Risk $risk `
-                -Evidence (Get-WinForgeText '{0} erro(s) grave(s) nos últimos 7 dias.' "$count") -Recommendation $recommendation
+                -Evidence (Get-WinForgeText '{0} nos últimos 7 dias.' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'erro grave') -Many (Get-WinForgeText 'erros graves'))") -Recommendation $recommendation
         }
     }
 
@@ -405,13 +405,13 @@ function Get-WinForgeAuditFindings {
         if ($age -gt 7) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Atualize as assinaturas do antivírus: lista velha não conhece ameaça nova.') }
         elseif ($age -gt 3) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Atualize as assinaturas do antivírus quando puder.') }
         $findings += New-WinForgeAuditFinding -Id "protecao.assinaturas" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Idade das assinaturas do antivírus') -Risk $risk `
-            -Evidence (Get-WinForgeText 'Assinaturas de {0} dia(s) atrás.' "$age") -Recommendation $recommendation
+            -Evidence (Get-WinForgeText 'Assinaturas de {0} atrás.' "$(Format-WinForgeCount -Count $age -One (Get-WinForgeText 'dia') -Many (Get-WinForgeText 'dias'))") -Recommendation $recommendation
     }
 
     $threats = Get-WinForgeAuditDataValue -Data $Data -Name "ActiveThreats"
     if ($null -ne $threats -and [int]$threats -gt 0) {
         $findings += New-WinForgeAuditFinding -Id "protecao.ameacas" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Ameaças ativas') -Risk "Critico" `
-            -Evidence (Get-WinForgeText '{0} ameaça(s) ativa(s) no antivírus.' "$([int]$threats)") `
+            -Evidence (Get-WinForgeText '{0} no antivírus.' "$(Format-WinForgeCount -Count ([int]$threats) -One (Get-WinForgeText 'ameaça ativa') -Many (Get-WinForgeText 'ameaças ativas'))") `
             -Recommendation (Get-WinForgeText 'Trate as ameaças na Segurança do Windows antes de qualquer outra coisa.')
     }
 
@@ -419,7 +419,7 @@ function Get-WinForgeAuditFindings {
     if ($null -ne $firewallOff) {
         if (@($firewallOff).Count -gt 0) {
             $findings += New-WinForgeAuditFinding -Id "protecao.firewall" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Firewall ligado') -Risk "Alto" `
-                -Evidence (Get-WinForgeText 'Firewall desligado no(s) perfil(is): {0}.' ((@($firewallOff) | ForEach-Object { [string]$_ }) -join ", ")) `
+                -Evidence (Get-WinForgeText 'Firewall desligado {0}: {1}.' "$(if (@($firewallOff).Count -eq 1) { Get-WinForgeText 'no perfil' } else { Get-WinForgeText 'nos perfis' })" ((@($firewallOff) | ForEach-Object { [string]$_ }) -join ", ")) `
                 -Recommendation (Get-WinForgeText 'Religue o firewall em todos os perfis, salvo regra pensada e documentada.')
         }
         else {
@@ -446,7 +446,7 @@ function Get-WinForgeAuditFindings {
         if ($age -gt 60) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Instale as atualizações pendentes: dois meses sem correção é risco conhecido e explorado.') }
         elseif ($age -gt 35) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Procure atualizações: já passou do ciclo mensal.') }
         $findings += New-WinForgeAuditFinding -Id "atualizacao.ultima" -Area (Get-WinForgeText 'Atualizações') -Title (Get-WinForgeText 'Última atualização instalada') -Risk $risk `
-            -Evidence (Get-WinForgeText 'Última atualização há {0} dia(s).' "$age") -Recommendation $recommendation
+            -Evidence (Get-WinForgeText 'Última atualização há {0}.' "$(Format-WinForgeCount -Count $age -One (Get-WinForgeText 'dia') -Many (Get-WinForgeText 'dias'))") -Recommendation $recommendation
     }
 
     # --- Contas, compartilhamentos e itens antigos (só na completa) ----------
@@ -461,7 +461,7 @@ function Get-WinForgeAuditFindings {
             if ($count -gt 4) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Reduza as contas administradoras ao mínimo: cada uma é uma chave-mestra da máquina.') }
             elseif ($count -gt 2) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Confira se todas essas contas administradoras ainda são necessárias.') }
             $findings += New-WinForgeAuditFinding -Id "contas.admins" -Area (Get-WinForgeText 'Contas') -Title (Get-WinForgeText 'Contas administradoras locais') -Risk $risk `
-                -Evidence (Get-WinForgeText '{0} conta(s) no grupo Administradores.' "$count") -Recommendation $recommendation
+                -Evidence (Get-WinForgeText '{0} no grupo Administradores.' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'conta') -Many (Get-WinForgeText 'contas'))") -Recommendation $recommendation
         }
 
         $guest = Get-WinForgeAuditDataValue -Data $Data -Name "GuestEnabled"
@@ -485,12 +485,12 @@ function Get-WinForgeAuditFindings {
         }
         elseif ($null -ne $everyoneFull -and [bool]$everyoneFull) {
             $findings += New-WinForgeAuditFinding -Id "rede.compartilhamentos" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Pastas compartilhadas') -Risk "Critico" `
-                -Evidence (Get-WinForgeText '{0} pasta(s) compartilhada(s), com escrita liberada para todos.' "$([int]$shares)") `
+                -Evidence (Get-WinForgeText '{0}, com escrita liberada para todos.' "$(Format-WinForgeCount -Count ([int]$shares) -One (Get-WinForgeText 'pasta compartilhada') -Many (Get-WinForgeText 'pastas compartilhadas'))") `
                 -Recommendation (Get-WinForgeText 'Tire a escrita de "Todos" já: quem alcança a rede escreve, apaga e planta arquivo.')
         }
         elseif ([int]$shares -gt 0) {
             $findings += New-WinForgeAuditFinding -Id "rede.compartilhamentos" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Pastas compartilhadas') -Risk "Baixo" `
-                -Evidence (Get-WinForgeText '{0} pasta(s) compartilhada(s) na rede.' "$([int]$shares)") `
+                -Evidence (Get-WinForgeText '{0} na rede.' "$(Format-WinForgeCount -Count ([int]$shares) -One (Get-WinForgeText 'pasta compartilhada') -Many (Get-WinForgeText 'pastas compartilhadas'))") `
                 -Recommendation (Get-WinForgeText 'Confira de tempos em tempos se cada compartilhamento ainda precisa existir.')
         }
         else {
@@ -560,7 +560,7 @@ function Get-WinForgeAuditFindings {
         elseif ($soon -gt 0) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Renove nesta semana o certificado que vence em até 30 dias, antes que ele pare o trabalho.') }
         elseif ($planning -gt 0) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Planeje a renovação do certificado que vence em até 90 dias.') }
         $findings += New-WinForgeAuditFinding -Id "certificados.vencimento" -Area (Get-WinForgeText 'Certificados') -Title (Get-WinForgeText 'Certificados digitais e vencimento') -Risk $risk `
-            -Evidence (Get-WinForgeText '{0} certificado(s): {1} vencido(s), {2} vencendo em até 30 dias, {3} em até 90 dias.' "$(@($certificates).Count)" "$expired" "$soon" "$planning") -Recommendation $recommendation
+            -Evidence (Get-WinForgeText '{0}: {1}, {2} vencendo em até 30 dias, {3} em até 90 dias.' "$(Format-WinForgeCount -Count @($certificates).Count -One (Get-WinForgeText 'certificado') -Many (Get-WinForgeText 'certificados'))" "$(Format-WinForgeCount -Count $expired -One (Get-WinForgeText 'vencido') -Many (Get-WinForgeText 'vencidos'))" "$soon" "$planning") -Recommendation $recommendation
     }
 
     $bitLocker = Get-WinForgeAuditDataValue -Data $Data -Name "BitLocker"
@@ -606,12 +606,12 @@ function Get-WinForgeAuditFindings {
             }
             elseif ($broad -gt 0) {
                 $findings += New-WinForgeAuditFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)') -Risk "Alto" `
-                    -Evidence (Get-WinForgeText '{0} exclusão(ões) no Defender ({1} pasta(s), {2} processo(s), {3} extensão(ões)), {4} ampla(s) demais.' "$total" "$($paths.Count)" "$($processes.Count)" "$($extensions.Count)" "$broad") `
+                    -Evidence (Get-WinForgeText '{0} no Defender ({1}, {2}, {3}), {4}.' "$(Format-WinForgeCount -Count $total -One (Get-WinForgeText 'exclusão') -Many (Get-WinForgeText 'exclusões'))" "$(Format-WinForgeCount -Count $paths.Count -One (Get-WinForgeText 'pasta') -Many (Get-WinForgeText 'pastas'))" "$(Format-WinForgeCount -Count $processes.Count -One (Get-WinForgeText 'processo') -Many (Get-WinForgeText 'processos'))" "$(Format-WinForgeCount -Count $extensions.Count -One (Get-WinForgeText 'extensão') -Many (Get-WinForgeText 'extensões'))" "$(Format-WinForgeCount -Count $broad -One (Get-WinForgeText 'ampla demais') -Many (Get-WinForgeText 'amplas demais'))") `
                     -Recommendation (Get-WinForgeText 'Estreite a exclusão ampla para a pasta ou o programa exato: disco ou pasta do sistema fora do antivírus é esconderijo pronto.')
             }
             else {
                 $findings += New-WinForgeAuditFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)') -Risk "Medio" `
-                    -Evidence (Get-WinForgeText '{0} exclusão(ões) no Defender ({1} pasta(s), {2} processo(s), {3} extensão(ões)).' "$total" "$($paths.Count)" "$($processes.Count)" "$($extensions.Count)") `
+                    -Evidence (Get-WinForgeText '{0} no Defender ({1}, {2}, {3}).' "$(Format-WinForgeCount -Count $total -One (Get-WinForgeText 'exclusão') -Many (Get-WinForgeText 'exclusões'))" "$(Format-WinForgeCount -Count $paths.Count -One (Get-WinForgeText 'pasta') -Many (Get-WinForgeText 'pastas'))" "$(Format-WinForgeCount -Count $processes.Count -One (Get-WinForgeText 'processo') -Many (Get-WinForgeText 'processos'))" "$(Format-WinForgeCount -Count $extensions.Count -One (Get-WinForgeText 'extensão') -Many (Get-WinForgeText 'extensões'))") `
                     -Recommendation (Get-WinForgeText 'Confira se cada exclusão ainda é necessária e quem a criou: exclusão esquecida vira porta permanente.')
             }
         }
@@ -630,12 +630,12 @@ function Get-WinForgeAuditFindings {
             } | Select-Object -Unique) -join ", ")
             if ($risky.Count -gt 0) {
                 $findings += New-WinForgeAuditFinding -Id "rede.portas" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Portas abertas escutando') -Risk "Medio" `
-                    -Evidence (Get-WinForgeText '{0} porta(s) escutando; de risco: {1}.' "$(@($listening).Count)" "$riskyText") `
+                    -Evidence (Get-WinForgeText '{0} escutando; de risco: {1}.' "$(Format-WinForgeCount -Count @($listening).Count -One (Get-WinForgeText 'porta') -Many (Get-WinForgeText 'portas'))" "$riskyText") `
                     -Recommendation (Get-WinForgeText 'Confira se cada serviço de risco precisa estar aberto e quem pode alcançá-lo no firewall.')
             }
             else {
                 $findings += New-WinForgeAuditFinding -Id "rede.portas" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Portas abertas escutando') -Risk "Ok" `
-                    -Evidence (Get-WinForgeText '{0} porta(s) escutando, nenhuma das de risco conhecidas.' "$(@($listening).Count)")
+                    -Evidence (Get-WinForgeText '{0} escutando, nenhuma das de risco conhecidas.' "$(Format-WinForgeCount -Count @($listening).Count -One (Get-WinForgeText 'porta') -Many (Get-WinForgeText 'portas'))")
             }
         }
 
@@ -648,12 +648,12 @@ function Get-WinForgeAuditFindings {
             $anyAny = Get-WinForgeAuditDataValue -Data $inbound -Name "AnyAny"
             if ($null -ne $anyAny -and [int]$anyAny -gt 0) {
                 $findings += New-WinForgeAuditFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall') -Risk "Alto" `
-                    -Evidence (Get-WinForgeText '{0} regra(s) de entrada liberada(s) de terceiros, {1} aberta(s) para qualquer origem e porta.' "$thirdParty" "$([int]$anyAny)") `
+                    -Evidence (Get-WinForgeText '{0} de terceiros, {1} para qualquer origem e porta.' "$(Format-WinForgeCount -Count $thirdParty -One (Get-WinForgeText 'regra de entrada liberada') -Many (Get-WinForgeText 'regras de entrada liberadas'))" "$(Format-WinForgeCount -Count ([int]$anyAny) -One (Get-WinForgeText 'aberta') -Many (Get-WinForgeText 'abertas'))") `
                     -Recommendation (Get-WinForgeText 'Feche a regra aberta para qualquer origem e porta ou restrinja à rede e à porta do programa.')
             }
             elseif ($thirdParty -gt 0) {
                 $findings += New-WinForgeAuditFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall') -Risk "Baixo" `
-                    -Evidence (Get-WinForgeText '{0} regra(s) de entrada liberada(s) de terceiros, nenhuma aberta para qualquer origem e porta.' "$thirdParty") `
+                    -Evidence (Get-WinForgeText '{0} de terceiros, nenhuma aberta para qualquer origem e porta.' "$(Format-WinForgeCount -Count $thirdParty -One (Get-WinForgeText 'regra de entrada liberada') -Many (Get-WinForgeText 'regras de entrada liberadas'))") `
                     -Recommendation (Get-WinForgeText 'Revise de tempos em tempos as regras de entrada de programas que já saíram da máquina.')
             }
             else {
@@ -1099,19 +1099,16 @@ function Get-WinForgeAuditData {
         if (Get-Command Get-NetFirewallRule -ErrorAction SilentlyContinue) {
             $rules = @(Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow -ErrorAction Stop |
                 Where-Object { [string]$_.DisplayGroup -notmatch 'Microsoft|Windows' })
+            # Lote 24: filtros de endereço/porta numa chamada só (-All) e cruzados pelo InstanceID, em vez de
+            # duas chamadas por regra (200 regras = 400 chamadas, o gargalo dos 1min24 no BRGS).
             $anyAny = 0
-            $checked = 0
+            $addressById = @{}; $portById = @{}
+            try { foreach ($f in @(Get-NetFirewallAddressFilter -All -ErrorAction Stop)) { $addressById[[string]$f.InstanceID] = $f } } catch { Write-Verbose "Auditoria pro, filtros de endereço: $($_.Exception.Message)" }
+            try { foreach ($f in @(Get-NetFirewallPortFilter -All -ErrorAction Stop)) { $portById[[string]$f.InstanceID] = $f } } catch { Write-Verbose "Auditoria pro, filtros de porta: $($_.Exception.Message)" }
             foreach ($rule in $rules) {
-                if ($checked -ge 200) { break }
-                $checked++
-                try {
-                    $address = @($rule | Get-NetFirewallAddressFilter -ErrorAction Stop)
-                    $portFilter = @($rule | Get-NetFirewallPortFilter -ErrorAction Stop)
-                    $anyAddress = @($address | Where-Object { @($_.RemoteAddress) -contains "Any" }).Count -gt 0
-                    $anyPort = @($portFilter | Where-Object { [string]$_.LocalPort -eq "Any" }).Count -gt 0
-                    if ($anyAddress -and $anyPort) { $anyAny++ }
-                }
-                catch { Write-Verbose "Auditoria pro, regra de firewall: $($_.Exception.Message)" }
+                $address = $addressById[[string]$rule.Name]; $portFilter = $portById[[string]$rule.Name]
+                if ($null -eq $address -or $null -eq $portFilter) { continue }
+                if ((@($address.RemoteAddress) -contains "Any") -and [string]$portFilter.LocalPort -eq "Any") { $anyAny++ }
             }
             $data.FirewallInboundAllow = @{ ThirdParty = $rules.Count; AnyAny = $anyAny }
         }
@@ -1231,9 +1228,9 @@ function Show-WinForgeCertificates {
         $expiry = [string]$cert.NotAfter
         try { $expiry = ([datetime]::ParseExact($expiry, "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)).ToString("dd/MM/yyyy", [System.Globalization.CultureInfo]::InvariantCulture) } catch { }
         $when = $(if ($days -lt 0) {
-            (Get-WinForgeText 'vencido há {0} dia(s), em {1}' "$([Math]::Abs($days))" "$expiry")
+            (Get-WinForgeText 'vencido há {0}, em {1}' "$(Format-WinForgeCount -Count ([Math]::Abs($days)) -One (Get-WinForgeText 'dia') -Many (Get-WinForgeText 'dias'))" "$expiry")
         } else {
-            (Get-WinForgeText 'vence em {0}, daqui a {1} dia(s)' "$expiry" "$days")
+            (Get-WinForgeText 'vence em {0}, daqui a {1}' "$expiry" "$(Format-WinForgeCount -Count $days -One (Get-WinForgeText 'dia') -Many (Get-WinForgeText 'dias'))")
         })
         Write-WinForgeKeyValue -Label ([string]$cert.Subject) -Level $level `
             -Value (Get-WinForgeText '{0}; emissor {1}; loja do {2}; chave privada: {3}' "$when" "$([string]$cert.Issuer)" "$storeLabel" "$(if ([bool]$cert.HasPrivateKey) { (Get-WinForgeText 'sim') } else { (Get-WinForgeText 'não') })")

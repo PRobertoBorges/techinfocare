@@ -579,12 +579,12 @@ function Show-WinForgeBench {
         Write-WinForgeKeyValue -Label (Get-WinForgeText 'Programas desatualizados') -Value (Get-WinForgeText 'Não foi possível listar: {0}.' "$($outdated.Problem)") -Level "Warn"
     }
     else {
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Programas desatualizados') -Value (Get-WinForgeText '{0} programa(s) com versão nova no winget (só listados, nada foi atualizado).' "$(@($outdated.Packages).Count)")
+        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Programas desatualizados') -Value (Get-WinForgeText '{0} com versão nova no winget (só listados, nada foi atualizado).' "$(Format-WinForgeCount -Count @($outdated.Packages).Count -One (Get-WinForgeText 'programa') -Many (Get-WinForgeText 'programas'))")
         foreach ($package in @($outdated.Packages)) {
             Write-WinForgeKeyValue -Label ([string]$package.Nome) -Value (Get-WinForgeText '{0} → {1}' "$($package.Versao)" "$($package.Disponivel)")
         }
         if ([int]$outdated.Held -gt 0) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText '{0} programa(s) com versão nova ficaram de fora: estão marcados para não atualizar.' "$([int]$outdated.Held)")
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText '{0} com versão nova ficaram de fora: estão marcados para não atualizar.' "$(Format-WinForgeCount -Count ([int]$outdated.Held) -One (Get-WinForgeText 'programa') -Many (Get-WinForgeText 'programas'))")
         }
     }
 

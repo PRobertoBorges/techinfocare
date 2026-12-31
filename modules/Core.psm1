@@ -3919,7 +3919,7 @@ function Format-WinForgeDateTime {
 
 function Format-WinForgeCount {
     # "1 etapa", "3 etapas", "0 etapas", "12.345 itens": a quantidade (com o separador de milhar do português) e a palavra
-    # no singular ou no plural certo, em vez de "etapa(s)".
+    # no singular ou no plural certo, em vez de "etapas".
     param (
         [Parameter(Mandatory)][int]$Count,
         [Parameter(Mandatory)][string]$One,
