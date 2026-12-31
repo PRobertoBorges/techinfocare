@@ -25,7 +25,7 @@ $script:WinForgeFeatureTimeoutSeconds = 180
 
 function Get-WinForgeFeatureCatalog {
     <#
-    Os recursos que o WinForge conhece. Name é o nome interno do Windows. RiskOnEnable e RiskOnDisable: texto de alerta
+    Os recursos que o TechInfoCare conhece. Name é o nome interno do Windows. RiskOnEnable e RiskOnDisable: texto de alerta
     quando ligar ou desligar o recurso traz risco (a confirmação passa a ter Não como padrão). Hypervisor: ligar o recurso
     liga o hipervisor do Windows, o que a tela avisa (uma vez, para todos os marcados) sem mudar o padrão da confirmação:
     para quem pediu o recurso, ligar é o esperado. Recursos que a edição do Windows não tem não aparecem na tela.
@@ -425,7 +425,7 @@ function Set-WinForgeWindowsFeatures {
         # O que mudou só termina ao reiniciar: o reinício é oferecido ali mesmo (Não como padrão), como nas Atualizações.
         if ($restart) {
             Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Para terminar de ligar ou desligar os recursos, o Windows precisa reiniciar.') `
-                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para terminar de alterar recursos do Windows.') `
+                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para terminar de alterar recursos do Windows.') `
                 -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. Os recursos terminam de mudar quando você reiniciar o PC.')
         }
     }

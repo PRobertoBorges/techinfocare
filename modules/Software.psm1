@@ -59,7 +59,7 @@ function Write-WinForgeWingetMissing {
     #>
     param ([switch]$OfferStore)
 
-    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Instalador de Aplicativo da Microsoft, que o WinForge usa para instalar programas, não está neste PC.')
+    Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O Instalador de Aplicativo da Microsoft, que o TechInfoCare usa para instalar programas, não está neste PC.')
     Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Num Windows recém-instalado, ele chega quando a Microsoft Store se atualiza. Abra a Store, deixe-a atualizar e tente de novo.')
 
     # Na janela, o botão da faixa leva ao reparo; no menu de texto, a linha diz onde ele fica.
@@ -139,7 +139,7 @@ function Write-WinForgeWingetUserWarning {
     $currentUser = "$([Environment]::UserDomainName)\$([Environment]::UserName)"
     $interactiveUser = Get-WinForgeInteractiveUser
 
-    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado como {0}.' "$currentUser")
+    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado como {0}.' "$currentUser")
 
     switch ($Context) {
         "Install" { Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Programas que se instalam só para o usuário ficam no perfil de {0}, não no de {1}.' "$currentUser" "$interactiveUser") }
@@ -792,7 +792,7 @@ function Get-WinForgeInstalledWingetIds {
     <#
     Os IDs (em minúsculas) do que o winget vê instalado, para as listas de instalar dizerem "já instalado". O "winget
     list" leva alguns segundos: a leitura (de qualquer tela, Read-WinForgeWingetList) vale por 2 minutos e é descartada
-    quando o WinForge instala, atualiza ou desinstala algo. $null quando o winget não respondeu: aí as listas ficam sem
+    quando o TechInfoCare instala, atualiza ou desinstala algo. $null quando o winget não respondeu: aí as listas ficam sem
     a marca.
     #>
     param ([string]$Activity = (Get-WinForgeText 'Lendo os programas instalados'))
@@ -1075,11 +1075,11 @@ function Invoke-WinForgeWingetUserScope {
 
     switch (Get-WinForgeLimitedRunState) {
         "OtherAccount" {
-            # O programa é da conta que abriu o WinForge como Administrador, e não de quem usa o PC.
+            # O programa é da conta que abriu o TechInfoCare como Administrador, e não de quem usa o PC.
             return (& $failed (Get-WinForgeText 'o programa foi instalado só para a conta {0}, e o winget não o altera como Administrador; entre no Windows com essa conta para continuar' "$([Environment]::UserDomainName)\$([Environment]::UserName)"))
         }
         "NoLimitedToken" {
-            return (& $failed (Get-WinForgeText 'o programa foi instalado só para o seu usuário, e o winget não o altera como Administrador; com o Controle de Conta de Usuário desligado, o WinForge não consegue rodá-lo sem Administrador'))
+            return (& $failed (Get-WinForgeText 'o programa foi instalado só para o seu usuário, e o winget não o altera como Administrador; com o Controle de Conta de Usuário desligado, o TechInfoCare não consegue rodá-lo sem Administrador'))
         }
         "NotElevated" {
             # Sem Administrador, o winget não recusa por isso: o código vale como veio.
@@ -1383,7 +1383,7 @@ function Request-WinForgeProgramsRestart {
     }
 
     Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Para terminar de desinstalar os programas, o Windows precisa reiniciar.') `
-        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para terminar de desinstalar programas.') `
+        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para terminar de desinstalar programas.') `
         -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. Os programas terminam de sair quando você reiniciar o PC.') `
         -Fallback (Get-WinForgeText 'Reinicie o PC para terminar a desinstalação.')
 }
@@ -1755,7 +1755,7 @@ function Invoke-WinForgeWingetUpgradePlan {
                 return $result
             }
 
-            # Sem a lista (o winget mostrou um formato que o WinForge não lê): o winget atualiza tudo de uma vez.
+            # Sem a lista (o winget mostrou um formato que o TechInfoCare não lê): o winget atualiza tudo de uma vez.
             $arguments = Get-WinForgeWingetArguments -Operation UpgradeAll
 
             Write-Host ""
@@ -1939,9 +1939,9 @@ function Repair-WinForgeWinget {
         }
 
         if (Test-WinForgeUserContextMismatch) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta: o registro valeria para ela, e não para {0}.' "$(Get-WinForgeInteractiveUser)")
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado com outra conta: o registro valeria para ela, e não para {0}.' "$(Get-WinForgeInteractiveUser)")
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para reparar, {0}.' "$(Get-WinForgeUnelevatedHint)")
-            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta') -Title $title)
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o TechInfoCare está elevado com outra conta') -Title $title)
             return
         }
 
@@ -2151,9 +2151,9 @@ function Set-WinForgeWingetPins {
         }
 
         if (Test-WinForgeUserContextMismatch) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta: os marcadores do winget ficariam nela, e não em {0}.' "$(Get-WinForgeInteractiveUser)")
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado com outra conta: os marcadores do winget ficariam nela, e não em {0}.' "$(Get-WinForgeInteractiveUser)")
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Para mudar, {0}.' "$(Get-WinForgeUnelevatedHint)")
-            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta') -Title $title)
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o TechInfoCare está elevado com outra conta') -Title $title)
             return
         }
 
@@ -2216,7 +2216,7 @@ function Set-WinForgeWingetPins {
         }
 
         if (Test-WinForgeGuiPrompts) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Marcado fica na versão atual: o WinForge não o atualiza. Programas que se atualizam sozinhos continuam se atualizando.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Marcado fica na versão atual: o TechInfoCare não o atualiza. Programas que se atualizam sozinhos continuam se atualizando.')
         }
         elseif ($pins.Count -gt 0) {
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Com * é o que já fica na versão atual. Digite os números de tudo o que deve ficar na versão atual: o que ficar de fora volta a atualizar. P deixa como está.')
@@ -2224,7 +2224,7 @@ function Set-WinForgeWingetPins {
         }
         else {
             # Sem nenhum marcado, a lista não tem "*", e o "P" do menu de texto (os já marcados) não vale.
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Digite os números dos programas que devem ficar na versão atual: o WinForge não os atualiza.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Digite os números dos programas que devem ficar na versão atual: o TechInfoCare não os atualiza.')
             Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Programas que se atualizam sozinhos continuam se atualizando.')
         }
 
@@ -2310,7 +2310,7 @@ function Set-WinForgeWingetPins {
                     $held += $name
                     Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0}: fica na versão atual.' "$name")
 
-                    # Um marcador que já existia (de outro tipo, posto fora do WinForge) não foi posto agora: o desfazer
+                    # Um marcador que já existia (de outro tipo, posto fora do TechInfoCare) não foi posto agora: o desfazer
                     # não o tira.
                     if (-not (Test-WinForgeResultFlag -Result $run -Name "Existing")) { $undo += @{ Id = [string]$item.Id; Pin = "None"; Source = ""; Gated = "" } }
                 }
@@ -2801,7 +2801,7 @@ function Update-WinForgeBrowsers {
 function Update-WinForgeStoreApps {
     <#
     A etapa da Microsoft Store do Otimizar: o mesmo pedido do botão "Obter atualizações" da Store (o método
-    UpdateScanMethod da ponte de gerenciamento do Windows). A Store baixa e instala em segundo plano; o WinForge não tem
+    UpdateScanMethod da ponte de gerenciamento do Windows). A Store baixa e instala em segundo plano; o TechInfoCare não tem
     como acompanhar até o fim, e a faixa diz isso. Se o Windows recusar o pedido, a página de atualizações da Store abre
     para a pessoa clicar. Sem o modo Administrador o pedido nem é feito: a Microsoft documenta a ponte de gerenciamento só
     num prompt elevado, e a recusa viraria um aviso à toa; a página abre direto.
@@ -2989,7 +2989,7 @@ function Show-WinForgeInstalledSoftware {
         if ($all.Count -eq 0) {
             if ($exitResult.Kind -eq "Ok" -and -not [string]::IsNullOrWhiteSpace($listing.Text)) {
                 # O winget respondeu, mas num formato que este código não lê: a tabela está nos detalhes técnicos.
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge não reconheceu a tabela do winget; ela está nos detalhes técnicos.')
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare não reconheceu a tabela do winget; ela está nos detalhes técnicos.')
                 $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'a tabela do winget não foi reconhecida')
             }
             else {
@@ -3406,7 +3406,7 @@ function Resolve-WinForgeWingetTruncatedId {
 function Get-WinForgeUninstallCandidates {
     <#
     O que a lista de desinstalar oferece, a partir das linhas do "winget list" (Nome, Id, Versao, Fonte): objetos com o
-    ID inteiro e Versoes (quantas versões instaladas o mesmo ID tem; desinstalar remove todas). Só entra o que o WinForge
+    ID inteiro e Versoes (quantas versões instaladas o mesmo ID tem; desinstalar remove todas). Só entra o que o TechInfoCare
     consegue de fato desinstalar pelo winget, para que a lista não ofereça o que terminaria em erro ou não sairia:
     - IDs que a tabela cortou com reticências são completados: pelo registro (ARP\), pelos pacotes de aplicativo (MSIX\)
       ou por uma consulta curta ao winget (os demais, até WinForgeTruncatedIdQueryLimit). Sem o ID inteiro, o winget não
@@ -3570,7 +3570,7 @@ function Uninstall-WinForgeSoftware {
                 $readProblem = Get-WinForgeErrorReason -ErrorRecord $_
             }
 
-            # Só entra o que o WinForge consegue de fato desinstalar; o que fica de fora, e por quê, está em
+            # Só entra o que o TechInfoCare consegue de fato desinstalar; o que fica de fora, e por quê, está em
             # Get-WinForgeUninstallCandidates (componentes do Windows, bibliotecas, entradas sem desinstalador...).
             $all = @(if ($null -ne $listing) { $listing.Rows })
             $installed = @(Get-WinForgeUninstallCandidates -Packages $all)
@@ -3600,7 +3600,7 @@ function Uninstall-WinForgeSoftware {
             Write-Host ""
 
             $exitResult = Get-WinForgeWingetExitResult -ExitCode $listing.ExitCode
-            $reason = $(if ($exitResult.Kind -ne "Ok") { $exitResult.Detail } elseif ([string]::IsNullOrWhiteSpace($listing.Text)) { (Get-WinForgeText 'o winget não respondeu') } else { (Get-WinForgeText 'o WinForge não reconheceu a tabela do winget') })
+            $reason = $(if ($exitResult.Kind -ne "Ok") { $exitResult.Detail } elseif ([string]::IsNullOrWhiteSpace($listing.Text)) { (Get-WinForgeText 'o winget não respondeu') } else { (Get-WinForgeText 'o TechInfoCare não reconheceu a tabela do winget') })
 
             Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível ler a lista de programas: {0}.' "$reason")
             $failed = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'não foi possível ler a lista de programas: {0}' "$reason")

@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Gerenciar o que abre junto com o Windows, sem sair do WinForge. Desativar aqui é exatamente o que o Gerenciador de
+# Gerenciar o que abre junto com o Windows, sem sair do TechInfoCare. Desativar aqui é exatamente o que o Gerenciador de
 # Tarefas e as Configurações fazem, então o item continua listado neles e pode ser reativado em qualquer lugar:
 # - chaves Run e pastas Inicializar: o valor binário de 12 bytes em StartupApproved (a entrada Run e o atalho ficam
 #   intactos; nada é apagado);
@@ -13,7 +13,7 @@
 # Squirrel sem o programa: Get-WinForgeStartupItems -Leftovers) não abre nada; desativar não mudaria nada, e o item sai
 # da inicialização (Remove-WinForgeStartupLeftover). É o único caso em que algo é apagado aqui.
 # Depois de cada mudança, o estado é lido de novo no Windows: só conta como feito o que o Windows manteve. A lista mostra
-# só o que o WinForge consegue mudar agora (veja Set-WinForgeStartupItems); o texto na tela fica curto de propósito.
+# só o que o TechInfoCare consegue mudar agora (veja Set-WinForgeStartupItems); o texto na tela fica curto de propósito.
 
 # Códigos gravados no histórico de mudanças (não aparecem na tela): ficam em português em qualquer idioma.
 $script:WinForgeStartupTaskSource = "Tarefa agendada"
@@ -68,7 +68,7 @@ function Set-WinForgeStartupItemEnabled {
     # Elevado com outra conta, o HKCU, a pasta Inicializar e as tarefas "da própria conta" são os dessa conta, não os da
     # pessoa logada: mudar ali seria mexer no perfil errado.
     if ($Item.Scope -eq "User" -and (Test-WinForgeStartupOtherAccount)) {
-        throw (Get-WinForgeText 'este item vale só para uma conta, e o WinForge está elevado com outra conta')
+        throw (Get-WinForgeText 'este item vale só para uma conta, e o TechInfoCare está elevado com outra conta')
     }
 
     if ([string]$Item.Source -eq $script:WinForgeStartupTaskSource) {
@@ -142,7 +142,7 @@ function Remove-WinForgeStartupLeftover {
     }
 
     if ($Item.Scope -eq "User" -and (Test-WinForgeStartupOtherAccount)) {
-        throw (Get-WinForgeText 'este item vale só para uma conta, e o WinForge está elevado com outra conta')
+        throw (Get-WinForgeText 'este item vale só para uma conta, e o TechInfoCare está elevado com outra conta')
     }
 
     $name = [string]$Item.Name
@@ -329,7 +329,7 @@ function Test-WinForgeStartupAppPath {
 
 
 function Test-WinForgeStartupOtherAccount {
-    # Se o WinForge está elevado com uma conta diferente da que está logada no Windows.
+    # Se o TechInfoCare está elevado com uma conta diferente da que está logada no Windows.
     try {
         return [bool](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)
     }
@@ -395,7 +395,7 @@ function Get-WinForgeStartupItemEnabled {
 function Get-WinForgeStartupAccountKind {
     <#
     De quem é uma conta de tarefa agendada (o dono da tarefa ou o usuário de um gatilho de logon): "Current" (a conta
-    que roda o WinForge), "Other" (outra pessoa deste PC ou do domínio: SID S-1-5-21-...) ou "Shared" (vazio, SYSTEM,
+    que roda o TechInfoCare), "Other" (outra pessoa deste PC ou do domínio: SID S-1-5-21-...) ou "Shared" (vazio, SYSTEM,
     serviços, grupos como Usuários).
     #>
     param (
@@ -1042,7 +1042,7 @@ function Set-WinForgeStartupItems {
             Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'As variáveis de ambiente desta conta levam pastas do Windows para outro lugar ({0}): o que sobrou de programas desinstalados não é procurado. Confira as variáveis de usuário em Propriedades do Sistema > Variáveis de Ambiente.' "$(Join-WinForgeList -Items $redirected)")
         }
 
-        # A lista mostra só o que o WinForge consegue mudar agora, para nenhuma marca ser de enfeite:
+        # A lista mostra só o que o TechInfoCare consegue mudar agora, para nenhuma marca ser de enfeite:
         # - elevado com outra conta, os itens de uma conta só (HKCU, pasta Inicializar, tarefas e aplicativos da conta) são
         #   os dessa conta, não os da pessoa logada: mudar ali seria mexer no perfil errado;
         # - sem Administrador, os de todos os usuários (HKLM, pasta Inicializar comum, tarefas do sistema) não podem ser
@@ -1053,9 +1053,9 @@ function Set-WinForgeStartupItems {
 
         if (Test-WinForgeStartupOtherAccount) {
             if (@(@($items) + @($leftovers) | Where-Object { $_.Scope -eq "User" }).Count -gt 0) {
-                $hidden = (Get-WinForgeText 'o WinForge está elevado com outra conta')
+                $hidden = (Get-WinForgeText 'o TechInfoCare está elevado com outra conta')
                 $user = [string](Get-WinForgeJsonValue -Object (Get-WinForgeSessionInfo) -Name "User" -Default "")
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): só aparecem os itens de todos os usuários.' "$user")
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): só aparecem os itens de todos os usuários.' "$user")
             }
 
             $items = @($items | Where-Object { $_.Scope -ne "User" })
@@ -1067,7 +1067,7 @@ function Set-WinForgeStartupItems {
 
             if ($machine -gt 0) {
                 $hidden = (Get-WinForgeText 'os itens que abrem com o Windows exigem Administrador')
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText '{0} com o WinForge aberto como Administrador.' "$(Format-WinForgeCount -Count $machine -One (Get-WinForgeText 'item de todos os usuários só aparece') -Many (Get-WinForgeText 'itens de todos os usuários só aparecem'))")
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText '{0} com o TechInfoCare aberto como Administrador.' "$(Format-WinForgeCount -Count $machine -One (Get-WinForgeText 'item de todos os usuários só aparece') -Many (Get-WinForgeText 'itens de todos os usuários só aparecem'))")
             }
 
             $items = @($items | Where-Object { $_.Scope -ne "Machine" })

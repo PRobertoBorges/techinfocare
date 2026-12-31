@@ -22,7 +22,7 @@ function Get-WinForgeWindowsEditionId {
 
 function Get-WinForgeWindowsEditionClass {
     # Qual prazo vale para a edição: Consumer (Home, Pro e variantes), Enterprise (Enterprise e Education) ou Ltsc. É a
-    # única regra do WinForge (a tela Suporte do Windows, o Início e a auditoria de segurança usam esta). Sem a edição
+    # única regra do TechInfoCare (a tela Suporte do Windows, o Início e a auditoria de segurança usam esta). Sem a edição
     # (""), vale Consumer: o prazo mais curto, para nunca prometer a um Windows Home a data do Enterprise.
     param (
         [AllowEmptyString()][string]$EditionId
@@ -87,7 +87,7 @@ function Get-WinForgeSupportDaysText {
 
 function Get-WinForgeEsuText {
     # "atualizações estendidas (ESU) até 12/10/2027"; o ESU de empresas e escolas (pago pela organização, renovado a cada
-    # ano) não tem uma data que o WinForge conheça.
+    # ano) não tem uma data que o TechInfoCare conheça.
     param ([Parameter(Mandatory)]$Status)
 
     $end = Get-WinForgeJsonValue -Object $Status -Name "EsuEnd" -Default $null
@@ -111,7 +111,7 @@ function Get-WinForgeWindowsSupportStatus {
     Esu (o Windows 10 já sem suporte, mas com uma atualização que só sai para o programa ESU instalada), EsuAvailable
     (sem suporte e sem atualização do ESU instalada, mas ainda dá para entrar), Ended ou Unknown (Windows 11 ou mais novo
     fora da lista, ou Windows Server). Level: Ok, Warn, Bad ou Normal. Text diz a situação; Advice, o que fazer; Next, o
-    item do WinForge onde se faz ("updates.windows" quando o que fazer fica no Windows Update: a versão nova, a 22H2 ou a
+    item do TechInfoCare onde se faz ("updates.windows" quando o que fazer fica no Windows Update: a versão nova, a 22H2 ou a
     inscrição no ESU), ou "". EsuChecked diz se deu para conferir o ESU (revisão da build lida e catálogo com a primeira
     revisão só do ESU).
     #>
@@ -168,13 +168,13 @@ function Get-WinForgeWindowsSupportStatus {
         }
         elseif ($isServer) {
             $status.Product = $(if ($Build -gt 0) { "Windows Server (build $Build)" } else { "Windows Server" })
-            $status.Text = (Get-WinForgeText 'O WinForge não tem as datas do Windows Server.')
+            $status.Text = (Get-WinForgeText 'O TechInfoCare não tem as datas do Windows Server.')
             $status.Advice = (Get-WinForgeText 'Confira o prazo desta versão na página de ciclo de vida da Microsoft.')
         }
         else {
             $status.Product = $(if ($Build -gt 0) { "Windows (build $Build)" } else { "Windows" })
-            $status.Text = (Get-WinForgeText 'Esta versão não está na lista de datas do WinForge.')
-            $status.Advice = (Get-WinForgeText 'Use Sobre o WinForge > Conferir dados online para conferir.')
+            $status.Text = (Get-WinForgeText 'Esta versão não está na lista de datas do TechInfoCare.')
+            $status.Advice = (Get-WinForgeText 'Use Sobre o TechInfoCare > Conferir dados online para conferir.')
         }
 
         return [PSCustomObject]$status
@@ -301,7 +301,7 @@ function Get-WinForgeWindowsSupportShortText {
     <#
     O prazo do suporte em poucas palavras, para o cartão do Windows no Início e a faixa do alto das Atualizações:
     "suporte até 13/10/2026", "ESU até 12/10/2027", "ESU da organização", "suporte não conferido" (sem conseguir conferir
-    o ESU) ou "sem suporte de segurança". Vazio quando a versão não está na lista do WinForge (ou é um Windows Server).
+    o ESU) ou "sem suporte de segurança". Vazio quando a versão não está na lista do TechInfoCare (ou é um Windows Server).
     #>
     param ([Parameter(Mandatory)]$Status)
 
@@ -377,7 +377,7 @@ function Get-WinForgeWindowsUpdateLag {
     saiu (UpdateDate). Devolve $true quando a revisão instalada é menor que essa e já passaram 35 dias desde então (o
     PC está sem pelo menos dois meses de correções); $false quando ela está lá (ou ainda no prazo); $null quando não dá
     para saber: Windows Server (outra linha de revisões), versão fora do catálogo, catálogo sem o dado (o guardado por
-    uma versão anterior do WinForge) ou revisão não lida. Com o catálogo antigo, a conta só fica menos exigente; ela
+    uma versão anterior do TechInfoCare) ou revisão não lida. Com o catálogo antigo, a conta só fica menos exigente; ela
     nunca acusa um PC em dia. As atualizações sem reinício (hotpatch) do Windows 11 24H2 Enterprise têm revisão menor
     que a atualização do mesmo mês, mas sempre maior que a do mês anterior, que é a que o catálogo guarda.
     #>
@@ -646,7 +646,7 @@ function Show-WinForgeWindowsSupport {
             }
 
             if (@($readiness.Checks | Where-Object { $_.Name -eq (Get-WinForgeText 'TPM 2.0') -and $_.State -eq "Unknown" }).Count -gt 0 -and -not (Test-WinForgeAdministrator)) {
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Abra o WinForge como Administrador para conferir o TPM.')
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Abra o TechInfoCare como Administrador para conferir o TPM.')
             }
         }
 
@@ -655,7 +655,7 @@ function Show-WinForgeWindowsSupport {
         $final = switch ($status.State) {
             "Supported" { New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'atualizações de segurança até {0}' "$(Format-WinForgeDateTime -When $status.EndDate -Pattern 'dd/MM/yyyy')") -Title $title }
             # Fora da lista (Windows 11 mais novo que ela, prévia do Insider, Windows Server): sem veredito, porque o
-            # WinForge não sabe a data.
+            # TechInfoCare não sabe a data.
             "Unknown" { $null }
             "Esu" { New-WinForgeResult -Kind Warning -Detail (Get-WinForgeEsuText -Status $status) -Title $title }
             "EndingSoon" { New-WinForgeResult -Kind Warning -Detail $(if ($status.DaysLeft -le 0) { (Get-WinForgeText 'as atualizações de segurança terminam hoje') } else { (Get-WinForgeText 'as atualizações de segurança acabam em {0}' "$(Format-WinForgeCount -Count $status.DaysLeft -One (Get-WinForgeText 'dia') -Many (Get-WinForgeText 'dias'))") }) -Title $title }

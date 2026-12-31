@@ -5,7 +5,7 @@
 # antes de mudar (Capture/Apply) e consegue desfazer (Revert), mesmo sem backup (valores padrão do Windows).
 #
 # Atenção: scriptblocks criados com GetNewClosure() não enxergam variáveis $script: deste módulo.
-# Constantes usadas por eles ficam em funções (Get-WinForge...Guid) ou são capturadas em variáveis locais.
+# Constantes usadas por eles ficam em funções (Get-TechInfoCare...Guid) ou são capturadas em variáveis locais.
 
 $script:WinForgeTweakCatalog = $null
 
@@ -18,7 +18,7 @@ $script:WinForgeTweakPolicyTable = $null
 $script:WinForgeWddm27 = $null
 
 # Verdadeiro enquanto a chave de um ajuste desfaz (a pessoa pediu o estado oposto, Test-WinForgeTweakSwitchRevert); falso
-# em Desfazer ajustes do WinForge e no Histórico, que só devolvem o que o WinForge mudou.
+# em Desfazer ajustes do TechInfoCare e no Histórico, que só devolvem o que o TechInfoCare mudou.
 $script:WinForgeTweakSwitchRevert = $false
 
 
@@ -46,7 +46,7 @@ function Send-WinForgeSettingChange {
 using System;
 using System.Runtime.InteropServices;
 
-namespace WinForge
+namespace TechInfoCare
 {
     public static class SettingsNative
     {
@@ -85,7 +85,7 @@ function Initialize-WinForgeUserPreferenceNative {
 using System;
 using System.Runtime.InteropServices;
 
-namespace WinForge
+namespace TechInfoCare
 {
     public static class UserPreferenceNative
     {
@@ -152,7 +152,7 @@ function Get-WinForgeAccessibilityFlags {
 
 function Test-WinForgeTweakSwitchRevert {
     # Se quem desfaz agora é a chave de um ajuste (a pessoa pediu o estado oposto): aí o desfazer leva o recurso ao outro
-    # estado mesmo quando o WinForge não foi quem o mudou (o plano ativo, a hibernação da Inicialização Rápida).
+    # estado mesmo quando o TechInfoCare não foi quem o mudou (o plano ativo, a hibernação da Inicialização Rápida).
     return [bool]$script:WinForgeTweakSwitchRevert
 }
 
@@ -366,7 +366,7 @@ function Merge-WinForgePowerOriginal {
     <#
     Junta a captura de agora (um plano) com os originais já guardados de um ajuste de energia. Cada plano tem a sua
     entrada, e a de outro plano nunca é trocada: aplicar de novo com outro plano ativo não perde os valores do primeiro.
-    No mesmo plano, um valor que está no alvo do ajuste (0) foi gravado pelo WinForge e o original de antes continua
+    No mesmo plano, um valor que está no alvo do ajuste (0) foi gravado pelo TechInfoCare e o original de antes continua
     valendo; um valor diferente do alvo (alguém mudou depois) passa a ser o original.
     Groups: onde ficam os pares AC/DC numa entrada ("" = na própria entrada; "Monitor" = dentro de Monitor...).
     #>
@@ -427,7 +427,7 @@ function Get-WinForgePowerRevertTargets {
     Onde desfazer um ajuste de energia: cada plano guardado que ainda existe, com os valores dele (Scheme e Entry). Sem
     backup, ou com um backup que não diz o plano, o plano ativo, com os valores da captura mais recente (ou nenhum: os
     padrões do Windows). Só GUIDs de verdade chegam ao powercfg.
-    Se os planos guardados não existem mais (apagados, como a cópia do Alto desempenho que o próprio WinForge apaga ao
+    Se os planos guardados não existem mais (apagados, como a cópia do Alto desempenho que o próprio TechInfoCare apaga ao
     desfazer), os valores deles foram junto, e o plano ativo nunca foi mudado por este ajuste: ele só é tocado quando
     está no alvo do ajuste (IsApplied, a chave aparece ligada), e então volta aos padrões do Windows: os valores da
     cópia apagada não vão para o Equilibrado (o "nunca suspender na tomada" do Alto desempenho, por exemplo).
@@ -463,8 +463,8 @@ function Get-WinForgePowerRevertTargets {
     }
     elseif ((Test-WinForgeTweakSwitchRevert) -and $null -ne $IsApplied) {
         # A chave mostra o plano ativo. Se ele não é um dos guardados (a pessoa trocou de plano depois) e está no alvo, ele
-        # também volta aos padrões do Windows, para a chave virar de verdade. Desfazer ajustes do WinForge não faz isso:
-        # só devolve os planos que o WinForge mudou.
+        # também volta aos padrões do Windows, para a chave virar de verdade. Desfazer ajustes do TechInfoCare não faz isso:
+        # só devolve os planos que o TechInfoCare mudou.
         $active = [string](Get-WinForgeActivePowerSchemeGuid)
 
         if ((Test-WinForgeGuidText -Text $active) -and @($targets | Where-Object { $_.Scheme -eq $active.ToLowerInvariant() }).Count -eq 0 -and [bool](& $IsApplied)) {
@@ -517,7 +517,7 @@ function Test-WinForgeHighPerformanceActive {
 
 function Remove-WinForgeCreatedPowerScheme {
     <#
-    Apaga a cópia do Alto desempenho que o WinForge criou, ao desfazer o ajuste. Na dúvida, não apaga: o GUID vem do
+    Apaga a cópia do Alto desempenho que o TechInfoCare criou, ao desfazer o ajuste. Na dúvida, não apaga: o GUID vem do
     arquivo de backup, então só some um plano que existe, não é um dos planos do Windows, não está ativo e tem o nome do
     Alto desempenho. Uma falha aqui não desfaz a volta ao plano anterior.
     #>
@@ -551,9 +551,9 @@ function Remove-WinForgeCreatedPowerScheme {
 
 
 # ---------------------------------------------------------------------------
-# Backup dos valores originais (JSON em %LOCALAPPDATA%\WinForge)
+# Backup dos valores originais (JSON em %LOCALAPPDATA%\TechInfoCare)
 # ---------------------------------------------------------------------------
-# O arquivo fica numa pasta que qualquer programa do usuário consegue alterar, e o WinForge desfaz ajustes com
+# O arquivo fica numa pasta que qualquer programa do usuário consegue alterar, e o TechInfoCare desfaz ajustes com
 # Administrador: ao desfazer, só o que o catálogo do ajuste prevê é gravado (caminhos e nomes vêm do catálogo; do arquivo
 # vêm só os valores), e GUIDs de planos de energia só valem se tiverem o formato de GUID.
 
@@ -587,7 +587,7 @@ function Read-WinForgeTweakBackup {
     $document = $read.Document
 
     if ($null -ne $document -and $document -isnot [System.Management.Automation.PSCustomObject]) {
-        # JSON válido que não é um objeto ("[]", "abc") não é um backup do WinForge: fica guardado ao lado, como um arquivo
+        # JSON válido que não é um objeto ("[]", "abc") não é um backup do TechInfoCare: fica guardado ao lado, como um arquivo
         # estragado, e vale a cópia anterior se ela for um backup.
         $document = $null
 
@@ -619,7 +619,7 @@ function Read-WinForgeTweakBackup {
     }
 
     # A 3.49 guardava o Modo de Jogo como valores do registro e o aplicava mesmo ativado de fábrica: esse original não diz
-    # o que desfazer. Com ele desativado antes (0), vale como o de agora; sem isso, o WinForge não mudou nada, e a entrada
+    # o que desfazer. Com ele desativado antes (0), vale como o de agora; sem isso, o TechInfoCare não mudou nada, e a entrada
     # é esquecida (desfazer o desativaria).
     if ($backup.Contains("game-mode")) {
         $converted = ConvertFrom-WinForgeLegacyGameModeBackup -Entry $backup["game-mode"]
@@ -701,7 +701,7 @@ function Get-WinForgeTweakField {
 
 function Set-WinForgeTweakOriginalValue {
     # Acrescenta um dado ao original guardado de um ajuste já anotado no backup (por exemplo, a cópia do plano de energia
-    # que o WinForge criou, para reaproveitá-la e apagá-la ao desfazer). Sem a entrada, ou sem conseguir ler o arquivo,
+    # que o TechInfoCare criou, para reaproveitá-la e apagá-la ao desfazer). Sem a entrada, ou sem conseguir ler o arquivo,
     # não faz nada.
     param (
         [Parameter(Mandatory)][string]$Id,
@@ -754,7 +754,7 @@ function New-WinForgeTweak {
         [scriptblock]$Merge = $null,
 
         # Põe de volta o que a captura leu (param $Saved), sem olhar o que está lá agora: quando a chave tira um ajuste feito
-        # fora do WinForge, voltar atrás é devolver o que a pessoa tinha. Sem ele, aplicar o ajuste já dá o mesmo estado.
+        # fora do TechInfoCare, voltar atrás é devolver o que a pessoa tinha. Sem ele, aplicar o ajuste já dá o mesmo estado.
         [scriptblock]$Restore = $null,
 
         # Entra em Aplicar ajustes recomendados. A aparência é gosto e nunca é recomendada: nunca junto de Cosmetic.
@@ -802,8 +802,8 @@ function New-WinForgeTweak {
         # Alterações de registro (Path, Name, Value, Default) quando o ajuste é só isso; vazio nos demais.
         [object[]]$Changes = @(),
 
-        # O padrão do Windows já é o alvo do ajuste (o Modo de Jogo vem ativado): "aplicado" sem o WinForge ter feito nada.
-        # Exportar ajustes aplicados só leva um desses quando foi o WinForge que o aplicou.
+        # O padrão do Windows já é o alvo do ajuste (o Modo de Jogo vem ativado): "aplicado" sem o TechInfoCare ter feito nada.
+        # Exportar ajustes aplicados só leva um desses quando foi o TechInfoCare que o aplicou.
         [switch]$OnByDefault
     )
 
@@ -850,7 +850,7 @@ function New-WinForgeTweak {
 
 
 function Test-WinForgeTweakProtectedPath {
-    # Os valores que só um Administrador grava: o HKLM e as políticas do usuário (HKCU\Software\Policies). O WinForge os
+    # Os valores que só um Administrador grava: o HKLM e as políticas do usuário (HKCU\Software\Policies). O TechInfoCare os
     # desfaz com Administrador, e o original vem de um arquivo que qualquer programa da conta altera.
     param ([AllowEmptyString()][string]$Path)
 
@@ -864,7 +864,7 @@ function Test-WinForgeTweakOriginalUsable {
     programa da conta escreve sem pedir Administrador, e o desfazer grava com Administrador. Fora dos valores protegidos
     (Test-WinForgeTweakProtectedPath), o original volta como está: é o perfil da própria conta. Nos protegidos, só o que
     um valor do catálogo pode ser: ausente, um número (DWORD ou QWORD) ou um texto curto. Um binário, uma lista, um texto
-    com variáveis (que um programa expandiria) ou um texto longo não vieram de uma captura do WinForge: valem os padrões do
+    com variáveis (que um programa expandiria) ou um texto longo não vieram de uma captura do TechInfoCare: valem os padrões do
     Windows, como num backup sem original.
     #>
     param (
@@ -925,7 +925,7 @@ function Restore-WinForgeTweakRegistryValue {
 
 
 function New-WinForgeTweakRevertReport {
-    # O que um desfazer fez: Restored (valores que ainda estavam como o WinForge deixou e voltaram ao original) e Kept
+    # O que um desfazer fez: Restored (valores que ainda estavam como o TechInfoCare deixou e voltaram ao original) e Kept
     # (valores mudados depois, que ficaram como estão). Quem desfaz vários usa isso para não dizer "desfeito" à toa. Note:
     # algo a mais que a pessoa precisa saber (a hibernação ligada junto com a Inicialização Rápida).
     param (
@@ -996,7 +996,7 @@ function Test-WinForgeTweakChangeState {
     <#
     O estado de um valor para a chave: $true se ele tem o efeito do ajuste. Diferente do desfazer, uma leitura que falha não
     vira "não está no alvo": ela sobe, e a chave aparece "Não identificado". Com AbsentUnknown, a ausência do valor também
-    (o agendamento de GPU: sem o valor, quem decide é o driver, e o WinForge não sabe o que ele escolheu).
+    (o agendamento de GPU: sem o valor, quem decide é o driver, e o TechInfoCare não sabe o que ele escolheu).
     #>
     param ([Parameter(Mandatory)]$Change)
 
@@ -1137,7 +1137,7 @@ function New-WinForgeRegistryTweak {
     $merge = {
         param ($Previous, $Snapshot)
 
-        # Reaplicar um ajuste que o Windows desfez em parte não pode trocar o original guardado pelo que o próprio WinForge
+        # Reaplicar um ajuste que o Windows desfez em parte não pode trocar o original guardado pelo que o próprio TechInfoCare
         # gravou: um valor que está no alvo do ajuste mantém o original de antes; um valor diferente (alguém mudou depois)
         # passa a ser o original.
         $previousByKey = @{}
@@ -1193,7 +1193,7 @@ function New-WinForgeRegistryTweak {
         param($Saved)
 
         # Só os valores deste ajuste no catálogo são gravados, cada um com o original guardado para o mesmo caminho e nome;
-        # entradas a mais no arquivo de backup são ignoradas. Sem original guardado (ajuste feito fora do WinForge, ou
+        # entradas a mais no arquivo de backup são ignoradas. Sem original guardado (ajuste feito fora do TechInfoCare, ou
         # backup de outra versão), o valor volta ao padrão do Windows. Um valor que não está mais no alvo do ajuste foi
         # mudado depois e fica como está.
         $savedByKey = @{}
@@ -1632,7 +1632,7 @@ function Get-WinForgeTweakCatalog {
 
     # --- Notificações e teclado --------------------------------------------------
     $catalog += New-WinForgeRegistryTweak -Id "notifications-off" -Category (Get-WinForgeText 'Notificações e teclado') -Name (Get-WinForgeText 'Desativar as notificações') `
-        -Description (Get-WinForgeText 'Nenhum programa mostra avisos no canto da tela, nem o WinForge. Vale após sair e entrar.') `
+        -Description (Get-WinForgeText 'Nenhum programa mostra avisos no canto da tela, nem o TechInfoCare. Vale após sair e entrar.') `
         -Changes @(@{ Path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications"; Name = "ToastEnabled"; Value = 0; Default = 1 })
 
     # As opções de acessibilidade do teclado são texto (Flags) com várias opções em bits; o do atalho é o 4: sem ele, Shift 5
@@ -1887,7 +1887,7 @@ function Get-WinForgeTweakCatalog {
             param($Saved)
 
             # Volta ao plano que estava ativo antes; se ele não existe mais, usa o Equilibrado. Só se o plano ativo ainda é o
-            # que o ajuste ativou (o Alto desempenho ou a cópia dele que o WinForge criou): se a pessoa trocou de plano
+            # que o ajuste ativou (o Alto desempenho ou a cópia dele que o TechInfoCare criou): se a pessoa trocou de plano
             # depois, até para o Desempenho Máximo, a escolha dela fica. Sem conseguir ler o plano ativo, nada muda e o erro
             # sobe (o backup fica, para uma nova tentativa).
             $active = Get-WinForgeActivePowerScheme
@@ -1912,7 +1912,7 @@ function Get-WinForgeTweakCatalog {
                 [void](Invoke-WinForgePowercfg -Arguments @("/setactive", $target))
             }
 
-            # A cópia do Alto desempenho que o WinForge criou só ocuparia a lista de planos.
+            # A cópia do Alto desempenho que o TechInfoCare criou só ocuparia a lista de planos.
             Remove-WinForgeCreatedPowerScheme -Guid $created
 
             return (New-WinForgeTweakRevertReport -Restored $(if ($ours) { 1 } else { 0 }) -Kept $(if ($ours) { 0 } else { 1 }))
@@ -2064,7 +2064,7 @@ function Get-WinForgeTweakCatalog {
         -Revert {
             param($Saved)
 
-            # Só deixa desligada se a hibernação já estava desligada antes do WinForge; sem informação, liga (padrão). Já
+            # Só deixa desligada se a hibernação já estava desligada antes do TechInfoCare; sem informação, liga (padrão). Já
             # ligada de novo (pela pessoa), não há o que fazer.
             $enabled = Get-WinForgeTweakField -Entry $Saved -Name "Enabled"
             $current = Get-WinForgeRegistryValueOrNull -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Power" -Name "HibernateEnabled"
@@ -2239,7 +2239,7 @@ function Get-WinForgeTweakProtectedText {
     # A frase de quando o Windows recusa um ajuste protegido, com o caminho nas Configurações quando há.
     param ($Help)
 
-    $text = (Get-WinForgeText 'O Windows protege esta configuração e não deixa o WinForge mudá-la, nem como Administrador.')
+    $text = (Get-WinForgeText 'O Windows protege esta configuração e não deixa o TechInfoCare mudá-la, nem como Administrador.')
     if ($null -ne $Help -and $Help.Hint) { $text = "$text $($Help.Hint)" }
 
     return $text
@@ -2290,7 +2290,7 @@ function Get-WinForgeTweakSwitchLabels {
     Como cada ajuste aparece na lista: o recurso do Windows que a chave mostra (Feature), o que ele é (About, até 100
     caracteres, na dica e no leitor de tela), a frase da linha (Short, até 60 letras nos três idiomas, como as das ações)
     e se o ajuste o desativa (Inverted: a chave fica ativada com o ajuste fora). O nome do ajuste (Name) e a
-    descrição dele continuam valendo onde se fala da mudança (recomendados, perfis, Desfazer ajustes do WinForge,
+    descrição dele continuam valendo onde se fala da mudança (recomendados, perfis, Desfazer ajustes do TechInfoCare,
     Histórico). Nas políticas do Windows, a chave diz "Permitir": ela mostra a política, não a opção das Configurações.
     #>
     return @{
@@ -2317,7 +2317,7 @@ function Get-WinForgeTweakSwitchLabels {
         "inking-typing"             = @{ Feature = (Get-WinForgeText 'Personalizar a digitação e a escrita à mão'); Inverted = $true; About = (Get-WinForgeText 'O Windows monta um dicionário seu a partir do que você digita e escreve com a caneta.'); Short = (Get-WinForgeText 'Um dicionário seu, do que você digita e escreve') }
         "delivery-peers"            = @{ Feature = (Get-WinForgeText 'Permitir atualizações entre PCs'); Inverted = $true; About = (Get-WinForgeText 'O Windows baixa partes das atualizações de outros computadores e envia partes a eles.'); Short = (Get-WinForgeText 'Partes das atualizações trocadas com outros PCs') }
         "early-updates"             = @{ Feature = (Get-WinForgeText 'Receber as atualizações assim que saem'); Inverted = $true; About = (Get-WinForgeText 'O Windows instala as novidades antes de chegarem a todos, e o PC pode reiniciar mais vezes por mês.'); Short = (Get-WinForgeText 'Novidades antes de todos; o PC pode reiniciar mais') }
-        "notifications-off"         = @{ Feature = (Get-WinForgeText 'Notificações'); Inverted = $true; About = (Get-WinForgeText 'Os avisos dos programas no canto da tela, os do WinForge também. A troca vale após sair e entrar.'); Short = (Get-WinForgeText 'Os avisos dos programas, os do WinForge também') }
+        "notifications-off"         = @{ Feature = (Get-WinForgeText 'Notificações'); Inverted = $true; About = (Get-WinForgeText 'Os avisos dos programas no canto da tela, os do TechInfoCare também. A troca vale após sair e entrar.'); Short = (Get-WinForgeText 'Os avisos dos programas, os do TechInfoCare também') }
         "sticky-keys-shortcut"      = @{ Feature = (Get-WinForgeText 'Teclas de Aderência pelo Shift'); Inverted = $true; About = (Get-WinForgeText 'Apertar o Shift 5 vezes (ou segurar o Shift ou o Num Lock) abre o aviso de acessibilidade.'); Short = (Get-WinForgeText 'Shift cinco vezes abre o aviso de acessibilidade') }
         "clipboard-history"         = @{ Feature = (Get-WinForgeText 'Histórico da área de transferência'); Inverted = $false; About = ""; Short = (Get-WinForgeText 'Windows + V mostra o que você copiou antes') }
         "game-bar"                  = @{ Feature = (Get-WinForgeText 'Xbox Game Bar e gravação de jogos'); Inverted = $true; About = (Get-WinForgeText 'A gravação de jogos em segundo plano e o botão Xbox do controle que abre a Game Bar.'); Short = (Get-WinForgeText 'A gravação em segundo plano e o botão Xbox do controle') }
@@ -2369,7 +2369,7 @@ function Get-WinForgeTweaksForSession {
     $hidden = @($Tweaks).Count - $mine.Count
 
     if ($hidden -gt 0 -and -not $Quiet) {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): {1} de fora, para não mudar o perfil dessa conta.' "$([string](Get-WinForgeTweakField -Entry $session -Name 'User' -Default ''))" "$(Format-WinForgeCount -Count $hidden -One (Get-WinForgeText 'ajuste do perfil do usuário ficou') -Many (Get-WinForgeText 'ajustes do perfil do usuário ficaram'))")
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): {1} de fora, para não mudar o perfil dessa conta.' "$([string](Get-WinForgeTweakField -Entry $session -Name 'User' -Default ''))" "$(Format-WinForgeCount -Count $hidden -One (Get-WinForgeText 'ajuste do perfil do usuário ficou') -Many (Get-WinForgeText 'ajustes do perfil do usuário ficaram'))")
     }
 
     return $mine
@@ -2378,7 +2378,7 @@ function Get-WinForgeTweaksForSession {
 
 function Get-WinForgeTweakOverview {
     # Lista os ajustes disponíveis neste Windows, agrupados na ordem de exibição, com o estado atual: os de uma página
-    # (-Page "personalize" ou "tweaks") ou todos. OtherAccount: o ajuste vale para o perfil do usuário, e o WinForge está
+    # (-Page "personalize" ou "tweaks") ou todos. OtherAccount: o ajuste vale para o perfil do usuário, e o TechInfoCare está
     # elevado com outra conta (o estado lido seria o dessa conta, e a chave não o muda).
     param ([string]$Page = "")
 
@@ -2446,17 +2446,17 @@ function Invoke-WinForgeTweakApply {
     $tweakId = [string]$Tweak.Id
     $merge = Get-WinForgeTweakField -Entry $Tweak -Name "Merge"
 
-    # O backup guarda o estado de antes do WinForge. Se o ajuste já está aplicado, o estado atual não é o original:
+    # O backup guarda o estado de antes do TechInfoCare. Se o ajuste já está aplicado, o estado atual não é o original:
     # o backup existente continua valendo e, sem backup, desfazer usará os padrões do Windows. Se não está aplicado
     # (por exemplo, o usuário desfez manualmente), o estado atual é o novo "original" — mas, se já havia um backup, o
-    # Merge do ajuste mantém o original de antes para o que continua como o WinForge deixou.
+    # Merge do ajuste mantém o original de antes para o que continua como o TechInfoCare deixou.
     if ([string]::IsNullOrEmpty($Status)) { $Status = Get-WinForgeTweakStatus -Tweak $Tweak }
 
     $alreadyApplied = ($Status -eq "Aplicado")
     $snapshot = $null
     $record = $null
 
-    # Uma chave o tinha retirado, sem ter sido o WinForge que o aplicou: ele volta exatamente ao que era, e não ao valor do
+    # Uma chave o tinha retirado, sem ter sido o TechInfoCare que o aplicou: ele volta exatamente ao que era, e não ao valor do
     # catálogo. Só enquanto o que a chave deixou continua lá: o que outro programa mudou depois é o valor a guardar.
     if (-not $alreadyApplied) {
         $off = @(Get-WinForgeTweakChange -Kind "tweak-off" -Id $tweakId) | Select-Object -First 1
@@ -2590,7 +2590,7 @@ function Invoke-WinForgeTweakRevert {
     Desfaz um ajuste. Devolve $true se havia backup e $false se foram usados os padrões do Windows. Com -Detailed, devolve
     HadBackup, Restored e Kept (quantos valores voltaram e quantos ficaram por terem mudado depois; sem o relatório do
     ajuste, Restored = 1 e Kept = 0) e Note (o que o desfazer fez a mais, ou vazio).
-    Pela chave (Test-WinForgeTweakSwitchRevert), o que não foi o WinForge que aplicou também sai: essa mudança entra no
+    Pela chave (Test-WinForgeTweakSwitchRevert), o que não foi o TechInfoCare que aplicou também sai: essa mudança entra no
     Histórico com o estado de antes (Before) e o que ficou (After). Desfazê-la, ou aplicar o ajuste de novo, devolve o de
     antes (Restore-WinForgeTweakState).
     #>
@@ -2788,7 +2788,7 @@ function Get-WinForgeTweakEffectiveStatus {
 
 
 function Test-WinForgeTweakForeignPolicy {
-    # Se o ajuste muda uma política já gravada neste PC que não foi o WinForge que gravou (a da empresa, ou a de outro
+    # Se o ajuste muda uma política já gravada neste PC que não foi o TechInfoCare que gravou (a da empresa, ou a de outro
     # programa): a chave pergunta antes de passar por cima dela.
     param ([Parameter(Mandatory)]$Tweak)
 
@@ -2797,7 +2797,7 @@ function Test-WinForgeTweakForeignPolicy {
 
     if (-not (Read-WinForgeTweakBackup).Contains([string]$Tweak.Id)) { return $true }
 
-    # Num ajuste do WinForge, só o valor que mudou depois é de outro.
+    # Num ajuste do TechInfoCare, só o valor que mudou depois é de outro.
     return (@($policies | Where-Object { -not (Test-WinForgeTweakValueAtTarget -Change $_) }).Count -gt 0)
 }
 
@@ -2844,10 +2844,10 @@ function Invoke-WinForgeTweakSet {
                 if (-not $warnedOtherAccount) {
                     $warnedOtherAccount = $true
                     $protection = Get-WinForgeAdministratorProtectionText -Advice
-                    Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): os ajustes do perfil do usuário ficam de fora, para não mudar o perfil dessa conta. Para aplicá-los, abra o WinForge sem trocar de conta no pedido de Administrador.' "$([string](Get-WinForgeTweakField -Entry $session -Name 'User' -Default ''))") })
+                    Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): os ajustes do perfil do usuário ficam de fora, para não mudar o perfil dessa conta. Para aplicá-los, abra o TechInfoCare sem trocar de conta no pedido de Administrador.' "$([string](Get-WinForgeTweakField -Entry $session -Name 'User' -Default ''))") })
                 }
 
-                $results += (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'não aplicado: vale para o perfil do usuário, e o WinForge está elevado com outra conta') -Title $tweak.Name)
+                $results += (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'não aplicado: vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta') -Title $tweak.Name)
                 Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText '{0}: não aplicado (vale para o perfil do usuário).' "$($tweak.Name)")
                 continue
             }
@@ -2880,7 +2880,7 @@ function Invoke-WinForgeTweakSet {
                 $help = Get-WinForgeTweakProtectedHelp -Tweak $tweak
 
                 if ($null -ne $help -and (Test-WinForgeAccessDenied -Exception $_.Exception)) {
-                    $results += (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o WinForge mudá-la') -Title $tweak.Name)
+                    $results += (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o TechInfoCare mudá-la') -Title $tweak.Name)
                     Write-WinForgeStatus -Type Warning -Message "$($tweak.Name): $(Get-WinForgeTweakProtectedText -Help $help)"
                 }
                 else {
@@ -2909,7 +2909,7 @@ function Invoke-WinForgeTweakSet {
 function Get-WinForgeRestorePoints {
     <#
     Os pontos de restauração do Windows, pela classe SystemRestore do WMI (root/default, a mesma que o
-    Get-ComputerRestorePoint lê), com prazo, como as outras consultas ao WMI do WinForge: um WMI com defeito não prende a
+    Get-ComputerRestorePoint lê), com prazo, como as outras consultas ao WMI do TechInfoCare: um WMI com defeito não prende a
     criação do ponto nem o começo do Otimizar. Devolve Sequence (o maior número de sequência; 0 sem nenhum ponto; -1 sem
     conseguir consultar) e Latest (quando o mais novo foi criado; $null sem pontos, sem consulta ou sem a data).
     #>
@@ -3003,16 +3003,23 @@ function Test-WinForgeRestoreProtectionOffError {
 
 # Onde o intervalo original fica guardado durante a criação de um ponto: no registro do computador, que só os
 # Administradores alteram. Nas preferências (em %LOCALAPPDATA%), qualquer programa da conta poderia trocar o "original", e
-# o WinForge, como Administrador, o gravaria no registro do Windows.
-$script:WinForgeMachineKey = "HKLM:\SOFTWARE\WinForge"
+# o TechInfoCare, como Administrador, o gravaria no registro do Windows.
+$script:WinForgeMachineKey = "HKLM:\SOFTWARE\TechInfoCare"
+$script:WinForgeLegacyMachineKey = "HKLM:\SOFTWARE\WinForge"
 
 
 function Get-WinForgeRestoreFrequencyPending {
     # O intervalo original guardado por uma criação de ponto em andamento (ou interrompida): Existed e Value; $null sem
     # nenhum (ou sem leitura).
     try {
-        $item = Get-ItemProperty -LiteralPath $script:WinForgeMachineKey -ErrorAction Stop
-        $existed = Get-WinForgeJsonValue -Object $item -Name "RestorePointFrequencyExisted"
+        $item = $null
+        $existed = $null
+
+        foreach ($key in @($script:WinForgeMachineKey, $script:WinForgeLegacyMachineKey)) {
+            try { $item = Get-ItemProperty -LiteralPath $key -ErrorAction Stop } catch { continue }
+            $existed = Get-WinForgeJsonValue -Object $item -Name "RestorePointFrequencyExisted"
+            if ($null -ne $existed) { break }
+        }
 
         if ($null -eq $existed) { return $null }
 
@@ -3025,7 +3032,7 @@ function Get-WinForgeRestoreFrequencyPending {
 
 
 function Save-WinForgeRestoreFrequencyPending {
-    # Guarda o intervalo original (Existed e Value) na chave do WinForge no registro do computador. Um original que não é
+    # Guarda o intervalo original (Existed e Value) na chave do TechInfoCare no registro do computador. Um original que não é
     # um número (gravado à mão) fica sem o valor: ao voltar, vale o limite padrão. Devolve se conseguiu.
     param ([Parameter(Mandatory)]$Saved)
 
@@ -3050,7 +3057,7 @@ function Save-WinForgeRestoreFrequencyPending {
 
 
 function Clear-WinForgeRestoreFrequencyPending {
-    # Tira o intervalo guardado e, vazia, a chave do WinForge no registro do computador. Não falha.
+    # Tira o intervalo guardado e, vazia, a chave do TechInfoCare no registro do computador. Não falha.
     try {
         Remove-ItemProperty -LiteralPath $script:WinForgeMachineKey -Name "RestorePointFrequencyExisted", "RestorePointFrequencyValue" -ErrorAction SilentlyContinue
         $key = Get-Item -LiteralPath $script:WinForgeMachineKey -ErrorAction Stop
@@ -3064,7 +3071,7 @@ function Clear-WinForgeRestoreFrequencyPending {
 
 
 function Restore-WinForgePendingRestorePointFrequency {
-    # O limite que ficou em zero numa criação interrompida (o WinForge fechado no meio) volta ao original guardado. Sem
+    # O limite que ficou em zero numa criação interrompida (o TechInfoCare fechado no meio) volta ao original guardado. Sem
     # nada guardado, não faz nada. A desinstalação também chama.
     $pending = Get-WinForgeRestoreFrequencyPending
     if ($null -ne $pending) { [void](Restore-WinForgeRestorePointFrequency -Saved $pending) }
@@ -3075,8 +3082,8 @@ function Set-WinForgeRestorePointFrequency {
     <#
     Troca o intervalo mínimo entre pontos de restauração (SystemRestorePointCreationFrequency, em minutos; 0 = sem
     limite). Devolve o que havia antes (Existed e Value), para Restore-WinForgeRestorePointFrequency, ou $null quando não
-    deu para trocar (aí o limite do Windows continua valendo). O original fica guardado na chave do WinForge no registro
-    do computador até voltar: se o WinForge for fechado no meio da criação, o próximo ponto pedido (ou a desinstalação)
+    deu para trocar (aí o limite do Windows continua valendo). O original fica guardado na chave do TechInfoCare no registro
+    do computador até voltar: se o TechInfoCare for fechado no meio da criação, o próximo ponto pedido (ou a desinstalação)
     devolve o limite, em vez de deixá-lo em zero.
     #>
     param ([int]$Value)
@@ -3086,7 +3093,7 @@ function Set-WinForgeRestorePointFrequency {
     $savedNow = $false
 
     try {
-        # Uma troca que ficou pela metade (o WinForge fechado no meio) já guardou o original de verdade: o valor de agora
+        # Uma troca que ficou pela metade (o TechInfoCare fechado no meio) já guardou o original de verdade: o valor de agora
         # é o zero que ela deixou.
         $pending = Get-WinForgeRestoreFrequencyPending
 
@@ -3152,7 +3159,7 @@ function New-WinForgeRestorePoint {
     documenta para isso) e volta ao que era.
     #>
     param (
-        [string]$Description = (Get-WinForgeText 'WinForge - antes dos ajustes'),
+        [string]$Description = (Get-WinForgeText 'TechInfoCare - antes dos ajustes'),
         [switch]$IgnoreFrequency
     )
 
@@ -3282,7 +3289,7 @@ function Request-WinForgeRestorePoint {
     Description é o nome que o ponto terá na Restauração do Sistema. Devolve um WinForge.Result.
     #>
     param (
-        [string]$Description = (Get-WinForgeText 'WinForge - antes dos ajustes'),
+        [string]$Description = (Get-WinForgeText 'TechInfoCare - antes dos ajustes'),
         [switch]$IgnoreFrequency,
 
         # O ponto é o objetivo inteiro (Criar ponto de restauração, pedido sozinho): ligar a Proteção do Sistema para
@@ -3339,7 +3346,7 @@ function Invoke-WinForgeRestorePoint {
         [switch]$PassThru,
 
         # O nome do ponto na Restauração do Sistema, que é o que a pessoa vê na hora de escolher para onde voltar.
-        [string]$Description = (Get-WinForgeText 'WinForge - ponto criado manualmente'),
+        [string]$Description = (Get-WinForgeText 'TechInfoCare - ponto criado manualmente'),
 
         # Dentro de um fluxo com a pessoa presente (o começo do Otimizar): sem a Proteção do Sistema, oferece ligá-la,
         # com Não como padrão, como antes de aplicar ajustes. Dentro do plano aprovado, não pergunta de novo.
@@ -3539,7 +3546,7 @@ function Select-WinForgeTweaksOutOfPolicy {
     }
 
     if ($ruled.Count -gt 0) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Uma política deste PC já decide, e o WinForge não muda: {0}.' "$(Join-WinForgeList -Items $ruled)")
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Uma política deste PC já decide, e o TechInfoCare não muda: {0}.' "$(Join-WinForgeList -Items $ruled)")
     }
 
     return $free
@@ -3573,7 +3580,7 @@ function Invoke-WinForgeTweakBatch {
     <#
     Aplica os Ajustes escolhidos e devolve o resultado (WinForge.Result): oferece o ponto de restauração antes e o
     reinício do Explorador depois. O ponto pede Administrador: sem ele (os recomendados, que só mudam o perfil do usuário,
-    não pedem), fica de fora, e cada ajuste continua com o desfazer do WinForge.
+    não pedem), fica de fora, e cada ajuste continua com o desfazer do TechInfoCare.
     #>
     param (
         [Parameter(Mandatory)]
@@ -3599,7 +3606,7 @@ function Invoke-WinForgeTweakBatch {
 
         # Sem o ponto de restauração a escolha é do usuário; padrão: não aplicar.
         if ((Test-WinForgeResultFlag -Result $restorePoint -Name "NotCreated") -and
-            -not (Confirm-WinForgeAction (Get-WinForgeText 'Os ajustes ainda podem ser desfeitos pelo WinForge. Deseja aplicá-los mesmo sem o ponto de restauração?') -DefaultKey N -YesLabel (Get-WinForgeText 'Aplicar mesmo assim') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            -not (Confirm-WinForgeAction (Get-WinForgeText 'Os ajustes ainda podem ser desfeitos pelo TechInfoCare. Deseja aplicá-los mesmo sem o ponto de restauração?') -DefaultKey N -YesLabel (Get-WinForgeText 'Aplicar mesmo assim') -NoLabel (Get-WinForgeText 'Cancelar'))) {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Ajustes não aplicados.')
             return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'sem ponto de restauração') -Title $Title)
         }
@@ -3617,7 +3624,7 @@ function Invoke-WinForgeTweakBatch {
     Write-WinForgeStatus -Type Info -Message $countText
 
     if ($applied.Count -gt 0) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Todos podem ser desfeitos em Ajustes do Windows > Desfazer ajustes do WinForge.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Todos podem ser desfeitos em Ajustes do Windows > Desfazer ajustes do TechInfoCare.')
     }
 
     if ($failed.Count -gt 0 -and $applied.Count -eq 0) {
@@ -3694,10 +3701,10 @@ function Invoke-WinForgeRecommendedTweaks {
 
         if ($recommended.Count -gt 0 -and @(Get-WinForgeTweaksForSession -Tweaks $recommended -Quiet).Count -eq 0) {
             $user = [string](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name "User" -Default "")
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): os ajustes recomendados valem para o perfil do usuário e mudariam o perfil dessa conta, não o seu.' "$user")
-            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'valem para o perfil do usuário, e o WinForge está elevado com outra conta') -Title $title) `
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): os ajustes recomendados valem para o perfil do usuário e mudariam o perfil dessa conta, não o seu.' "$user")
+            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'valem para o perfil do usuário, e o TechInfoCare está elevado com outra conta') -Title $title) `
                 -Headline (Get-WinForgeText 'Os ajustes recomendados valem para a sua conta') `
-                -Note $(if (Get-WinForgeAdministratorProtectionText) { Get-WinForgeAdministratorProtectionText -Advice } else { (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}). Para aplicá-los, abra o WinForge de novo e recuse o pedido de Administrador.' "$user") })
+                -Note $(if (Get-WinForgeAdministratorProtectionText) { Get-WinForgeAdministratorProtectionText -Advice } else { (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}). Para aplicá-los, abra o TechInfoCare de novo e recuse o pedido de Administrador.' "$user") })
         }
         else {
             $Ids = Select-WinForgeRecommendedTweaks
@@ -3897,7 +3904,7 @@ function Invoke-WinForgeTweakReviewChanges {
 
     foreach ($tweak in @($Revert)) {
         try {
-            # Como a chave da página: o desfazer leva o recurso ao estado oposto mesmo no que o WinForge não mudou.
+            # Como a chave da página: o desfazer leva o recurso ao estado oposto mesmo no que o TechInfoCare não mudou.
             $script:WinForgeTweakSwitchRevert = $true
 
             try { [void](Invoke-WinForgeTweakRevert -Tweak $tweak -Detailed) }
@@ -4026,9 +4033,9 @@ function Invoke-WinForgeTweakProfile {
 
             if ($chosenTweaks.Count -gt 0 -and $mine.Count -eq 0) {
                 # Elevado com outra conta e só com ajustes do perfil do usuário (o Essencial): nada aqui é desta sessão.
-                $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'valem para o perfil do usuário, e o WinForge está elevado com outra conta') -Title $title) `
+                $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'valem para o perfil do usuário, e o TechInfoCare está elevado com outra conta') -Title $title) `
                     -Headline (Get-WinForgeText 'Os ajustes do perfil {0} valem para a sua conta' "$($chosen.Label)") `
-                    -Note (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}). Para aplicá-los, abra o WinForge de novo e recuse o pedido de Administrador: Aplicar ajustes recomendados e as chaves não o pedem.' "$([string](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name 'User' -Default ''))")
+                    -Note (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}). Para aplicá-los, abra o TechInfoCare de novo e recuse o pedido de Administrador: Aplicar ajustes recomendados e as chaves não o pedem.' "$([string](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name 'User' -Default ''))")
             }
             elseif ($pending.Count -eq 0 -and $missing.Count -gt 0) {
                 # O que falta é de uma política, e a lista acima já disse quais.
@@ -4070,10 +4077,10 @@ function Invoke-WinForgeTweakProfile {
 
 function Get-WinForgeTweakDocumentsFolder {
     <#
-    A pasta Documentos de quem usa o PC, onde a exportação fica e a importação procura. Com o WinForge elevado pela conta de
-    outro Administrador, a dessa pessoa (Get-WinForgeInteractiveUserFolder): a da conta do WinForge é de outra pessoa, o
+    A pasta Documentos de quem usa o PC, onde a exportação fica e a importação procura. Com o TechInfoCare elevado pela conta de
+    outro Administrador, a dessa pessoa (Get-WinForgeInteractiveUserFolder): a da conta do TechInfoCare é de outra pessoa, o
     Explorador da sessão não a abre (o Mostrar daria acesso negado) e a importação procuraria os arquivos noutro lugar.
-    Sem ler a pasta dela, a da conta do WinForge; "" sem nenhuma.
+    Sem ler a pasta dela, a da conta do TechInfoCare; "" sem nenhuma.
     #>
     if ([bool](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)) {
         $person = [string](Get-WinForgeInteractiveUserFolder -Name "Documents")
@@ -4091,12 +4098,12 @@ function Get-WinForgeTweakExportFolder {
         $Documents = Get-WinForgeDataPath
     }
 
-    return (Join-Path $Documents "WinForge")
+    return (Join-Path $Documents "TechInfoCare")
 }
 
 
 function Get-WinForgeTweakSpareFolder {
-    # Onde a exportação fica quando a pasta Documentos recusa: Downloads\WinForge, da mesma pessoa. O Acesso a pastas
+    # Onde a exportação fica quando a pasta Documentos recusa: Downloads\TechInfoCare, da mesma pessoa. O Acesso a pastas
     # controladas do Windows protege Documentos contra programas que ele não conhece, e não Downloads. "" sem a pasta.
     if ([bool](Get-WinForgeTweakField -Entry (Get-WinForgeSessionInfo) -Name "UserMismatch" -Default $false)) {
         $downloads = [string](Get-WinForgeInteractiveUserFolder -Name "Downloads")
@@ -4107,7 +4114,7 @@ function Get-WinForgeTweakSpareFolder {
 
     if (-not $downloads) { return "" }
 
-    return (Join-Path $downloads "WinForge")
+    return (Join-Path $downloads "TechInfoCare")
 }
 
 
@@ -4142,8 +4149,8 @@ function Save-WinForgeTweakExport {
 
 
 function Format-WinForgeTweakExportFolder {
-    # A pasta da exportação como a pessoa a reconhece: "Documentos\WinForge", com o nome da pasta Documentos no idioma da
-    # tela, quando é a pasta de sempre, ou "Downloads\WinForge", quando ela recusou; senão, o caminho inteiro.
+    # A pasta da exportação como a pessoa a reconhece: "Documentos\TechInfoCare", com o nome da pasta Documentos no idioma da
+    # tela, quando é a pasta de sempre, ou "Downloads\TechInfoCare", quando ela recusou; senão, o caminho inteiro.
     param (
         [Parameter(Mandatory)][string]$Folder,
         [string]$Documents = (Get-WinForgeTweakDocumentsFolder)
@@ -4152,11 +4159,11 @@ function Format-WinForgeTweakExportFolder {
     # As barras não decidem: a pasta da pessoa vem do registro dela, e a da exportação, do Join-Path.
     $same = { param ($Path) return ([string]$Path -replace '[\\/]+', '\').TrimEnd('\') }
 
-    if (-not [string]::IsNullOrWhiteSpace($Documents) -and (& $same $Folder) -eq (& $same ([System.IO.Path]::Combine($Documents, "WinForge")))) {
-        return "$(Get-WinForgeText 'Documentos')\WinForge"
+    if (-not [string]::IsNullOrWhiteSpace($Documents) -and (& $same $Folder) -eq (& $same ([System.IO.Path]::Combine($Documents, "TechInfoCare")))) {
+        return "$(Get-WinForgeText 'Documentos')\TechInfoCare"
     }
 
-    if ((& $same $Folder) -eq (& $same (Get-WinForgeTweakSpareFolder))) { return "$(Get-WinForgeText 'Downloads')\WinForge" }
+    if ((& $same $Folder) -eq (& $same (Get-WinForgeTweakSpareFolder))) { return "$(Get-WinForgeText 'Downloads')\TechInfoCare" }
 
     return $Folder
 }
@@ -4181,7 +4188,7 @@ function New-WinForgeTweakExport {
 
 
 function Read-WinForgeTweakExport {
-    # Lê e valida um arquivo exportado. Devolve Ids (os que este WinForge conhece), Unknown, ExportedAt e Computer;
+    # Lê e valida um arquivo exportado. Devolve Ids (os que este TechInfoCare conhece), Unknown, ExportedAt e Computer;
     # arquivo inválido gera um erro com mensagem clara.
     param (
         [Parameter(Mandatory)]
@@ -4194,7 +4201,7 @@ function Read-WinForgeTweakExport {
 
     # Uma exportação tem poucos KB: um arquivo grande (escolhido por engano) não é lido inteiro para a memória.
     if ((Get-Item -LiteralPath $Path -ErrorAction Stop).Length -gt 1MB) {
-        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do WinForge (é grande demais).')
+        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare (é grande demais).')
     }
 
     try {
@@ -4205,7 +4212,7 @@ function Read-WinForgeTweakExport {
     }
 
     if ($null -eq $document -or [string](Get-WinForgeJsonValue -Object $document -Name "Format") -ne "WinForge.Tweaks") {
-        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do WinForge.')
+        throw (Get-WinForgeText 'O arquivo não é uma exportação de ajustes do TechInfoCare.')
     }
 
     $applied = @(Get-WinForgeJsonValue -Object $document -Name "Applied" -Default @() | ForEach-Object { [string]$_ } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
@@ -4237,7 +4244,7 @@ function Read-WinForgeTweakExport {
 
 
 function Get-WinForgeTweakBackupIds {
-    # Os Ids dos ajustes com o valor de antes guardado (os que o WinForge mudou); vazio se o backup não se lê.
+    # Os Ids dos ajustes com o valor de antes guardado (os que o TechInfoCare mudou); vazio se o backup não se lê.
     $read = Read-WinForgeTweakBackup -Status
     if ($read.Status -eq "Unreadable") { return @() }
 
@@ -4246,8 +4253,8 @@ function Get-WinForgeTweakBackupIds {
 
 
 function Get-WinForgeAppliedTweakIds {
-    # Os Ids dos ajustes do WinForge que estão aplicados neste PC e valem para esta versão do Windows. Um ajuste que já é o
-    # padrão do Windows (OnByDefault: o Modo de Jogo vem ativado) só conta quando foi o WinForge que o aplicou (há backup).
+    # Os Ids dos ajustes do TechInfoCare que estão aplicados neste PC e valem para esta versão do Windows. Um ajuste que já é o
+    # padrão do Windows (OnByDefault: o Modo de Jogo vem ativado) só conta quando foi o TechInfoCare que o aplicou (há backup).
     # Elevado com outra conta, os do perfil do usuário ficam de fora, com aviso: o que se leria é o perfil dessa conta
     # (Exportar ajustes aplicados e o Backup antes de formatar levariam os ajustes dela).
     $backup = Read-WinForgeTweakBackup -Status
@@ -4273,14 +4280,14 @@ function Export-WinForgeTweaks {
         $applied = @(Get-WinForgeAppliedTweakIds)
 
         if ($applied.Count -eq 0) {
-            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Nenhum ajuste do WinForge está aplicado neste PC; não há o que exportar.')
+            Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Nenhum ajuste do TechInfoCare está aplicado neste PC; não há o que exportar.')
             $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nada a exportar') -Title $title) `
-                -Headline (Get-WinForgeText 'Nenhum ajuste para exportar') -Note (Get-WinForgeText 'Nenhum ajuste do WinForge está aplicado neste PC.')
+                -Headline (Get-WinForgeText 'Nenhum ajuste para exportar') -Note (Get-WinForgeText 'Nenhum ajuste do TechInfoCare está aplicado neste PC.')
         }
         else {
             $documents = Get-WinForgeTweakDocumentsFolder
             $folder = Get-WinForgeTweakExportFolder -Documents $documents
-            $name = (Get-WinForgeText 'WinForge-ajustes-{0}.json' "$((Get-Date).ToString('yyyy-MM-dd-HHmm', [System.Globalization.CultureInfo]::InvariantCulture))")
+            $name = (Get-WinForgeText 'TechInfoCare-ajustes-{0}.json' "$((Get-Date).ToString('yyyy-MM-dd-HHmm', [System.Globalization.CultureInfo]::InvariantCulture))")
             $content = (New-WinForgeTweakExport -Ids $applied | ConvertTo-Json -Depth 4)
 
             try {
@@ -4335,14 +4342,14 @@ function Get-WinForgeTweakImportPathProblem {
     <#
     O que impede ler o arquivo digitado em Importar ajustes > Outro arquivo, numa frase, ou "" quando ele serve. Um caminho
     sem a unidade ("ajustes.json", ".\ajustes.json", "\ajustes.json", "D:ajustes.json") seria procurado a partir da pasta
-    em que o WinForge roda (a System32, com Administrador), e não onde a pessoa pensou; uma pasta não é o arquivo.
+    em que o TechInfoCare roda (a System32, com Administrador), e não onde a pessoa pensou; uma pasta não é o arquivo.
     #>
     param ([AllowEmptyString()][string]$Path)
 
     $complete = ($Path -match '^[A-Za-z]:[\\/]' -or $Path -match '^[\\/]{2}[^\\/]' -or ([System.IO.Path]::DirectorySeparatorChar -eq '/' -and $Path.StartsWith('/', [StringComparison]::Ordinal)))
 
     if (-not $complete) {
-        return (Get-WinForgeText 'Informe o caminho completo do arquivo, com a unidade (por exemplo, D:\WinForge-ajustes.json): {0}' "$Path")
+        return (Get-WinForgeText 'Informe o caminho completo do arquivo, com a unidade (por exemplo, D:\TechInfoCare-ajustes.json): {0}' "$Path")
     }
 
     if (Test-WinForgeTypedPath -Path $Path -PathType Container) {
@@ -4377,7 +4384,7 @@ function Invoke-WinForgeTweakImportFile {
 
     if ($export.Unknown.Count -gt 0) {
         Write-Host ""
-        Write-WinForgeStatus -Type Warning -Message "$(Format-WinForgeCount -Count $export.Unknown.Count -One (Get-WinForgeText 'ajuste de outra versão do WinForge será ignorado') -Many (Get-WinForgeText 'ajustes de outra versão do WinForge serão ignorados'))."
+        Write-WinForgeStatus -Type Warning -Message "$(Format-WinForgeCount -Count $export.Unknown.Count -One (Get-WinForgeText 'ajuste de outra versão do TechInfoCare será ignorado') -Many (Get-WinForgeText 'ajustes de outra versão do TechInfoCare serão ignorados'))."
     }
 
     Write-Host ""
@@ -4388,7 +4395,7 @@ function Invoke-WinForgeTweakImportFile {
 
     if ($export.Ids.Count -eq 0) {
         # Arquivo sem ajustes (exportado sem nenhum aplicado) ou só com ajustes de outra versão: não é "já aplicado".
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O arquivo não traz nenhum ajuste que esta versão do WinForge conheça.')
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O arquivo não traz nenhum ajuste que esta versão do TechInfoCare conheça.')
         $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o arquivo não traz ajustes conhecidos') -Title $Title
     }
     elseif ($pending.Count -eq 0 -and $missing.Count -gt 0) {
@@ -4429,10 +4436,14 @@ function Import-WinForgeTweaks {
             return
         }
 
-        # Nas duas pastas em que a exportação grava. O nome do arquivo segue o idioma de quem exportou ("WinForge-ajustes-..."
-        # ou "WinForge-tweaks-...").
-        $folders = @(@((Get-WinForgeTweakExportFolder), (Get-WinForgeTweakSpareFolder)) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique)
-        $files = @(foreach ($folder in $folders) { Get-ChildItem -LiteralPath $folder -Filter "WinForge-*.json" -File -ErrorAction SilentlyContinue }) | Where-Object { $_.Name -match '^WinForge-(ajustes|tweaks)-' } |
+        # Nas duas pastas em que a exportação grava. O nome do arquivo segue o idioma de quem exportou ("TechInfoCare-ajustes-..."
+        # ou "TechInfoCare-tweaks-...").
+        $legacyFolders = @()
+        foreach ($folder in @((Get-WinForgeTweakExportFolder), (Get-WinForgeTweakSpareFolder))) {
+            if ($folder) { $legacyFolders += (Join-Path (Split-Path -Parent $folder) "WinForge") }
+        }
+        $folders = @(@((Get-WinForgeTweakExportFolder), (Get-WinForgeTweakSpareFolder)) + $legacyFolders | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique)
+        $files = @(foreach ($folder in $folders) { Get-ChildItem -LiteralPath $folder -Filter "*.json" -File -ErrorAction SilentlyContinue }) | Where-Object { $_.Name -match '^(TechInfoCare|WinForge)-(ajustes|tweaks)-' } |
             Sort-Object LastWriteTime -Descending | Select-Object -First 6
         $files = @($files)
 
@@ -4537,7 +4548,7 @@ function Invoke-WinForgeTweakToggle {
 
     Enter-WinForgeAction -Title $feature
 
-    # O estado é lido do Windows agora, e não do que o WinForge fez antes.
+    # O estado é lido do Windows agora, e não do que o TechInfoCare fez antes.
     $ruled = Get-WinForgeTweakPolicyState -Tweak $Tweak
     $status = $(if ($ruled) { $ruled } else { Get-WinForgeTweakStatus -Tweak $Tweak })
     $session = Get-WinForgeSessionInfo
@@ -4559,8 +4570,8 @@ function Invoke-WinForgeTweakToggle {
         # Elevado com outra conta, o HKCU é o dessa conta: a chave mudaria o perfil errado (e o estado lido também é o
         # dela). Como nos perfis, na importação e nos recomendados, o ajuste fica de fora.
         $protection = Get-WinForgeAdministratorProtectionText -Advice
-        Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): este ajuste vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-lo, abra o WinForge sem trocar de conta no pedido de Administrador.' "$($session.User)") })
-        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'vale para o perfil do usuário, e o WinForge está elevado com outra conta') -Title $feature)
+        Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): este ajuste vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-lo, abra o TechInfoCare sem trocar de conta no pedido de Administrador.' "$($session.User)") })
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta') -Title $feature)
         return
     }
 
@@ -4643,7 +4654,7 @@ function Invoke-WinForgeTweakToggle {
         Write-Host ""
 
         if ($reverting) {
-            # A chave pede o estado oposto: o desfazer leva o recurso até lá mesmo no que o WinForge não mudou (o plano ativo).
+            # A chave pede o estado oposto: o desfazer leva o recurso até lá mesmo no que o TechInfoCare não mudou (o plano ativo).
             $script:WinForgeTweakSwitchRevert = $true
 
             try { $report = Invoke-WinForgeTweakRevert -Tweak $Tweak -Detailed }
@@ -4652,8 +4663,8 @@ function Invoke-WinForgeTweakToggle {
             $hadBackup = $report.HadBackup
 
             if ($report.Restored -eq 0) {
-                # O que está agora foi escolhido depois do WinForge (outro plano de alto desempenho, por exemplo): fica.
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada a desfazer: o que o WinForge mudou já foi alterado depois, e a escolha de agora foi mantida.')
+                # O que está agora foi escolhido depois do TechInfoCare (outro plano de alto desempenho, por exemplo): fica.
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nada a desfazer: o que o TechInfoCare mudou já foi alterado depois, e a escolha de agora foi mantida.')
                 $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nada a desfazer; foi alterado depois') -Title $feature
             }
             elseif ((Get-WinForgeTweakStatus -Tweak $Tweak) -eq "Aplicado") {
@@ -4665,15 +4676,15 @@ function Invoke-WinForgeTweakToggle {
             }
             elseif ($report.Kept -gt 0) {
                 Write-WinForgeStatus -Type Success -Message (Get-WinForgeText '{0}: {1}; o que foi alterado depois foi mantido.' "$($feature)" "$done")
-                $note = (Get-WinForgeText 'O que foi alterado depois do WinForge foi mantido.')
+                $note = (Get-WinForgeText 'O que foi alterado depois do TechInfoCare foi mantido.')
                 $quiet = $false
             }
             else {
                 Write-WinForgeStatus -Type Success -Message "$($feature): $done."
-                $note = (Get-WinForgeText 'Voltou ao valor de antes do WinForge.')
+                $note = (Get-WinForgeText 'Voltou ao valor de antes do TechInfoCare.')
             }
 
-            # Não foi o WinForge que deixou assim (o Windows já vem assim, ou a pessoa escolheu nas Configurações): valem os
+            # Não foi o TechInfoCare que deixou assim (o Windows já vem assim, ou a pessoa escolheu nas Configurações): valem os
             # padrões do Windows, e o que havia foi guardado agora.
             if (-not $hadBackup -and $report.Restored -gt 0) {
                 $kept = (Get-WinForgeText 'O valor de antes foi guardado; para voltar, {0}.' "$howToUndo")
@@ -4744,7 +4755,7 @@ function Invoke-WinForgeTweakToggle {
         if ($null -ne $help -and (Test-WinForgeAccessDenied -Exception $_.Exception)) {
             # A recusa é de propósito (UCPD): repetir não adianta; a dica diz onde a mudança é feita.
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeTweakProtectedText -Help $help)
-            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o WinForge mudá-la') -Title $feature) `
+            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o Windows protege esta configuração e não deixa o TechInfoCare mudá-la') -Title $feature) `
                 -Headline (Get-WinForgeText '{0}: nada mudou' "$feature") -Note (Get-WinForgeTweakProtectedText -Help $help)
 
             if ($help.Shortcut) {
@@ -4790,7 +4801,7 @@ function Format-WinForgeTweakAppliedAt {
 
 
 function Invoke-WinForgeRevertAllTweaks {
-    $title = (Get-WinForgeText 'Desfazer ajustes do WinForge')
+    $title = (Get-WinForgeText 'Desfazer ajustes do TechInfoCare')
 
     Enter-WinForgeAction -Title $title
 
@@ -4813,9 +4824,9 @@ function Invoke-WinForgeRevertAllTweaks {
     $ids = @($read.Backup.Keys)
 
     if ($ids.Count -eq 0) {
-        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Não há ajustes do WinForge com backup para desfazer.')
+        Write-WinForgeStatus -Type Info -Passing -Message (Get-WinForgeText 'Não há ajustes do TechInfoCare com backup para desfazer.')
         Exit-WinForgeAction -Result (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'não há ajustes com backup para desfazer') -Title $title) `
-                -Headline (Get-WinForgeText 'Nenhum ajuste do WinForge para desfazer'))
+                -Headline (Get-WinForgeText 'Nenhum ajuste do TechInfoCare para desfazer'))
         return
     }
 
@@ -4826,7 +4837,7 @@ function Invoke-WinForgeRevertAllTweaks {
     $unknown = @($ids | Where-Object { $catalogOrder -notcontains $_ })
 
     if ($known.Count -eq 0) {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Os backups encontrados são de ajustes que esta versão do WinForge não conhece ({0}). Nada foi desfeito.' "$($unknown -join ', ')")
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Os backups encontrados são de ajustes que esta versão do TechInfoCare não conhece ({0}). Nada foi desfeito.' "$($unknown -join ', ')")
         Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'os backups são de ajustes que esta versão não conhece') -Title $title)
         return
     }
@@ -4841,13 +4852,13 @@ function Invoke-WinForgeRevertAllTweaks {
 
     foreach ($id in $known) {
         $when = Format-WinForgeTweakAppliedAt -Entry $read.Backup[$id]
-        Write-WinForgeKeyValue -Label (Get-WinForgeTweakById -Id $id).Name -Value $(if ($when) { (Get-WinForgeText 'Aplicado em {0}' "$when") } else { (Get-WinForgeText 'Aplicado pelo WinForge') }) -LabelWidth $width
+        Write-WinForgeKeyValue -Label (Get-WinForgeTweakById -Id $id).Name -Value $(if ($when) { (Get-WinForgeText 'Aplicado em {0}' "$when") } else { (Get-WinForgeText 'Aplicado pelo TechInfoCare') }) -LabelWidth $width
     }
 
     Write-Host ""
 
     if ($unknown.Count -gt 0) {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Backups de ajustes desconhecidos serão mantidos (versão diferente do WinForge?): {0}' "$($unknown -join ', ')")
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Backups de ajustes desconhecidos serão mantidos (versão diferente do TechInfoCare?): {0}' "$($unknown -join ', ')")
         Write-Host ""
     }
 
@@ -5069,7 +5080,7 @@ function Write-WinForgeChoiceValues {
 function Undo-WinForgeChoiceChange {
     <#
     Desfaz uma escolha anotada no Histórico de mudanças (Kind keyboard-hotkeys, com Before e After): volta o que a escolha
-    gravou ao que era antes. Se a escolha de agora não é mais a que o WinForge gravou (a pessoa mudou nas Configurações,
+    gravou ao que era antes. Se a escolha de agora não é mais a que o TechInfoCare gravou (a pessoa mudou nas Configurações,
     ou escolheu de novo), nada é gravado por cima. Devolve um WinForge.Result.
     #>
     param (
@@ -5079,7 +5090,7 @@ function Undo-WinForgeChoiceChange {
 
     # Os valores ficam no perfil da conta: elevado com outra conta, o desfazer mudaria o perfil dela.
     if (Test-WinForgeUserContextMismatch) {
-        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o WinForge está elevado com outra conta; desfaça com a conta de quem usa o PC'))
+        return (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o TechInfoCare está elevado com outra conta; desfaça com a conta de quem usa o PC'))
     }
 
     $before = ConvertFrom-WinForgeChoiceValues -Kind $Kind -Object (Get-WinForgeJsonValue -Object $Undo -Name "Before" -Default $null) -Required
@@ -5214,7 +5225,7 @@ function Get-WinForgeTweaksPageStatus {
     O resumo no alto das páginas de ajustes (Ajustes do Windows e Personalização), como o das outras páginas
     (New-GuiPageStatus), feito da lista que a página acabou de ler (Overview, de Get-WinForgeTweakOverview): em Ajustes do
     Windows, quantos recomendados estão em uso (a linha leva a Aplicar ajustes recomendados enquanto falta algum); nas
-    duas, quando há algum, quantos ajustes da página o WinForge mudou e continuam como ele deixou (a linha leva ao
+    duas, quando há algum, quantos ajustes da página o TechInfoCare mudou e continuam como ele deixou (a linha leva ao
     Histórico de mudanças, onde cada um se desfaz). Elevado com outra conta, só uma linha, que diz que os do perfil do
     usuário ficam de fora: o perfil e o backup lidos seriam os dessa conta. Cada linha tem Label, Text, Level (Normal |
     Warn | Muted) e Opens.
@@ -5255,12 +5266,12 @@ function Get-WinForgeTweaksPageStatus {
     $saved = @(Get-WinForgeTweakBackupIds)
     $changed = @(@($Overview) | Where-Object { $_.Status -eq "Aplicado" -and $saved -contains [string]$_.Id }).Count
 
-    # Sem mudança do WinForge, a linha não diria nada.
+    # Sem mudança do TechInfoCare, a linha não diria nada.
     if ($changed -eq 0) { return $rows }
 
     $rows += [PSCustomObject]@{
         Label = (Get-WinForgeText 'Mudanças')
-        Text  = (Format-WinForgeCount -Count $changed -One (Get-WinForgeText 'ajuste desta página mudado pelo WinForge') -Many (Get-WinForgeText 'ajustes desta página mudados pelo WinForge'))
+        Text  = (Format-WinForgeCount -Count $changed -One (Get-WinForgeText 'ajuste desta página mudado pelo TechInfoCare') -Many (Get-WinForgeText 'ajustes desta página mudados pelo TechInfoCare'))
         Level = "Normal"
         Opens = "maintenance.changes"
     }
@@ -5277,7 +5288,7 @@ function Test-WinForgeTweakOtherAccount {
 
     $user = [string](Get-WinForgeTweakField -Entry $session -Name "User" -Default "")
     $protection = Get-WinForgeAdministratorProtectionText -Advice
-    Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O WinForge está elevado com outra conta ({0}): esta opção vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-la, abra o WinForge sem trocar de conta no pedido de Administrador.' "$user") })
+    Write-WinForgeStatus -Type Warning -Message $(if ($protection) { $protection } else { (Get-WinForgeText 'O TechInfoCare está elevado com outra conta ({0}): esta opção vale para o perfil do usuário e mudaria o perfil dessa conta, não o seu. Para usá-la, abra o TechInfoCare sem trocar de conta no pedido de Administrador.' "$user") })
     return $true
 }
 
@@ -5288,7 +5299,7 @@ function Set-WinForgeKeyboardLanguageHotkey {
     Enter-WinForgeAction -Title $title
 
     if (Test-WinForgeTweakOtherAccount) {
-        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'vale para o perfil do usuário, e o WinForge está elevado com outra conta') -Title $title)
+        Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'vale para o perfil do usuário, e o TechInfoCare está elevado com outra conta') -Title $title)
         return
     }
 
