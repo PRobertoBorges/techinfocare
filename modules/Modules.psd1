@@ -29,6 +29,7 @@
         'Hardware',
         'Security',
         'Boot',
+        'Autoruns',
         'Audit',
         'Bench',
         'Office',

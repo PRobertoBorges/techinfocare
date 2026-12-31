@@ -63,6 +63,7 @@ $script:WinForgeNavAccess = @{
     "diagnostics.pending-reboot" = "Read"
     "diagnostics.startup"        = "Read"
     "diagnostics.boot"           = "Read"
+    "diagnostics.autoruns"       = "Read"
     "diagnostics.reliability"    = "Read"
     "diagnostics.device-manager" = "Mutation"
     "security.status"            = "Read"
@@ -176,6 +177,7 @@ $script:WinForgeCommandAccess = @{
     "Show-WinForgeOutlookAddins"          = "Read"
     "Enable-WinForgeOutlookAddin"         = "Mutation"
     "Show-WinForgeBootPerformance"        = "Read"
+    "Show-WinForgeAutoruns"               = "Read"
 }
 
 
@@ -442,6 +444,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.boot" -Label (Get-WinForgeText 'Inicialização lenta') -Group (Get-WinForgeText 'Funcionamento do Windows') `
             -Keywords (Get-WinForgeText 'boot lento demora ligar inicialização tempo ligando atraso startup desempenho diagnostics performance') `
             -Description (Get-WinForgeText 'Tempo das últimas inicializações e quem atrasou') -Detail (Get-WinForgeText 'Tempo médio das últimas inicializações, tendência e os aplicativos, serviços e drivers que atrasaram, somente leitura') -Command "Show-WinForgeBootPerformance"),
+        (New-WinForgeNavItem -Id "diagnostics.autoruns" -Label (Get-WinForgeText 'O que abre sozinho (autoruns)') -Group (Get-WinForgeText 'Auditoria pro') `
+            -Keywords (Get-WinForgeText 'autoruns inicialização run runonce tarefa agendada serviço automático abre sozinho assinatura sysinternals persistência') `
+            -Description (Get-WinForgeText 'Run, tarefas e serviços com assinatura e risco, somente leitura') -Detail (Get-WinForgeText 'O que abre sozinho: registro Run/RunOnce, pasta de inicialização, tarefas não-Microsoft, serviços automáticos de terceiros e Winlogon, com assinatura conferida e destaque de risco, sem desativar nada') -Command "Show-WinForgeAutoruns"),
         (New-WinForgeNavItem -Id "diagnostics.reliability" -Label (Get-WinForgeText 'Monitor de Confiabilidade') -Group (Get-WinForgeText 'Ferramentas do Windows') `
             -Keywords (Get-WinForgeText 'falhas travamentos histórico confiabilidade perfmon') `
             -Description (Get-WinForgeText 'Abre o histórico de falhas do Windows') -Shortcut "Reliability"),
