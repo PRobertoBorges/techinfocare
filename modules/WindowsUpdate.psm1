@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Windows Update dentro do WinForge: procurar, escolher, baixar e instalar as atualizações pendentes, com progresso.
+# Windows Update dentro do TechInfoCare: procurar, escolher, baixar e instalar as atualizações pendentes, com progresso.
 #
 # Usa a API COM do próprio Windows Update (Microsoft.Update.Session), a mesma de Get-WinForgePendingWindowsUpdates. O
 # trabalho roda em outro runspace (as tarefas em segundo plano do Core: Invoke-WinForgeInBackground na consulta,
@@ -38,7 +38,7 @@ function Get-WinForgeUpdateSessionCode {
     componente COM do Windows Update quebrado ou não registrado, New-Object falha e, sem esta parada, o script seguiria com
     a sessão nula até "You cannot call a method on a null-valued expression". O erro sai com a marca WinForge.SemSessao e o
     código do Windows (0x...) quando houver; Get-WinForgeWindowsUpdateProblem o traduz para a pessoa.
-    A sessão leva o nome do WinForge (ClientApplicationID), como no exemplo da Microsoft: o histórico do Windows Update diz
+    A sessão leva o nome do TechInfoCare (ClientApplicationID), como no exemplo da Microsoft: o histórico do Windows Update diz
     que programa instalou cada atualização, e sem o nome diz "Unknown".
     #>
     return @'
@@ -67,14 +67,14 @@ catch {
 }
 
 # Um Windows que recuse o nome não atrapalha a busca nem a instalação.
-try { $session.ClientApplicationID = "WinForge" } catch { }
+try { $session.ClientApplicationID = "TechInfoCare" } catch { }
 '@
 }
 
 
 function Get-WinForgeUpdateSearchCode {
     <#
-    A busca padrão das atualizações, como texto (roda no outro runspace, que não enxerga as funções do WinForge). Só um
+    A busca padrão das atualizações, como texto (roda no outro runspace, que não enxerga as funções do TechInfoCare). Só um
     Windows Update que não conhece o critério BrowseOnly (WU_E_INVALID_CRITERIA, 0x80240032) ganha a busca sem ele; um
     erro de verdade (sem internet, serviço parado) volta como erro, em vez de virar uma segunda busca que traria também
     os opcionais (prévias e drivers) como se fossem atualizações comuns.
@@ -434,7 +434,7 @@ function Get-WinForgeWindowsUpdateHResultText {
     Uma frase para os códigos de erro mais comuns do Windows Update (os nomes e significados são os da tabela de
     códigos do Windows Update Agent e da página de erros comuns do Windows Update, da Microsoft; os 0x8007xxxx e
     0x800Fxxxx são erros do Windows). "" para os demais. Quando o caminho é refazer o cache do Windows Update ou reparar
-    os arquivos do Windows, a frase aponta o item do WinForge que faz isso.
+    os arquivos do Windows, a frase aponta o item do TechInfoCare que faz isso.
     #>
     param ([int]$HResult)
 
@@ -511,7 +511,7 @@ function Get-WinForgeWindowsUpdateProblem {
 
     # A sessão do Windows Update não abriu (Get-WinForgeUpdateSessionCode): componente COM quebrado, não registrado ou
     # serviço que não responde. A frase diz isso; um código conhecido acrescenta o motivo, e o código vai junto.
-    if ($text -match 'WinForge\.SemSessao:0x([0-9A-Fa-f]{8})') {
+    if ($text -match 'TechInfoCare\.SemSessao:0x([0-9A-Fa-f]{8})') {
         $sessionCode = [Convert]::ToInt32($Matches[1], 16)
         $base = (Get-WinForgeText 'o Windows Update não abriu neste PC')
 
@@ -946,7 +946,7 @@ function Test-WinForgeMeteredUpdateDownload {
 function Write-WinForgeWindowsUpdatePolicyNote {
     <#
     Quando uma política muda de onde vêm as atualizações, a tela diz isso: é a explicação mais provável de uma consulta
-    que falha, e nenhum reparo do WinForge a muda. Devolve $true quando escreveu.
+    que falha, e nenhum reparo do TechInfoCare a muda. Devolve $true quando escreveu.
     #>
     $policy = Get-WinForgeWindowsUpdatePolicy
     $who = (Get-WinForgeText 'Num PC de empresa, fale com o suporte de TI; num PC de casa, um programa bloqueador de atualizações costuma fazer isso: desfaça a configuração por ele.')
@@ -1255,7 +1255,7 @@ function Write-WinForgeUpdateSupportNote {
 function Get-WinForgeUpdatesPageStatus {
     <#
     O resumo no alto da página Atualizações (New-GuiPageStatus), de leituras rápidas, sem consultar o Windows Update: a
-    versão do Windows e até quando ela recebe atualizações de segurança (o catálogo do WinForge, como no Início) e, só
+    versão do Windows e até quando ela recebe atualizações de segurança (o catálogo do TechInfoCare, como no Início) e, só
     quando pede atenção, o Windows Update pausado nas Configurações ou parado numa atualização antiga. Cada linha tem
     Label, Text, Level (Normal | Warn) e Opens: o suporte que pede atenção abre Suporte do Windows; a pausa, o Windows
     Update das Configurações, onde se retoma; o atraso, Instalar atualizações do Windows.
@@ -1324,7 +1324,7 @@ function Request-WinForgeInstallRestart {
     )
 
     Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Para terminar de instalar {0}, o Windows precisa reiniciar.' "$What") `
-        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para terminar de instalar {0}.' "$What") `
+        -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para terminar de instalar {0}.' "$What") `
         -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. {0}' "$Later") `
         -Fallback (Get-WinForgeText 'Reinicie o PC para terminar a instalação.')
 }
@@ -1366,7 +1366,7 @@ function Confirm-WinForgeUpdateConditions {
 
         $answer = Read-WinForgePendingRebootChoice -Question (Get-WinForgeText 'Reiniciar antes de atualizar?') -Then (Get-WinForgeText 'Depois, abra {0} de novo' "$Retry") `
             -Reason (Get-WinForgeText 'Reinicie agora e, depois, abra {0} de novo.' "$Retry") `
-            -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge (reinício pendente antes de atualizar).') `
+            -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare (reinício pendente antes de atualizar).') `
             -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. Reinicie o PC e tente de novo.')
 
         if ($answer -eq "Restarting") { return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'o PC está reiniciando') -Title $Title) }
@@ -1411,7 +1411,7 @@ function Get-WinForgeUpdateRunResult {
     $final = $null
 
     if ($run.TimedOut) {
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O WinForge parou de acompanhar depois de muito tempo. O Windows pode continuar instalando: veja o andamento em Atualizações > Windows Update.')
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O TechInfoCare parou de acompanhar depois de muito tempo. O Windows pode continuar instalando: veja o andamento em Atualizações > Windows Update.')
         $final = Set-WinForgeUpdateTimeoutView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'tempo esgotado; a instalação pode continuar') -Title $Title)
     }
     elseif (-not [string]::IsNullOrWhiteSpace($run.Error) -and $run.Results.Count -eq 0) {
@@ -1492,18 +1492,18 @@ function Get-WinForgeUpdateRunResult {
 
 
 function Set-WinForgeUpdateTimeoutView {
-    # A faixa de quando o WinForge parou de acompanhar a instalação (atualizações ou drivers): o Windows pode continuar
+    # A faixa de quando o TechInfoCare parou de acompanhar a instalação (atualizações ou drivers): o Windows pode continuar
     # instalando sozinho, e o botão abre o andamento nas Configurações. Devolve o próprio resultado.
     param ([Parameter(Mandatory)]$Result)
 
-    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'O WinForge parou de acompanhar') `
+    return (Set-WinForgeResultView -Result $Result -Headline (Get-WinForgeText 'O TechInfoCare parou de acompanhar') `
             -Note (Get-WinForgeText 'O Windows pode continuar instalando; veja o andamento no Windows Update.') -Next "updates.windows" -NextLabel (Get-WinForgeText 'Ver o andamento'))
 }
 
 
 function Get-WinForgeUpdateFixStep {
     <#
-    O item do WinForge que resolve um erro do Windows Update, para o botão da faixa: os motivos
+    O item do TechInfoCare que resolve um erro do Windows Update, para o botão da faixa: os motivos
     (Get-WinForgeWindowsUpdateHResultText) já dizem "use Atualizações > Corrigir o Windows Update" ou "use Reparo > Reparar
     o Windows (DISM + SFC)" quando é o caso; "falta espaço no disco" leva a liberar espaço. Next e Label vazios quando
     nenhum motivo aponta um item.
@@ -1525,7 +1525,7 @@ function Set-WinForgeInstallView {
     <#
     A faixa de uma instalação pelo Windows Update (atualizações ou drivers, Get-WinForgeUpdateRunResult e a dos drivers):
     o título diz quantas foram instaladas; a frase, se falta reiniciar (ou como voltar atrás, nos drivers) ou que o motivo
-    de cada falha está no resumo; e, quando um motivo aponta um item do WinForge, o botão para ele. Um, Many e None são
+    de cada falha está no resumo; e, quando um motivo aponta um item do TechInfoCare, o botão para ele. Um, Many e None são
     os textos do que foi instalado ("atualização instalada", "atualizações instaladas", "Nenhuma atualização instalada");
     Partial, o de quando só parte foi instalada, com {0} e {1} ("{0} de {1} atualizações instaladas"). OkNote: a frase de
     quando deu tudo certo sem reinício. Devolve o próprio resultado.
@@ -1600,7 +1600,7 @@ function Set-WinForgeInstallErrorView {
 
 function Set-WinForgeUpdateSearchView {
     # A faixa de quando a consulta ao Windows Update falhou: o título diz isso, a frase traz o motivo (sem resposta no
-    # prazo, uma política, a falta de internet, o código do erro) e, quando ele aponta um item do WinForge, o botão.
+    # prazo, uma política, a falta de internet, o código do erro) e, quando ele aponta um item do TechInfoCare, o botão.
     # Devolve o próprio resultado.
     param (
         [Parameter(Mandatory)]$Result,
@@ -2274,7 +2274,7 @@ function Repair-WinForgeWindowsUpdate {
         }
 
         if ([string](Get-WinForgeJsonValue -Object $medic -Name "StartType" -Default "") -eq "Disabled") {
-            # O Medic conserta o Windows Update sozinho; o Windows o protege, e o WinForge não mexe nele.
+            # O Medic conserta o Windows Update sozinho; o Windows o protege, e o TechInfoCare não mexe nele.
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O serviço Windows Update Medic (WaaSMedicSvc) está desativado: desfaça pelo programa que o desativou.')
         }
 
@@ -2289,7 +2289,7 @@ function Repair-WinForgeWindowsUpdate {
 
             $answer = Read-WinForgePendingRebootChoice -Question (Get-WinForgeText 'Reiniciar antes de corrigir?') -Then (Get-WinForgeText 'Se o problema continuar, volte aqui') `
                 -Reason (Get-WinForgeText 'Reinicie agora e, se o problema continuar, abra Atualizações > Corrigir o Windows Update de novo.') `
-                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge (reinício pendente antes de corrigir o Windows Update).') `
+                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare (reinício pendente antes de corrigir o Windows Update).') `
                 -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. Reinicie o PC e, se o problema continuar, volte aqui.')
 
             if ($answer -eq "Restarting") {
@@ -2468,7 +2468,7 @@ function Repair-WinForgeWindowsUpdate {
             $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'cache refeito, mas não ligou de novo: {0}; reinicie o PC' "$notStartedText") -Title $title -Data @{ RebootRequired = $true }
             [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'Reinicie para terminar a correção') -Note (Get-WinForgeText 'O cache foi refeito; os serviços voltam a ligar quando o PC reiniciar.'))
             Request-WinForgeRestartOffer -Reason (Get-WinForgeText 'Reiniciar liga de novo os serviços do Windows Update.') `
-                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo WinForge para ligar os serviços do Windows Update.') `
+                -Comment (Get-WinForgeText 'Reinicialização solicitada pelo TechInfoCare para ligar os serviços do Windows Update.') `
                 -DeclinedMessage (Get-WinForgeText 'Reinicialização não iniciada. Os serviços voltam a ligar quando você reiniciar o PC.')
         }
         elseif ($folderFailed.Count -gt 0) {
@@ -2479,7 +2479,7 @@ function Repair-WinForgeWindowsUpdate {
         }
         elseif ($linked.Count -gt 0) {
             $names = Join-WinForgeList -Items @($linked | ForEach-Object { $_.Etapa })
-            # Quase sempre um programa que mudou o cache de disco; o WinForge não mexe do outro lado.
+            # Quase sempre um programa que mudou o cache de disco; o TechInfoCare não mexe do outro lado.
             $linkedText = $(if ($linked.Count -eq 1) { (Get-WinForgeText '{0} aponta para outra pasta: desfaça pelo programa que mudou isso.' "$names") } else { (Get-WinForgeText '{0} apontam para outra pasta: desfaça pelo programa que mudou isso.' "$names") })
             Write-WinForgeStatus -Type Info -Message $linkedText
             $final = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'cache refeito em parte; {0} aponta para outro lugar e ficou como está' "$names") -Title $title
