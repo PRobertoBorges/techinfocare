@@ -47,6 +47,10 @@ $script:WinForgeNavAccess = @{
     "diagnostics.office-repair"  = "Mutation"
     "diagnostics.office-data"    = "Read"
     "diagnostics.office-data-repair" = "Mutation"
+    "diagnostics.onedrive"       = "Read"
+    "diagnostics.teams-cache"    = "Mutation"
+    "diagnostics.outlook-addins" = "Read"
+    "diagnostics.outlook-addins-enable" = "Mutation"
     "diagnostics.disks"          = "Read"
     "diagnostics.disk-health"    = "Read"
     "diagnostics.devices"        = "Read"
@@ -160,6 +164,10 @@ $script:WinForgeCommandAccess = @{
     "Repair-WinForgeOffice"               = "Mutation"
     "Show-WinForgeOfficeDataFiles"        = "Read"
     "Repair-WinForgeOfficeDataFile"       = "Mutation"
+    "Show-WinForgeOneDriveStatus"         = "Read"
+    "Clear-WinForgeTeamsCache"            = "Mutation"
+    "Show-WinForgeOutlookAddins"          = "Read"
+    "Enable-WinForgeOutlookAddin"         = "Mutation"
 }
 
 
@@ -378,6 +386,18 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.office-data-repair" -Label (Get-WinForgeText 'Corrigir OST/PST do Outlook') -Group (Get-WinForgeText 'Office') `
             -Keywords (Get-WinForgeText 'outlook ost pst scanpst reparo corrompido erro arquivo de dados recriar') `
             -Description (Get-WinForgeText 'Recria o OST ou repara o PST com backup antes') -Detail (Get-WinForgeText 'Com o Outlook fechado: recria o OST renomeando o atual, ou repara o PST com a ferramenta oficial SCANPST depois de cópia de segurança') -Command "Repair-WinForgeOfficeDataFile"),
+        (New-WinForgeNavItem -Id "diagnostics.onedrive" -Label (Get-WinForgeText 'Estado do OneDrive') -Group (Get-WinForgeText 'Nuvem e colaboração') `
+            -Keywords (Get-WinForgeText 'onedrive sincronização sincronizando nuvem conta pasta arquivos sob demanda erro parado') `
+            -Description (Get-WinForgeText 'Contas, pasta, sincronização e erros, somente leitura') -Detail (Get-WinForgeText 'Contas do OneDrive com e-mail mascarado, pasta local, arquivos sob demanda e erros recentes de sincronização, somente leitura') -Command "Show-WinForgeOneDriveStatus"),
+        (New-WinForgeNavItem -Id "diagnostics.teams-cache" -Label (Get-WinForgeText 'Limpeza de cache do Teams') -Group (Get-WinForgeText 'Nuvem e colaboração') `
+            -Keywords (Get-WinForgeText 'teams cache limpeza travando lento reunião chat não abre') `
+            -Description (Get-WinForgeText 'Apaga só os caches conhecidos, com plano e confirmação') -Detail (Get-WinForgeText 'Mostra os caches conhecidos do Teams novo e do clássico com tamanho e apaga só o conteúdo deles, com o Teams fechado e confirmação') -Command "Clear-WinForgeTeamsCache"),
+        (New-WinForgeNavItem -Id "diagnostics.outlook-addins" -Label (Get-WinForgeText 'Complementos do Outlook') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'outlook complemento suplemento addin desativado lento travando resiliency') `
+            -Description (Get-WinForgeText 'Complementos ativos e desativados, somente leitura') -Detail (Get-WinForgeText 'Complementos do Outlook com estado de carregamento e os desativados pelo próprio Outlook, somente leitura') -Command "Show-WinForgeOutlookAddins"),
+        (New-WinForgeNavItem -Id "diagnostics.outlook-addins-enable" -Label (Get-WinForgeText 'Reativar complemento do Outlook') -Group (Get-WinForgeText 'Office') `
+            -Keywords (Get-WinForgeText 'outlook complemento suplemento addin reativar ativar desativado sumiu') `
+            -Description (Get-WinForgeText 'Reativa um complemento desativado, com confirmação') -Detail (Get-WinForgeText 'Reativa um complemento desativado do Outlook com o Outlook fechado, registrando o estado anterior no log') -Command "Enable-WinForgeOutlookAddin"),
         (New-WinForgeNavItem -Id "diagnostics.disks" -Label (Get-WinForgeText 'Discos e espaço livre') -Group (Get-WinForgeText 'Hardware') `
             -Keywords (Get-WinForgeText 'armazenamento ssd hdd hd cheio capacidade unidade') `
             -Description (Get-WinForgeText 'SSD ou HDD, espaço livre e uso de cada unidade') -Command "Show-WinForgeDisks"),
