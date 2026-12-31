@@ -70,6 +70,8 @@ function New-WinForgeSpeedHttpClient {
 
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds($TimeoutSeconds)
+    # Identificação própria e honesta (lote 24): o servidor do teste sabe quem mede.
+    try { $client.DefaultRequestHeaders.UserAgent.ParseAdd("TechInfoCare/4.0 (+https://github.com/PRobertoBorges/techinfocare)") } catch { Write-Verbose "User-Agent do teste: $($_.Exception.Message)" }
 
     return $client
 }
@@ -1517,83 +1519,104 @@ function Get-WinForgeSteadyMbps {
 }
 
 
+function Get-WinForgeDownloadChunkPlan {
+    # O endpoint do Cloudflare recusa pedido único grande (100 MB devolve 403; 50 MB passa, conferido em
+    # 31/12/2026): o download vai em blocos de até 25 MB, um depois do outro, até o total ou o tempo.
+    param ([int64]$MaxBytes = 100000000, [int64]$ChunkBytes = 25000000)
+    $plan = @(); [int64]$left = $MaxBytes
+    while ($left -gt 0) { $take = [Math]::Min($ChunkBytes, $left); $plan += [int64]$take; $left -= $take }
+    return @($plan)
+}
+
+function Get-WinForgeNextChunkBytes {
+    # Bloco seguinte depois de um 403: metade, com piso de 1 MB. No piso, 0 = desistir.
+    param ([int64]$ChunkBytes)
+    if ($ChunkBytes -le 1000000) { return [int64]0 }
+    return [int64][Math]::Max(1000000, [Math]::Floor($ChunkBytes / 2))
+}
+
+function Measure-WinForgeSpeedLatencyOnly {
+    # Latência e jitter sozinhos, para o resultado parcial mostrar os dois mesmo se download/upload falhar.
+    param ([string]$BaseUrl = "https://speed.cloudflare.com/__down")
+    $client = New-WinForgeSpeedHttpClient -TimeoutSeconds 15
+    try { return (Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl) }
+    catch { Write-Verbose "Latência do teste: $($_.Exception.Message)"; return $null }
+    finally { $client.Dispose() }
+}
+
 function Measure-WinForgeDownload {
-    # Baixa dados do Cloudflare até o limite de bytes ou de tempo e devolve a velocidade em Mbps (a do trecho depois do
-    # arranque da conexão: Get-WinForgeSteadyMbps). Bytes e Seconds são os do download inteiro.
+    # Baixa em blocos de até 25 MB (o endpoint recusa 100 MB num pedido só, 403) até o total ou o tempo; bloco
+    # recusado com 403 cai pela metade e tenta de novo. Velocidade do trecho depois do arranque.
     param (
         [int64]$MaxBytes = 100000000,
         [int]$MaxSeconds = 15,
-        [string]$BaseUrl = "https://speed.cloudflare.com/__down"
+        [string]$BaseUrl = "https://speed.cloudflare.com/__down",
+        $LatencyInfo = $null
     )
-
     $client = New-WinForgeSpeedHttpClient -TimeoutSeconds 30
-    $response = $null
-    $stream = $null
-
     try {
-        $latencyInfo = Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl
-        $request = $client.GetAsync("${BaseUrl}?bytes=$MaxBytes", [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
-        Wait-WinForgeTask -Task $request -TimeoutSeconds 30
-        $response = $request.Result
-        Assert-WinForgeSpeedResponse -Response $response
-
-        $streamTask = $response.Content.ReadAsStreamAsync()
-        Wait-WinForgeTask -Task $streamTask -TimeoutSeconds 30
-        $stream = $streamTask.Result
-
-        # O relógio só corre a partir daqui: o tempo de resolver o nome, abrir a conexão e negociar o TLS não é velocidade da
-        # internet, e numa conexão rápida (25 MB em um segundo) ele sozinho derrubaria o resultado em um quinto ou mais.
-        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-        # Blocos de até 256 KB: numa internet rápida, menos voltas no laço, que no PowerShell custam tempo.
-        $buffer = New-Object byte[] 262144
+        $latencyInfo = $(if ($null -ne $LatencyInfo) { $LatencyInfo } else { Measure-WinForgeSpeedLatency -Client $client -BaseUrl $BaseUrl })
+        [int64]$chunkBytes = 25000000
         [int64]$total = 0
         $samples = New-Object System.Collections.Generic.List[object]
-
-        while ($total -lt $MaxBytes -and $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds) {
+        $stopwatch = $null
+        while ($total -lt $MaxBytes -and ($null -eq $stopwatch -or $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds)) {
+            [int64]$want = [Math]::Min($chunkBytes, $MaxBytes - $total)
+            $response = $null; $stream = $null
             try {
-                # Nunca além do limite de bytes, mesmo que o servidor mande mais do que o pedido.
-                $read = $stream.ReadAsync($buffer, 0, [int][Math]::Min([int64]$buffer.Length, $MaxBytes - $total))
-                Wait-WinForgeTask -Task $read -TimeoutSeconds 20
-                $received = $read.Result
+                $request = $client.GetAsync("${BaseUrl}?bytes=$want", [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead)
+                Wait-WinForgeTask -Task $request -TimeoutSeconds 30
+                $response = $request.Result
+                Assert-WinForgeSpeedResponse -Response $response
+                $streamTask = $response.Content.ReadAsStreamAsync()
+                Wait-WinForgeTask -Task $streamTask -TimeoutSeconds 30
+                $stream = $streamTask.Result
+                if ($null -eq $stopwatch) { $stopwatch = [System.Diagnostics.Stopwatch]::StartNew() }
+                $buffer = New-Object byte[] 262144
+                [int64]$block = 0
+                while ($block -lt $want -and $stopwatch.Elapsed.TotalSeconds -lt $MaxSeconds) {
+                    try {
+                        $read = $stream.ReadAsync($buffer, 0, [int][Math]::Min([int64]$buffer.Length, $want - $block))
+                        Wait-WinForgeTask -Task $read -TimeoutSeconds 20
+                        $received = $read.Result
+                    } catch { if ($total -gt 0) { break } else { throw } }
+                    if ($received -le 0) { break }
+                    $block += $received; $total += $received
+                    $samples.Add([PSCustomObject]@{ Seconds = $stopwatch.Elapsed.TotalSeconds; Bytes = $total })
+                    if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
+                        $nowMbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
+                        $percent = [int][Math]::Min(59, [Math]::Max(1, 59 * [Math]::Max($total / [double]$MaxBytes, $stopwatch.Elapsed.TotalSeconds / $MaxSeconds)))
+                        Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'download: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+                    }
+                }
+                if ($block -le 0) { break }
             }
             catch {
-                # A conexão caiu no meio: o que já chegou vale como medição. Sem nenhum byte, é falha.
+                # 403 num bloco: metade e de novo (o limite do endpoint pode baixar). Sem byte nenhum e sem
+                # saída, é falha de verdade.
+                if ($_.Exception.Message -match '403') {
+                    $next = Get-WinForgeNextChunkBytes -ChunkBytes $chunkBytes
+                    if ($next -gt 0) { $chunkBytes = $next; continue }
+                }
                 if ($total -gt 0) { break }
                 throw
             }
-
-            if ($received -le 0) {
-                break
-            }
-
-            $total += $received
-            $samples.Add([PSCustomObject]@{ Seconds = $stopwatch.Elapsed.TotalSeconds; Bytes = $total })
-
-            # Numero ao vivo, como no fast.com: a barra mostra a velocidade do momento, nao so o fim.
-            if ($stopwatch.Elapsed.TotalSeconds -ge 0.5) {
-                $nowMbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
-                $percent = [int][Math]::Min(59, [Math]::Max(1, 59 * [Math]::Max($total / [double]$MaxBytes, $stopwatch.Elapsed.TotalSeconds / $MaxSeconds)))
-                Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'download: {0}' "$(Format-WinForgeSpeedMbps -Mbps $nowMbps)") -PercentComplete $percent
+            finally {
+                if ($stream) { $stream.Dispose() }
+                if ($response) { $response.Dispose() }
             }
         }
-
-        $stopwatch.Stop()
-
+        if ($null -ne $stopwatch) { $stopwatch.Stop() }
+        $seconds = $(if ($null -ne $stopwatch) { $stopwatch.Elapsed.TotalSeconds } else { 0 })
         return [PSCustomObject]@{
-            Bytes     = $total
-            Seconds   = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
-            Mbps      = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
+            Bytes = $total; Seconds = [Math]::Round($seconds, 2)
+            Mbps = Get-WinForgeSteadyMbps -Samples $samples.ToArray() -WarmupBytes ([Math]::Max([int64]1, [int64]($MaxBytes / 5)))
             LatencyMs = $(if ($null -ne $latencyInfo) { $latencyInfo.LatencyMs } else { $null })
-            JitterMs  = $(if ($null -ne $latencyInfo) { $latencyInfo.JitterMs } else { $null })
+            JitterMs = $(if ($null -ne $latencyInfo) { $latencyInfo.JitterMs } else { $null })
         }
     }
-    finally {
-        if ($stream) { $stream.Dispose() }
-        if ($response) { $response.Dispose() }
-        $client.Dispose()
-    }
+    finally { $client.Dispose() }
 }
-
 
 function Measure-WinForgeUpload {
     # Envia blocos de 1 MB ao Cloudflare até o limite de tempo; conexões lentas fazem poucos envios, rápidas fazem vários.
@@ -1765,8 +1788,9 @@ function Test-WinForgeInternetSpeed {
         try {
             Write-Progress -Activity (Get-WinForgeText 'Testando a velocidade') -Status (Get-WinForgeText 'latência e download (até 15 s)') -PercentComplete 0
 
+            $latencyInfo = Measure-WinForgeSpeedLatencyOnly
             try {
-                $download = Measure-WinForgeDownload
+                $download = Measure-WinForgeDownload -LatencyInfo $latencyInfo
             }
             catch {
                 $downloadProblem = Get-WinForgeSpeedProblem -Exception $_.Exception
@@ -1796,7 +1820,7 @@ function Test-WinForgeInternetSpeed {
 
             $downloadText = (Get-WinForgeText 'não foi possível medir')
             $uploadText = (Get-WinForgeText 'não foi possível medir')
-            $latency = $(if ($null -ne $download) { Get-WinForgeJsonValue -Object $download -Name "LatencyMs" -Default $null } else { $null })
+            $latency = $(if ($null -ne $download) { Get-WinForgeJsonValue -Object $download -Name "LatencyMs" -Default $null } elseif ($null -ne $latencyInfo) { $latencyInfo.LatencyMs } else { $null })
             $latencyText = ""
 
             if ($null -ne $latency) {
@@ -1804,7 +1828,7 @@ function Test-WinForgeInternetSpeed {
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Latência') -Value $latencyText
             }
 
-            $jitter = $(if ($null -ne $download) { Get-WinForgeJsonValue -Object $download -Name "JitterMs" -Default $null } else { $null })
+            $jitter = $(if ($null -ne $download) { Get-WinForgeJsonValue -Object $download -Name "JitterMs" -Default $null } elseif ($null -ne $latencyInfo) { $latencyInfo.JitterMs } else { $null })
             if ($null -ne $jitter) {
                 Write-WinForgeKeyValue -Label (Get-WinForgeText 'Jitter (variação da latência)') -Value "$(Format-WinForgeNumber -Value $jitter -Decimals 0) ms"
             }

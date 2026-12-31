@@ -148,6 +148,7 @@ $script:WinForgeNavAccess = @{
     "app.monitor"                = "Mutation"
     "app.language"               = "Mutation"
     "app.update"                 = "Mutation"
+    "app.install"                = "Mutation"
 }
 
 # Comandos que o despacho roda sem item próprio na navegação (a chave de um ajuste, os passos do Início, as
@@ -729,6 +730,9 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "app.support" -Label (Get-WinForgeText 'Pacote de suporte') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'suporte ajuda log logs zip problema erro bug enviar mandar técnico') `
             -Description (Get-WinForgeText 'Logs, verificação e versões num zip, para quem vai ajudar') -Detail (Get-WinForgeText 'Junta logs, verificação e versões num zip para mandar a quem vai ajudar') -Command "New-WinForgeSupportPackage"),
+        (New-WinForgeNavItem -Id "app.install" -Label (Get-WinForgeText 'Instalar o TechInfoCare') -ButtonText (Get-WinForgeText 'Instalar') -Group (Get-WinForgeText 'Integração com o Windows') -Accent `
+            -Keywords (Get-WinForgeText 'instalar instalação setup desinstalar pasta program files') `
+            -Description (Get-WinForgeText 'Instala no PC, com pasta à escolha; instalado, mostra onde está') -Detail (Get-WinForgeText 'Abre o instalador da própria pasta para instalar com pasta à escolha, atalho e entrada em Aplicativos; já instalado, mostra a pasta e onde desinstalar') -Command "Install-WinForgeApp"),
         (New-WinForgeNavItem -Id "app.shortcut" -Label (Get-WinForgeText 'Criar atalho do TechInfoCare') -ButtonText (Get-WinForgeText 'Criar atalho') -Group (Get-WinForgeText 'Integração com o Windows') -Accent `
             -Keywords (Get-WinForgeText 'fixar barra tarefas') `
             -Description (Get-WinForgeText 'Põe o TechInfoCare na Área de Trabalho ou no Menu Iniciar') -Detail (Get-WinForgeText 'Coloca o TechInfoCare, com o ícone dele, na Área de Trabalho ou no Menu Iniciar') -Command "New-WinForgeAppShortcut"),
