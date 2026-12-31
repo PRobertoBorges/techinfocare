@@ -4,7 +4,16 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 7. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 8. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Catálogos por perfil (lote 8)
+
+- **Classe única no núcleo:** cada recurso do Windows, ajuste e programa do catálogo é classificado num lugar só — normal, aviso reforçado ou só do perfil Técnico — e a mesma classe vale na tela, no menu de texto, no pedido de outra abertura (IPC) e na chamada direta da função. Esconder o item não é a trava: quem recusa é o núcleo, antes de rodar, com mensagem clara e registro em `logs\perfil.log`.
+- **Casa sem item antigo, inseguro ou de servidor:** ligar SMB 1.0, PowerShell 2.0 ou Cliente Telnet não é oferecido nem executa no perfil Casa, mesmo chamado direto; recurso fora do catálogo fechado (um servidor web, por exemplo) também é recusado. Desligar continua permitido em Casa e Técnico, porque é o caminho seguro. No **Técnico**, esses itens aparecem com o aviso do risco e só ligam com confirmação registrada, com **Não** como padrão. No **Servidor**, continua tudo somente leitura.
+- **Energia, hibernação, GPU e estabilidade com aviso reforçado:** plano Alto desempenho, economia PCI Express, tela/suspensão em Nunca, hibernação, Inicialização Rápida, agendamento de GPU, Sensor de Armazenamento, Hyper-V/WSL/virtualização e .NET 3.5 dizem o risco em português simples, perguntam com **Não** como padrão e vêm **desmarcados** nas listas e planos, em qualquer perfil. A chave do ajuste não pula mais a pergunta nesses itens.
+- **Preset e importação viram plano aprovável:** os perfis prontos (Essencial, Trabalho, Jogos, Privacidade, Notebook) e o arquivo JSON importado mostram o plano item a item — o que faz, o risco e como desfazer — com itens desmarcáveis. Importar nunca aplica direto; sem aprovar o plano, nada roda. Item desconhecido ou fora do plano é recusado com o motivo, nunca aplicado em silêncio, e o resultado de cada item (aplicado, desmarcado, recusado, falho) fica em `logs\plano.log` e no Histórico de mudanças.
+- **Arquivo importado é dado, não instrução:** formato e versão exatos, tamanho máximo, lista de ajustes só com textos no formato de ajuste e no máximo 200 itens, campos de exibição curtos e sem caracteres de controle. JSON malformado ou fora do formato é recusado com mensagem clara, e nada é importado.
+- **Programas essenciais por perfil:** no Casa, o catálogo não oferece ferramentas de programador, servidor ou administrador (Git, Java, Node.js, PowerShell 7, Python, Visual Studio Code, PowerToys e Everything); a tela diz quantas ficaram de fora. No Técnico, elas aparecem com o aviso reforçado. Instalar pela lista do catálogo confere a classe no núcleo antes do winget; a busca explícita pelo nome continua sendo escolha nomeada da pessoa.
 
 ### Confirmações e padrões seguros (lote 7)
 

@@ -35,6 +35,14 @@ function New-GuiTweakRow {
     [void]$text.Children.Add($description)
     if ($detail -and $detail -ne [string]$Tweak.Description) { $text.ToolTip = $detail }
 
+    $catalogWarning = [string](Get-WinForgeTweakField -Entry $Tweak -Name "CatalogWarning" -Default "")
+    if (-not [string]::IsNullOrWhiteSpace($catalogWarning)) {
+        # Aviso reforçado do catálogo (lote 8): energia, hibernação, GPU e estabilidade, em qualquer perfil.
+        $warning = New-GuiText -Text $catalogWarning -Size $script:Type.Caption -Color $script:Theme.Warn
+        $warning.Margin = New-Object System.Windows.Thickness (0, 2, 0, 0)
+        [void]$text.Children.Add($warning)
+    }
+
     if (-not [string]::IsNullOrWhiteSpace($Tweak.LaptopNote)) {
         # O aviso já começa com "Em notebook" ("Em notebook, consome mais bateria..."): vai como está, na cor de atenção.
         $warning = New-GuiText -Text ([string]$Tweak.LaptopNote) -Size $script:Type.Caption -Color $script:Theme.Warn
