@@ -4,7 +4,15 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 6. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 7. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Confirmações e padrões seguros (lote 7)
+
+- **Pergunta única de alto impacto:** ação destrutiva, irreversível ou de alto impacto confirma antes, com **Não** como padrão (Enter/Esc não confirmam), dizendo o que acontece e se dá para desfazer; a resposta fica em `logs\confirmacoes.log` com perfil e origem. Dentro de plano aprovado item a item não pergunta de novo; fora de plano, modo embutido e IPC não pulam a pergunta.
+- **"Acelerar agora" pergunta** antes de apagar temporários. **Desfazer** no histórico ganha segunda confirmação. **Relógio** (`Set-Date`) e **instalação de drivers** deixam de ter Sim como padrão; apagar pasta residual de gravação também.
+- **IP público só com confirmação:** a consulta externa não roda sozinha ao abrir as informações de rede.
+- **Winget sem lista legível:** "atualizar tudo" sem itemização só com confirmação própria (padrão Não) ou plano aprovado; recusado, nada roda.
+- **Ajuste pela chave:** a pergunta de confirmação traz o resumo do efeito e padrão Não; o clique na chave continua sendo a confirmação dos ajustes leves e conhecidos.
 
 ### Desligado o autor original
 
