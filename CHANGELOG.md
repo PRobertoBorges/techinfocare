@@ -4,7 +4,14 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, e na Fase 3, lote 10. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Auditoria somente leitura por faixa de risco (lote 10, Fase 3)
+
+- **Novo item em Diagnóstico > Auditoria por faixa de risco:** os diferenciais do TechInfoCare v3.x na base nova — auditoria de sistema, discos e saúde SMART, serviços importantes, erros recentes, Defender e firewall, Windows Update, contas administradoras, pastas compartilhadas, itens antigos (SMB 1.0, PowerShell 2.0, Telnet), acesso remoto e Office (versão, canal, ativação e atualizações, sem ler chave nenhuma).
+- **Cada achado numa faixa** — Crítico, Alto, Médio, Baixo ou OK — com a evidência curta e a recomendação em português simples, do mais grave ao OK, com o resumo por faixa no topo. **Nada é corrigido pela auditoria:** corrigir continua passando pelos fluxos com plano aprovável e confirmação.
+- **Somente leitura de verdade:** o módulo novo não contém comando que altere a máquina, e o item é classificado como leitura no gate de perfil — roda no **Servidor** (auditoria completa), no **Técnico** (completa, com registro de contagens em `logs\auditoria.log`) e no **Casa** (resumida: sistema, discos, proteção, atualizações e Office).
+- **No relatório:** a seção "Auditoria por faixa de risco" entra logo depois dos pontos de atenção, no HTML e no texto, com o mascaramento do lote 9 sobre a seção inteira. Nomes de contas e de compartilhamentos não entram na evidência, só contagens.
 
 ### Privacidade do relatório e do pacote de suporte (lote 9)
 
