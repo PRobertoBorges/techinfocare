@@ -37,7 +37,7 @@ function Show-GuiRunView {
 function Update-GuiRunStrip {
     # A faixa no alto das páginas: mostra a ação em andamento (ou o resultado que ainda não foi visto). A chave que muda na
     # própria linha não ganha a faixa enquanto a página dela está aberta: a linha diz "Alterando…".
-    $showStrip = ($script:Running -or $script:RunUnseen) -and ($runView.Visibility -ne "Visible") -and -not (Test-GuiInPlaceHere)
+    $showStrip = ($script:Running -or $script:RunUnseen -or $script:BackgroundReads.Count -gt 0 -or $script:FinishedReads.Count -gt 0) -and ($runView.Visibility -ne "Visible") -and -not (Test-GuiInPlaceHere)
 
     if (-not $showStrip) {
         $runStrip.Visibility = "Collapsed"
@@ -46,6 +46,9 @@ function Update-GuiRunStrip {
 
     $runStrip.Visibility = "Visible"
     $runStripTitle.Text = $runTitle.Text
+    if ($script:BackgroundReads.Count -gt 0) {
+        $runStripTitle.Text += " + " + (@($script:BackgroundReads | ForEach-Object { $_.Label }) -join ", ")
+    }
 
     if ($script:Running) {
         $runStripDot.Fill = New-GuiBrush $script:Theme.Accent
@@ -184,6 +187,7 @@ function Complete-GuiRun {
 
     $script:Timer.Stop()
     $script:Running = $false
+    $script:RunningAccess = ""
     $script:ShownPrompt = $null
     $promptBar.Visibility = "Collapsed"
     Restore-GuiAroundPrompt
@@ -292,6 +296,8 @@ function Complete-GuiRun {
 
 
 function Update-GuiRunView {
+    Update-GuiBackgroundReads
+    if (-not $script:Running) { if ($script:BackgroundReads.Count -eq 0) { $script:Timer.Stop() }; return }
     try {
         if ($null -eq $script:GuiSession) { return }
 
@@ -532,6 +538,44 @@ function Wait-GuiWarmup {
     $script:WarmupReader = $null
 }
 
+function Update-GuiBackgroundReads {
+    # Leituras em segundo plano (lote 24): recolhe a saída sem desenhar; ao terminar, guarda para mostrar
+    # quando a ação principal acabar (ou já, se ela já acabou).
+    foreach ($read in @($script:BackgroundReads)) {
+        try {
+            $update = Read-WinForgeGuiUpdate -Session $read.Session
+            foreach ($item in $update.Items) { [void]$read.Items.Add($item) }
+            if ($update.Status -ne "Running") {
+                $read.Status = $update.Status; $read.Outcome = $update.Outcome
+                [void]$script:BackgroundReads.Remove($read)
+                [void]$script:FinishedReads.Add($read)
+                try { Close-WinForgeGuiSession -Session $read.Session } catch { Write-Verbose "Fechar leitura: $($_.Exception.Message)" }
+            }
+        } catch { Write-Verbose "Leitura em segundo plano: $($_.Exception.Message)" }
+    }
+    Update-GuiRunStrip
+}
+
+function Show-GuiFinishedRead {
+    $read = $script:FinishedReads[0]; [void]$script:FinishedReads.RemoveAt(0)
+    Reset-GuiOutput; Reset-GuiActivity; $script:OutputBacklog.Clear()
+    $script:LastAction = @{ Label = $read.Label; Command = $read.Command; RequiresAdmin = $false; FocusTweak = "" }
+    $runTitle.Text = $read.Label
+    foreach ($item in $read.Items) { try { Add-GuiOutputItem -Item $item } catch { Write-Verbose "Linha da leitura: $($_.Exception.Message)" } }
+    $script:RunningAccess = "Read"
+    Complete-GuiRun -Status $read.Status -Outcome $read.Outcome
+    Show-GuiRunView
+}
+
+function Start-GuiBackgroundRead {
+    param ([string]$Label, [string]$Command, [string]$NavId = "")
+    $session = New-WinForgeGuiSession -ModuleRoot $moduleRoot -Modules $script:ActionModules
+    $started = Start-WinForgeGuiCommand -Session $session -Command $Command -Columns (Get-GuiOutputColumns)
+    if (-not $started) { throw (Get-WinForgeText 'Já existe uma ação em execução.') }
+    [void]$script:BackgroundReads.Add([PSCustomObject]@{ Label = $Label; Command = $Command; NavId = $NavId; Session = $session; Items = (New-Object System.Collections.ArrayList); Status = "Running"; Outcome = $null })
+    Update-GuiRunStrip
+}
+
 function Start-GuiAction {
     param (
         [Parameter(Mandatory)][string]$Label,
@@ -550,6 +594,13 @@ function Start-GuiAction {
     )
 
     if ($script:Running) {
+        # Lote 24: leitura junto de leitura roda em segundo plano; o resto espera, com o motivo dito.
+        $decision = Get-WinForgeParallelDecision -RunningAccess $script:RunningAccess -NewAccess (Get-WinForgeCommandAccess -Command $Command)
+        if ($decision -eq "Background" -and -not $InPlace) {
+            try { Start-GuiBackgroundRead -Label $Label -Command $Command -NavId $NavId }
+            catch { [void](Show-GuiMessage -Icon Error -Title (Get-WinForgeText "`"{0}`" não começou" "$Label") -Text $_.Exception.Message) }
+            return
+        }
         [void](Show-GuiMessage -Icon Information -Title (Get-WinForgeText 'Já existe uma ação em andamento') -Text (Get-WinForgeText "`"{0}`" ainda está rodando. Aguarde terminar ou use Parar.`n`nPara voltar a ela, use o botão Ver, na faixa no alto da página." "$($runTitle.Text)"))
         return
     }
@@ -643,6 +694,7 @@ function Start-GuiAction {
         if (-not $started) { throw (Get-WinForgeText 'Já existe uma ação em execução.') }
 
         $script:Running = $true
+        $script:RunningAccess = $profileAccess
         Set-GuiTaskbarProgress -State Indeterminate
         $script:Timer.Start()
     }

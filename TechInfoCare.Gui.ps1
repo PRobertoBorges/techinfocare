@@ -551,6 +551,9 @@ $script:promptContext = $window.FindName("PromptContext")
 # --- Estado --------------------------------------------------------------------------------------------
 $script:GuiSession = $null
 $script:Running = $false
+$script:RunningAccess = ""
+$script:BackgroundReads = New-Object System.Collections.ArrayList
+$script:FinishedReads = New-Object System.Collections.ArrayList
 $script:CurrentPage = "home"
 $script:ShownPrompt = $null
 $script:PromptFilterTexts = @{}
@@ -825,7 +828,7 @@ $script:StopRequested = {
 $stopButton.Add_Click({ & $script:StopRequested })
 $runStripStop.Add_Click({ & $script:StopRequested })
 
-$runStripView.Add_Click({ Show-GuiRunView })
+$runStripView.Add_Click({ if (-not $script:Running -and $script:FinishedReads.Count -gt 0) { Show-GuiFinishedRead } else { Show-GuiRunView } })
 
 $runStripDismiss.Add_Click({
     $script:RunUnseen = $false
