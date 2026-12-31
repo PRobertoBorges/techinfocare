@@ -35,7 +35,11 @@ param (
 
     [switch]$FromTemp,
 
-    [switch]$NoWindow
+    [switch]$NoWindow,
+
+    # Só roda com assinatura digital válida nesta cópia (ou TECHINFOCARE_REQUIRE_SIGNED=1). Sem assinatura, recusa
+    # com mensagem clara antes de instalar qualquer arquivo.
+    [switch]$RequireSigned
 )
 
 $ErrorActionPreference = "Continue"
@@ -85,6 +89,21 @@ catch {
     exit 1
 }
 
+# Lançamento e confiança: -RequireSigned sem assinatura válida recusa, e arquivo crítico alterado/faltando contra o
+# MANIFEST.sha256 desta cópia recusa antes de instalar. A conferência inteira da cópia nova é do Install.psm1, antes
+# de copiar. Sem manifesto (clone de desenvolvimento), segue com aviso no log.
+try {
+    Assert-WinForgeTrust -Root $PSScriptRoot -ScriptPath $PSCommandPath -RequireSigned:$RequireSigned
+    [void](Get-WinForgeUnsignedNotice -ScriptPath $PSCommandPath -Surface Setup)
+}
+catch {
+    Write-Host ""
+    Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
+    # Na reabertura escondida para a janela, ninguém veria a pausa: o registro em logs\confianca.log é o aviso.
+    if (-not ($Relaunched -and -not $NoWindow)) { [void](Read-Host "  Enter") }
+    exit 1
+}
+
 # Num Windows de 64 bits, o instalador roda no PowerShell de 64 bits. Aberto por um programa de 32 bits (um desinstalador
 # de outro fabricante, por exemplo), ele leria a parte de 32 bits do registro e de Arquivos de Programas: não acharia a
 # entrada em Aplicativos instalados, e a desinstalação a deixaria para trás. O mesmo pedido segue no de 64 bits
@@ -92,7 +111,7 @@ catch {
 $native = Get-WinForgeNativePowerShellPath
 
 if ($native) {
-    $forward = "-NoProfile -ExecutionPolicy Bypass -File $(ConvertTo-WinForgeCommandLineArgument -Value $PSCommandPath)"
+    $forward = Get-WinForgeLaunchArguments -ScriptPath $PSCommandPath
 
     foreach ($name in @($PSBoundParameters.Keys)) {
         $value = $PSBoundParameters[$name]
@@ -201,7 +220,8 @@ function Get-WinForgeSetupArguments {
         [switch]$Hidden
     )
 
-    $arguments = "-NoProfile -ExecutionPolicy Bypass$(if ($Hidden) { ' -WindowStyle Hidden' }) -File $(ConvertTo-WinForgeCommandLineArgument -Value (ConvertTo-WinForgeUncPath -Path $Script))"
+    $arguments = Get-WinForgeLaunchArguments -ScriptPath (ConvertTo-WinForgeUncPath -Path $Script) -Hidden:$Hidden
+    if ($RequireSigned) { $arguments += " -RequireSigned" }
     if ($Uninstall) { $arguments += " -Uninstall" }
     if ($Root) { $arguments += " -Target $(ConvertTo-WinForgeCommandLineArgument -Value (ConvertTo-WinForgeUncPath -Path $Root))" }
     if ($FromTemp) { $arguments += " -FromTemp" }

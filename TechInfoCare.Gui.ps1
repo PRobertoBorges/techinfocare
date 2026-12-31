@@ -46,7 +46,11 @@ param (
 
     # Perfil de uso: Casa (padrão), Tecnico (mutação só com confirmação registrada) ou Servidor (somente leitura).
     # Num Windows Server a sessão é Servidor sempre. A escolha fica guardada nas preferências.
-    [string]$Profile = ""
+    [string]$Profile = "",
+
+    # Só roda com assinatura digital válida nesta cópia (ou TECHINFOCARE_REQUIRE_SIGNED=1). Sem assinatura, recusa
+    # com mensagem clara antes de reabrir elevada. Sem o parâmetro, a cópia não assinada roda com aviso único.
+    [switch]$RequireSigned
 )
 
 $ErrorActionPreference = "Continue"
@@ -100,6 +104,7 @@ function Get-WinForgeStartupText {
         "Arquivo de módulos não encontrado: {0}" = @("Module list not found: {0}", "No se encontró la lista de módulos: {0}")
         "Extraia o TechInfoCare por completo antes de executar." = @("Extract all of TechInfoCare before running it.", "Extrae TechInfoCare por completo antes de ejecutarlo.")
         "Não foi possível carregar o TechInfoCare: {0}" = @("TechInfoCare could not be loaded: {0}", "No se pudo cargar TechInfoCare: {0}")
+        "O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida. Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned." = @("TechInfoCare was opened with -RequireSigned, but this copy has no valid digital signature. It will not run. Use the signed copy or open it without -RequireSigned.", "TechInfoCare se abrió con -RequireSigned, pero esta copia no tiene una firma digital válida. No se ejecutará. Usa la copia firmada o ábrelo sin -RequireSigned.")
     }
 
     $language = ""
@@ -226,7 +231,14 @@ function Start-GuiRelaunch {
         [switch]$Native
     )
 
-    $launchArgs = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Get-GuiLaunchScriptPath)`"$(if (-not $Native) { ' -Relaunched' })"
+    # A política é a do helper único (Get-WinForgeLaunchPolicy, no Core), repetida aqui porque a reabertura acontece
+    # antes de os módulos carregarem: assinatura válida roda AllSigned, sem ela Bypass só neste processo e só para
+    # este script (sem assinatura, a política padrão do Windows barraria o próprio programa).
+    $signatureStatus = "Unknown"
+    try { $signatureStatus = [string](Get-AuthenticodeSignature -LiteralPath $PSCommandPath -ErrorAction Stop).Status } catch { Write-Verbose "Assinatura: $($_.Exception.Message)" }
+    $launchPolicy = $(if ($signatureStatus -eq "Valid") { "AllSigned" } else { "Bypass" })
+    $launchArgs = "-NoProfile -ExecutionPolicy $launchPolicy -STA -WindowStyle Hidden -File `"$(Get-GuiLaunchScriptPath)`"$(if (-not $Native) { ' -Relaunched' })"
+    if ($RequireSigned) { $launchArgs += " -RequireSigned" }
     if ($Handover) { $launchArgs += " -Handover" }
     if ($Page -match '^[a-z]+$') { $launchArgs += " -Page $Page" }
     if ($Action -match '^[a-z0-9][a-z0-9.-]*$') { $launchArgs += " -Action $Action" }
@@ -280,6 +292,17 @@ if ([System.IO.File]::Exists($swapMarker)) {
 
 $startupProfile = Get-WinForgeStartupProfile -Requested $Profile
 $env:TECHINFOCARE_PROFILE = $startupProfile
+
+# -RequireSigned recusa antes de qualquer reabertura (elevação inclusive): sem assinatura válida, nada roda.
+if ($RequireSigned -or ([string]$env:TECHINFOCARE_REQUIRE_SIGNED).Trim() -eq "1") {
+    $earlySignature = "Unknown"
+    try { $earlySignature = [string](Get-AuthenticodeSignature -LiteralPath $PSCommandPath -ErrorAction Stop).Status } catch { Write-Verbose "Assinatura: $($_.Exception.Message)" }
+
+    if ($earlySignature -ne "Valid") {
+        Show-GuiStartupMessage -Text (Get-WinForgeStartupText 'O TechInfoCare foi aberto com -RequireSigned, mas esta cópia não tem assinatura digital válida. Ele não vai rodar. Use a cópia assinada ou abra sem -RequireSigned.')
+        exit 1
+    }
+}
 
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $isAdmin = (New-Object Security.Principal.WindowsPrincipal $identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -376,6 +399,14 @@ try {
         if ($startupProfile -ne "Servidor" -and -not $isAdmin -and -not $Relaunched -and (Start-GuiRelaunch -Page $Page -Action $Action -Elevated -Handover)) { exit 0 }
         if (-not $isSta -and (Start-GuiRelaunch -Page $Page -Action $Action -Handover)) { exit 0 }
     }
+
+    # Lançamento e confiança: -RequireSigned sem assinatura válida recusa (de novo aqui, com o registro em
+    # logs\confianca.log), e arquivo crítico alterado/faltando contra o MANIFEST.sha256 recusa antes de a janela
+    # montar. Sem manifesto (clone de desenvolvimento), segue com aviso no log. O aviso único de cópia sem
+    # assinatura aparece aqui, uma vez por versão; no perfil Servidor, só no log.
+    Assert-WinForgeTrust -Root $PSScriptRoot -ScriptPath $PSCommandPath -RequireSigned:$RequireSigned
+    $unsignedNotice = Get-WinForgeUnsignedNotice -ScriptPath $PSCommandPath -Surface Gui
+    if ($unsignedNotice) { Show-GuiStartupMessage -Text $unsignedNotice -Icon Information }
 
     # As funções da janela, por assunto (gui\MainWindow.<nome>.ps1; a lista está em Modules.psd1). Carregadas com o ponto,
     # elas usam as variáveis deste script, como se estivessem escritas aqui.

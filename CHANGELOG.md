@@ -4,7 +4,7 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 4. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 5. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
 
 ### Desligado o autor original
 
@@ -43,6 +43,14 @@ Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn),
 - **Identidade própria no sistema:** pasta de dados `TechInfoCare`, monitor `TechInfoCare Monitor`, tarefa `\TechInfoCare\Manutencao-Mensal`, entrada de desinstalação e AppId próprios, instalação em `Program Files\TechInfoCare` e lançadores `TechInfoCare.cmd`, `TechInfoCare-Console.cmd` e `TechInfoCare-Setup.cmd`. Nada colide com um WinForge original instalado no mesmo PC.
 - **Migração sem apagar nada:** com a pasta nova vazia, os dados do WinForge original são **copiados** para a pasta do TechInfoCare (com marcador da cópia); a pasta antiga fica intacta. Monitor e tarefa antigos não são removidos nem desativados — o Sobre avisa que eles existem e que os dois coexistem.
 - **Versão:** TechInfoCare **4.0.0 em desenvolvimento**, sem lançamento fingido. Os nomes internos das funções continuam com o prefixo técnico antigo para sincronizar com o upstream; nada visível ao usuário usa a marca antiga fora de crédito, histórico e migração.
+
+### Lançamento e confiança (lote 5)
+
+- **Assinatura de primeira classe:** com assinatura digital válida, o TechInfoCare abre com `AllSigned`, sem Bypass e sem desbloquear arquivo nenhum — nos lançadores, no atalho, na reabertura como Administrador, no monitor, na tarefa agendada e no instalador, tudo pela mesma decisão num lugar só. Sem assinatura, o Bypass fica só naquele processo e só para o script do próprio programa, porque sem ela a política padrão do Windows barraria o próprio TechInfoCare. Nada mais desbloqueia a pasta inteira ao abrir.
+- **`-RequireSigned`:** quem só quer a cópia assinada abre com `-RequireSigned` (ou `TECHINFOCARE_REQUIRE_SIGNED=1`); sem assinatura válida, ele recusa com mensagem clara e registro em `logs\confianca.log`, sem rodar ação nenhuma. A cópia não assinada continua funcionando para uso próprio, com um aviso único por versão (no perfil Servidor, só no console e no log).
+- **Integridade do pacote:** o pacote leva `MANIFEST.sha256` com o SHA-256 de cada arquivo. A instalação confere a cópia nova inteira antes de copiar qualquer arquivo — alterado ou faltando, nada é instalado — e só então desbloqueia os arquivos instalados, um a um. Na abertura, os arquivos críticos (lançadores, módulos e janela) são conferidos contra o manifesto. Sem manifesto (clone de desenvolvimento), segue com aviso no log. O hash do manifesto vai no `SHA256SUMS.txt` para conferência externa.
+- **Pacote reproduzível e assinatura pronta:** `tools\New-TechInfoCarePackage.ps1` gera o ZIP de distribuição (versão 4.0.0 marcada como em desenvolvimento), o manifesto e os `SHA256SUMS`, sempre com o mesmo hash para os mesmos arquivos. `tools\Sign-TechInfoCare.ps1` assina os scripts do produto no PC do certificado (SHA-256, carimbo de tempo público gratuito, conferência pós-assinatura) e exporta só o certificado público. O que a assinatura resolve e o que não resolve — SmartScreen e reputação em terceiros não somem com certificado próprio — está em `docs/confianca-e-assinatura.md`, sem promessa maior.
+- **Atalho sem janela oculta desnecessária:** o atalho da janela já nasce minimizado e não usa mais `-WindowStyle Hidden` nos argumentos; janela oculta fica onde não há console para mostrar (reabertura elevada, monitor e tarefa).
 
 ## 6.0.1 — 26/12/2026
 

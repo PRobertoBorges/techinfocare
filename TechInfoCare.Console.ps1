@@ -51,7 +51,11 @@ param (
 
     # Perfil de uso: Casa (padrão), Tecnico (mutação só com confirmação registrada) ou Servidor (somente leitura).
     # Num Windows Server a sessão é Servidor sempre. A escolha fica guardada nas preferências.
-    [string]$Profile = ""
+    [string]$Profile = "",
+
+    # Só roda com assinatura digital válida nesta cópia (ou TECHINFOCARE_REQUIRE_SIGNED=1). Sem assinatura, recusa
+    # com mensagem clara antes de qualquer ação. Sem o parâmetro, a cópia não assinada roda com aviso único.
+    [switch]$RequireSigned
 )
 
 $ErrorActionPreference = "Continue"
@@ -272,6 +276,23 @@ catch {
 Initialize-WinForgeEnvironment
 [void](Initialize-WinForgeProfile -Profile $Profile)
 
+# Lançamento e confiança: -RequireSigned sem assinatura válida recusa, e arquivo crítico alterado/faltando (contra o
+# MANIFEST.sha256 do pacote) recusa. Sem manifesto (clone de desenvolvimento), segue com aviso no log.
+try {
+    Assert-WinForgeTrust -Root $PSScriptRoot -ScriptPath $PSCommandPath -RequireSigned:$RequireSigned
+}
+catch {
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    exit $failureCode
+}
+
+# Aviso único de cópia sem assinatura, só onde há pessoa lendo: Check/Json e a tarefa agendada não ganham texto extra
+# na saída (o registro fica em logs\confianca.log).
+if ($Action -notin @("Check", "ScheduledMaintenance")) {
+    $unsignedNotice = Get-WinForgeUnsignedNotice -ScriptPath $PSCommandPath -Surface Console
+    if ($unsignedNotice) { Write-Host "  $unsignedNotice" -ForegroundColor Yellow }
+}
+
 # --- Administrador -----------------------------------------------------------------------------------
 # Uma pasta de relatório relativa ("-ReportDirectory .\saida") vale a partir de onde o comando foi digitado: o .cmd
 # entra na pasta do TechInfoCare e a reabertura como Administrador começa em System32, então o caminho vira absoluto aqui.
@@ -292,6 +313,10 @@ if (-not [string]::IsNullOrWhiteSpace($Language)) {
 
 if (-not [string]::IsNullOrWhiteSpace($Profile)) {
     $relaunchArguments += "-Profile $Profile"
+}
+
+if ($RequireSigned) {
+    $relaunchArguments += "-RequireSigned"
 }
 
 if (-not [string]::IsNullOrWhiteSpace($ReportDirectory)) {

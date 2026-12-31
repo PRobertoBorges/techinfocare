@@ -12,6 +12,7 @@ Os documentos técnicos do **TechInfoCare**, da 2HBorges, em português. Para us
 | Ver o detalhe de cada build | [Histórico de builds](historico-de-builds.md) — os registros antigos são do WinForge original, mantidos como estavam |
 | Contribuir com o código | [Como contribuir](../.github/CONTRIBUTING.md) |
 | Relatar uma falha de segurança | [Política de segurança](../.github/SECURITY.md) |
+| Entender assinatura, integridade do pacote e o que o SmartScreen faz | [Confiança, assinatura e integridade](confianca-e-assinatura.md) |
 | Usar a marca: o logo, as cores e as fontes | [A marca](../brand/README.md) — logo 17B Varredura Vital, marinho `#0B2B4B` e teal `#0E9C8C`; assinatura em `brand/logo/assinatura-fundo-claro.svg`, ícone em `assets/TechInfoCare.svg` |
 
 ## Como estes documentos são escritos

@@ -13,7 +13,10 @@
     bandeja.
 #>
 [CmdletBinding()]
-param ()
+param (
+    # Só roda com assinatura digital válida nesta cópia (ou TECHINFOCARE_REQUIRE_SIGNED=1).
+    [switch]$RequireSigned
+)
 
 $ErrorActionPreference = "Continue"
 
@@ -86,6 +89,17 @@ if (Test-WinForgeServerProfile) {
     exit 0
 }
 
+# Lançamento e confiança: sem assinatura válida com -RequireSigned, ou com arquivo crítico alterado, o monitor não
+# abre (o registro fica em logs\confianca.log; o aviso único é da janela/console, não do monitor).
+try {
+    Assert-WinForgeTrust -Root $PSScriptRoot -ScriptPath $PSCommandPath -RequireSigned:$RequireSigned
+    [void](Get-WinForgeUnsignedNotice -ScriptPath $PSCommandPath -Surface Agent)
+}
+catch {
+    $script:Mutex.ReleaseMutex()
+    exit 1
+}
+
 $script:StopSignal = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, (Get-WinForgeAgentStopEventName))
 # Sem o estado guardado, é a primeira vez que o monitor abre neste usuário: um balão diz que ele está ali.
 $script:FirstRun = -not (Test-Path -LiteralPath (Get-WinForgeAgentStatePath) -PathType Leaf)
@@ -124,7 +138,7 @@ function Open-AgentWindow {
         return
     }
 
-    $arguments = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $gui)"
+    $arguments = Get-WinForgeLaunchArguments -ScriptPath $gui -STA -Hidden
     if ($Action) { $arguments += " -Action $Action" }
 
     try {
