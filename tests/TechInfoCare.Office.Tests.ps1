@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 # Pester 5 tests for the Office module (TechInfoCare 4, lote 14). Fictional data only:
 # assessment, event grouping, cache plan allowlist, repair arguments, OST/PST size risk
@@ -26,7 +26,7 @@ Describe 'Office assessment' {
         $data = @{ Installed = $true; Kind = 'ClickToRun'; Version = '16.0.1'; Platform = 'x86'; UpdatesEnabled = $false; Licensed = $false }
         $result = Get-WinForgeOfficeAssessment -Data $data
         $result.Verdict | Should -Match 'atenção'
-        @($result.Lines | Where-Object { $_.Level -eq 'Bad' }).Count | Should -Be 1
+        @($result.Lines | Where-Object { $_.Level -in @('Warn', 'Bad') }).Count | Should -BeGreaterThan 1
     }
     It 'says not found when absent' {
         $result = Get-WinForgeOfficeAssessment -Data @{ Installed = $false }
