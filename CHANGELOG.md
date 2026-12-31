@@ -4,7 +4,14 @@ O que mudou em cada versão do TechInfoCare (antes, WinForge). O detalhe de cada
 
 ## Não lançado — TechInfoCare 4
 
-Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, e na Fase 3, lote 10. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lotes 1 a 9, e na Fase 3, lotes 10 e 11. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Modo Bancada (lote 11, Fase 3)
+
+- **Novo item em Diagnóstico > Modo Bancada:** o diferencial do TechInfoCare v3.1.0 na base nova — uma tela só, somente leitura por padrão, com a auditoria resumida por faixa de risco, os programas desatualizados pelo winget **só listados** (nada é instalado nem atualizado; a consulta pode atualizar o cache do catálogo da fonte e aceita o acordo da fonte, e a tela avisa), a prévia de limpeza **só com totais** (temporários do usuário e do Windows, cache do Windows Update e Lixeira, sem listar arquivo pessoal nem apagar nada), o espaço livre e o que abre com o Windows.
+- **Plano de ação aprovável:** dos achados sai um plano item a item. Executar é um segundo passo, com pergunta de **Não** como padrão e aprovação item a item (item de risco Alto ou Crítico nasce desmarcado); cada item aprovado abre o fluxo que já existe — verificação de vírus, limpeza rápida, recursos opcionais, atualizar programas, inicialização — com a confirmação e a trava daquele fluxo. Achado sem fluxo seguro a partir da bancada (firewall, contas, compartilhamentos) vira item manual, só com a recomendação. Sem aprovar, nada roda; o aprovado e o resultado ficam em `logs\plano.log`.
+- **Comparação antes/depois:** cada bancada guarda um snapshot local **mascarado** — só contagens, faixas e números, sem nome de usuário, de máquina, de programa ou caminho — e a próxima mostra o que melhorou e o que piorou. Arquivo de snapshot fora do formato é recusado.
+- **Por perfil:** **Técnico** é o perfil natural da bancada (auditoria completa, nomes da inicialização na tela, registro de contagens em `logs\bancada.log`); **Casa** vê a auditoria resumida e a inicialização só em contagem; **Servidor** é somente leitura, sem plano executável e sem gravar snapshot. A coleta é classificada como leitura no gate de perfil.
 
 ### Auditoria somente leitura por faixa de risco (lote 10, Fase 3)
 
