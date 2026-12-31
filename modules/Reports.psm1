@@ -944,6 +944,377 @@ function Invoke-WinForgeReport {
 
 
 # ---------------------------------------------------------------------------
+# Laudo em PDF (TechInfoCare 4, lote 18)
+# ---------------------------------------------------------------------------
+# O laudo é o relatório com cara de documento para entregar: marca, resumo por faixa, achados e
+# seções, com a mesma privacidade do lote 9. O PDF sai do HTML de impressão pelo Microsoft Edge que
+# já vem no Windows (sem baixar nada, custo zero); sem Edge, o HTML fica e a tela diz como imprimir.
+
+function Get-WinForgeLaudoFileName {
+    # TechInfoCare-laudo-AAAAMMDD-HHMM.pdf (sem extensão quando -Base).
+    param (
+        [datetime]$When = (Get-Date),
+        [switch]$Base
+    )
+
+    $stamp = $When.ToString("yyyyMMdd-HHmm", [System.Globalization.CultureInfo]::InvariantCulture)
+    if ($Base) { return "TechInfoCare-laudo-$stamp" }
+    return "TechInfoCare-laudo-$stamp.pdf"
+}
+
+
+function Get-WinForgeLaudoExtraSections {
+    # Seções que o relatório comum não traz: Office e inicialização, quando a coleta responde.
+    # Auditoria pro já entra pelos achados (certificados, Defender, portas, firewall, Entra, BitLocker).
+    $sections = @()
+
+    if (Get-Command Get-WinForgeOfficeData -ErrorAction SilentlyContinue) {
+        $sections += New-WinForgeReportSection -Title (Get-WinForgeText 'Microsoft Office') -Build {
+            $assessment = Get-WinForgeOfficeAssessment -Data (Get-WinForgeOfficeData)
+            $items = @($assessment.Lines)
+            $items += @{ Label = (Get-WinForgeText 'Leitura'); Value = [string]$assessment.Verdict }
+            $items
+        }
+    }
+
+    if (Get-Command Get-WinForgeBootData -ErrorAction SilentlyContinue) {
+        try {
+            $boot = Get-WinForgeBootData
+            if ($null -ne $boot) {
+                $assessment = Get-WinForgeBootAssessment -Boots @($boot.Boots) -DiskType ([string]$boot.DiskType)
+                if ($assessment.Count -gt 0) {
+                    $items = @(
+                        @{ Label = (Get-WinForgeText 'Inicializações medidas'); Value = [string]$assessment.Count },
+                        @{ Label = (Get-WinForgeText 'Tempo médio de inicialização'); Value = (Get-WinForgeText '{0} s ({1})' "$($assessment.AverageSeconds)" "$($assessment.Verdict)") },
+                        @{ Label = (Get-WinForgeText 'Última inicialização'); Value = (Get-WinForgeText '{0} s' "$($assessment.LastSeconds)") },
+                        @{ Label = (Get-WinForgeText 'Tendência'); Value = [string]$assessment.Trend }
+                    )
+                    if ($assessment.DiskType) {
+                        $items += @{ Label = (Get-WinForgeText 'Disco do sistema'); Value = [string]$assessment.DiskType }
+                    }
+                    $sections += @{ Title = (Get-WinForgeText 'Inicialização do Windows'); Items = $items; Columns = $false }
+                }
+            }
+        }
+        catch { Write-Verbose "Laudo, inicialização: $($_.Exception.Message)" }
+    }
+
+    return @($sections)
+}
+
+
+function Protect-WinForgeLaudoFindings {
+    # O mascaramento do lote 9 sobre cada campo do achado (segredo nunca entra, nem no completo).
+    param (
+        [AllowEmptyCollection()][object[]]$Findings = @(),
+        [Parameter(Mandatory)]$Privacy
+    )
+
+    $protected = @()
+    foreach ($finding in @($Findings)) {
+        $protected += [PSCustomObject]@{
+            Id             = [string]$finding.Id
+            Area           = Protect-WinForgeReportText -Text ([string]$finding.Area) -Include $Privacy.Include
+            Title          = Protect-WinForgeReportText -Text ([string]$finding.Title) -Include $Privacy.Include
+            Risk           = [string]$finding.Risk
+            Evidence       = Protect-WinForgeReportText -Text ([string]$finding.Evidence) -Include $Privacy.Include
+            Recommendation = Protect-WinForgeReportText -Text ([string]$finding.Recommendation) -Include $Privacy.Include
+        }
+    }
+    return @($protected)
+}
+
+
+function ConvertTo-WinForgeLaudoHtml {
+    # HTML de impressão do laudo: largura total, marca marinho/teal da logo 17B, resumo por faixa,
+    # achados do mais grave ao OK e as seções. Serve para o PDF do Edge e para imprimir no navegador.
+    param (
+        [AllowEmptyCollection()][object[]]$Sections = @(),
+        [AllowEmptyCollection()][object[]]$Findings = @(),
+        [string]$Build = "",
+        [string]$PrivacyNote = "",
+        [string]$Profile = "",
+        [datetime]$When = (Get-Date)
+    )
+
+    $encode = { param($text) [System.Net.WebUtility]::HtmlEncode([string]$text) }
+    $builder = New-Object System.Text.StringBuilder
+    $htmlLanguage = switch (Get-WinForgeLanguage) { "en" { "en" } "es" { "es" } default { "pt-BR" } }
+    $profileLabel = switch ($Profile) {
+        "Tecnico"  { Get-WinForgeText 'Técnico' }
+        "Servidor" { Get-WinForgeText 'Servidor' }
+        "Casa"     { Get-WinForgeText 'Casa' }
+        default    { $Profile }
+    }
+
+    [void]$builder.AppendLine("<!doctype html><html lang=`"$htmlLanguage`"><head><meta charset=`"utf-8`">")
+    [void]$builder.AppendLine("<meta name=`"viewport`" content=`"width=device-width, initial-scale=1`">")
+    [void]$builder.AppendLine("<title>$(& $encode (Get-WinForgeText 'TechInfoCare - Laudo'))</title><style>")
+    [void]$builder.AppendLine(":root{--navy:#0B2B4B;--teal:#0E9C8C;--text:#1B1E1F;--muted:#525859;--line:#D8DEE2;--ok:#0F7B0F;--warn:#9D5D00;--bad:#C42B1C;--card:#FFFFFF}")
+    [void]$builder.AppendLine("*{box-sizing:border-box}body{margin:0;background:#EEF2F4;color:var(--text);font:14px/20px `"Segoe UI Variable Text`",`"Segoe UI`",system-ui,sans-serif}")
+    [void]$builder.AppendLine("main{width:100%;max-width:none;margin:0;padding:28px 32px}header{display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--teal);padding-bottom:16px;margin-bottom:18px}")
+    [void]$builder.AppendLine("header svg{height:52px;width:auto;flex:none}h1{margin:0;font-size:30px;line-height:36px;color:var(--navy)}h1 small{display:block;font-size:15px;line-height:20px;color:var(--muted);font-weight:600}")
+    [void]$builder.AppendLine(".meta{color:var(--muted);margin:2px 0}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:14px}")
+    [void]$builder.AppendLine("h2{margin:0 0 10px;font-size:20px;line-height:28px;color:var(--navy)}dl{display:grid;grid-template-columns:minmax(160px,28%) 1fr;gap:4px 16px;margin:0}")
+    [void]$builder.AppendLine("dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}.ok,.warn,.bad{font-weight:600}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}")
+    [void]$builder.AppendLine(".resumo{display:flex;flex-wrap:wrap;gap:10px}.faixa{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:8px;padding:10px 16px;min-width:120px;flex:1}")
+    [void]$builder.AppendLine(".faixa b{display:block;font-size:26px;line-height:32px;color:var(--navy)}.faixa.critico,.faixa.alto{border-top-color:var(--bad)}.faixa.medio{border-top-color:var(--warn)}.faixa.ok{border-top-color:var(--ok)}")
+    [void]$builder.AppendLine("table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--navy)}")
+    [void]$builder.AppendLine("dl.cols{display:block;columns:2;column-gap:40px}dl.cols div{display:flex;justify-content:space-between;gap:16px;padding:2px 0;break-inside:avoid}dl.cols dd{flex:none;max-width:50%;text-align:right}")
+    [void]$builder.AppendLine("footer{color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:18px}")
+    [void]$builder.AppendLine("@page{margin:14mm}@media print{body{background:none}main{padding:0}section{break-inside:avoid-page}header{break-after:avoid}tr{break-inside:avoid}}")
+    [void]$builder.AppendLine("@media (max-width:640px){main{padding:18px 14px}dl{grid-template-columns:1fr}dl.cols{columns:1}table{font-size:13px}}")
+    [void]$builder.AppendLine("</style></head><body><main>")
+
+    # Logo 17B Varredura Vital (brand/logo), marinho + teal.
+    $logo = "<svg viewBox=`"0 0 64 64`" aria-hidden=`"true`"><circle cx=`"32`" cy=`"32`" r=`"25`" fill=`"none`" stroke=`"#0B2B4B`" stroke-width=`"5`"/><circle cx=`"32`" cy=`"32`" r=`"16`" fill=`"none`" stroke=`"#0B2B4B`" stroke-width=`"3.4`" opacity=`".55`"/><path d=`"M32 32 L49 15 A24 24 0 0 1 56 32 Z`" fill=`"#0E9C8C`" opacity=`".30`"/><polyline points=`"35,25 39,25 42,18 46,30 49,25 53,25`" fill=`"none`" stroke=`"#0E9C8C`" stroke-width=`"4`" stroke-linecap=`"round`" stroke-linejoin=`"round`"/><circle cx=`"32`" cy=`"32`" r=`"4.6`" fill=`"#0E9C8C`"/><circle cx=`"22`" cy=`"42`" r=`"3.6`" fill=`"#0E9C8C`"/></svg>"
+    [void]$builder.AppendLine("<header>${logo}<div><h1>TechInfoCare<small>$(& $encode (Get-WinForgeText 'da 2HBorges · Laudo de diagnóstico'))</small></h1>")
+    [void]$builder.AppendLine("<div class=`"meta`">$(& $encode (Get-WinForgeText 'Gerado em {0} · perfil {1} · versão {2}' "$(Format-WinForgeDateTime -When $When)" "$profileLabel" "$Build"))</div>")
+    if ($PrivacyNote) { [void]$builder.AppendLine("<div class=`"meta`">$(& $encode $PrivacyNote)</div>") }
+    [void]$builder.AppendLine("</div></header>")
+
+    # Resumo por faixa de risco.
+    $summary = Get-WinForgeAuditSummary -Findings @($Findings)
+    [void]$builder.AppendLine("<section><h2>$(& $encode (Get-WinForgeText 'Resumo por faixa de risco'))</h2><div class=`"resumo`">")
+    foreach ($risk in (Get-WinForgeAuditRiskOrder)) {
+        $class = switch ($risk) { "Critico" { "critico" } "Alto" { "alto" } "Medio" { "medio" } "Ok" { "ok" } default { "baixo" } }
+        [void]$builder.AppendLine("<div class=`"faixa $class`"><b>$($summary.Counts[$risk])</b>$(& $encode (Get-WinForgeAuditRiskLabel -Risk $risk))</div>")
+    }
+    [void]$builder.AppendLine("</div></section>")
+
+    # Achados do mais grave ao OK, com evidência e recomendação.
+    $order = Get-WinForgeAuditRiskOrder
+    $sorted = @($Findings | Sort-Object { $order.IndexOf([string]$_.Risk) })
+    [void]$builder.AppendLine("<section><h2>$(& $encode (Get-WinForgeText 'Achados da auditoria'))</h2>")
+    if ($sorted.Count -eq 0) {
+        [void]$builder.AppendLine("<p>$(& $encode (Get-WinForgeText 'Nenhum achado foi coletado.'))</p>")
+    }
+    else {
+        [void]$builder.AppendLine("<table><thead><tr><th>$(& $encode (Get-WinForgeText 'Faixa'))</th><th>$(& $encode (Get-WinForgeText 'Área'))</th><th>$(& $encode (Get-WinForgeText 'Achado e evidência'))</th><th>$(& $encode (Get-WinForgeText 'Recomendação'))</th></tr></thead><tbody>")
+        foreach ($finding in $sorted) {
+            $class = switch ([string]$finding.Risk) { "Critico" { "bad" } "Alto" { "bad" } "Medio" { "warn" } "Ok" { "ok" } default { "" } }
+            [void]$builder.AppendLine("<tr><td class=`"$class`">$(& $encode (Get-WinForgeAuditRiskLabel -Risk ([string]$finding.Risk)))</td><td>$(& $encode $finding.Area)</td><td><b>$(& $encode $finding.Title)</b><br>$(& $encode $finding.Evidence)</td><td>$(& $encode $finding.Recommendation)</td></tr>")
+        }
+        [void]$builder.AppendLine("</tbody></table>")
+    }
+    [void]$builder.AppendLine("</section>")
+
+    foreach ($section in @($Sections)) {
+        $wide = [bool]$section.Columns
+        [void]$builder.AppendLine("<section><h2>$(& $encode $section.Title)</h2><dl$(if ($wide) { ' class="cols"' })>")
+        foreach ($item in @($section.Items)) {
+            $class = $(if ([string]$item.Level -in @("Ok", "Warn", "Bad")) { " class=`"$(([string]$item.Level).ToLowerInvariant())`"" } else { "" })
+            $pair = "<dt>$(& $encode $item.Label)</dt><dd$class>$(& $encode $item.Value)</dd>"
+            [void]$builder.AppendLine($(if ($wide) { "<div>$pair</div>" } else { $pair }))
+        }
+        [void]$builder.AppendLine("</dl></section>")
+    }
+
+    [void]$builder.AppendLine("<footer>$(& $encode (Get-WinForgeText 'TechInfoCare, da 2HBorges · versão {0}. Baseado no WinForge, de Guilherme Henn, sob a licença GNU GPL v3.' "$Build"))</footer>")
+    [void]$builder.AppendLine("</main></body></html>")
+    return $builder.ToString()
+}
+
+
+function Find-WinForgeEdge {
+    # O Microsoft Edge que já vem no Windows; nada é baixado. Sem ele, o laudo sai em HTML.
+    $candidates = @()
+    foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+        if ($root) { $candidates += (Join-Path $root "Microsoft\Edge\Application\msedge.exe") }
+    }
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    $command = Get-Command msedge.exe -ErrorAction SilentlyContinue
+    if ($null -ne $command) { return [string]$command.Source }
+    return ""
+}
+
+
+function ConvertTo-WinForgeLaudoPdf {
+    # HTML -> PDF pelo Edge em modo headless, com perfil temporário próprio e limite de tempo.
+    # Devolve "" quando o PDF saiu; senão o motivo, e quem chama entrega o HTML.
+    param (
+        [Parameter(Mandatory)][string]$HtmlPath,
+        [Parameter(Mandatory)][string]$PdfPath,
+        [string]$EdgePath = "",
+        [int]$TimeoutSeconds = 60
+    )
+
+    if ([string]::IsNullOrWhiteSpace($EdgePath)) { $EdgePath = Find-WinForgeEdge }
+    if ([string]::IsNullOrWhiteSpace($EdgePath) -or -not (Test-Path -LiteralPath $EdgePath -PathType Leaf)) {
+        return (Get-WinForgeText 'o Microsoft Edge não foi encontrado neste PC')
+    }
+
+    $profileDir = Join-Path ([System.IO.Path]::GetTempPath()) ("TechInfoCare-edge-" + [System.Guid]::NewGuid().ToString("N"))
+    try {
+        [void](New-Item -Path $profileDir -ItemType Directory -Force -ErrorAction Stop)
+        $uri = ([System.Uri]::new([System.IO.Path]::GetFullPath($HtmlPath))).AbsoluteUri
+        $arguments = @(
+            "--headless", "--disable-gpu", "--no-first-run", "--disable-extensions",
+            "--user-data-dir=`"$profileDir`"",
+            "--print-to-pdf=`"$([System.IO.Path]::GetFullPath($PdfPath))`"",
+            $uri
+        )
+        $process = Start-Process -FilePath $EdgePath -ArgumentList $arguments -PassThru -WindowStyle Hidden -ErrorAction Stop
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            try { $process.Kill() } catch { Write-Verbose "Laudo, Edge: $($_.Exception.Message)" }
+            return (Get-WinForgeText 'o Microsoft Edge demorou demais para gerar o PDF')
+        }
+        if (-not (Test-Path -LiteralPath $PdfPath -PathType Leaf) -or (Get-Item -LiteralPath $PdfPath).Length -eq 0) {
+            return (Get-WinForgeText 'o Microsoft Edge terminou sem gerar o PDF')
+        }
+        return ""
+    }
+    catch {
+        return (Get-WinForgeText 'o Microsoft Edge falhou: {0}' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+    }
+    finally {
+        Remove-Item -LiteralPath $profileDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+
+function Export-WinForgeLaudoPdf {
+    # Gera o laudo (HTML de impressão + PDF pelo Edge + .sha256). Mesma privacidade do relatório:
+    # mascarado por padrão, categorias por escolha, Servidor sempre mascarado, segredo nunca entra.
+    # -Sections/-Findings injetam dados prontos (testes); sem eles, coleta do relatório e da auditoria.
+    param (
+        [string]$Directory,
+        [AllowEmptyCollection()][string[]]$IncludeCategories = @(),
+        [switch]$LocalComplete,
+        [AllowNull()][object[]]$Sections = $null,
+        [AllowNull()][object[]]$Findings = $null,
+        [datetime]$When = (Get-Date),
+        [switch]$NoPdf
+    )
+
+    $privacy = Resolve-WinForgeReportPrivacy -Include $IncludeCategories -LocalComplete:$LocalComplete
+
+    if ([string]::IsNullOrWhiteSpace($Directory)) {
+        $Directory = Join-Path (Get-WinForgeDataPath) "reports"
+    }
+    if (-not (Test-Path -LiteralPath $Directory -PathType Container)) {
+        try { [void](New-Item -Path $Directory -ItemType Directory -Force -ErrorAction Stop) }
+        catch { throw (Get-WinForgeText 'não foi possível criar a pasta dos relatórios ({0}): {1}' "$Directory" "$(Get-WinForgeErrorReason -ErrorRecord $_)") }
+    }
+
+    if ($null -eq $Sections -or $null -eq $Findings) {
+        $own = Enter-WinForgeReadRun
+        try {
+            if ($null -eq $Findings) {
+                $Findings = @(Invoke-WinForgeAudit -Quiet)
+                $script:WinForgeAuditCache = $Findings
+            }
+            if ($null -eq $Sections) {
+                $auditTitle = Get-WinForgeText 'Auditoria por faixa de risco'
+                $Sections = @(@(Get-WinForgeReportSections) | Where-Object { [string]$_.Title -ne $auditTitle })
+                $Sections += @(Get-WinForgeLaudoExtraSections)
+            }
+        }
+        finally { if ($own) { Exit-WinForgeReadRun } }
+    }
+
+    $safeSections = @(Protect-WinForgeReportSections -Sections @($Sections) -Privacy $privacy)
+    $safeFindings = @(Protect-WinForgeLaudoFindings -Findings @($Findings) -Privacy $privacy)
+    Write-WinForgePrivacyLog -Artifact "laudo-pdf" -Privacy $privacy
+
+    $base = Get-WinForgeLaudoFileName -When $When -Base
+    $suffix = 1
+    while ((Test-Path -LiteralPath (Join-Path $Directory "$base.pdf")) -or (Test-Path -LiteralPath (Join-Path $Directory "$base.html"))) {
+        $suffix++
+        $base = "$(Get-WinForgeLaudoFileName -When $When -Base)-$suffix"
+    }
+    $htmlPath = Join-Path $Directory "$base.html"
+    $pdfPath = Join-Path $Directory "$base.pdf"
+
+    $html = ConvertTo-WinForgeLaudoHtml -Sections $safeSections -Findings $safeFindings -Build (Get-WinForgeBuild) `
+        -PrivacyNote (Get-WinForgePrivacyNote -Privacy $privacy) -Profile $privacy.Profile -When $When
+    try { Set-Content -LiteralPath $htmlPath -Value $html -Encoding UTF8 -ErrorAction Stop }
+    catch { throw (Get-WinForgeText 'não foi possível gravar o laudo em {0}: {1}' "$Directory" "$(Get-WinForgeErrorReason -ErrorRecord $_)") }
+
+    $pdfProblem = ""
+    if ($NoPdf) {
+        $pdfProblem = Get-WinForgeText 'o PDF não foi gerado nesta chamada'
+        $pdfPath = $null
+    }
+    else {
+        $pdfProblem = ConvertTo-WinForgeLaudoPdf -HtmlPath $htmlPath -PdfPath $pdfPath
+        if ($pdfProblem) { $pdfPath = $null }
+    }
+
+    # Integridade: SHA-256 do PDF (ou do HTML, quando o PDF não saiu) na tela e no .sha256 ao lado.
+    $hashTarget = $(if ($pdfPath) { $pdfPath } else { $htmlPath })
+    $hash = (Get-FileHash -LiteralPath $hashTarget -Algorithm SHA256).Hash.ToLowerInvariant()
+    $hashPath = "$hashTarget.sha256"
+    try { Set-Content -LiteralPath $hashPath -Value "$hash  $([System.IO.Path]::GetFileName($hashTarget))" -Encoding ASCII -ErrorAction Stop }
+    catch { $hashPath = $null }
+
+    return [PSCustomObject]@{
+        Pdf = $pdfPath; Html = $htmlPath; PdfProblem = $pdfProblem
+        Hash = $hash; HashPath = $hashPath; Privacy = $privacy
+    }
+}
+
+
+function Invoke-WinForgeLaudoPdf {
+    $title = (Get-WinForgeText 'Laudo em PDF')
+    Enter-WinForgeAction -Title $title
+    $result = $null
+
+    try {
+        $privacy = Read-WinForgePrivacyChoice -What (Get-WinForgeText 'o laudo')
+        if ($null -eq $privacy) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Laudo cancelado: nenhum arquivo foi gerado.')
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'laudo cancelado na escolha de privacidade'))
+            return
+        }
+
+        if ($privacy.Complete -and -not (Confirm-WinForgeAction -Message (Get-WinForgeText 'Você marcou tudo: o laudo vai trazer nome do usuário e do PC, caminhos, rede, seriais e e-mails. Gerar assim mesmo?') -DefaultKey "N" -YesLabel (Get-WinForgeText 'Gerar completo') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Laudo cancelado: nenhum arquivo foi gerado.')
+            Exit-WinForgeAction -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'laudo completo cancelado'))
+            return
+        }
+
+        Write-Progress -Activity $title -Status (Get-WinForgeText 'coletando auditoria, Office, inicialização e estado do PC')
+        try { $laudo = Export-WinForgeLaudoPdf -IncludeCategories $privacy.Include }
+        finally { Write-Progress -Activity $title -Completed }
+
+        Write-Host ""
+        if ($laudo.Pdf) {
+            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Laudo em PDF salvo.')
+            Write-WinForgeKeyValue -Label "PDF" -Value $laudo.Pdf
+            Write-WinForgeKeyValue -Label "HTML" -Value $laudo.Html
+            Write-WinForgeKeyValue -Label "SHA-256" -Value $laudo.Hash
+            $result = New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'laudo em PDF salvo, com hash de integridade')
+            $openPath = $laudo.Pdf
+        }
+        else {
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O PDF não saiu: {0}. O laudo em HTML foi salvo; abra no navegador e use Imprimir > Salvar como PDF.' "$($laudo.PdfProblem)")
+            Write-WinForgeKeyValue -Label "HTML" -Value $laudo.Html
+            Write-WinForgeKeyValue -Label "SHA-256" -Value $laudo.Hash
+            $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'laudo salvo em HTML; o PDF não foi gerado')
+            $openPath = $laudo.Html
+        }
+
+        Write-Host ""
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgePrivacyNote -Privacy $laudo.Privacy)
+        $problem = Open-WinForgeSavedReport -Path $openPath
+        if ($problem) {
+            $result = New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'laudo salvo, mas não foi possível {0}' "$problem")
+        }
+    }
+    catch {
+        Write-Host ""
+        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'O laudo não foi salvo: {0}.' "$(Get-WinForgeErrorReason -ErrorRecord $_)")
+        $result = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'o laudo não foi salvo')
+    }
+
+    Exit-WinForgeAction -Result $result
+}
+
+
+# ---------------------------------------------------------------------------
 # Verificação rápida (TechInfoCare.Console.ps1 -Action Check)
 # ---------------------------------------------------------------------------
 
