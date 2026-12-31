@@ -873,10 +873,6 @@ function Exit-WinForgeAction {
             Write-WinForgeOutcomeLine -Outcome $outcome
         }
 
-        # O WinForge vai fechar para a atualização: o instalador espera este menu fechar, e uma tecla pedida aqui o
-        # deixaria esperando até desistir.
-        if (Get-WinForgeAppExitRequest) { return }
-
         Write-Host ""
         Wait-WinForgeKey
     }

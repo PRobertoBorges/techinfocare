@@ -22,9 +22,9 @@ function Get-WinForgeAgentActionIds {
     # As ações que o monitor pede à janela: as do menu do ícone e as dos avisos. A janela só roda estas quando o pedido
     # chega de outra abertura (Receive-WinForgeWindowRequest).
     # app.monitor (Configurar o monitor) e cleanup.custom (Limpeza personalizada, do aviso de pouco espaço) só mostram a
-    # tela de escolha, e app.update (Verificar nova versão, do aviso da versão nova) só consulta e pergunta antes de
-    # baixar: nada muda sem um clique nelas.
-    return @("performance.boost", "cleanup.quick", "cleanup.custom", "maintenance.checkup", "diagnostics.pending-reboot", "security.status", "diagnostics.windows-support", "updates.winget", "app.monitor", "diagnostics.disk-health", "diagnostics.memory-test", "diagnostics.blue-screens", "app.update")
+    # tela de escolha: nada muda sem um clique nelas. Sem checagem de versão nova nem de catálogo online (TechInfoCare 4,
+    # Fase 2, lote 1): o monitor não consulta o repositório do autor original.
+    return @("performance.boost", "cleanup.quick", "cleanup.custom", "maintenance.checkup", "diagnostics.pending-reboot", "security.status", "diagnostics.windows-support", "updates.winget", "app.monitor", "diagnostics.disk-health", "diagnostics.memory-test", "diagnostics.blue-screens")
 }
 
 
@@ -298,8 +298,8 @@ function Disable-WinForgeAgent {
 
 function Get-WinForgeAgentChecks {
     # O que o monitor confere, de quanto em quanto tempo (minutos) e o intervalo mínimo entre dois avisos iguais (horas).
-    # RepeatHours = 0: o aviso aparece uma vez por leitura que o traz (uma tela azul nova, um resultado do teste de memória,
-    # uma versão nova do WinForge), e não de novo a cada volta. Heavy = leitura demorada, feita em segundo plano.
+    # RepeatHours = 0: o aviso aparece uma vez por leitura que o traz (uma tela azul nova, um resultado do teste de
+    # memória), e não de novo a cada volta. Heavy = leitura demorada, feita em segundo plano.
     return @(
         @{ Id = "disk"; EveryMinutes = 15; RepeatHours = 24; Heavy = $false },
         @{ Id = "reboot"; EveryMinutes = 60; RepeatHours = 24; Heavy = $false },
@@ -307,11 +307,9 @@ function Get-WinForgeAgentChecks {
         @{ Id = "protection"; EveryMinutes = 60; RepeatHours = 12; Heavy = $true },
         @{ Id = "windows"; EveryMinutes = 1440; RepeatHours = 168; Heavy = $false },
         @{ Id = "programs"; EveryMinutes = 1440; RepeatHours = 72; Heavy = $true },
-        @{ Id = "catalog"; EveryMinutes = 1440; RepeatHours = 0; Heavy = $true },
         @{ Id = "diskhealth"; EveryMinutes = 360; RepeatHours = 72; Heavy = $true },
         @{ Id = "memtest"; EveryMinutes = 30; RepeatHours = 0; Heavy = $false },
-        @{ Id = "bluescreen"; EveryMinutes = 60; RepeatHours = 0; Heavy = $false },
-        @{ Id = "winforge"; EveryMinutes = 360; RepeatHours = 0; Heavy = $true }
+        @{ Id = "bluescreen"; EveryMinutes = 60; RepeatHours = 0; Heavy = $false }
     )
 }
 
@@ -453,7 +451,7 @@ function Get-WinForgeAgentSortedAlerts {
 
 function Get-WinForgeAgentIconState {
     # O ícone do monitor na bandeja: "Alert" (com o ponto) enquanto algo pede atenção; "Normal" sem nada, só com novidades
-    # (Level Info: uma versão nova, um teste que terminou) ou com os avisos pausados.
+    # (Level Info: um teste que terminou) ou com os avisos pausados.
     param (
         [object[]]$Alerts = @(),
         [bool]$Paused = $false
@@ -507,7 +505,7 @@ function Get-WinForgeAgentPauseNotice {
 
 
 function New-WinForgeAgentAlert {
-    # Quiet: o aviso fica no menu do ícone e no texto dele, sem balão (a versão nova do WinForge que o balão já mostrou).
+    # Quiet: o aviso fica no menu do ícone e no texto dele, sem balão.
     # Seen: o que gravar nas preferências quando o balão aparecer (Save-WinForgeAgentAlertSeen), num aviso que só vem uma vez.
     param (
         [Parameter(Mandatory)][string]$Id,
@@ -641,7 +639,7 @@ function Get-WinForgeAgentReading {
                 if (-not (Test-WinForgeWinget)) { return $null }
 
                 # Com o prazo das consultas do winget (Start-WinForgeWingetUpgradeRead): um winget parado não gasta o tempo
-                # das outras leituras demoradas desta volta (a proteção, os dados online, o disco), e sem resposta não há aviso.
+                # das outras leituras demoradas desta volta (a proteção, o disco), e sem resposta não há aviso.
                 $upgrade = (Receive-WinForgeWingetRead -Task (Start-WinForgeWingetUpgradeRead)).Run
                 if ($null -eq $upgrade) { return $null }
 
@@ -651,11 +649,6 @@ function Get-WinForgeAgentReading {
                 if ($count -lt 3) { return $null }
 
                 return (New-WinForgeAgentAlert -Id "programs" -Title (Get-WinForgeText 'Programas desatualizados') -Text (Get-WinForgeText '{0} versão nova. Clique para atualizar.' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'programa tem') -Many (Get-WinForgeText 'programas têm'))") -Action "updates.winget" -Level Info)
-            }
-            "catalog" {
-                if ((Test-WinForgeMeteredConnection) -or (Test-WinForgeOnBattery)) { return $null }
-                if (Test-WinForgeCatalogStale -Days 7) { [void](Update-WinForgeCatalog) }
-                return $null
             }
             "diskhealth" {
                 # Só o que diz que o disco pode falhar (Test-WinForgeDiskFailing); sem Administrador, os contadores de erro
@@ -667,24 +660,6 @@ function Get-WinForgeAgentReading {
                 $name = $(if ($drives.Count -gt 0) { Get-WinForgeText '{0} ({1})' "$($disk.Name)" "$(Join-WinForgeList -Items $drives)" } else { [string]$disk.Name })
 
                 return (New-WinForgeAgentAlert -Id "diskhealth" -Title (Get-WinForgeText 'Disco pode falhar') -Text (Get-WinForgeText '{0}: {1}. Faça backup dos seus arquivos e clique para ver.' "$name" "$(Get-WinForgeDiskFailingText -Disk $disk)") -Action "diagnostics.disk-health")
-            }
-            "winforge" {
-                # Uma versão nova do WinForge: a consulta ao GitHub (a mesma de Verificar nova versão) é feita no máximo uma vez
-                # a cada 20 horas, e nunca numa conexão limitada (plano de dados) ou na bateria; sem ela, vale a última
-                # guardada. O balão aparece uma vez por versão; depois, o aviso só fica no menu do ícone, até a atualização.
-                $checked = Get-WinForgeSettingDate -Name "UpdateCheckedAt"
-                $stale = ($null -eq $checked -or $checked -gt (Get-Date).AddDays(1) -or ((Get-Date) - $checked).TotalHours -ge 20)
-
-                if ($stale -and -not (Test-WinForgeMeteredConnection) -and -not (Test-WinForgeOnBattery)) {
-                    Save-WinForgeUpdateCheck -Check (Get-WinForgeUpdateStatus)
-                }
-
-                $known = Get-WinForgeKnownUpdate
-                if ($null -eq $known -or -not $known.Newer) { return $null }
-
-                $announced = ([string](Get-WinForgeSetting -Name "UpdateAnnounced" -Default "") -eq [string]$known.Latest)
-
-                return (New-WinForgeAgentAlert -Id "winforge" -Title (Get-WinForgeText 'WinForge {0} disponível' "$($known.Latest)") -Text (Get-WinForgeText 'Clique para ver o que mudou e atualizar.') -Action "app.update" -Level Info -Quiet:$announced -Seen @{ UpdateAnnounced = [string]$known.Latest })
             }
             "bluescreen" {
                 # Uma tela azul nova (registrada depois da última que o monitor mostrou) vira aviso uma vez, com a causa

@@ -199,16 +199,33 @@ function Start-GuiRelaunch {
     }
 }
 
-# Uma atualização que parou no meio da troca dos arquivos (o PC desligou): o instalador da versão nova a termina e abre o
-# WinForge de novo. Antes de tudo, porque a pasta tem arquivos das duas versões.
-if ([System.IO.File]::Exists([System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json"))) {
-    $resume = $null
-    try { $resume = & ([System.IO.Path]::Combine($PSScriptRoot, "WinForge.Resume.ps1")) -Reopen Gui } catch { Write-Verbose "Troca dos arquivos: $($_.Exception.Message)" }
+# Uma troca de arquivos que parou no meio (o PC desligou durante a instalação): a pasta tem arquivos das duas versões.
+# Nada roda sozinho a partir da marca (TechInfoCare 4, Fase 2, lote 1): a pessoa reinstala pelo WinForge-Setup.cmd de
+# uma cópia completa. Com a marca segurada aberta, a troca está acontecendo agora: é só esperar.
+$swapMarker = [System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json")
 
-    if ($null -ne $resume) {
-        if ($resume.Text) { Show-GuiStartupMessage -Text $resume.Text -Icon $(if ($resume.State -eq "Busy") { "Information" } else { "Warning" }) }
-        if ($resume.State -ne "Continue") { exit 0 }
+if ([System.IO.File]::Exists($swapMarker)) {
+    $busy = $false
+
+    try {
+        $stream = [System.IO.File]::Open($swapMarker, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::None)
+        $stream.Dispose()
     }
+    catch [System.IO.IOException] {
+        $busy = $true
+    }
+    catch {
+        Write-Verbose "Troca dos arquivos: $($_.Exception.Message)"
+    }
+
+    if ($busy) {
+        Show-GuiStartupMessage -Text (Get-WinForgeStartupText 'O WinForge está sendo instalado agora. Espere terminar; se ele não abrir sozinho, abra de novo.') -Icon Information
+    }
+    else {
+        Show-GuiStartupMessage -Text (Get-WinForgeStartupText 'Uma instalação do WinForge parou no meio, e alguns arquivos podem ser de versões diferentes. Abra o WinForge-Setup.cmd de uma cópia completa do WinForge para terminar.') -Icon Warning
+    }
+
+    exit 0
 }
 
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -1083,8 +1100,6 @@ $window.Add_Closing({
     $script:RequestTimer.Stop()
     $script:HomeReaderTimer.Stop()
     $script:HomeStampTimer.Stop()
-    $script:UpdateExitTimer.Stop()
-    $script:UpdateResultTimer.Stop()
     Set-GuiTaskbarProgress -State None
 
     foreach ($reader in @($script:HomeReader, $script:WarmupReader)) {
@@ -1181,23 +1196,6 @@ $script:SearchWarmTimer.Add_Tick({
     }
 })
 
-# A atualização com um clique (Complete-GuiRun): fecha a janela sem perguntar, para o instalador trocar os arquivos.
-$script:UpdateExitTimer = New-Object System.Windows.Threading.DispatcherTimer
-$script:UpdateExitTimer.Interval = [TimeSpan]::FromMilliseconds(1500)
-$script:UpdateExitTimer.Add_Tick({
-    $script:UpdateExitTimer.Stop()
-    $script:ForceClose = $true
-    $window.Close()
-})
-
-# Depois de uma atualização, a mensagem de como ela terminou aparece com a janela já desenhada.
-$script:UpdateResultTimer = New-Object System.Windows.Threading.DispatcherTimer
-$script:UpdateResultTimer.Interval = [TimeSpan]::FromMilliseconds(400)
-$script:UpdateResultTimer.Add_Tick({
-    $script:UpdateResultTimer.Stop()
-    Show-GuiUpdateResult
-})
-
 # Aberta pelo monitor na bandeja com uma ação (-Action): ela roda logo depois que o executor fica pronto.
 $script:StartActionTimer = New-Object System.Windows.Threading.DispatcherTimer
 $script:StartActionTimer.Interval = [TimeSpan]::FromMilliseconds(900)
@@ -1228,7 +1226,6 @@ $window.Add_ContentRendered({
     $script:SearchWarmTimer.Start()
     $script:RequestTimer.Start()
     $script:HomeStampTimer.Start()
-    $script:UpdateResultTimer.Start()
 
     if ($script:StartAction) { $script:StartActionTimer.Start() }
 

@@ -479,8 +479,7 @@ function Read-WinForgeHomeSession {
 
         if ($build -gt 0) {
             try {
-                # O catálogo lido uma vez para o suporte e para as atualizações atrasadas (cada leitura abre e confere o
-                # arquivo baixado).
+                # O catálogo lido uma vez para o suporte e para as atualizações atrasadas.
                 $catalog = Get-WinForgeCatalog
                 $support = Get-WinForgeWindowsSupportStatus -Build $build -Catalog $catalog
             }

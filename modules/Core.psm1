@@ -47,25 +47,6 @@ function Test-WinForgeGuiMode {
 }
 
 
-function Request-WinForgeAppExit {
-    <#
-    Pede ao WinForge que feche quando a ação terminar (a atualização com um clique: o instalador espera este processo
-    fechar para trocar os arquivos). Vale para o processo inteiro: a ação roda num runspace e a janela, em outro.
-    #>
-    param ([string]$Reason = "update")
-
-    [AppDomain]::CurrentDomain.SetData("WinForge.ExitRequest", $Reason)
-}
-
-
-function Get-WinForgeAppExitRequest {
-    # O motivo do pedido de fechar (Request-WinForgeAppExit), ou "" sem pedido.
-    $value = [AppDomain]::CurrentDomain.GetData("WinForge.ExitRequest")
-
-    return $(if ($null -eq $value) { "" } else { [string]$value })
-}
-
-
 function Get-WinForgeLocalAppDataPath {
     <#
     A pasta LocalAppData do usuário, sempre um caminho completo. Sem a variável LOCALAPPDATA (um acesso remoto que abre o

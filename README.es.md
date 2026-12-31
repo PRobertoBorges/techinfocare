@@ -4,7 +4,6 @@
 
 # WinForge
 
-[![Versión más reciente](https://img.shields.io/github/v/release/guilhermehenn/winforge?label=versi%C3%B3n)](https://github.com/guilhermehenn/winforge/releases/latest)
 [![Licencia GPLv3](https://img.shields.io/badge/licencia-GPLv3-blue)](LICENSE)
 [![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#requisitos)
 [![Windows PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE)](#requisitos)
@@ -13,10 +12,10 @@
 
 WinForge es un programa gratuito y de código abierto para cuidar Windows 10 y 11 en un solo lugar. Limpia, repara, actualiza y avisa antes del problema, en una ventana sencilla o, si lo prefieres, en un menú en el terminal. Pregunta antes de lo que tiene peso y guarda cómo estaban las cosas, para que puedas volver atrás.
 
-[Sitio web](https://usewinforge.com.br/es/) · [**Descargar WinForge**](https://github.com/guilhermehenn/winforge/releases/latest/download/WinForge.zip) · [Todas las versiones](https://github.com/guilhermehenn/winforge/releases) · [Qué cambió (en portugués)](CHANGELOG.md)
+> **TechInfoCare 4 en construcción:** este repositorio es un fork de WinForge 6.0.1 (© 2026 Guilherme Henn, GNU GPL v3), modificado según el [CHANGELOG](CHANGELOG.md) (en portugués). No es la versión oficial del autor y aún no tiene descarga propia: el programa no se actualiza solo, no descarga catálogo y no apunta al sitio del autor. Para actualizar una copia instalada, abre **WinForge-Setup.cmd** de la carpeta de la versión nueva.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/guilhermehenn/winforge/main/docs/images/inicio-es.png" width="820" alt="La pantalla Inicio de WinForge, con la nota de salud del PC y los botones Revisar el PC y Optimizar">
+  <img src="docs/images/inicio-es.png" width="820" alt="La pantalla Inicio de WinForge, con la nota de salud del PC y los botones Revisar el PC y Optimizar">
 </p>
 
 ## Por qué WinForge
@@ -57,24 +56,24 @@ Y además:
 - Windows 10 u 11, con el Windows PowerShell 5.1 que ya trae.
 - Permisos de administrador para buena parte de las acciones. WinForge los pide al abrir; sin ellos, se abre igual y los vuelve a pedir cuando una acción los necesita.
 - El Instalador de aplicación (winget) para instalar, actualizar y desinstalar programas. Viene con Windows; si falta, WinForge ofrece repararlo.
-- Internet solo para lo que depende de ella: las actualizaciones, los programas, las pruebas de red y la búsqueda de una versión nueva.
+- Internet solo para lo que depende de ella: las actualizaciones de Windows y de los programas, las pruebas de red y lo que pidas.
 
 ## Seguridad y privacidad
 
 > [!IMPORTANT]
-> Los scripts no tienen firma digital, y Windows puede avisar al abrirlos. Descarga solo desde la [página de versiones](https://github.com/guilhermehenn/winforge/releases) y, si quieres, comprueba el zip en PowerShell: el resultado debe ser igual al SHA-256 publicado en la página de la versión.
+> Los scripts no tienen firma digital, y Windows puede avisar al abrirlos. Usa solo una copia de una fuente en la que confíes y, si hay un SHA-256 publicado para ella, comprueba el zip en PowerShell: el resultado debe ser igual al publicado.
 >
 > ```powershell
 > Get-FileHash .\WinForge.zip -Algorithm SHA256
 > ```
 
-- **No se envía nada de tu PC.** WinForge solo se conecta a internet para buscar una versión nueva y descargar la lista de programas y las fechas de soporte de Windows (desde GitHub), y en las pruebas de red que pides (velocidad, conectividad e IP pública). Lo demás pasa por las herramientas de Windows y de cada programa: Windows Update, Microsoft Defender, winget, Microsoft Store y los actualizadores de los navegadores.
+- **No se envía nada de tu PC.** El programa no busca una versión nueva ni descarga catálogo: la lista de programas y las fechas de soporte de Windows vienen integradas. Solo se conecta a internet en las pruebas de red que pides (velocidad, conectividad e IP pública). Lo demás pasa por las herramientas de Windows y de cada programa: Windows Update, Microsoft Defender, winget, Microsoft Store y los actualizadores de los navegadores.
 - **No todo tiene vuelta atrás:** lo que la limpieza borra y los programas desinstalados no vuelven por WinForge. Por eso pregunta antes.
-- **Los datos de WinForge** (registros, informes e historiales) se guardan en `%LOCALAPPDATA%\WinForge`. La copia antes de formatear no copia tus archivos personales y guarda las contraseñas del Wi-Fi en texto: protege la copia.
+- **Los datos de WinForge** (registros, informes e historiales) se guardan en `%LOCALAPPDATA%\WinForge`. La copia antes de formatear no copia tus archivos personales ni las redes Wi-Fi (las contraseñas no se guardan). Una copia antigua con la carpeta `wifi` puede tener contraseñas en texto: protégela. La clave de recuperación de BitLocker se muestra solo en pantalla, nunca se guarda en un archivo.
 
 ## Actualizar y desinstalar
 
-- **Actualizar:** **Acerca de WinForge > Buscar una versión nueva** descarga la versión nueva, comprueba su SHA-256 y la instala con un clic; WinForge se cierra y se abre de nuevo ya actualizado. Si algo falla a mitad de camino, vuelven los archivos anteriores; si se va la luz, WinForge termina la actualización la próxima vez que lo abras. Con el monitor en la bandeja activado, WinForge avisa cuando sale una versión nueva. Vale desde la 4.0: desde una versión anterior, instala la versión nueva con **WinForge-Setup.cmd**.
+- **Actualizar:** no hay actualización automática. Consigue la versión nueva, extrae la carpeta completa y abre su **WinForge-Setup.cmd**: actualiza la instalación guardando los archivos anteriores para volver atrás si algo falla. Si un intercambio de archivos se detiene a mitad de camino, el programa avisa y pide ejecutar ese instalador desde una copia completa: nada se ejecuta solo desde la marca del intercambio.
 - **Desinstalar:** desde **Configuración > Aplicaciones**, o abriendo **WinForge-Setup.cmd** en la carpeta instalada. Pregunta si también borra los datos de `%LOCALAPPDATA%\WinForge`. Los ajustes de Windows se quedan como están: para volver a como estaban, usa antes **Ajustes de Windows > Deshacer ajustes de WinForge**.
 
 ## Línea de comandos
@@ -111,7 +110,7 @@ En **Mantenimiento > Historial de cambios**, cada cambio que tiene vuelta atrás
 <details>
 <summary><strong>¿Funciona sin internet?</strong></summary>
 
-La limpieza, el diagnóstico, los ajustes y buena parte de las reparaciones, sí. Las actualizaciones, los programas, las pruebas de red y la búsqueda de una versión nueva necesitan internet.
+La limpieza, el diagnóstico, los ajustes y buena parte de las reparaciones, sí. Las actualizaciones de Windows y de los programas y las pruebas de red necesitan internet.
 </details>
 
 <details>
@@ -122,7 +121,7 @@ Reparar Windows, instalar actualizaciones y cambiar ajustes del sistema los nece
 
 ## Ayuda
 
-¿Tienes una duda? Pregunta en [Discussions](https://github.com/guilhermehenn/winforge/discussions/categories/q-a). ¿Encontraste un problema o tienes una sugerencia? [Abre un issue](https://github.com/guilhermehenn/winforge/issues/new/choose). Para ayudar a investigar un problema, incluye:
+¿Tienes una duda o encontraste un problema? Usa las Discussions y los issues de **este repositorio**. Para ayudar a investigar un problema, incluye:
 
 - La versión de WinForge y la versión y compilación de Windows.
 - La interfaz utilizada: ventana o terminal.
@@ -132,15 +131,15 @@ Reparar Windows, instalar actualizaciones y cambiar ajustes del sistema los nece
 
 **Acerca de WinForge > Paquete de soporte** reúne los registros, la revisión rápida y el último informe en un zip. Antes de compartir registros, informes o el paquete, revisa su contenido y elimina la información personal.
 
-**¿Encontraste un fallo de seguridad?** No abras un issue público: sigue la [política de seguridad](https://github.com/guilhermehenn/winforge/security/policy) y usa **Report a vulnerability**, que solo ve el mantenedor.
+**¿Encontraste un fallo de seguridad?** No abras un issue público: sigue la [política de seguridad](.github/SECURITY.md) de este repositorio y usa **Report a vulnerability**, que solo ve el mantenedor de este fork.
 
 ## Para desarrolladores
 
-- [Documentación técnica (en portugués)](https://github.com/guilhermehenn/winforge/blob/main/docs/documentacao-tecnica.md): cómo está hecho WinForge, dónde está cada cosa y cómo cambiar el código. Quien llega ahora empieza por "Comece por aqui" (empieza aquí).
-- [Índice de la documentación (en portugués)](https://github.com/guilhermehenn/winforge/blob/main/docs/README.md): el mapa de funciones y la documentación técnica.
+- [Documentación técnica (en portugués)](docs/documentacao-tecnica.md): cómo está hecho el programa, dónde está cada cosa y cómo cambiar el código. Quien llega ahora empieza por "Comece por aqui" (empieza aquí).
+- [Índice de la documentación (en portugués)](docs/README.md): el mapa de funciones y la documentación técnica.
 - `modules/`: las funciones; `gui/`: la ventana; `lang/`: las traducciones (gettext); `tools/`: firma, el zip de la versión, traducciones y el Brand Kit; `brand/`: la marca.
-- [Qué cambió en cada versión (en portugués)](CHANGELOG.md) y la [guía detallada de la build 3.69](https://github.com/guilhermehenn/winforge/blob/v3.69.0/README.md) (archivada, en portugués).
+- [Qué cambió en cada versión (en portugués)](CHANGELOG.md), incluidos los cambios de este fork respecto a WinForge 6.0.1.
 
 ## Licencia
 
-[GNU GPL, solo versión 3](LICENSE) · © 2026 [Guilherme Henn](https://github.com/guilhermehenn), que mantiene WinForge.
+[GNU GPL, solo versión 3](LICENSE) · © 2026 Guilherme Henn, autor del WinForge original. Este fork mantiene la misma licencia; los cambios están marcados en el [CHANGELOG](CHANGELOG.md).

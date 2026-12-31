@@ -42,8 +42,8 @@ catch {
     Write-Verbose "Monitor: $($_.Exception.Message)"
 }
 
-# Uma atualização que parou no meio deixou arquivos das duas versões: o monitor não abre com eles. O WinForge, ao abrir,
-# termina a troca e o abre de novo.
+# Uma troca de arquivos que parou no meio deixou arquivos das duas versões: o monitor não abre com eles. Depois de
+# reinstalar pelo WinForge-Setup.cmd de uma cópia completa, ele volta a abrir com o Windows.
 if ([System.IO.File]::Exists([System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json"))) { exit 0 }
 
 # Uma cópia só por sessão do Windows.

@@ -1,9 +1,10 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Instalação do WinForge: copiar os arquivos de uma versão para a pasta do WinForge (instalar e atualizar, com volta
-# ao que era se algo falhar), a entrada em Aplicativos instalados e a desinstalação. Quem usa: o WinForge.Setup.ps1
-# (instalar, desinstalar e a troca de arquivos da atualização) e Sobre o WinForge > Verificar nova versão.
+# Instalação do WinForge: copiar os arquivos de uma versão para a pasta do WinForge (instalar e atualizar a partir de
+# uma cópia local, com volta ao que era se algo falhar), a entrada em Aplicativos instalados e a desinstalação. Quem
+# usa é o WinForge.Setup.ps1. Sem atualização pela internet (TechInfoCare 4, Fase 2, lote 1): versão nova entra pelo
+# WinForge-Setup.cmd da pasta dela.
 #
 # Os arquivos do WinForge são os da raiz (WinForge*.cmd, WinForge.*.ps1, README*.md, CHANGELOG.md, LICENSE e o
 # SHA256SUMS.txt do zip) e os das pastas modules, gui, lang e assets. Só eles são trocados ou apagados: o que a pessoa
@@ -13,18 +14,50 @@ $script:WinForgeUninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\
 $script:WinForgePackageFolders = @("modules", "gui", "lang", "assets")
 $script:WinForgePackageRootFiles = @("WinForge*.cmd", "WinForge.*.ps1", "README*.md", "CHANGELOG.md", "LICENSE", "SHA256SUMS.txt")
 $script:WinForgePublisher = "Guilherme Henn"
-# Fica na pasta do WinForge só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no
-# WinForge.Resume.ps1, no WinForge.Setup.ps1 e no começo dos scripts que abrem o WinForge, que rodam sem os módulos.
+# Fica na pasta do WinForge só durante a troca dos arquivos (Write-WinForgeSwapMarker). O nome também está no começo
+# dos scripts que abrem o WinForge, que rodam sem os módulos: com a marca presente, eles não abrem e mandam reinstalar
+# pelo WinForge-Setup.cmd de uma cópia completa (nada roda sozinho a partir da marca).
 $script:WinForgeSwapMarkerName = "WinForge.troca.json"
-# Quanto esperar o WinForge fechar antes de trocar os arquivos (segundos).
-$script:WinForgeUpdateWaitSeconds = 120
-# Um resultado de atualização mais velho que isto não é mostrado (a janela abriu muito depois, por outro caminho).
-$script:WinForgeUpdateResultHours = 6
 
 
 # ---------------------------------------------------------------------------
 # O pacote
 # ---------------------------------------------------------------------------
+
+function ConvertTo-WinForgeVersion {
+    # "v3.7", "Build 3.7" e "3.7.0" viram o mesmo [version] (sem componentes -1, que fariam 3.7 ser menor que 3.7.0).
+    # Texto sem número vira $null.
+    param (
+        [string]$Text
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Text)) {
+        return $null
+    }
+
+    # O primeiro número com ponto que não é pedaço de outro: em "WinForge 2026 v3.45" é 3.45 (e não 2026), e ".44"
+    # sozinho não é versão. Sem ponto, só um número que é o texto inteiro ("v4", "Build 4").
+    $match = [regex]::Match($Text, '(?<![0-9.])v?([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})(?![0-9.])')
+
+    if ($match.Success) {
+        $value = $match.Groups[1].Value
+    }
+    elseif ($Text -match '^\s*(?:v|Build\s+)?([0-9]+)\s*$') {
+        $value = "$($Matches[1]).0"
+    }
+    else {
+        return $null
+    }
+
+    $parsed = $null
+
+    if (-not [version]::TryParse($value, [ref]$parsed)) {
+        return $null
+    }
+
+    return (New-Object System.Version -ArgumentList $parsed.Major, $parsed.Minor, ([Math]::Max($parsed.Build, 0)), ([Math]::Max($parsed.Revision, 0)))
+}
+
 
 function Get-WinForgeFullPath {
     # O caminho completo, sem a barra do fim: duas grafias da mesma pasta ("C:\WinForge\" e "C:\winforge") comparam iguais.
@@ -117,66 +150,6 @@ function Test-WinForgePackageFolder {
     }
 
     return $true
-}
-
-
-function Expand-WinForgeReleasePackage {
-    <#
-    Extrai o zip de uma versão numa pasta vazia e devolve a pasta que tem os arquivos (a "WinForge" de dentro do zip).
-    Cada arquivo é conferido: nenhum nome do zip sai da pasta de destino ("..\", caminho absoluto).
-    #>
-    param (
-        [Parameter(Mandatory)][string]$ZipPath,
-        [Parameter(Mandatory)][string]$Destination,
-        [string]$Root = ""
-    )
-
-    # A pasta de dentro do zip é só um nome de pasta: "..", um caminho ou um caractere que o Windows não aceita num nome
-    # levariam a uma pasta fora da extraída.
-    if ($Root -and ($Root -in @(".", "..") -or $Root -match '[\\/:*?"<>|]' -or $Root.IndexOfAny([System.IO.Path]::GetInvalidFileNameChars()) -ge 0)) {
-        throw (Get-WinForgeText 'o pacote tem um arquivo fora da pasta do WinForge ({0}) e não foi usado' "$Root")
-    }
-
-    Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
-
-    $base = Get-WinForgeFullPath -Path $Destination
-
-    Remove-WinForgeFolder -Path $base
-
-    [void](New-Item -ItemType Directory -Path $base -Force -ErrorAction Stop)
-
-    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
-
-    try {
-        foreach ($entry in $zip.Entries) {
-            $name = ([string]$entry.FullName).Replace('\', '/')
-
-            if ($name.EndsWith("/", [StringComparison]::Ordinal) -or $name.Length -eq 0) { continue }
-
-            $relative = $name.Replace('/', [System.IO.Path]::DirectorySeparatorChar)
-            $path = [System.IO.Path]::GetFullPath((Join-Path $base $relative))
-
-            if (-not $path.StartsWith($base + [System.IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-                throw (Get-WinForgeText 'o pacote tem um arquivo fora da pasta do WinForge ({0}) e não foi usado' "$name")
-            }
-
-            $folder = Split-Path -Parent $path
-            if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop) }
-
-            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path, $true)
-        }
-    }
-    finally {
-        $zip.Dispose()
-    }
-
-    $folder = $(if ($Root) { Join-Path $base $Root } else { $base })
-
-    if (-not (Test-WinForgePackageFolder -Root $folder)) {
-        throw (Get-WinForgeText 'o pacote não tem todos os arquivos do WinForge')
-    }
-
-    return $folder
 }
 
 
@@ -327,8 +300,8 @@ function Read-WinForgeSwapMarker {
 function Write-WinForgeSwapMarker {
     <#
     Anota na pasta do WinForge que a troca dos arquivos vai começar, já gravado no disco, e devolve o arquivo aberto: quem
-    abre o WinForge enquanto isso sabe que ela está acontecendo (WinForge.Resume.ps1). Numa troca retomada, as tentativas
-    anotadas (as linhas depois da primeira) continuam.
+    abre o WinForge enquanto isso sabe que ela está acontecendo e não abre. Numa troca retomada pelo instalador local, as
+    tentativas anotadas (as linhas depois da primeira) continuam.
     #>
     param (
         [Parameter(Mandatory)][string]$Root,
@@ -362,9 +335,10 @@ function Install-WinForgeFiles {
     Devolve Ok, Copied, Removed, Error, RolledBack e RollbackFailed (algum arquivo não voltou: a cópia guardada continua em
     BackupFolder; o que a troca não chegou a mudar conta como de volta).
 
-    Se o PC desliga no meio, o WinForge.troca.json fica na pasta (Write-WinForgeSwapMarker), e o WinForge, ao abrir, chama
-    esta troca de novo. A cópia guardada na primeira vez é reaproveitada: a pasta agora tem arquivos das duas versões, e
-    guardá-los por cima perderia a de antes. FromBuild (a versão da pasta) e AgentWasOpen (o monitor aberto) vão nele.
+    Se o PC desliga no meio, o WinForge.troca.json fica na pasta (Write-WinForgeSwapMarker) e o WinForge não abre: a
+    pessoa roda o WinForge-Setup.cmd da cópia nova de novo, e esta troca recomeça daqui. A cópia guardada na primeira vez
+    é reaproveitada: a pasta agora tem arquivos das duas versões, e guardá-los por cima perderia a de antes. FromBuild
+    (a versão da pasta) e AgentWasOpen (o monitor aberto) vão nele.
     #>
     param (
         [Parameter(Mandatory)][string]$Source,
@@ -410,8 +384,8 @@ function Install-WinForgeFiles {
     $clock = New-Object System.Diagnostics.Stopwatch
 
     try {
-        # Os scripts que abrem o WinForge vão primeiro: são eles que sabem terminar uma troca que parou no meio.
-        $newFiles = @(Get-WinForgePackageFiles -Root $from | Sort-Object -Property @{ Expression = { $(if ($_ -eq "WinForge.Resume.ps1") { 0 } elseif ($_ -like "WinForge.*.ps1") { 1 } else { 2 }) } }, @{ Expression = { $_ } })
+        # Os scripts que abrem o WinForge vão primeiro: são eles que reconhecem uma troca que parou no meio.
+        $newFiles = @(Get-WinForgePackageFiles -Root $from | Sort-Object -Property @{ Expression = { $(if ($_ -like "WinForge.*.ps1") { 0 } else { 1 }) } }, @{ Expression = { $_ } })
         $present = @(Get-WinForgePackageFiles -Root $to)
         $oldFiles = $(if ($reuse) { @(Get-WinForgePackageFiles -Root $backup) } else { $present })
 
@@ -475,8 +449,8 @@ function Install-WinForgeFiles {
         $result.Error = Get-WinForgeErrorReason -ErrorRecord $_
         $result.RolledBack = $true
 
-        # Na ordem contrária: os scripts que abrem o WinForge são os últimos a voltar, porque os de antes podem não saber
-        # terminar uma troca que parou no meio. Numa troca retomada, voltam todos, e não só os que esta mexeu.
+        # Na ordem contrária: os scripts que abrem o WinForge são os últimos a voltar. Numa troca retomada, voltam
+        # todos, e não só os que esta mexeu.
         $back = @($(if ($reuse) { @($newFiles) + @($oldFiles | Where-Object { $newFiles -notcontains $_ }) } else { @($written) + @($removed) }))
         [array]::Reverse($back)
         $clock.Reset()
@@ -569,17 +543,6 @@ function Get-WinForgeFolderSizeKb {
 }
 
 
-function Get-WinForgeInstallLinks {
-    # Os endereços da entrada em Aplicativos instalados: o site (sobre o WinForge), as issues do GitHub (ajuda) e a página
-    # de versões (atualização). A entrada é do PC, e não de um idioma: o site vai pela raiz.
-    return [ordered]@{
-        URLInfoAbout  = (Get-WinForgeWebsiteUrl -Language "pt")
-        HelpLink      = "https://github.com/$(Get-WinForgeRepository)/issues"
-        URLUpdateInfo = "https://github.com/$(Get-WinForgeRepository)/releases"
-    }
-}
-
-
 function Register-WinForgeInstall {
     # Grava a entrada em Aplicativos instalados (Configurações > Aplicativos), de onde o WinForge se desinstala.
     param (
@@ -592,8 +555,6 @@ function Register-WinForgeInstall {
 
     if (-not (Test-Path -LiteralPath $script:WinForgeUninstallKey)) { [void](New-Item -Path $script:WinForgeUninstallKey -Force -ErrorAction Stop) }
 
-    $links = Get-WinForgeInstallLinks
-
     $values = [ordered]@{
         DisplayName     = "WinForge"
         DisplayVersion  = $Build
@@ -601,10 +562,13 @@ function Register-WinForgeInstall {
         InstallLocation = $Root
         DisplayIcon     = (Join-Path (Join-Path $Root "assets") "WinForge.ico")
         UninstallString = $uninstall
-        URLInfoAbout    = $links.URLInfoAbout
-        HelpLink        = $links.HelpLink
-        URLUpdateInfo   = $links.URLUpdateInfo
         InstallDate     = (Get-Date).ToString("yyyyMMdd", [System.Globalization.CultureInfo]::InvariantCulture)
+    }
+
+    # Sem endereços do autor original na entrada (TechInfoCare 4, Fase 2, lote 1): os que uma instalação anterior
+    # gravou saem aqui.
+    foreach ($stale in @("URLInfoAbout", "HelpLink", "URLUpdateInfo")) {
+        Remove-ItemProperty -LiteralPath $script:WinForgeUninstallKey -Name $stale -ErrorAction SilentlyContinue
     }
 
     foreach ($name in $values.Keys) {
@@ -616,36 +580,6 @@ function Register-WinForgeInstall {
     }
 
     Set-ItemProperty -LiteralPath $script:WinForgeUninstallKey -Name "EstimatedSize" -Value (Get-WinForgeFolderSizeKb -Root $Root) -Type DWord -ErrorAction Stop
-}
-
-
-function Update-WinForgeInstallVersion {
-    # Depois de atualizar a pasta que está em Aplicativos instalados, a versão, os endereços e o tamanho de lá acompanham.
-    # Sem entrada (uma pasta extraída, não instalada), nada muda.
-    param (
-        [Parameter(Mandatory)][string]$Root,
-        [Parameter(Mandatory)][string]$Build
-    )
-
-    $registration = Get-WinForgeInstallRegistration
-
-    if ($null -eq $registration -or -not (Test-WinForgeSamePath -Path $registration.Location -Other $Root)) { return $false }
-
-    try {
-        Set-ItemProperty -LiteralPath $script:WinForgeUninstallKey -Name "DisplayVersion" -Value $Build -Type String -ErrorAction Stop
-
-        # Uma entrada gravada por uma versão anterior passa a levar ao site e às issues de agora.
-        $links = Get-WinForgeInstallLinks
-        foreach ($name in $links.Keys) {
-            Set-ItemProperty -LiteralPath $script:WinForgeUninstallKey -Name $name -Value ([string]$links[$name]) -Type String -ErrorAction Stop
-        }
-
-        Set-ItemProperty -LiteralPath $script:WinForgeUninstallKey -Name "EstimatedSize" -Value (Get-WinForgeFolderSizeKb -Root $Root) -Type DWord -ErrorAction Stop
-        return $true
-    }
-    catch {
-        return $false
-    }
 }
 
 
@@ -771,429 +705,24 @@ function Get-WinForgeRunningCopies {
 }
 
 
-function Wait-WinForgeProcessExit {
-    # Espera os processos fecharem (até Seconds). Devolve os que continuam abertos.
-    param ([int[]]$ProcessId = @(), [int]$Seconds = $script:WinForgeUpdateWaitSeconds)
-
-    $deadline = (Get-Date).AddSeconds($Seconds)
-
-    do {
-        $open = @($ProcessId | Where-Object { $_ -gt 0 -and $null -ne (Get-Process -Id $_ -ErrorAction SilentlyContinue) })
-        if ($open.Count -eq 0) { return @() }
-        Start-Sleep -Milliseconds 500
-    } while ((Get-Date) -lt $deadline)
-
-    return @($open)
-}
-
-
 # ---------------------------------------------------------------------------
-# Atualizar com um clique (Verificar nova versão)
+# Cópia de segurança da instalação e limpeza de preparos antigos
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeUpdateFolder {
+    # Onde a instalação local guarda a cópia dos arquivos de antes ("anterior"), para voltar ao que era se algo falhar.
     return (Join-Path (Get-WinForgeDataPath) "update")
 }
 
 
-function Test-WinForgeFolderWritable {
-    # Se esta conta consegue gravar na pasta (um arquivo de teste, criado e apagado na hora).
-    param ([Parameter(Mandatory)][string]$Root)
-
-    $probe = Join-Path $Root (".winforge-gravar-{0}.tmp" -f [guid]::NewGuid().ToString("N"))
-
-    try {
-        [System.IO.File]::WriteAllText($probe, "")
-        [System.IO.File]::Delete($probe)
-        return $true
-    }
-    catch {
-        return $false
-    }
-}
-
-
-function Test-WinForgeMenuBatchHost {
-    <#
-    Se o cmd foi aberto só para rodar o WinForge-Console.cmd (cmd /c: dois cliques, o PowerShell, o próprio instalador):
-    ele fecha logo depois do menu, e a troca espera por ele. O cmd de um Prompt de Comando aberto à mão (sem /c) roda o
-    .cmd por dentro e só fecha quando a pessoa fecha o prompt: esperar por ele travaria a atualização.
-    #>
-    param ([AllowEmptyString()][string]$CommandLine)
-
-    return ($CommandLine -match '(?i)(^|\s)/c(\s|")' -and $CommandLine -match '(?i)WinForge-Console\.cmd')
-}
-
-
 function Remove-WinForgeProtectedUpdateFolders {
-    # Apaga as pastas de preparos anteriores (Arquivos de Programas\WinForge-update-<guid>). Sem Administrador, não faz
-    # nada; o que não puder ser apagado agora fica para a próxima vez.
+    # Apaga as pastas que o atualizador antigo preparava (Arquivos de Programas\WinForge-update-<guid>), na
+    # desinstalação. Sem Administrador, não faz nada; o que não puder ser apagado agora fica para a próxima vez.
     if (-not (Test-WinForgeAdministrator)) { return }
 
     Get-ChildItem -LiteralPath (Get-WinForgeProgramFilesFolders).Native -Directory -Filter "WinForge-update-*" -Force -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match '^WinForge-update-[0-9a-f]{32}$' } |
         ForEach-Object { Remove-WinForgeFolder -Path $_.FullName -Quiet }
-}
-
-
-function New-WinForgeProtectedUpdateSource {
-    <#
-    Prepara a versão nova numa pasta que só o Administrador altera, para o WinForge.Setup.ps1 dela rodar como
-    Administrador sem que um programa da conta troque um arquivo no meio do caminho. Lê o zip para a memória, confere o
-    SHA-256 desses bytes contra o publicado, grava a cópia em Arquivos de Programas\WinForge-update-<guid> e extrai ali.
-    Com a versão de agora (CurrentRoot) assinada, todos os scripts da nova precisam da assinatura válida do mesmo nome.
-    Devolve a pasta com os arquivos da versão nova. As pastas de preparos anteriores saem antes; a deste, se algo falhar.
-
-    Arquivos de Programas vem de onde o próprio Windows a anota (Get-WinForgeProgramFilesFolders), e não da variável
-    ProgramFiles: uma variável da conta (HKCU\Environment) troca a variável também no WinForge elevado, e levaria a versão
-    nova para uma pasta que qualquer programa da conta altera.
-    #>
-    param (
-        [Parameter(Mandatory)][string]$ZipPath,
-        [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$Sha256,
-        [Parameter(Mandatory)][string]$CurrentRoot,
-        [string]$PackageRoot = "WinForge"
-    )
-
-    if (-not (Test-WinForgeAdministrator)) { throw (Get-WinForgeText 'preparar a versão nova pede o Administrador') }
-
-    Remove-WinForgeProtectedUpdateFolders
-
-    # Os bytes conferidos são os mesmos que vão para a pasta protegida: mudar o zip de Downloads depois desta leitura não
-    # tem efeito.
-    $bytes = [System.IO.File]::ReadAllBytes($ZipPath)
-    $sha = [System.Security.Cryptography.SHA256]::Create()
-
-    try { $actual = ([System.BitConverter]::ToString($sha.ComputeHash($bytes))).Replace("-", "").ToLowerInvariant() }
-    finally { $sha.Dispose() }
-
-    if ($actual -ne $Sha256.ToLowerInvariant()) { throw (Get-WinForgeText 'o arquivo baixado não confere com o publicado') }
-
-    # A pasta já nasce com as permissões, sem herdar nada: Sistema e Administradores controlam; Usuários só leem (a cópia
-    # de segurança fica aberta para consulta); e OWNER RIGHTS (S-1-3-4) tira do dono o direito implícito de mudar as
-    # permissões, para valer mesmo quando o dono da pasta é a conta da pessoa e não o grupo Administradores.
-    $rules = [ordered]@{ "S-1-5-18" = "FullControl"; "S-1-5-32-544" = "FullControl"; "S-1-5-32-545" = "ReadAndExecute"; "S-1-3-4" = "ReadAndExecute" }
-    $stage = Join-Path (Get-WinForgeProgramFilesFolders).Native ("WinForge-update-{0}" -f [guid]::NewGuid().ToString("N"))
-
-    # Um nome que já existe não é reaproveitado (a permissão seria a de quem criou a pasta).
-    if (-not (New-WinForgeSecuredFolder -Path $stage -Rules $rules)) { throw (Get-WinForgeText 'não foi possível criar uma pasta temporária protegida') }
-
-    try {
-        $copy = Join-Path $stage "WinForge.zip"
-        [System.IO.File]::WriteAllBytes($copy, $bytes)
-
-        $source = Expand-WinForgeReleasePackage -ZipPath $copy -Destination (Join-Path $stage "pacote") -Root $PackageRoot
-
-        # Com a versão de agora assinada, cada script da nova precisa da assinatura válida do mesmo nome (o Subject continua
-        # o mesmo quando o certificado é renovado). Conferir só o Setup não basta: ele carrega os módulos da mesma pasta.
-        $current = Join-Path $CurrentRoot "WinForge.Setup.ps1"
-        $now = $(if (Test-Path -LiteralPath $current -PathType Leaf) { Get-AuthenticodeSignature -LiteralPath $current } else { $null })
-
-        if ($null -ne $now -and $now.Status -eq "Valid") {
-            foreach ($relative in @(Get-WinForgePackageFiles -Root $source | Where-Object { $_ -match '\.(ps1|psm1|psd1)$' })) {
-                $new = Get-AuthenticodeSignature -LiteralPath (Join-Path $source $relative)
-
-                if ($new.Status -ne "Valid" -or $new.SignerCertificate.Subject -ne $now.SignerCertificate.Subject) {
-                    throw (Get-WinForgeText 'a versão nova não foi assinada por quem assinou esta')
-                }
-            }
-        }
-    }
-    catch {
-        # Nada começou: a pasta, com o que foi gravado nela, sai na hora.
-        Remove-WinForgeFolder -Path $stage -Quiet
-        throw
-    }
-
-    return $source
-}
-
-
-function Get-WinForgeUpdateBackupFolder {
-    # Onde a troca guarda a cópia dos arquivos de agora. Com a versão nova numa pasta preparada pelo Administrador
-    # (Arquivos de Programas\WinForge-update-<guid>), a cópia fica nela, fora do alcance da conta; sem isso, em
-    # %LOCALAPPDATA%\WinForge\update\anterior.
-    param ([Parameter(Mandatory)][string]$Source)
-
-    $programFiles = Get-WinForgeFullPath -Path (Get-WinForgeProgramFilesFolders).Native
-    $folder = Get-WinForgeFullPath -Path $Source
-
-    while (-not [string]::IsNullOrEmpty($folder)) {
-        $parent = Split-Path -Parent $folder
-
-        if ($parent -and ($parent -ieq $programFiles) -and ((Split-Path -Leaf $folder) -match '^WinForge-update-[0-9a-f]{32}$')) {
-            return (Join-Path $folder "anterior")
-        }
-
-        $folder = $parent
-    }
-
-    return (Join-Path (Get-WinForgeUpdateFolder) "anterior")
-}
-
-
-function Start-WinForgeUpdateInstall {
-    <#
-    Prepara a troca de arquivos da atualização e devolve se ela começou. Quem chama fecha o WinForge
-    (Request-WinForgeAppExit). O WinForge.Setup.ps1 da versão nova roda com -Update: espera este WinForge fechar (este
-    processo e, no menu de texto, o cmd que o abriu), troca os arquivos, volta ao que era se algo falhar e abre o WinForge
-    de novo. Onde a versão nova é extraída depende de quem roda:
-    - como Administrador: numa pasta que só o Administrador altera (New-WinForgeProtectedUpdateSource), conferida de novo
-      pelo SHA-256;
-    - sem Administrador, numa pasta que esta conta grava (sem instalar): em %LOCALAPPDATA%\WinForge\update\pacote;
-    - sem Administrador, na pasta instalada: o WinForge.Setup.ps1 já instalado abre como Administrador com -StageUpdate e
-      faz o primeiro caso (o aviso do Windows; recusado, a função lança erro).
-    Version é a versão publicada, para a mensagem se a preparação falhar.
-    #>
-    param (
-        [Parameter(Mandatory)][string]$ZipPath,
-        [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$Sha256,
-        [ValidatePattern('^([0-9]+(\.[0-9]+){0,3})?$')][string]$Version = "",
-        [string]$PackageRoot = "WinForge",
-        [ValidateSet("Gui", "Console")][string]$Reopen = "Gui"
-    )
-
-    $wait = @($PID)
-
-    # No menu de texto, o cmd que abriu o PowerShell continua lendo o WinForge-Console.cmd até o fim: a troca espera ele,
-    # quando ele foi aberto só para isso (Test-WinForgeMenuBatchHost).
-    try {
-        $parent = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $PID" -OperationTimeoutSec 15 -ErrorAction Stop
-        $parentId = [int](Get-WinForgeJsonValue -Object $parent -Name "ParentProcessId" -Default 0)
-
-        if ($parentId -gt 0) {
-            $parentProcess = Get-Process -Id $parentId -ErrorAction SilentlyContinue
-
-            if ($null -ne $parentProcess -and $parentProcess.ProcessName -ieq "cmd") {
-                $parentInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $parentId" -OperationTimeoutSec 15 -ErrorAction Stop
-                if (Test-WinForgeMenuBatchHost -CommandLine ([string](Get-WinForgeJsonValue -Object $parentInfo -Name "CommandLine" -Default ""))) { $wait += $parentId }
-            }
-        }
-    }
-    catch {
-        Write-Verbose "Processo pai: $($_.Exception.Message)"
-    }
-
-    $root = Get-WinForgeAppRoot
-    $powershell = Get-WinForgePowerShellPath
-    $programFiles = (Get-WinForgeProgramFilesFolders).Native
-    $tail = "-Target $(ConvertTo-WinForgeCommandLineArgument -Value $root) -WaitProcessId $($wait -join ',') -Reopen $Reopen"
-
-    # A pasta de dados da atualização, onde o Setup grava o resultado. O resultado anterior sairia como se fosse desta.
-    $folder = Get-WinForgeUpdateFolder
-    if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop) }
-    Remove-Item -LiteralPath (Join-Path $folder "result.json") -Force -ErrorAction SilentlyContinue
-
-    if (Test-WinForgeAdministrator) {
-        $source = New-WinForgeProtectedUpdateSource -ZipPath $ZipPath -Sha256 $Sha256 -CurrentRoot $root -PackageRoot $PackageRoot
-
-        try {
-            $setup = Join-Path $source "WinForge.Setup.ps1"
-
-            if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw (Get-WinForgeText 'a versão nova não tem o instalador (WinForge.Setup.ps1)') }
-
-            $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $setup) -Update $tail"
-            Start-Process -FilePath $powershell -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $programFiles -ErrorAction Stop
-        }
-        catch {
-            # Nada começou: a pasta preparada sai na hora.
-            Remove-WinForgeProtectedUpdateFolders
-            throw
-        }
-    }
-    elseif (Test-WinForgeFolderWritable -Root $root) {
-        $source = Expand-WinForgeReleasePackage -ZipPath $ZipPath -Destination (Join-Path $folder "pacote") -Root $PackageRoot
-        $setup = Join-Path $source "WinForge.Setup.ps1"
-
-        if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw (Get-WinForgeText 'a versão nova não tem o instalador (WinForge.Setup.ps1)') }
-
-        $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $setup) -Update $tail"
-        Start-Process -FilePath $powershell -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $folder -ErrorAction Stop
-    }
-    else {
-        # O instalador já instalado está numa pasta que só o Administrador altera: é ele que prepara a versão nova.
-        $installed = Join-Path $root "WinForge.Setup.ps1"
-        $versionArgument = $(if ($Version) { " -Version $Version" } else { "" })
-        $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $installed) -StageUpdate -ZipPath $(ConvertTo-WinForgeCommandLineArgument -Value $ZipPath) -Sha256 $Sha256 -PackageRoot $(ConvertTo-WinForgeCommandLineArgument -Value $PackageRoot)$versionArgument $tail"
-
-        try {
-            Start-Process -FilePath $powershell -ArgumentList $arguments -Verb RunAs -WindowStyle Hidden -WorkingDirectory $programFiles -ErrorAction Stop
-        }
-        catch {
-            throw (Get-WinForgeText 'trocar os arquivos desta pasta pede o Administrador, e o pedido do Windows foi recusado')
-        }
-    }
-
-    return $true
-}
-
-
-function Save-WinForgeUpdateResult {
-    # BackupFolder: onde a troca guardou a cópia dos arquivos de antes (Get-WinForgeUpdateBackupFolder), para a mensagem.
-    param (
-        [string]$From = "",
-        [string]$To = "",
-        [bool]$Ok = $false,
-        [string]$ErrorText = "",
-        [bool]$RollbackFailed = $false,
-        [string]$BackupFolder = ""
-    )
-
-    $folder = Get-WinForgeUpdateFolder
-    if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force) }
-
-    $document = [ordered]@{ From = $From; To = $To; Ok = $Ok; Error = $ErrorText; RollbackFailed = $RollbackFailed; BackupFolder = $BackupFolder; At = (Get-Date).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture) }
-    Write-WinForgeStateJson -Path (Join-Path $folder "result.json") -InputObject $document
-}
-
-
-function Read-WinForgeUpdateResult {
-    <#
-    O resultado da última atualização, uma vez só (o arquivo é apagado ao ler): From, To, Ok, Error, RollbackFailed e
-    BackupFolder. $null quando não há, ou quando é velho demais para ser desta abertura. Depois de uma atualização que deu
-    certo, a pasta do pacote extraído e a cópia da versão de antes na pasta de dados saem também; as pastas que o
-    Administrador preparou em Arquivos de Programas (Remove-WinForgeProtectedUpdateFolders), depois de qualquer resultado,
-    menos quando alguns arquivos não voltaram sozinhos: aí a cópia de segurança de dentro delas ainda serve.
-    #>
-    $folder = Get-WinForgeUpdateFolder
-    $path = Join-Path $folder "result.json"
-
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $null }
-
-    $read = Read-WinForgeStateFile -Path $path
-    Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath "$path.bak" -Force -ErrorAction SilentlyContinue
-
-    if ($read.Status -notin @("Ok", "Recovered") -or $null -eq $read.Document) { return $null }
-
-    $document = $read.Document
-
-    $rollbackFailed = [bool](Get-WinForgeJsonValue -Object $document -Name "RollbackFailed" -Default $false)
-
-    # As pastas saem pelo nome, em Arquivos de Programas: nenhum caminho deste arquivo, que a conta grava, é apagado.
-    if (-not $rollbackFailed) { Remove-WinForgeProtectedUpdateFolders }
-
-    $at = [datetime]::MinValue
-
-    if (-not [datetime]::TryParse([string](Get-WinForgeJsonValue -Object $document -Name "At" -Default ""), [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$at)) { return $null }
-    if (((Get-Date) - $at).TotalHours -gt $script:WinForgeUpdateResultHours) { return $null }
-
-    $ok = [bool](Get-WinForgeJsonValue -Object $document -Name "Ok" -Default $false)
-
-    # Com a versão nova aberta, o pacote extraído e a cópia da versão de antes (sem instalar, na pasta de dados) saem.
-    if ($ok) { foreach ($name in @("pacote", "anterior")) { Remove-WinForgeFolder -Path (Join-Path $folder $name) -Quiet } }
-
-    return [PSCustomObject]@{
-        From           = [string](Get-WinForgeJsonValue -Object $document -Name "From" -Default "")
-        To             = [string](Get-WinForgeJsonValue -Object $document -Name "To" -Default "")
-        Ok             = $ok
-        Error          = [string](Get-WinForgeJsonValue -Object $document -Name "Error" -Default "")
-        RollbackFailed = $rollbackFailed
-        BackupFolder   = [string](Get-WinForgeJsonValue -Object $document -Name "BackupFolder" -Default "")
-    }
-}
-
-
-function Get-WinForgeUpdateResultText {
-    # A mensagem que a janela (ou o menu) mostra ao abrir depois de uma atualização: Title e Text.
-    param ([Parameter(Mandatory)]$Result)
-
-    if ($Result.Ok) {
-        return [PSCustomObject]@{ Ok = $true; Title = (Get-WinForgeText 'WinForge atualizado'); Text = (Get-WinForgeText 'O WinForge foi atualizado para a versão {0}.' "$($Result.To)") }
-    }
-
-    # A cópia dos arquivos anteriores: a pasta gravada no resultado, se for uma das que a troca usa (a conta grava o
-    # resultado); sem ela, a de sempre.
-    $saved = [string](Get-WinForgeJsonValue -Object $Result -Name "BackupFolder" -Default "")
-    $backup = $(if ($saved -and (Get-WinForgeUpdateBackupFolder -Source $saved) -ieq $saved) { $saved } else { Join-Path (Get-WinForgeUpdateFolder) 'anterior' })
-
-    $text = $(if ($Result.RollbackFailed) {
-            (Get-WinForgeText 'A atualização para a versão {0} não foi concluída ({1}), e alguns arquivos não voltaram sozinhos. A cópia dos arquivos anteriores está em {2}; se o WinForge não abrir direito, extraia de novo o WinForge.zip na pasta dele.' "$($Result.To)" "$($Result.Error)" "$backup")
-        }
-        else {
-            (Get-WinForgeText 'A atualização para a versão {0} não foi concluída ({1}). Nada mudou: o WinForge continua na versão {2}.' "$($Result.To)" "$($Result.Error)" "$($Result.From)")
-        })
-
-    return [PSCustomObject]@{ Ok = $false; Title = (Get-WinForgeText 'Atualização não concluída'); Text = $text }
-}
-
-
-function Install-WinForgeUpdatePackage {
-    <#
-    O lado do Setup na atualização (WinForge.Setup.ps1 -Update): roda da pasta da versão nova, sem janela. Espera o
-    WinForge fechar, fecha o monitor desta pasta, troca os arquivos (com a volta ao que era), atualiza a versão em
-    Aplicativos instalados, abre o monitor de novo se ele estava aberto e grava o resultado para o WinForge mostrar ao
-    abrir. Abre o WinForge de novo em qualquer caso: na versão nova, ou na mesma, com o motivo. A cópia de segurança fica
-    na pasta que o Administrador preparou para a versão nova, quando ela vem de uma (Get-WinForgeUpdateBackupFolder); sem
-    isso (o WinForge sem instalar, ou uma versão anterior abrindo esta), na pasta de dados.
-    #>
-    param (
-        [Parameter(Mandatory)][string]$Source,
-        [Parameter(Mandatory)][string]$Target,
-        [int[]]$WaitProcessId = @(),
-        [ValidateSet("", "Gui", "Console")][string]$Reopen = ""
-    )
-
-    # Numa troca retomada (o PC desligou no meio da primeira), a pasta já tem arquivos da versão nova, e o monitor não abriu:
-    # a versão de antes e o monitor são os da primeira vez.
-    $pending = Read-WinForgeSwapMarker -Root $Target
-    $from = $(if ($null -ne $pending -and $pending.From) { $pending.From } else { Get-WinForgePackageBuild -Root $Target })
-    $to = Get-WinForgePackageBuild -Root $Source
-    $agentWasOpen = ($null -ne $pending -and $pending.Agent)
-    $outcome = $null
-    $errorText = ""
-
-    try {
-        $still = @(Wait-WinForgeProcessExit -ProcessId $WaitProcessId)
-        Write-Verbose "Atualização de $from para ${to}: $(if ($still.Count -eq 0) { 'o WinForge fechou' } else { "ainda abertos: $($still -join ', ')" })"
-
-        # Um instante a mais no menu de texto: o cmd de um Prompt de Comando aberto à mão (que a troca não espera) ainda
-        # lê as últimas linhas do WinForge-Console.cmd depois que o menu fecha. A janela não tem o cmd em volta.
-        if ($still.Count -eq 0 -and $Reopen -ne "Gui") { Start-Sleep -Seconds 2 }
-
-        $copies = @()
-        if ($still.Count -eq 0) { $copies = @(Get-WinForgeRunningCopies -Root $Target) }
-
-        if (-not (Test-WinForgePackageFolder -Root $Target)) {
-            # Só uma pasta que já tem o WinForge é atualizada: o Setup nunca troca arquivos de uma pasta qualquer.
-            $errorText = (Get-WinForgeText 'a pasta {0} não tem o WinForge' "$Target")
-        }
-        elseif ($still.Count -gt 0) {
-            $errorText = (Get-WinForgeText 'o WinForge não fechou a tempo')
-        }
-        elseif (@($copies | Where-Object { $_.Kind -ne "Agent" }).Count -gt 0) {
-            # Outra janela ou outro menu desta pasta continua aberto: trocar os arquivos por baixo dele não é seguro.
-            $errorText = (Get-WinForgeText 'outra janela do WinForge continua aberta')
-        }
-        else {
-            if (@($copies | Where-Object { $_.Kind -eq "Agent" }).Count -gt 0) {
-                $agentWasOpen = $true
-                [void](Stop-WinForgeAgent)
-            }
-
-            $outcome = Install-WinForgeFiles -Source $Source -Target $Target -BackupFolder (Get-WinForgeUpdateBackupFolder -Source $Source) -FromBuild $from -AgentWasOpen:$agentWasOpen
-            Write-Verbose "Arquivos: $(if ($outcome.Ok) { "$($outcome.Copied) gravados, $($outcome.Removed) apagados" } else { "$($outcome.Error); voltaram$(if ($outcome.RollbackFailed) { ' em parte' }) (cópia em $($outcome.BackupFolder))" })"
-
-            if ($outcome.Ok) { Write-Verbose "Aplicativos instalados: $(if (Update-WinForgeInstallVersion -Root $Target -Build $to) { 'versão gravada' } else { 'sem a entrada desta pasta' })" } else { $errorText = $outcome.Error }
-        }
-    }
-    catch {
-        $errorText = Get-WinForgeErrorReason -ErrorRecord $_
-    }
-
-    $ok = ($null -ne $outcome -and $outcome.Ok)
-    Write-Verbose "Resultado: $(if ($ok) { 'atualizado' } else { "não atualizado ($errorText)" }); monitor $(if ($agentWasOpen) { 'aberto de novo' } else { 'não estava aberto' }); abrir de novo: $(if ($Reopen) { $Reopen } else { 'não' })"
-
-    # Sem conseguir gravar o resultado, o WinForge abre do mesmo jeito (só sem a mensagem).
-    try { Save-WinForgeUpdateResult -From $from -To $to -Ok $ok -ErrorText $errorText -RollbackFailed ($null -ne $outcome -and $outcome.RollbackFailed) -BackupFolder $(if ($null -ne $outcome) { [string]$outcome.BackupFolder } else { "" }) } catch { Write-Verbose "Resultado: $($_.Exception.Message)" }
-
-    if ($agentWasOpen) {
-        try { [void](Start-WinForgeAgent -Root $Target) } catch { Write-Verbose "Monitor: $($_.Exception.Message)" }
-    }
-
-    if ($Reopen) { Open-WinForgeCopy -Root $Target -Kind $Reopen -Page "app" }
-
-    return $ok
 }
 
 
@@ -1556,7 +1085,7 @@ function Uninstall-WinForge {
     # O que sobrou de uma execução sem Administrador interrompida (uma tarefa de uma vez só, sem horário): nunca dá erro.
     Remove-WinForgeLimitedRunLeftovers -All
 
-    # As pastas em que a atualização com um clique preparou versões novas.
+    # As pastas que o atualizador antigo preparava em Arquivos de Programas.
     Remove-WinForgeProtectedUpdateFolders
 
     # O limite de pontos de restauração que uma criação interrompida deixou em zero volta ao original, e a chave do WinForge

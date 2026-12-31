@@ -150,19 +150,32 @@ if ($wrongArgument) {
     exit $failureCode
 }
 
-# --- Uma atualização que parou no meio ------------------------------------------------------------------
-# Como no WinForge.Gui.ps1. No menu de texto, o instalador da versão nova termina a troca e abre o menu de novo; as outras
-# ações (a manutenção agendada, a verificação rápida) só dizem o que falta, sem começar nada.
-if ([System.IO.File]::Exists([System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json"))) {
-    $resume = $null
-    try { $resume = & ([System.IO.Path]::Combine($PSScriptRoot, "WinForge.Resume.ps1")) -Reopen Console -Quiet:($Action -ne "Menu") } catch { Write-Verbose "Troca dos arquivos: $($_.Exception.Message)" }
+# --- Uma troca de arquivos que parou no meio ------------------------------------------------------------
+# Como no WinForge.Gui.ps1: nada roda sozinho a partir da marca; a pessoa reinstala pelo WinForge-Setup.cmd de uma cópia
+# completa. Com a marca segurada aberta, a troca está acontecendo agora: é só esperar.
+$swapMarker = [System.IO.Path]::Combine($PSScriptRoot, "WinForge.troca.json")
 
-    if ($null -ne $resume) {
-        if ($resume.Text) { Write-Output $resume.Text }
-        if ($resume.State -eq "Started") { exit 0 }
-        if ($resume.State -ne "Continue") { exit $failureCode }
-        if ($resume.Text -and $Action -eq "Menu") { Start-Sleep -Seconds 5 }
+if ([System.IO.File]::Exists($swapMarker)) {
+    $busy = $false
+
+    try {
+        $stream = [System.IO.File]::Open($swapMarker, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::None)
+        $stream.Dispose()
     }
+    catch [System.IO.IOException] {
+        $busy = $true
+    }
+    catch {
+        Write-Verbose "Troca dos arquivos: $($_.Exception.Message)"
+    }
+
+    if ($busy) {
+        Write-Output (Get-WinForgeStartupText 'O WinForge está sendo instalado agora. Espere terminar; se ele não abrir sozinho, abra de novo.')
+        exit 0
+    }
+
+    Write-Output (Get-WinForgeStartupText 'Uma instalação do WinForge parou no meio, e alguns arquivos podem ser de versões diferentes. Abra o WinForge-Setup.cmd de uma cópia completa do WinForge para terminar.')
+    exit $failureCode
 }
 
 # --- Módulos (lista em modules\Modules.psd1) ---------------------------------------------------------
@@ -290,22 +303,6 @@ try {
         try { $Host.UI.RawUI.WindowTitle = "WinForge" } catch { Write-Verbose "Título da janela: $($_.Exception.Message)" }
 
         try { Add-WinForgeOpenTime -Kind "Console" -Seconds ((Get-Date) - (Get-Process -Id $PID).StartTime).TotalSeconds } catch { Write-Verbose "Tempo de abertura: $($_.Exception.Message)" }
-
-        # Aberto pelo instalador depois de uma atualização: diz como ela terminou, uma vez.
-        try {
-            $update = Read-WinForgeUpdateResult
-
-            if ($null -ne $update) {
-                $message = Get-WinForgeUpdateResultText -Result $update
-                Write-Host ""
-                Write-WinForgeStatus -Type $(if ($message.Ok) { "Success" } else { "Warning" }) -Message $message.Text
-                Write-Host ""
-                Wait-WinForgeKey
-            }
-        }
-        catch {
-            Write-Verbose "Resultado da atualização: $($_.Exception.Message)"
-        }
 
         Show-WinForgeMainMenu
     }

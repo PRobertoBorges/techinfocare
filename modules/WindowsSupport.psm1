@@ -4,7 +4,7 @@
 # Suporte do Windows: até quando esta versão recebe atualizações de segurança e, no Windows 10, se o PC pode ir para o
 # Windows 11.
 #
-# As datas vêm do catálogo (Catalog.psm1): a cópia embutida, ou a baixada quando for mais nova. A versão é a build do
+# As datas vêm do catálogo embutido (Catalog.psm1). A versão é a build do
 # Windows; a data depende da edição (Home e Pro têm menos tempo que Enterprise e Education; LTSC tem o próprio prazo).
 
 

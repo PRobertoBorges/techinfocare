@@ -3728,8 +3728,7 @@ function Invoke-WinForgeWingetInstallList {
 
 
 function Get-WinForgeEssentialSoftwareCatalog {
-    # A lista vem do catálogo (Catalog.psm1): a cópia baixada em Sobre o WinForge > Conferir dados online, quando é mais
-    # nova que a embutida; senão, a embutida. Descricao: o que o programa é, para quem não conhece o nome.
+    # A lista vem do catálogo embutido (Catalog.psm1). Descricao: o que o programa é, para quem não conhece o nome.
     return @((Get-WinForgeCatalog).Essentials)
 }
 
@@ -3737,7 +3736,7 @@ function Get-WinForgeEssentialSoftwareCatalog {
 function Get-WinForgeEssentialCategoryRank {
     <#
     A posição de uma categoria na lista de essenciais: primeiro o que quase todo mundo usa, por último as ferramentas para
-    programadores ("Desenvolvimento" é o nome antigo dessa categoria, num catálogo baixado de antes). Uma categoria que
+    programadores ("Desenvolvimento" é o nome antigo dessa categoria). Uma categoria que
     esta versão não conhece (de um catálogo baixado mais novo) fica antes da dos programadores.
     #>
     param ([string]$Category)

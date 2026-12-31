@@ -338,7 +338,7 @@ function Get-WinForgeSetupInstalledHereScreen {
     )
 
     return (New-WinForgeSetupScreen -Kind Info -Title (Get-WinForgeText 'O WinForge já está instalado') `
-            -Text (Get-WinForgeText 'Para atualizar, use Sobre o WinForge > Verificar nova versão.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
+            -Text (Get-WinForgeText 'Para atualizar, abra o WinForge-Setup.cmd da pasta da versão nova.') -Version (Get-WinForgeSetupVersionLabel -Build $Build) `
             -Details @(@{ Label = (Get-WinForgeText 'Pasta'); Value = $Root }) `
             -Primary @{ Text = (Get-WinForgeText 'Desinstalar'); Style = "Danger" } -Close @{ Text = (Get-WinForgeText 'Fechar') } -DefaultButton Close)
 }
@@ -370,17 +370,6 @@ function Get-WinForgeSetupErrorScreen {
 }
 
 
-function Get-WinForgeSetupUpdatingScreen {
-    # A atualização com um clique (WinForge.Setup.ps1 -Update): enquanto os arquivos são trocados, sem botões. O WinForge
-    # abre de novo sozinho no fim. To: a versão nova.
-    param ([string]$To = "")
-
-    $text = $(if ($To) { (Get-WinForgeText 'Para a versão {0}. Ele abre de novo sozinho em instantes.' "$To") } else { (Get-WinForgeText 'Ele abre de novo sozinho em instantes.') })
-
-    return (New-WinForgeSetupScreen -Kind Progress -Title (Get-WinForgeText 'Atualizando o WinForge') -Text $text -Version (Get-WinForgeSetupVersionLabel -Build $To) -DefaultButton "" -Indeterminate -Busy)
-}
-
-
 # ---------------------------------------------------------------------------
 # Visual
 # ---------------------------------------------------------------------------
@@ -391,7 +380,7 @@ function Get-WinForgeSetupLook {
     contraste alto ligado, as cores do sistema, SystemColors de Get-WinForgeHighContrastPalette), os pincéis
     (<Chave>Brush = "#cor"), os tamanhos da escala do Windows 11 multiplicados pelo tamanho do texto do Windows, o tamanho
     da janela (que cresce com o texto, até 1,6 vez) e as animações (desligadas com os efeitos do Windows desligados).
-    Compact: a janela menor da atualização com um clique.
+    Compact: a janela menor, de diálogo.
     #>
     param (
         [string]$Preference = "System",
@@ -1003,7 +992,7 @@ function Start-WinForgeSetupWindow {
     <#
     Abre a janela do instalador numa thread STA à parte, já com a primeira tela (Screen), e devolve a sessão (Sync,
     PowerShell, Runspace) ou $null quando ela não abre: sem o WPF, sem o arquivo da janela, ou um erro ao montá-la.
-    WaitSeconds: quanto esperar a janela aparecer (0: não espera, como na atualização com um clique, que segue sem ela
+    WaitSeconds: quanto esperar a janela aparecer (0: não espera e segue sem ela
     se ela não abrir). UiScript: outro corpo para a janela, no lugar do WPF.
     #>
     param (

@@ -288,22 +288,8 @@ function Complete-GuiRun {
     # Uma ação pode ter trocado o tema do Windows (o ajuste Modo escuro): com "Automático", a janela acompanha já.
     try { [void](Update-GuiTheme) } catch { Write-Verbose "Tema: $($_.Exception.Message)" }
 
-    # A atualização com um clique: o instalador da versão nova espera esta janela fechar para trocar os arquivos. Um
-    # instante para a faixa "Instalando a..." aparecer antes.
-    if ((Get-WinForgeAppExitRequest) -eq "update") { $script:UpdateExitTimer.Start() }
 }
 
-function Show-GuiUpdateResult {
-    # Aberta pelo instalador depois de uma atualização: diz como ela terminou, uma vez.
-    $update = $null
-
-    try { $update = Read-WinForgeUpdateResult } catch { $update = $null }
-
-    if ($null -eq $update) { return }
-
-    $message = Get-WinForgeUpdateResultText -Result $update
-    [void](Show-GuiMessage -Icon $(if ($message.Ok) { "Information" } else { "Warning" }) -Title $message.Title -Text $message.Text)
-}
 
 function Update-GuiRunView {
     try {
@@ -668,11 +654,10 @@ function Test-GuiQuietOutcome {
 }
 
 function Get-GuiOutsideNote {
-    # O que a dica e o leitor de tela dizem de um item que abre fora do WinForge: o site abre no navegador; os outros, no
-    # Windows (uma janela dele ou o Explorador de Arquivos).
+    # O que a dica e o leitor de tela dizem de um item que abre fora do WinForge: no Windows (uma janela dele ou o
+    # Explorador de Arquivos).
     param ([Parameter(Mandatory)]$Item)
 
-    if ([string](Get-WinForgeJsonValue -Object $Item -Name "Shortcut" -Default "") -eq "Website") { return (Get-WinForgeText 'Abre no navegador') }
     return (Get-WinForgeText 'Abre no Windows')
 }
 
@@ -701,7 +686,7 @@ function Open-GuiShortcut {
 
     if (-not $opened) {
         # As pastas (Downloads e logs) existem em qualquer edição; para elas, "recurso inexistente" seria enganoso.
-        $reason = $(if ($Name -in @("Downloads", "LogFolder")) { (Get-WinForgeText 'O Explorador de Arquivos não abriu a pasta. Tente abri-la manualmente.') } elseif ($Name -eq "Website") { (Get-WinForgeText 'O navegador não abriu. O endereço do site é {0}.' "$(Get-WinForgeWebsiteUrl)") } else { (Get-WinForgeText 'O recurso pode não existir nesta edição do Windows.') })
+        $reason = $(if ($Name -in @("Downloads", "LogFolder")) { (Get-WinForgeText 'O Explorador de Arquivos não abriu a pasta. Tente abri-la manualmente.') } else { (Get-WinForgeText 'O recurso pode não existir nesta edição do Windows.') })
         [void](Show-GuiMessage -Icon Warning -Title (Get-WinForgeText "`"{0}`" não abriu" "$Title") -Text $reason)
     }
 }

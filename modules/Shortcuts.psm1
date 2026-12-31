@@ -1,7 +1,7 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Guilherme Henn
 
-# Atalhos para janelas do Windows (Configurações, Painel de Controle, consoles MMC), pastas e o site do WinForge.
+# Atalhos para janelas do Windows (Configurações, Painel de Controle, consoles MMC) e pastas.
 # Uma única tabela serve às telas, ao console e às etapas com você do Otimizar.
 
 $script:WinForgeShortcuts = [ordered]@{
@@ -38,7 +38,6 @@ $script:WinForgeShortcuts = [ordered]@{
     Documents           = @{ Title = (Get-WinForgeText 'Pasta Documentos') }
     Pictures            = @{ Title = (Get-WinForgeText 'Pasta Imagens') }
     LogFolder           = @{ Title = (Get-WinForgeText 'Pasta de logs e relatórios') }
-    Website             = @{ Title = (Get-WinForgeText 'Site do WinForge') }
 }
 
 
@@ -122,7 +121,7 @@ function Start-WinForgeShellOpen {
 
 function Open-WinForgeShortcut {
     <#
-    Abre uma janela do Windows, uma pasta ou o site. Devolve $true se o Windows aceitou abrir; falhas (por exemplo, um
+    Abre uma janela do Windows ou uma pasta. Devolve $true se o Windows aceitou abrir; falhas (por exemplo, um
     painel que não existe nesta edição do Windows) viram uma mensagem e $false, nunca uma exceção.
     #>
     param (
@@ -155,10 +154,6 @@ function Open-WinForgeShortcut {
             }
             "LogFolder" {
                 Start-WinForgeShellOpen -Target (Get-WinForgeDataPath)
-            }
-            "Website" {
-                # O navegador abre sem o Administrador da janela.
-                Start-WinForgeShellOpen -Target (Get-WinForgeWebsiteUrl)
             }
             default {
                 if ((Test-WinForgeShortcutAppUri -File ([string]$shortcut.File)) -and (Test-WinForgeShortcutOtherAccount)) {

@@ -97,8 +97,6 @@ function Show-WinForgePageMenu {
 
         Invoke-WinForgeNavItem -Item $Page.Items[[int]$choice - 1]
 
-        # A atualização com um clique: o instalador espera este menu fechar para trocar os arquivos.
-        if (Get-WinForgeAppExitRequest) { return }
     }
 }
 
@@ -303,13 +301,6 @@ function Show-WinForgeMainMenu {
             Show-WinForgePageMenu -Page $page
         }
 
-        if (Get-WinForgeAppExitRequest) {
-            Write-Host ""
-            Write-Host (Get-WinForgeText '  Fechando para instalar a versão nova; o WinForge abre de novo em alguns segundos...') -ForegroundColor Yellow
-            # Um instante para a frase ser lida antes de a janela fechar.
-            Start-Sleep -Seconds 2
-            return
-        }
     }
 }
 

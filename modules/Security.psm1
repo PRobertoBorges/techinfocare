@@ -3153,7 +3153,7 @@ function Get-WinForgeSecurityAuditChecks {
     elseif ($Facts.BitLocker -eq "On") {
         # Com o disco protegido, o que falta é ter a chave de recuperação fora do PC.
         $checks += New-WinForgeAuditCheck -Id "bitlocker" -Title (Get-WinForgeText 'Criptografia do disco') -Status Ok -Detail (Get-WinForgeText 'Ligada no disco do sistema') `
-            -Advice (Get-WinForgeText 'Guarde uma cópia da chave de recuperação fora do PC em Segurança > Chave de recuperação do BitLocker')
+            -Advice (Get-WinForgeText 'Veja a chave de recuperação em Segurança > Chave de recuperação do BitLocker e anote-a fora do PC')
     }
     elseif ($Facts.BitLocker -eq "Suspended") {
         # A proteção costuma ficar suspensa depois de uma atualização da BIOS.
@@ -3565,143 +3565,6 @@ function Get-WinForgeBitLockerStateText {
 }
 
 
-function Get-WinForgeKeyFileComputerName {
-    <#
-    O nome do PC no nome e no texto do arquivo da chave: o que o Windows registra (Environment.MachineName, o mesmo do
-    Backup antes de formatar), e não a variável COMPUTERNAME, que uma variável da conta troca também no WinForge elevado
-    (um nome com "\..\" levaria o arquivo, gravado como Administrador, para fora da pasta escolhida). Só com letras que um
-    nome de arquivo aceita; sem nome, "PC". -Name: outro nome no lugar do que o Windows registra.
-    #>
-    param ([string]$Name = "")
-
-    $value = $Name
-
-    if ([string]::IsNullOrEmpty($value)) {
-        try { $value = [string][Environment]::MachineName } catch { $value = "" }
-    }
-
-    $value = ($value -replace '[\\/:*?"<>|\x00-\x1f]', '_').Trim().Trim('.').Trim()
-
-    return $(if ($value) { $value } else { "PC" })
-}
-
-
-function Save-WinForgeBitLockerKeyFile {
-    <#
-    Grava as chaves num arquivo de texto novo, com o que fazer com ele. Devolve o caminho. A chave não passa pela tela.
-    O arquivo é sempre novo (FileMode.CreateNew): uma cópia de antes, do mesmo dia, continua lá, e esta ganha " (2)" no
-    nome; nada que já estava na pasta é sobrescrito como Administrador.
-    #>
-    param (
-        [Parameter(Mandatory)][object[]]$Volumes,
-        [Parameter(Mandatory)][string]$Folder
-    )
-
-    $computer = Get-WinForgeKeyFileComputerName
-    $stamp = (Get-Date).ToString("yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)
-    $name = (Get-WinForgeText 'Chave de recuperação BitLocker - {0} - {1}.txt' "$computer" "$stamp")
-    $stem = [System.IO.Path]::GetFileNameWithoutExtension($name)
-    $lines = New-Object System.Collections.Generic.List[string]
-
-    $lines.Add((Get-WinForgeText 'Chave de recuperação do BitLocker'))
-    $lines.Add((Get-WinForgeText 'PC: {0}' "$computer"))
-    $lines.Add((Get-WinForgeText 'Guardada pelo WinForge em {0}.' "$(Format-WinForgeDateTime -When (Get-Date))"))
-    $lines.Add("")
-
-    foreach ($volume in $Volumes) {
-        foreach ($key in @($volume.Keys)) {
-            $lines.Add((Get-WinForgeText 'Disco: {0}' "$($volume.MountPoint)"))
-            $lines.Add((Get-WinForgeText 'Identificação da chave: {0}' "$($key.Id)"))
-            $lines.Add((Get-WinForgeText 'Chave de recuperação: {0}' "$($key.Password)"))
-            $lines.Add("")
-        }
-    }
-
-    $lines.Add((Get-WinForgeText 'Se o PC pedir a chave de recuperação, confira se a identificação na tela começa como a daqui e digite a chave de 48 números.'))
-    $lines.Add((Get-WinForgeText 'Guarde este arquivo fora do PC (num pendrive, impresso ou num e-mail para você): quem tiver esta chave consegue abrir o disco.'))
-
-    $encoding = New-Object System.Text.UTF8Encoding $true
-    $bytes = [byte[]]@($encoding.GetPreamble()) + [byte[]]@($encoding.GetBytes(($lines -join "`r`n") + "`r`n"))
-
-    for ($copy = 1; $copy -le 50; $copy++) {
-        $path = Join-Path $Folder $(if ($copy -eq 1) { $name } else { "$stem ($copy).txt" })
-
-        if (Test-Path -LiteralPath $path) { continue }
-
-        try {
-            $stream = [System.IO.File]::Open($path, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
-        }
-        catch [System.IO.IOException] {
-            # Outro programa criou o mesmo nome entre a conferência e a gravação: vai para o próximo.
-            if (Test-Path -LiteralPath $path) { continue }
-            throw
-        }
-
-        try {
-            $stream.Write($bytes, 0, $bytes.Length)
-        }
-        finally {
-            $stream.Dispose()
-        }
-
-        return $path
-    }
-
-    throw (New-Object System.IO.IOException (Get-WinForgeText 'já há muitas cópias da chave nesta pasta'))
-}
-
-
-function Select-WinForgeBitLockerKeyFolder {
-    # Onde salvar a cópia: um pendrive (as unidades removíveis à vista) ou uma pasta digitada. "" = cancelado.
-    # Uma pasta digitada que não serve (sem a letra do disco, ou que não existe) é perguntada de novo, até três vezes, como
-    # na Verificar uma pasta; na terceira, a tela diz o motivo (Show-WinForgeBitLockerKey).
-    $options = @()
-    $places = @{}
-    $position = 0
-
-    foreach ($drive in @(Get-WinForgeRemovableDrives | Select-Object -First 9)) {
-        $position++
-        $places[[string]$position] = $drive.Root
-        $options += @{ Key = [string]$position; Label = $drive.Label; Description = (Get-WinForgeText 'pendrive ou cartão de memória'); Accent = ($position -eq 1) }
-    }
-
-    $options += @{ Key = "O"; Label = (Get-WinForgeText 'Outra pasta'); Description = (Get-WinForgeText 'Digitar o caminho de uma pasta') }
-    $options += @{ Key = "0"; Label = (Get-WinForgeText 'Cancelar'); Exit = $true }
-
-    $answer = Read-WinForgeChoice -Message (Get-WinForgeText 'Onde salvar a cópia da chave?') -Options $options -ShowMenu
-
-    if ($places.ContainsKey([string]$answer)) { return $places[[string]$answer] }
-    if ([string]$answer -ne "O") { return "" }
-
-    # Só caminho completo (E:\Chaves, \\servidor\pasta): um relativo seria conferido numa pasta e gravado noutra.
-    for ($attempt = 0; $attempt -lt 3; $attempt++) {
-        $typed = ([string](Read-WinForgeText -Message (Get-WinForgeText 'Caminho da pasta (ENTER cancela)'))).Trim().Trim('"')
-
-        if (-not $typed) { return "" }
-
-        $typed = [Environment]::ExpandEnvironmentVariables($typed)
-
-        # "E:" sozinho é a raiz do pendrive.
-        if ($typed -match '^[A-Za-z]:$') { $typed += "\" }
-
-        if (-not ($typed -match '^[A-Za-z]:[\\/]' -or $typed -match '^\\\\[^\\]+\\[^\\]+')) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Digite o caminho completo da pasta, com a letra do disco (por exemplo, E:\Chaves).')
-            continue
-        }
-
-        # Uma pasta que não existe (um erro de digitação, ou uma unidade de rede mapeada, que o WinForge elevado não vê)
-        # é perguntada de novo, com o motivo logo acima; na terceira, volta e a tela diz o motivo.
-        if ($attempt -eq 2 -or (Test-WinForgeTypedPath -Path $typed -PathType Container)) { return $typed }
-
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A pasta não existe: {0}' "$typed")
-        $note = Get-WinForgeMissingDriveNote -Path $typed
-        if ($note) { Write-WinForgeStatus -Type Info -Message $note }
-    }
-
-    return ""
-}
-
-
 function Show-WinForgeBitLockerKey {
     $title = (Get-WinForgeText 'Chave de recuperação do BitLocker')
     Enter-WinForgeAction -Title $title
@@ -3725,9 +3588,9 @@ function Show-WinForgeBitLockerKey {
         $volumes = @(Get-WinForgeBitLockerVolumes)
 
         if ($volumes.Count -eq 0) {
-            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum disco deste PC usa o BitLocker: não há chave de recuperação para guardar.')
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum disco deste PC usa o BitLocker: não há chave de recuperação.')
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhum disco com BitLocker') -Title $title) `
-                    -Headline (Get-WinForgeText 'Nenhum disco com BitLocker') -Note (Get-WinForgeText 'Os discos deste PC não estão criptografados; não há chave para guardar.'))
+                    -Headline (Get-WinForgeText 'Nenhum disco com BitLocker') -Note (Get-WinForgeText 'Os discos deste PC não estão criptografados; não há chave para mostrar.'))
             return
         }
 
@@ -3764,10 +3627,10 @@ function Show-WinForgeBitLockerKey {
             return
         }
 
-        # Só discos esperando ativação: não há chave para guardar nem para criar daqui.
+        # Só discos esperando ativação: não há chave para mostrar nem para criar daqui.
         if ($withKeys.Count -eq 0 -and $withoutKeys.Count -eq 0) {
             Exit-WinForgeAction -Result (Set-WinForgeResultView -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'criptografia esperando ativação') -Title $title) `
-                    -Headline (Get-WinForgeText 'Criptografia esperando ativação') -Note (Get-WinForgeText 'O disco ainda não está protegido e abre sem chave; não há chave para guardar.'))
+                    -Headline (Get-WinForgeText 'Criptografia esperando ativação') -Note (Get-WinForgeText 'O disco ainda não está protegido e abre sem chave; não há chave para mostrar.'))
             return
         }
 
@@ -3776,9 +3639,10 @@ function Show-WinForgeBitLockerKey {
 
         $options = @()
 
+        # Sem salvar em arquivo (TechInfoCare 4, Fase 2, lote 1): a chave em texto puro num .txt é uma cópia permanente
+        # de quem tiver o arquivo. Ela aparece só na tela, para anotar fora do PC.
         if ($withKeys.Count -gt 0) {
-            $options += @{ Key = "S"; Label = (Get-WinForgeText 'Salvar uma cópia num arquivo'); Description = (Get-WinForgeText 'Num pendrive ou noutra pasta, fora deste disco'); Accent = $true }
-            $options += @{ Key = "M"; Label = (Get-WinForgeText 'Mostrar na tela'); Description = (Get-WinForgeText 'Para anotar; a chave não vai para o log do WinForge') }
+            $options += @{ Key = "M"; Label = (Get-WinForgeText 'Mostrar na tela'); Description = (Get-WinForgeText 'Para anotar fora do PC; a chave não vai para o log do WinForge nem para arquivo'); Accent = $true }
         }
 
         if ($withoutKeys.Count -gt 0) {
@@ -3818,8 +3682,8 @@ function Show-WinForgeBitLockerKey {
                 $volumes = @(Get-WinForgeBitLockerVolumes)
                 $withKeys = @($volumes | Where-Object { @($_.Keys).Count -gt 0 })
                 Write-Host ""
-                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Agora guarde uma cópia da chave nova fora do PC.')
-                $answer = "S"
+                Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Agora anote a chave nova fora do PC: ela aparece na tela a seguir.')
+                $answer = "M"
             }
             else {
                 $answer = ""
@@ -3836,58 +3700,6 @@ function Show-WinForgeBitLockerKey {
             $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'chave mostrada na tela') -Title $title) `
                 -Headline (Get-WinForgeText 'Chave de recuperação na tela') -Note (Get-WinForgeText 'Ela está no resumo, abaixo, e não vai para o log do WinForge. Anote e guarde fora do PC.')
         }
-        elseif ($answer -eq "S") {
-            $folder = Select-WinForgeBitLockerKeyFolder
-
-            if (-not $folder) {
-                $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
-            }
-            elseif (-not (Test-Path -LiteralPath $folder -PathType Container)) {
-                Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'A pasta não existe: {0}' "$folder")
-                $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a pasta não existe') -Title $title
-                $note = Get-WinForgeMissingDriveNote -Path $folder
-
-                if ($note) {
-                    Write-WinForgeStatus -Type Info -Message $note
-                }
-
-                # A faixa diz o que houve e o botão abre a tela de novo, como quando a cópia não grava.
-                [void](Set-WinForgeResultView -Result $final -Headline (Get-WinForgeText 'A pasta não existe') `
-                        -Note $(if ($note) { $note } else { (Get-WinForgeText 'Confira o caminho e tente de novo.') }) `
-                        -Tone Bad -Next "security.bitlocker-key" -NextLabel (Get-WinForgeText 'Tentar de novo'))
-            }
-            else {
-                # Uma cópia dentro do próprio disco criptografado não ajuda quando o disco não abre.
-                $letter = ([System.IO.Path]::GetPathRoot((Get-WinForgeFullPath -Path $folder))).TrimEnd('\')
-                $go = $true
-
-                if (@($volumes | Where-Object { $_.MountPoint -ieq $letter }).Count -gt 0) {
-                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Esta pasta fica num disco com BitLocker ({0}): se o PC pedir a chave, esse disco não abre. Use um pendrive ou copie o arquivo para fora depois.' "$letter")
-                    $go = Confirm-WinForgeAction -Message (Get-WinForgeText 'Salvar aí mesmo assim?') -DefaultKey N -YesLabel (Get-WinForgeText 'Salvar mesmo assim') -NoLabel (Get-WinForgeText 'Cancelar')
-                }
-
-                if (-not $go) {
-                    $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
-                }
-                else {
-                    try {
-                        $path = Save-WinForgeBitLockerKeyFile -Volumes $withKeys -Folder $folder
-                        Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Cópia da chave salva: {0}' "$path")
-                        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'cópia da chave salva em {0}' "$path") -Title $title) `
-                            -Headline (Get-WinForgeText 'Cópia da chave salva') -Note (Get-WinForgeText 'Está em {0}. Guarde esse arquivo fora do PC: quem tiver a chave consegue abrir o disco.' "$path")
-                    }
-                    catch {
-                        # A falha é de gravar (o pendrive tirado, protegido contra gravação ou cheio, a pasta sem permissão), e
-                        # não de ler o BitLocker: a tela diz isso, e o botão tenta de novo.
-                        $reason = Get-WinForgeErrorReason -ErrorRecord $_
-                        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível salvar a cópia da chave: {0}.' "$reason")
-                        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'a cópia da chave não foi salva: {0}' "$reason") -Title $title) `
-                            -Headline (Get-WinForgeText 'A cópia da chave não foi salva') -Note (Get-WinForgeText 'Confira se o pendrive está conectado e com espaço, ou escolha outra pasta.') `
-                            -Tone Bad -Next "security.bitlocker-key" -NextLabel (Get-WinForgeText 'Tentar de novo')
-                    }
-                }
-            }
-        }
         elseif ($null -eq $final) {
             $final = New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title
         }
@@ -3897,14 +3709,13 @@ function Show-WinForgeBitLockerKey {
         $final = New-WinForgeResult -Kind Failed -Detail (Get-WinForgeErrorReason -ErrorRecord $_) -Title $title
     }
 
-    # Uma chave criada agora sem cópia guardada (a pessoa desistiu de onde salvar, ou não deu para salvar): é o que o
-    # resultado diz, e o próximo passo é guardá-la.
+    # Uma chave criada agora que não foi mostrada na tela: é o que o resultado diz, e o próximo passo é vê-la e anotar.
     if ($created.Count -gt 0 -and ($null -eq $final -or $final.Kind -ne "Ok")) {
         $where = Join-WinForgeList -Items $created
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A chave nova de {0} foi criada, mas nenhuma cópia foi guardada.' "$where")
-        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'chave criada para {0}, mas nenhuma cópia foi guardada' "$where") -Title $title) `
-            -Headline (Get-WinForgeText 'Chave criada, sem cópia guardada') -Note (Get-WinForgeText 'Guarde uma cópia agora: salve num arquivo fora deste disco ou anote a chave.') `
-            -Next "security.bitlocker-key" -NextLabel (Get-WinForgeText 'Guardar a chave')
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'A chave nova de {0} foi criada, mas não foi mostrada na tela.' "$where")
+        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'chave criada para {0}, mas não mostrada na tela' "$where") -Title $title) `
+            -Headline (Get-WinForgeText 'Chave criada, sem anotar') -Note (Get-WinForgeText 'Veja a chave agora e anote-a fora do PC.') `
+            -Next "security.bitlocker-key" -NextLabel (Get-WinForgeText 'Ver a chave')
     }
 
     Exit-WinForgeAction -Result $final

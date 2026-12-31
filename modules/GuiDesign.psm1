@@ -200,8 +200,8 @@ $script:WinForgeIconNames = @{
     "tweaks.import" = "download"; "tweaks.revert-all" = "undo"; "tweaks.keyboard-language" = "keyboard"; "tweaks.notifications" = "bell"
     "personalize.accent-color" = "palette"; "personalize.lock-screen" = "lock"; "personalize.settings" = "monitor"
 
-    "app.about" = "info"; "app.update" = "download"; "app.shortcut" = "link"; "app.logs" = "folder"
-    "app.monitor" = "bell"; "app.catalog" = "refresh"; "app.support" = "archive"; "app.website" = "globe"
+    "app.about" = "info"; "app.shortcut" = "link"; "app.logs" = "folder"
+    "app.monitor" = "bell"; "app.support" = "archive"
 
     "fact.windows" = "monitor"; "fact.disk" = "disk"; "fact.reboot" = "power"
     "fact.maintenance" = "history"; "fact.security" = "shield"; "fact.battery" = "battery"

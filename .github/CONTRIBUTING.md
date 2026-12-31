@@ -4,7 +4,7 @@
 
 ## Português
 
-- **Tem uma dúvida?** Pergunte nas [Discussions](https://github.com/guilhermehenn/winforge/discussions/categories/q-a).
+- **Tem uma dúvida?** Pergunte nas Discussions deste repositório.
 - **Achou um problema?** Abra uma issue pelo formulário **Problema**.
 - **Tem uma ideia?** Use o formulário **Sugestão**.
 - **Achou uma falha de segurança?** Não abra uma issue pública: siga a [política de segurança](SECURITY.md).
@@ -13,13 +13,13 @@
 
 Pull requests são bem-vindos. Para uma mudança grande, abra uma issue antes, para combinarmos o caminho.
 
-Antes de mandar um pull request, siga a seção "Antes de mandar uma mudança" da [documentação técnica](https://github.com/guilhermehenn/winforge/blob/main/docs/documentacao-tecnica.md#54-antes-de-mandar-uma-mudança): o código roda no Windows PowerShell 5.1, os scripts ficam em UTF-8 com BOM e CRLF, e os textos novos são traduzidos para inglês e espanhol.
+Antes de mandar um pull request, siga a seção "Antes de mandar uma mudança" da [documentação técnica](../docs/documentacao-tecnica.md): o código roda no Windows PowerShell 5.1, os scripts ficam em UTF-8 com BOM e CRLF, e os textos novos são traduzidos para inglês e espanhol.
 
 Ao contribuir, você concorda que sua contribuição seja distribuída sob a licença do projeto, a GNU GPL, versão 3 somente.
 
 ## English
 
-- **Have a question?** Ask in [Discussions](https://github.com/guilhermehenn/winforge/discussions/categories/q-a).
+- **Have a question?** Ask in Discussions deste repositório.
 - **Found a bug?** Open an issue with the **Problema / Bug** form.
 - **Have an idea?** Use the **Sugestão / Feature request** form.
 - **Found a security issue?** Don't open a public issue: follow the [security policy](SECURITY.md).

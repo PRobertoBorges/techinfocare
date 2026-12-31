@@ -5,30 +5,21 @@
 
 <#
 .SYNOPSIS
-    Instala, atualiza ou desinstala o WinForge.
+    Instala, atualiza ou desinstala o WinForge a partir de uma cópia local.
 
 .DESCRIPTION
     Aberto pelo WinForge-Setup.cmd, na pasta extraída do zip: instala o WinForge em Arquivos de Programas, com o atalho no
     Menu Iniciar e a entrada em Aplicativos instalados (de onde ele se desinstala). Com o WinForge já instalado, atualiza
-    a mesma pasta, guardando os arquivos anteriores para voltar ao que era se algo falhar. Aberto da pasta instalada,
-    oferece desinstalar. Tudo numa janela (modules\SetupWindow.psm1 e gui\SetupWindow.xaml); sem ela, no console.
+    a mesma pasta a partir desta cópia local, guardando os arquivos anteriores para voltar ao que era se algo falhar.
+    Aberto da pasta instalada, oferece desinstalar. Tudo numa janela (modules\SetupWindow.psm1 e gui\SetupWindow.xaml);
+    sem ela, no console. Não baixa nada da internet e não tem modo de atualização automática (TechInfoCare 4, Fase 2,
+    lote 1): versão nova entra abrindo o WinForge-Setup.cmd da pasta dela.
 
 .PARAMETER Uninstall
     Desinstala o WinForge (é o que Configurações > Aplicativos roda).
 
-.PARAMETER Update
-    Uso interno (Sobre o WinForge > Verificar nova versão): espera o WinForge fechar (-WaitProcessId, números separados
-    por vírgula), troca os arquivos da pasta -Target pelos desta pasta e abre o WinForge de novo (-Reopen Gui ou
-    Console). Sem perguntas: só uma janela pequena com o andamento, enquanto o WinForge está fechado; o resultado fica
-    para o WinForge mostrar ao abrir.
-
 .PARAMETER Target
     A pasta do WinForge. Ao instalar, o padrão é a pasta já instalada ou, sem ela, Arquivos de Programas\WinForge.
-
-.PARAMETER StageUpdate
-    Uso interno (Verificar nova versão, com o WinForge instalado aberto sem Administrador): rodado como Administrador a
-    partir da pasta instalada, lê o zip -ZipPath, confere o -Sha256, extrai numa pasta que só o Administrador altera e
-    abre o WinForge.Setup.ps1 da versão nova com -Update. -Version é a versão publicada, para a mensagem se algo falhar.
 
 .PARAMETER NoWindow
     Sem a janela: instala, atualiza ou desinstala no console, com as perguntas de sim ou não. É também o caminho quando a
@@ -38,28 +29,11 @@
 param (
     [switch]$Uninstall,
 
-    [switch]$Update,
-
     [string]$Target = "",
-
-    [string]$WaitProcessId = "",
-
-    [ValidateSet("", "Gui", "Console")]
-    [string]$Reopen = "",
 
     [switch]$Relaunched,
 
     [switch]$FromTemp,
-
-    [switch]$StageUpdate,
-
-    [string]$ZipPath = "",
-
-    [string]$Sha256 = "",
-
-    [string]$PackageRoot = "WinForge",
-
-    [string]$Version = "",
 
     [switch]$NoWindow
 )
@@ -75,105 +49,6 @@ if ('I'.ToLower() -cne 'i') {
     [System.Globalization.CultureInfo]::DefaultThreadCurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
     [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 }
-
-# --- Atualização sem os módulos -------------------------------------------------------------------------
-function Get-WinForgeSetupWaitProcessId {
-    # Os números de processo do -WaitProcessId ("123,456"); o que não é um número maior que zero fica de fora. Aqui, e não
-    # num módulo: a atualização sem os módulos (Invoke-WinForgeSetupUpdateFallback) também espera.
-    return @("$WaitProcessId" -split ',' | ForEach-Object { $number = 0; if ([int]::TryParse(([string]$_).Trim(), [ref]$number) -and $number -gt 0) { $number } })
-}
-
-
-function Invoke-WinForgeSetupUpdateFallback {
-    <#
-    O modo -Update quando os módulos da versão nova não carregam (um arquivo bloqueado pelo antivírus, por exemplo) ou
-    quando a troca nem chega a começar (Cause = Error, um erro inesperado): nada foi trocado. Espera o WinForge fechar,
-    grava o resultado que ele mostra ao abrir (sem os textos traduzidos, a frase vem daqui, na língua escolhida no
-    WinForge ou na do Windows) e abre de novo a cópia de sempre, na mesma versão.
-    #>
-    param ([ValidateSet("Load", "Error")][string]$Cause = "Load")
-
-    $ids = @(Get-WinForgeSetupWaitProcessId)
-    $deadline = (Get-Date).AddSeconds(120)
-
-    while ((Get-Date) -lt $deadline -and @($ids | Where-Object { $null -ne (Get-Process -Id $_ -ErrorAction SilentlyContinue) }).Count -gt 0) {
-        Start-Sleep -Milliseconds 500
-    }
-
-    $readBuild = {
-        param ([string]$Folder)
-
-        try {
-            $match = [regex]::Match([System.IO.File]::ReadAllText((Join-Path (Join-Path $Folder "modules") "Core.psm1")), '\$script:WinForgeBuild\s*=\s*"([0-9.]+)"')
-            if ($match.Success) { return $match.Groups[1].Value }
-        }
-        catch {
-            Write-Verbose "Versão: $($_.Exception.Message)"
-        }
-
-        return ""
-    }
-
-    $data = Join-Path $env:LOCALAPPDATA "WinForge"
-
-    try {
-        $language = ""
-
-        try {
-            $settings = [System.IO.File]::ReadAllText((Join-Path $data "settings.json")) | ConvertFrom-Json
-            $language = [string]$settings.Language
-        }
-        catch {
-            $language = ""
-        }
-
-        if ($language -notin @("pt", "en", "es")) { $language = [string][System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName }
-
-        $reason = switch ($language) {
-            "pt" { if ($Cause -eq "Error") { "o instalador da versão nova parou com um erro inesperado" } else { "o instalador da versão nova não conseguiu carregar os arquivos dele" } }
-            "es" { if ($Cause -eq "Error") { "el instalador de la versión nueva se detuvo por un error inesperado" } else { "el instalador de la versión nueva no pudo cargar sus archivos" } }
-            default { if ($Cause -eq "Error") { "the new version's installer stopped with an unexpected error" } else { "the new version's installer could not load its files" } }
-        }
-
-        $folder = Join-Path $data "update"
-        if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force -ErrorAction Stop) }
-
-        # Na preparação (-StageUpdate), este instalador é o da versão de agora: a versão nova é a publicada.
-        $to = $(if ($StageUpdate) { $Version } else { & $readBuild $PSScriptRoot })
-        $document = [ordered]@{ From = (& $readBuild $Target); To = $to; Ok = $false; Error = $reason; RollbackFailed = $false; BackupFolder = ""; At = (Get-Date).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture) }
-        [System.IO.File]::WriteAllText((Join-Path $folder "result.json"), (ConvertTo-Json -InputObject $document), (New-Object System.Text.UTF8Encoding($true)))
-    }
-    catch {
-        Write-Verbose "Resultado: $($_.Exception.Message)"
-    }
-
-    try {
-        if ($Reopen -eq "Console" -and (Test-Path -LiteralPath (Join-Path $Target "WinForge-Console.cmd") -PathType Leaf)) {
-            Start-Process -FilePath (Join-Path $Target "WinForge-Console.cmd") -WorkingDirectory $Target -ErrorAction Stop
-        }
-        elseif ($Reopen -eq "Gui" -and (Test-Path -LiteralPath (Join-Path $Target "WinForge.Gui.ps1") -PathType Leaf)) {
-            $gui = Join-Path $Target "WinForge.Gui.ps1"
-            Start-Process -FilePath (Join-Path $PSHOME "powershell.exe") -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$gui`" -Page app" -WindowStyle Hidden -WorkingDirectory $Target -ErrorAction Stop
-        }
-    }
-    catch {
-        Write-Verbose "Abrir o WinForge: $($_.Exception.Message)"
-    }
-}
-
-
-# --- Terminar uma troca que parou no meio ---------------------------------------------------------------
-# Aberto pelo WinForge.Resume.ps1 (o PC desligou durante a troca dos arquivos): cada tentativa fica anotada numa linha do
-# WinForge.troca.json, e depois de duas o WinForge abre como está, com o aviso. Sem poder anotar, este instalador não abre
-# o WinForge no fim: ele o chamaria de novo, sem parar.
-if ($Update -and $Target) {
-    $swapMarker = [System.IO.Path]::Combine($Target, "WinForge.troca.json")
-
-    if ([System.IO.File]::Exists($swapMarker)) {
-        try { [System.IO.File]::AppendAllText($swapMarker, "$((Get-Date).ToString('o'))`r`n") } catch { $Reopen = "" }
-    }
-}
-
 
 # --- Módulos -------------------------------------------------------------------------------------------
 $moduleRoot = Join-Path $PSScriptRoot "modules"
@@ -194,12 +69,6 @@ try {
     }
 }
 catch {
-    # Na atualização e na preparação dela, sem janela: o WinForge de antes abre de novo, com o motivo.
-    if ($Update -or $StageUpdate) {
-        Invoke-WinForgeSetupUpdateFallback
-        exit 1
-    }
-
     # Ainda sem os textos traduzidos: o aviso sai nos três idiomas do WinForge.
     Write-Host ""
     Write-Host "  Faltam arquivos do WinForge nesta pasta. Extraia o WinForge.zip inteiro (Extrair tudo) e abra o"
@@ -268,74 +137,11 @@ if (-not $NoWindow) {
 }
 
 
-# Sem console à vista (a preparação e a troca da atualização, e a execução elevada que só mostra a janela), o log da
-# sessão é o único registro do que aconteceu: os motivos que os módulos dão em Write-Verbose vão para ele também. No
-# console à vista, eles ficam de fora, como no resto do WinForge.
+# Sem console à vista (a execução elevada que só mostra a janela), o log da sessão é o único registro do que aconteceu:
+# os motivos que os módulos dão em Write-Verbose vão para ele também. No console à vista, eles ficam de fora, como no
+# resto do WinForge.
 function Enable-WinForgeSetupDetailLog {
     Set-Variable -Name VerbosePreference -Value "Continue" -Scope Global
-}
-
-
-# --- Preparar a atualização (como Administrador, pelo WinForge.Setup.ps1 já instalado) -------------------
-if ($StageUpdate) {
-    [void](Start-WinForgeLogging)
-    Enable-WinForgeSetupDetailLog
-    Write-Verbose "Preparar a atualização para a $Version, da pasta $PSScriptRoot (esperar: $WaitProcessId; abrir de novo: $Reopen)"
-
-    $installed = Get-WinForgeFullPath -Path $PSScriptRoot
-
-    try {
-        if (-not (Test-WinForgeAdministrator)) { throw (Get-WinForgeText 'preparar a versão nova pede o Administrador') }
-
-        # Este processo é de Administrador: o que vai para a linha de comando da versão nova é conferido antes. A pasta
-        # atualizada é sempre a deste instalador.
-        if ($WaitProcessId -notmatch '^[0-9]+(,[0-9]+)*$' -or $Sha256 -notmatch '^[0-9a-fA-F]{64}$' -or
-            $Version -notmatch '^([0-9]+(\.[0-9]+){0,3})?$' -or [string]::IsNullOrWhiteSpace($ZipPath) -or
-            $Reopen -notin @("Gui", "Console") -or -not (Test-WinForgeSamePath -Path $Target -Other $installed)) {
-            throw (Get-WinForgeText 'os dados da atualização vieram incompletos')
-        }
-
-        $staged = New-WinForgeProtectedUpdateSource -ZipPath $ZipPath -Sha256 $Sha256 -CurrentRoot $installed -PackageRoot $PackageRoot
-        Write-Verbose "Versão nova conferida e extraída em $staged"
-
-        try {
-            $setup = Join-Path $staged "WinForge.Setup.ps1"
-
-            if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw (Get-WinForgeText 'a versão nova não tem o instalador (WinForge.Setup.ps1)') }
-
-            $arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $(ConvertTo-WinForgeCommandLineArgument -Value $setup) -Update -Target $(ConvertTo-WinForgeCommandLineArgument -Value $installed) -WaitProcessId $WaitProcessId -Reopen $Reopen"
-            Start-Process -FilePath (Get-WinForgePowerShellPath) -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory (Get-WinForgeProgramFilesFolders).Native -ErrorAction Stop
-        }
-        catch {
-            # Nada começou: a pasta preparada sai na hora.
-            Remove-WinForgeProtectedUpdateFolders
-            throw
-        }
-    }
-    catch {
-        # Nada foi trocado: espera o WinForge fechar, grava o motivo para ele mostrar ao abrir e abre de novo a versão de
-        # agora. Se nem isso der, o caminho de sempre.
-        $reason = Get-WinForgeErrorReason -ErrorRecord $_
-        Write-Verbose "Preparar a atualização: $reason"
-
-        try {
-            [void](Wait-WinForgeProcessExit -ProcessId @(Get-WinForgeSetupWaitProcessId))
-            Save-WinForgeUpdateResult -From (Get-WinForgePackageBuild -Root $installed) -To $Version -Ok $false -ErrorText $reason
-            if ($Reopen) { Open-WinForgeCopy -Root $installed -Kind $Reopen -Page "app" }
-        }
-        catch {
-            Write-Verbose "Resultado: $($_.Exception.Message)"
-            Stop-WinForgeLogging
-            Invoke-WinForgeSetupUpdateFallback -Cause Error
-            exit 1
-        }
-
-        Stop-WinForgeLogging
-        exit 1
-    }
-
-    Stop-WinForgeLogging
-    exit 0
 }
 
 
@@ -412,49 +218,6 @@ function Start-WinForgeSetupConsoleCopy {
     param ([string]$Root = "")
 
     Start-Process -FilePath (Get-WinForgePowerShellPath) -ArgumentList (Get-WinForgeSetupArguments -Uninstall:$Uninstall -Root $Root -FromTemp:$FromTemp) -WorkingDirectory $PSScriptRoot -ErrorAction Stop
-}
-
-
-# --- Atualização com um clique (sem perguntas) -----------------------------------------------------------
-if ($Update) {
-    [void](Start-WinForgeLogging)
-    Enable-WinForgeSetupDetailLog
-    Write-Verbose "Atualizar $Target com a versão de $PSScriptRoot (esperar: $WaitProcessId; abrir de novo: $Reopen)"
-
-    $ids = @(Get-WinForgeSetupWaitProcessId)
-    $ok = $false
-
-    # Uma janela pequena com o andamento, enquanto o WinForge está fechado. Sem perguntas e sem esperar por ela: se não
-    # abrir, a troca segue igual.
-    $progress = $null
-
-    if ($script:WindowModules) {
-        try {
-            $progress = Start-WinForgeSetupWindow -XamlPath (Get-WinForgeSetupWindowFile -Kind Xaml) -IconPath (Get-WinForgeSetupWindowFile -Kind Icon) -WaitSeconds 0 -Compact `
-                -Screen (Get-WinForgeSetupUpdatingScreen -To (Get-WinForgePackageBuild -Root $PSScriptRoot))
-        }
-        catch {
-            Write-Verbose "Janela da atualização: $($_.Exception.Message)"
-            $progress = $null
-        }
-    }
-
-    try {
-        $ok = Install-WinForgeUpdatePackage -Source $PSScriptRoot -Target $Target -WaitProcessId $ids -Reopen $Reopen
-    }
-    catch {
-        # A troca trata os próprios erros e sempre abre o WinForge de novo; um erro que chega aqui veio antes dela começar.
-        # Sem isto, o WinForge que fechou para a atualização não voltaria a abrir.
-        Write-Verbose "Atualização: $($_.Exception.Message)"
-        if ($null -ne $progress) { Close-WinForgeSetupWindow -Session $progress }
-        Stop-WinForgeLogging
-        Invoke-WinForgeSetupUpdateFallback -Cause Error
-        exit 1
-    }
-
-    if ($null -ne $progress) { Close-WinForgeSetupWindow -Session $progress }
-    Stop-WinForgeLogging
-    exit $(if ($ok) { 0 } else { 1 })
 }
 
 
@@ -819,7 +582,7 @@ try {
             }
             else {
                 Show-WinForgeHeader "WinForge"
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge já está instalado nesta pasta. Para atualizar, use Sobre o WinForge > Verificar nova versão.')
+                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'O WinForge já está instalado nesta pasta. Para atualizar, abra o WinForge-Setup.cmd da pasta da versão nova.')
                 Write-Host ""
                 $uninstallHere = Confirm-WinForgeAction -Message (Get-WinForgeText 'Desinstalar o WinForge?') -DefaultKey N
             }

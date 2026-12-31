@@ -4,8 +4,10 @@
 # Backup antes de formatar o PC e restauração depois da reinstalação do Windows.
 #
 # O backup guarda o que é difícil de lembrar: a lista de programas (para reinstalar pelo winget), os drivers de
-# terceiros, os ajustes do WinForge e, se a pessoa quiser, as redes Wi-Fi salvas. Documentos, fotos e outros arquivos
-# pessoais NÃO são copiados: o LEIA-ME do backup lista as pastas e os tamanhos para a pessoa copiar à parte.
+# terceiros e os ajustes do WinForge. Redes Wi-Fi não entram mais (TechInfoCare 4, Fase 2, lote 1): exportá-las gravava
+# as senhas em texto puro na pasta do backup. A restauração continua aceitando a pasta wifi de um backup antigo, com a
+# opção desmarcada. Documentos, fotos e outros arquivos pessoais NÃO são copiados: o LEIA-ME do backup lista as pastas
+# e os tamanhos para a pessoa copiar à parte.
 #
 # Nada aqui altera o Windows: o backup só lê e grava dentro da pasta escolhida. A restauração é quem instala.
 
@@ -64,7 +66,6 @@ function Get-WinForgeBackupItems {
         @{ Id = "programs"; Label = (Get-WinForgeText 'Programas instalados'); Description = (Get-WinForgeText 'A lista para reinstalar pelo winget'); Selected = $true }
         @{ Id = "drivers"; Label = (Get-WinForgeText 'Drivers de terceiros'); Description = (Get-WinForgeText 'Vídeo, rede, som...; ocupa de centenas de MB a alguns GB'); Selected = $true }
         @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do WinForge'); Description = (Get-WinForgeText 'Quais ajustes você aplicou, para repetir no Windows novo'); Selected = $true }
-        @{ Id = "wifi"; Label = (Get-WinForgeText 'Redes Wi-Fi salvas, com as senhas'); Description = (Get-WinForgeText 'As senhas ficam em texto puro nos arquivos: guarde o backup em local seguro'); Selected = $false }
     )
 }
 
@@ -357,56 +358,6 @@ function Export-WinForgeBackupTweaks {
 }
 
 
-function Export-WinForgeBackupWifi {
-    param (
-        [Parameter(Mandatory)]
-        [string]$Folder
-    )
-
-    $names = Get-WinForgeBackupFileNames
-    $target = Join-Path $Folder $names.Wifi
-    [void](New-Item -ItemType Directory -Path $target -Force -ErrorAction Stop)
-
-    Write-Progress -Activity (Get-WinForgeText 'Backup antes de formatar') -Status (Get-WinForgeText 'exportando as redes Wi-Fi salvas')
-
-    # Sem o argumento folder=, o netsh grava na pasta atual: assim um caminho com espaços não vira problema de aspas.
-    Push-Location -LiteralPath $target
-
-    try {
-        $run = Invoke-WinForgeCapture -FilePath "netsh" -Arguments @("wlan", "export", "profile", "key=clear")
-    }
-    finally {
-        Pop-Location
-        Write-Progress -Activity (Get-WinForgeText 'Backup antes de formatar') -Completed
-    }
-
-    $files = @(Get-ChildItem -LiteralPath $target -Filter "*.xml" -File -ErrorAction SilentlyContinue)
-
-    # Com o Wi-Fi desligado (ou o serviço de rede sem fio parado), o netsh falha e não exporta nada: isso não é "nenhuma
-    # rede salva", e o backup não pode terminar como se as redes estivessem guardadas.
-    if ($run.ExitCode -ne 0) {
-        $reason = @($run.Lines | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) | Select-Object -First 2
-        $reasonText = $(if (@($reason).Count -gt 0) { (@($reason) -join " ").TrimEnd('.') } else { (Get-WinForgeText 'código {0}' "$($run.ExitCode)") })
-        $saved = $(if ($files.Count -gt 0) { (Get-WinForgeText '; só {0}' "$(Format-WinForgeCount -Count $files.Count -One (Get-WinForgeText 'rede foi exportada') -Many (Get-WinForgeText 'redes foram exportadas'))") } else { "" })
-
-        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'O Windows não exportou as redes Wi-Fi ({0}){1}. Se o PC tem Wi-Fi, ligue-o e faça o backup de novo para guardá-las.' "$reasonText" "$saved")
-
-        return (New-WinForgeResult -Kind Warning -Detail (Get-WinForgeText 'o Windows não exportou as redes Wi-Fi: {0}' "$reasonText") -Data @{ Count = $files.Count })
-    }
-
-    if ($files.Count -eq 0) {
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhuma rede Wi-Fi salva foi encontrada (ou este PC não tem Wi-Fi).')
-
-        return (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'nenhuma rede Wi-Fi salva'))
-    }
-
-    Write-WinForgeStatus -Type Success -Message "$(Format-WinForgeCount -Count $files.Count -One (Get-WinForgeText 'rede Wi-Fi exportada') -Many (Get-WinForgeText 'redes Wi-Fi exportadas'))."
-    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'As senhas estão em texto puro na pasta ''{0}'': não deixe este backup em nuvem pública nem em pendrive sem proteção.' "$($names.Wifi)")
-
-    return (New-WinForgeResult -Kind Ok -Detail (Format-WinForgeCount -Count $files.Count -One (Get-WinForgeText 'rede') -Many (Get-WinForgeText 'redes')) -Data @{ Count = $files.Count })
-}
-
-
 # ---------------------------------------------------------------------------
 # LEIA-ME e manifesto
 # ---------------------------------------------------------------------------
@@ -457,7 +408,6 @@ function New-WinForgeBackupReadme {
 
     if ($ids -contains "drivers") { $lines.Add((Get-WinForgeText '- {0}\: cópia dos drivers de terceiros (placa de vídeo, rede, som, touchpad...).' "$($names.Drivers)")) }
     if ($ids -contains "tweaks") { $lines.Add((Get-WinForgeText '- {0}: os ajustes do WinForge que estavam aplicados.' "$($names.Tweaks)")) }
-    if ($ids -contains "wifi") { $lines.Add((Get-WinForgeText '- {0}\: redes Wi-Fi salvas, COM AS SENHAS em texto puro. Guarde este backup em local seguro.' "$($names.Wifi)")) }
 
     $lines.Add((Get-WinForgeText '- {0}: usado pelo WinForge para reconhecer o backup. Não apague.' "$($names.Manifest)"))
     $lines.Add("")
@@ -777,7 +727,7 @@ function Invoke-WinForgeBackupBeforeFormat {
     $final = New-WinForgeResult -Kind Ok -Title $title
 
     try {
-        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'O backup dos drivers e das redes Wi-Fi exige privilégios de Administrador.'))) {
+        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'O backup dos drivers exige privilégios de Administrador.'))) {
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador') -Title $title)
             return
         }
@@ -793,7 +743,7 @@ function Invoke-WinForgeBackupBeforeFormat {
         $locked = @(Get-WinForgeBackupBitLockerDrives)
 
         if ($locked.Count -gt 0) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Com BitLocker: {0}. No Windows novo, o disco só abre com a chave de recuperação; guarde-a antes de formatar, em Segurança > Chave de recuperação do BitLocker.' "$(Join-WinForgeList -Items $locked)")
+            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Com BitLocker: {0}. No Windows novo, o disco só abre com a chave de recuperação; anote-a antes de formatar, em Segurança > Chave de recuperação do BitLocker.' "$(Join-WinForgeList -Items $locked)")
         }
 
         Write-Host ""
@@ -825,23 +775,6 @@ function Invoke-WinForgeBackupBeforeFormat {
             return
         }
 
-        # Com o backup das pastas do OneDrive ligado, Documentos (o destino padrão) fica no OneDrive, e tudo o que for
-        # gravado lá sobe para a nuvem, inclusive as senhas do Wi-Fi em texto puro. Só entram se a pessoa confirmar.
-        if (@($picked) -contains "wifi" -and (Test-WinForgeBackupInCloudFolder -Path $destination.Path)) {
-            Write-WinForgeStatus -Type Warning -Notice -Message (Get-WinForgeText 'Esta pasta fica no OneDrive: os arquivos das redes Wi-Fi, com as senhas em texto puro, seriam enviados para a nuvem.')
-
-            if (-not (Confirm-WinForgeAction -Message (Get-WinForgeText 'Incluir as redes Wi-Fi mesmo assim?') -DefaultKey "N" -YesLabel (Get-WinForgeText 'Incluir') -NoLabel (Get-WinForgeText 'Deixar de fora'))) {
-                $picked = @(@($picked) | Where-Object { $_ -ne "wifi" })
-                Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'As redes Wi-Fi ficaram fora deste backup. Para guardá-las, faça outro backup só com elas, num pendrive ou HD externo.')
-
-                if ($picked.Count -eq 0) {
-                    Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
-                    Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title)
-                    return
-                }
-            }
-        }
-
         $root = $destination.Path
         $folder = Join-Path $root (New-WinForgeBackupFolderName)
         $suffix = 1
@@ -865,8 +798,7 @@ function Invoke-WinForgeBackupBeforeFormat {
             @(
                 @{ Id = "programs"; Label = (Get-WinForgeText 'Programas instalados'); Command = "Export-WinForgeBackupPrograms"; Arguments = @{ Owner = $owner } },
                 @{ Id = "drivers"; Label = (Get-WinForgeText 'Drivers de terceiros'); Command = "Export-WinForgeBackupDrivers" },
-                @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do WinForge'); Command = "Export-WinForgeBackupTweaks" },
-                @{ Id = "wifi"; Label = (Get-WinForgeText 'Redes Wi-Fi'); Command = "Export-WinForgeBackupWifi" }
+                @{ Id = "tweaks"; Label = (Get-WinForgeText 'Ajustes do WinForge'); Command = "Export-WinForgeBackupTweaks" }
             ) | Where-Object { @($picked) -contains $_.Id }
         )
 
@@ -1172,8 +1104,8 @@ function Get-WinForgeBackupChoiceDescription {
 
 
 function Get-WinForgeRestoreOptions {
-    # As opções de "O que restaurar?", com o que cada uma faz neste PC e quanto há no backup. Tudo o que está no backup vem
-    # marcado: a pessoa já escolheu o que guardar quando fez o backup.
+    # As opções de "O que restaurar?", com o que cada uma faz neste PC e quanto há no backup. Quase tudo vem marcado;
+    # drivers de outro modelo e as redes Wi-Fi de um backup antigo vêm desmarcados.
     param (
         [Parameter(Mandatory)]
         $Backup,
@@ -1215,7 +1147,9 @@ function Get-WinForgeRestoreOptions {
                 }
                 "wifi" {
                     $count = $(if ($null -ne $counts) { [int]$counts.Wifi } else { @(Get-ChildItem -LiteralPath (Join-Path $folder $names.Wifi) -Filter "*.xml" -File -ErrorAction SilentlyContinue).Count })
-                    @{ Key = $id; Label = (Get-WinForgeText 'Restaurar as redes Wi-Fi'); Description = (Get-WinForgeText 'Recria {0}, com as senhas' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'rede salva') -Many (Get-WinForgeText 'redes salvas'))"); Selected = $true }
+                    # Backup antigo: os arquivos da pasta wifi podem ter as senhas em texto puro. Vem desmarcado, e a
+                    # pasta do backup é tratada como não confiável (confirmação padrão Não, abaixo).
+                    @{ Key = $id; Label = (Get-WinForgeText 'Restaurar as redes Wi-Fi'); Description = (Get-WinForgeText 'Recria {0} de um backup antigo; os arquivos podem ter as senhas em texto puro' "$(Format-WinForgeCount -Count $count -One (Get-WinForgeText 'rede salva') -Many (Get-WinForgeText 'redes salvas'))"); Selected = $false }
                 }
             }
         }
@@ -1428,7 +1362,7 @@ function Restore-WinForgeFromBackup {
     $final = New-WinForgeResult -Kind Ok -Title $title
 
     try {
-        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'Instalar programas, drivers e redes Wi-Fi exige privilégios de Administrador.'))) {
+        if (-not (Test-WinForgeElevation -Reason (Get-WinForgeText 'Instalar programas, drivers e redes Wi-Fi de um backup exige privilégios de Administrador.'))) {
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Failed -Detail (Get-WinForgeText 'requer Administrador') -Title $title)
             return
         }
@@ -1592,7 +1526,9 @@ function Restore-WinForgeFromBackup {
 
         $question = $(if ($chosen.Count -eq 1) { (Get-WinForgeText '{0} neste PC?' "$($chosen[0].Label)") } else { (Get-WinForgeText 'Restaurar os {0} itens marcados neste PC?' "$($chosen.Count)") })
 
-        if (-not (Confirm-WinForgeAction -Message $question -DefaultKey "S" -YesLabel (Get-WinForgeText 'Restaurar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
+        # Padrão Não: a pasta do backup pode vir de um pendrive ou de outra pessoa, e restaurar instala programas,
+        # drivers e redes neste PC. Restaurar pede um Sim explícito.
+        if (-not (Confirm-WinForgeAction -Message $question -DefaultKey "N" -YesLabel (Get-WinForgeText 'Restaurar') -NoLabel (Get-WinForgeText 'Cancelar'))) {
             Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Operação cancelada.')
             Exit-WinForgeAction -Result (New-WinForgeResult -Kind Skipped -Detail (Get-WinForgeText 'cancelado pelo usuário') -Title $title)
             return

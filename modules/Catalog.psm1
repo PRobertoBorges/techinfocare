@@ -3,9 +3,9 @@
 
 # Dados que mudam mais rápido que o WinForge: a lista de programas essenciais e as datas de fim de suporte do Windows.
 #
-# O WinForge traz uma cópia embutida desses dados e, quando pode, baixa a versão publicada no repositório do projeto
-# (catalog/catalog.json). A cópia online só vale se passar na conferência (formato, versão, IDs e datas bem formados) e
-# for mais nova que a embutida; senão, fica a embutida. Nada aqui manda dados do PC para fora: é um download só.
+# Só a cópia embutida vale (TechInfoCare 4, Fase 2, lote 1): nada é baixado do repositório do autor original, e uma
+# cópia guardada por uma versão anterior na pasta de dados é ignorada. Atualizar estes dados é mudança de código, com
+# revisão, até existir um repositório próprio assinado.
 
 
 # ---------------------------------------------------------------------------
@@ -13,7 +13,7 @@
 # ---------------------------------------------------------------------------
 
 function Get-WinForgeBuiltInCatalog {
-    # Updated: a data destes dados. A cópia online só substitui a embutida quando é mais nova.
+    # Updated: a data destes dados.
     # Fora da lista: programas cujo instalador recusa rodar como Administrador (o Spotify, por exemplo), porque a janela
     # do WinForge sempre roda assim e a instalação falharia sempre. A tela mostra as categorias na ordem de
     # Get-WinForgeEssentialCategoryRank (Software.psm1): "Para programadores" fica por último.
@@ -64,7 +64,7 @@ function Get-WinForgeBuiltInCatalog {
         @(28000, "Windows 11 26H1", "2028-03-14", "2029-03-13", "", "", "", 0, "", 3501, "2026-11-10")
     )
 
-    # Objetos (e não hashtables), no mesmo formato que o JSON baixado vira: a conferência é uma só para os dois.
+    # Objetos (e não hashtables): a conferência de ConvertFrom-WinForgeCatalogDocument vale para eles.
     return [PSCustomObject]@{
         Format           = "WinForge.Catalog"
         Version          = 1
@@ -78,15 +78,6 @@ function Get-WinForgeBuiltInCatalog {
 # ---------------------------------------------------------------------------
 # Conferência e leitura
 # ---------------------------------------------------------------------------
-
-function Get-WinForgeCatalogUrl {
-    return "https://raw.githubusercontent.com/$(Get-WinForgeRepository)/main/catalog/catalog.json"
-}
-
-
-function Get-WinForgeCatalogCachePath {
-    return (Join-Path (Get-WinForgeDataPath) "catalog.json")
-}
 
 
 function Test-WinForgeCatalogDate {
@@ -113,16 +104,11 @@ function Test-WinForgeCatalogDate {
 
 function ConvertFrom-WinForgeCatalogDocument {
     <#
-    Confere e normaliza um catálogo (o embutido ou o baixado). Devolve $null quando qualquer parte está fora do formato:
-    um catálogo pela metade nunca substitui o embutido. Os IDs do winget só podem ter letras, números e . + _ -, e os
-    textos não podem ser vazios nem longos demais.
+    Confere e normaliza o catálogo embutido. Devolve $null quando qualquer parte está fora do formato. Os IDs do winget
+    só podem ter letras, números e . + _ -, e os textos não podem ser vazios nem longos demais.
     #>
     param (
-        $Document,
-
-        # Um catálogo baixado (ou a cópia dele): a data de publicação não pode estar no futuro. O embutido não passa por
-        # essa conta, que depende do relógio do PC: com o relógio atrasado, ele seria recusado e nada teria catálogo.
-        [switch]$Downloaded
+        $Document
     )
 
     if ($null -eq $Document) { return $null }
@@ -131,9 +117,6 @@ function ConvertFrom-WinForgeCatalogDocument {
 
     $updated = [string](Get-WinForgeJsonValue -Object $Document -Name "Updated" -Default "")
     if (-not (Test-WinForgeCatalogDate -Text $updated)) { return $null }
-
-    # Uma data de publicação no futuro passaria na frente de todo catálogo embutido das próximas versões.
-    if ($Downloaded -and [datetime]::ParseExact($updated, "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture) -gt (Get-Date).Date.AddDays(2)) { return $null }
 
     $essentials = @()
 
@@ -145,7 +128,7 @@ function ConvertFrom-WinForgeCatalogDocument {
             Descricao = [string](Get-WinForgeJsonValue -Object $entry -Name "Descricao" -Default "")
         }
 
-        # Caracteres de controle (quebra de linha, ESC) deixariam um texto baixado desenhar linhas falsas no console
+        # Caracteres de controle (quebra de linha, ESC) deixariam um texto desenhar linhas falsas no console
         # ("[OK] Tudo certo") ou mexer na tela; nenhum nome ou descrição de verdade tem isso.
         foreach ($text in @($item.Categoria, $item.Nome, $item.Descricao)) {
             if ([string]::IsNullOrWhiteSpace($text) -or $text.Length -gt 120 -or $text -match '[\x00-\x1f\x7f]') { return $null }
@@ -166,8 +149,8 @@ function ConvertFrom-WinForgeCatalogDocument {
 
         if ($build -notmatch '^[0-9]{4,6}$' -or [string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 60 -or $name -match '[\x00-\x1f\x7f]') { return $null }
 
-        # IotLtscEnd, EsuFirstRevision e EsuOrgEnd vieram depois: um catálogo sem eles (o guardado por uma versão
-        # anterior) continua válido, como "mesmo prazo do LTSC" e "não se sabe qual atualização é só do ESU".
+        # IotLtscEnd, EsuFirstRevision e EsuOrgEnd vieram depois: sem eles, vale "mesmo prazo do LTSC" e "não se sabe
+        # qual atualização é só do ESU".
         $esuFirst = [string](Get-WinForgeJsonValue -Object $entry -Name "EsuFirstRevision" -Default "")
         if ($esuFirst -notmatch '^[0-9]{0,6}$') { return $null }
 
@@ -211,213 +194,14 @@ function ConvertFrom-WinForgeCatalogDocument {
 }
 
 
-function Read-WinForgeCatalogCache {
-    # O catálogo baixado da última vez, já conferido; $null sem cópia válida.
-    $path = Get-WinForgeCatalogCachePath
-
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $null }
-
-    try {
-        $document = Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-    }
-    catch {
-        return $null
-    }
-
-    return (ConvertFrom-WinForgeCatalogDocument -Document $document -Downloaded)
-}
-
-
 function Get-WinForgeCatalog {
-    # O catálogo em uso: a cópia baixada quando ela é válida e mais nova que a embutida; senão, a embutida. Source diz
-    # qual ("online" ou "embutido"). Não acessa a internet: quem baixa é Update-WinForgeCatalog.
+    # O catálogo em uso: sempre o embutido (Source = "embutido"). Não acessa a internet nem lê cópia guardada.
     $builtIn = ConvertFrom-WinForgeCatalogDocument -Document (Get-WinForgeBuiltInCatalog)
     $builtIn.Source = "embutido"
-
-    $cached = Read-WinForgeCatalogCache
-
-    if ($null -ne $cached -and [string]::CompareOrdinal($cached.Updated, $builtIn.Updated) -gt 0) {
-        $cached.Source = "online"
-        return $cached
-    }
 
     return $builtIn
 }
 
-
-# ---------------------------------------------------------------------------
-# Download
-# ---------------------------------------------------------------------------
-
-function Invoke-WinForgeCatalogDownload {
-    # O texto do catálogo publicado. Lança erro quando não há resposta.
-    param (
-        [int]$TimeoutSeconds = 15
-    )
-
-    Enable-WinForgeTls12
-
-    # Sem a barra de andamento do próprio PowerShell: na janela, ela tomaria o lugar do texto da etapa.
-    $previous = $ProgressPreference
-    $ProgressPreference = "SilentlyContinue"
-
-    try {
-        $response = Invoke-WebRequest -Uri (Get-WinForgeCatalogUrl) -UseBasicParsing -TimeoutSec $TimeoutSeconds -Headers @{ "User-Agent" = "WinForge/$(Get-WinForgeBuild)" } -ErrorAction Stop
-    }
-    finally {
-        $ProgressPreference = $previous
-    }
-
-    return [string]$response.Content
-}
-
-
-function Update-WinForgeCatalog {
-    <#
-    Baixa o catálogo publicado e guarda a cópia se ela for válida e não for mais antiga que a guardada. Devolve Changed (a
-    cópia em uso mudou), Problem ("" quando deu certo, em português), Detail (a mensagem técnica, quando há) e Catalog (o
-    que vale agora). Nunca lança erro: sem internet, o embutido continua valendo.
-    #>
-    param (
-        [int]$TimeoutSeconds = 15
-    )
-
-    $before = Get-WinForgeCatalog
-
-    try {
-        $text = Invoke-WinForgeCatalogDownload -TimeoutSeconds $TimeoutSeconds
-    }
-    catch {
-        $friendly = ""
-        if (Get-Command -Name ConvertTo-WinForgeWebErrorText -ErrorAction SilentlyContinue) { $friendly = ConvertTo-WinForgeWebErrorText -Exception $_.Exception -NotFound (Get-WinForgeText 'o arquivo de dados não foi encontrado no site do WinForge') }
-
-        return [PSCustomObject]@{
-            Changed = $false
-            Problem = $(if ($friendly) { $friendly } else { (Get-WinForgeText 'não foi possível baixar os dados agora; tente de novo mais tarde') })
-            Detail  = $(if ($friendly) { "" } else { Get-WinForgeErrorReason -ErrorRecord $_ })
-            Catalog = $before
-        }
-    }
-
-    try {
-        $document = $text | ConvertFrom-Json -ErrorAction Stop
-    }
-    catch {
-        return [PSCustomObject]@{ Changed = $false; Problem = (Get-WinForgeText 'os dados baixados não são um catálogo do WinForge'); Detail = ""; Catalog = $before }
-    }
-
-    $downloaded = ConvertFrom-WinForgeCatalogDocument -Document $document -Downloaded
-
-    if ($null -eq $downloaded) {
-        return [PSCustomObject]@{ Changed = $false; Problem = (Get-WinForgeText 'os dados baixados não passaram na conferência'); Detail = ""; Catalog = $before }
-    }
-
-    # Uma publicação mais antiga que a cópia guardada (o arquivo do site voltou atrás) não substitui a mais nova.
-    $cached = Read-WinForgeCatalogCache
-
-    if ($null -ne $cached -and [string]::CompareOrdinal($downloaded.Updated, $cached.Updated) -lt 0) {
-        [void](Set-WinForgeSetting -Name "CatalogCheckedAt" -Value ((Get-Date).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture)))
-        return [PSCustomObject]@{ Changed = $false; Problem = ""; Detail = ""; Catalog = $before }
-    }
-
-    try {
-        # Gravação inteira de uma vez (arquivo temporário único e troca), com a trava dos arquivos de estado: a janela e o
-        # monitor podem conferir os dados ao mesmo tempo.
-        Invoke-WinForgeStateLock -ScriptBlock { Write-WinForgeStateFile -Path (Get-WinForgeCatalogCachePath) -Text $text }
-    }
-    catch {
-        return [PSCustomObject]@{ Changed = $false; Problem = (Get-WinForgeText 'não foi possível guardar os dados na pasta do WinForge'); Detail = (Get-WinForgeErrorReason -ErrorRecord $_); Catalog = $before }
-    }
-
-    [void](Set-WinForgeSetting -Name "CatalogCheckedAt" -Value ((Get-Date).ToString("o", [System.Globalization.CultureInfo]::InvariantCulture)))
-
-    $after = Get-WinForgeCatalog
-
-    return [PSCustomObject]@{ Changed = ($after.Updated -ne $before.Updated -or $after.Source -ne $before.Source); Problem = ""; Detail = ""; Catalog = $after }
-}
-
-
-function Test-WinForgeCatalogStale {
-    # Verdadeiro quando o catálogo não é conferido online há mais de $Days dias (o monitor da bandeja confere sozinho), ou
-    # quando a data gravada está no futuro: com o relógio adiantado naquele dia, ele ficaria sem conferir até lá.
-    param (
-        [int]$Days = 7,
-        [datetime]$Now = (Get-Date)
-    )
-
-    $checked = [string](Get-WinForgeSetting -Name "CatalogCheckedAt" -Default "")
-    $parsed = [datetime]::MinValue
-
-    if ([string]::IsNullOrWhiteSpace($checked) -or -not [datetime]::TryParse($checked, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$parsed)) {
-        return $true
-    }
-
-    return ($parsed -gt $Now.AddDays(1) -or ($Now - $parsed).TotalDays -gt $Days)
-}
-
-
-function Update-WinForgeOnlineData {
-    $title = (Get-WinForgeText 'Conferir dados online')
-
-    Enter-WinForgeAction -Title $title
-
-    $final = New-WinForgeResult -Kind Ok -Title $title
-
-    try {
-        Write-Progress -Activity $title -Status (Get-WinForgeText 'baixando a lista de programas e as datas de suporte do Windows')
-
-        try {
-            $update = Update-WinForgeCatalog
-        }
-        finally {
-            Write-Progress -Activity $title -Completed
-        }
-
-        $catalog = $update.Catalog
-        $dated = Format-WinForgeDateTime -When ([datetime]::ParseExact($catalog.Updated, "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)) -Pattern "dd/MM/yyyy"
-        $essentials = @($catalog.Essentials).Count
-        $versions = @($catalog.WindowsLifecycle).Count
-
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Dados de') -Value $dated
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Origem') -Value $(if ($catalog.Source -eq "online") { (Get-WinForgeText 'Baixados do site do WinForge') } else { (Get-WinForgeText 'Os que vêm com o WinForge') })
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Programas essenciais') -Value (Format-WinForgeCount -Count $essentials -One (Get-WinForgeText 'programa') -Many (Get-WinForgeText 'programas'))
-        Write-WinForgeKeyValue -Label (Get-WinForgeText 'Versões do Windows') -Value (Format-WinForgeCount -Count $versions -One (Get-WinForgeText 'versão') -Many (Get-WinForgeText 'versões'))
-        Write-Host ""
-
-        if ($update.Problem) {
-            Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível atualizar: {0}. O WinForge continua com os dados acima.' "$($update.Problem)")
-            if ($update.Detail) { Write-WinForgeStatus -Type Info -Notice -Message (Get-WinForgeText 'Detalhe: {0}' "$($update.Detail)") }
-            $problem = $update.Problem.Substring(0, 1).ToUpperInvariant() + $update.Problem.Substring(1)
-            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Warning -Detail $update.Problem -Title $title) `
-                -Headline (Get-WinForgeText 'Dados não atualizados') -Note (Get-WinForgeText '{0}. O WinForge segue com os dados de {1}.' "$problem" "$dated") `
-                -Next "app.catalog" -NextLabel (Get-WinForgeText 'Tentar de novo')
-        }
-        elseif ($update.Changed) {
-            Write-WinForgeStatus -Type Success -Message (Get-WinForgeText 'Dados atualizados.')
-            $contents = Join-WinForgeList -Items @(
-                (Format-WinForgeCount -Count $essentials -One (Get-WinForgeText 'programa essencial') -Many (Get-WinForgeText 'programas essenciais')),
-                (Format-WinForgeCount -Count $versions -One (Get-WinForgeText 'versão do Windows') -Many (Get-WinForgeText 'versões do Windows'))
-            )
-            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'dados atualizados') -Title $title) `
-                -Headline (Get-WinForgeText 'Dados atualizados') -Note (Get-WinForgeText 'Dados de {0}: {1}.' "${dated}" "$contents")
-        }
-        else {
-            Write-WinForgeStatus -Type Success -Passing -Message (Get-WinForgeText 'Os dados já estavam em dia.')
-            $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Ok -Detail (Get-WinForgeText 'os dados já estavam em dia') -Title $title) `
-                -Headline (Get-WinForgeText 'Dados em dia') -Note (Get-WinForgeText 'Não há dados publicados mais novos que os de {0}.' "$dated")
-        }
-
-        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Só a lista é baixada: o WinForge não envia nenhum dado do PC.')
-    }
-    catch {
-        $reason = Get-WinForgeErrorReason -ErrorRecord $_
-        Write-WinForgeStatus -Type Error -Message (Get-WinForgeText 'Não foi possível atualizar os dados: {0}.' "$reason")
-        $final = Set-WinForgeResultView -Result (New-WinForgeResult -Kind Failed -Detail $reason -Title $title) `
-            -Headline (Get-WinForgeText 'Dados não atualizados') -Note (Format-WinForgeReasonNote -Text $reason) -Next "app.catalog" -NextLabel (Get-WinForgeText 'Tentar de novo')
-    }
-
-    Exit-WinForgeAction -Result $final
-}
 
 
 Export-ModuleMember -Function *

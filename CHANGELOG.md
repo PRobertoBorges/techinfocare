@@ -1,6 +1,27 @@
 # Changelog
 
-O que mudou em cada versão do WinForge. O detalhe de cada build está no [histórico de builds](https://github.com/guilhermehenn/winforge/blob/main/docs/historico-de-builds.md).
+O que mudou em cada versão do WinForge. O detalhe de cada build está no [histórico de builds](docs/historico-de-builds.md).
+
+## Não lançado — TechInfoCare 4
+
+Alterações deste fork em relação ao WinForge 6.0.1 (© 2026 Guilherme Henn), na Fase 2, lote 1. O programa continua sob a GNU GPL, versão 3 somente, com o crédito ao autor original. Ainda sem número de versão nem data de lançamento.
+
+### Desligado o autor original
+
+- **Sem atualizador automático:** saiu a checagem de versão nova (tela, monitor de bandeja e menu), o download e a instalação com um clique e os modos `-Update`/`-StageUpdate` do instalador. Atualizar é abrir o `WinForge-Setup.cmd` da pasta da versão nova, que atualiza a instalação guardando os arquivos anteriores.
+- **Catálogo só embutido:** a lista de programas e as datas de suporte do Windows vêm dentro do programa. Nada de `catalog.json` baixado, e uma cópia guardada por versão anterior é ignorada.
+- **Sem site nem atalhos do autor:** saíram o link para o site, o atalho "Site do WinForge" e os links gravados na instalação (`URLInfoAbout`/`HelpLink`/`URLUpdateInfo`, apagados de instalações anteriores). Os READMEs e a política de segurança apontam para este repositório.
+- **Troca de arquivos interrompida não roda nada sozinha:** se a marca `WinForge.troca.json` ficar na pasta, o programa avisa (instalação em andamento ou interrompida) e pede para rodar o `WinForge-Setup.cmd` de uma cópia completa, em vez de executar um instalador a partir da marca.
+
+### Senha fora de arquivo em texto puro
+
+- **Backup sem Wi-Fi:** o backup antes de formatar não exporta mais as redes Wi-Fi, que gravavam as senhas em texto puro (`key=clear`). A restauração continua aceitando a pasta `wifi` de um backup antigo, com a opção desmarcada e o aviso de que os arquivos podem ter as senhas.
+- **BitLocker só na tela:** a chave de recuperação não é mais salva em arquivo `.txt`. Ela aparece só na tela, para anotar fora do PC, e não vai para o log.
+- **Restaurar pede um Sim explícito:** a confirmação final da restauração de backup agora vem com **Não** como padrão.
+
+### Removido
+
+- **Módulo `RegistryCleaner`:** a limpeza de registro já não existia como função; o desfazer das limpezas que versões anteriores fizeram foi preservado dentro do módulo do histórico (`Journal`), com as mesmas conferências de pasta e de chaves.
 
 ## 6.0.1 — 26/12/2026
 

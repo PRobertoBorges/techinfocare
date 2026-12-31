@@ -854,28 +854,16 @@ function Get-WinForgeAboutShortcutRow {
 
 function Get-WinForgeAboutPageStatus {
     <#
-    O resumo no alto da página Sobre o WinForge: a versão (e o que o WinForge sabe da última publicada), onde o atalho já
-    existe (e se ele abre esta pasta), a instalação, o ícone e, quando é o caso, a falta de Administrador, a conta e as
-    permissões da pasta. Cada linha tem Label, Text, Level (Normal | Warn | Muted) e, a da versão nova, Opens (Verificar
-    nova versão). Só lê o que é local, sem consultar a internet: a última publicada é a da última consulta (Verificar nova
-    versão ou o monitor). Cada linha que não puder ser lida vira "não foi possível ler" sozinha, em vez de derrubar a página.
+    O resumo no alto da página Sobre o WinForge: a versão, onde o atalho já existe (e se ele abre esta pasta), a
+    instalação, o ícone e, quando é o caso, a falta de Administrador, a conta e as permissões da pasta. Cada linha tem
+    Label, Text e Level (Normal | Warn | Muted). Só lê o que é local, sem consultar a internet (sem checagem de versão
+    nova: TechInfoCare 4, Fase 2, lote 1). Cada linha que não puder ser lida vira "não foi possível ler" sozinha, em vez
+    de derrubar a página.
     #>
     $rows = @()
 
     try {
-        $build = "$(Get-WinForgeBuild)"
-        $known = $null
-        try { $known = Get-WinForgeKnownUpdate } catch { Write-Verbose "Última versão conhecida: $($_.Exception.Message)"; $known = $null }
-
-        if ($null -ne $known -and $known.Newer) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = (Get-WinForgeText '{0}; a versão {1} está disponível' "$build" "$($known.Latest)"); Level = "Warn"; Opens = "app.update" }
-        }
-        elseif ($null -ne $known -and $known.Fresh -and $known.Current) {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = (Get-WinForgeText '{0}, a mais recente' "$build"); Level = "Normal" }
-        }
-        else {
-            $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = $build; Level = "Normal" }
-        }
+        $rows += [PSCustomObject]@{ Label = (Get-WinForgeText 'Versão'); Text = "$(Get-WinForgeBuild)"; Level = "Normal" }
     }
     catch {
         Write-Verbose "Linha da versão: $($_.Exception.Message)"

@@ -183,7 +183,7 @@ function Get-WinForgeNavigation {
             -Keywords (Get-WinForgeText 'nota uac smartscreen bitlocker criptografia secure boot remota rdp convidado senha entrada automática exclusões exceções')),
         (New-WinForgeNavItem -Id "security.bitlocker-key" -Label (Get-WinForgeText 'Chave de recuperação do BitLocker') -Group (Get-WinForgeText 'Proteção') -Admin `
             -Keywords (Get-WinForgeText 'bitlocker chave recuperação criptografia bloqueado recovery key 48 números') `
-            -Description (Get-WinForgeText 'Se o disco está criptografado; guarda a chave fora do PC') -Detail (Get-WinForgeText 'Mostra se o disco está criptografado e guarda uma cópia da chave fora do PC') -Command "Show-WinForgeBitLockerKey"),
+            -Description (Get-WinForgeText 'Se o disco está criptografado; mostra a chave na tela') -Detail (Get-WinForgeText 'Mostra se o disco está criptografado e a chave de recuperação só na tela, para anotar fora do PC') -Command "Show-WinForgeBitLockerKey"),
         (New-WinForgeNavItem -Id "security.signatures" -Label (Get-WinForgeText 'Atualizar o antivírus') -Group (Get-WinForgeText 'Proteção') -Admin `
             -Keywords (Get-WinForgeText 'atualizar assinaturas do antivírus vírus malware definições atualizar defender') `
             -Description (Get-WinForgeText 'Baixa a lista mais nova de vírus do Windows Defender') -Detail (Get-WinForgeText 'Baixa do Windows Defender a lista mais nova de vírus conhecidos (as assinaturas)') -Command "Update-WinForgeDefenderSignatures"),
@@ -435,21 +435,12 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "app.about" -Label (Get-WinForgeText 'Versão e pastas') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'build powershell instalar winforge desinstalar winforge instalação') `
             -Description (Get-WinForgeText 'A versão aberta, a pasta dela e onde ficam os logs') -Detail (Get-WinForgeText 'Qual versão está aberta, de que pasta, se está instalada e onde ficam os logs e relatórios') -Command "Show-WinForgeAbout"),
-        (New-WinForgeNavItem -Id "app.update" -Label (Get-WinForgeText 'Verificar nova versão') -Group (Get-WinForgeText 'Versão e dados') `
-            -Keywords (Get-WinForgeText 'atualizar winforge atualização baixar release github') `
-            -Description (Get-WinForgeText 'Procura uma versão nova e instala com um clique') -Detail (Get-WinForgeText 'Vê se há uma versão mais nova do WinForge e instala com um clique, conferindo o SHA-256') -Command "Invoke-WinForgeUpdateCheck"),
-        (New-WinForgeNavItem -Id "app.catalog" -Label (Get-WinForgeText 'Conferir dados online') -Group (Get-WinForgeText 'Versão e dados') `
-            -Keywords (Get-WinForgeText 'catálogo lista essenciais datas suporte') `
-            -Description (Get-WinForgeText 'Atualiza a lista de essenciais e as datas de suporte') -Detail (Get-WinForgeText 'Confere na internet a lista de essenciais e as datas de suporte do Windows mais recentes') -Command "Update-WinForgeOnlineData"),
         (New-WinForgeNavItem -Id "app.logs" -Label (Get-WinForgeText 'Pasta de logs e relatórios') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'log arquivo txt html') `
             -Description (Get-WinForgeText 'Abre a pasta com os logs e os relatórios gerados') -Shortcut "LogFolder"),
         (New-WinForgeNavItem -Id "app.support" -Label (Get-WinForgeText 'Pacote de suporte') -Group (Get-WinForgeText 'Versão e dados') `
             -Keywords (Get-WinForgeText 'suporte ajuda log logs zip problema erro bug enviar mandar técnico') `
             -Description (Get-WinForgeText 'Logs, verificação e versões num zip, para quem vai ajudar') -Detail (Get-WinForgeText 'Junta logs, verificação e versões num zip para mandar a quem vai ajudar') -Command "New-WinForgeSupportPackage"),
-        (New-WinForgeNavItem -Id "app.website" -Label (Get-WinForgeText 'Site do WinForge') -Group (Get-WinForgeText 'Versão e dados') `
-            -Keywords (Get-WinForgeText 'site página internet web novidades usewinforge') `
-            -Description (Get-WinForgeText 'Abre o site do WinForge no navegador') -Shortcut "Website"),
         (New-WinForgeNavItem -Id "app.shortcut" -Label (Get-WinForgeText 'Criar atalho do WinForge') -ButtonText (Get-WinForgeText 'Criar atalho') -Group (Get-WinForgeText 'Integração com o Windows') -Accent `
             -Keywords (Get-WinForgeText 'fixar barra tarefas') `
             -Description (Get-WinForgeText 'Põe o WinForge na Área de Trabalho ou no Menu Iniciar') -Detail (Get-WinForgeText 'Coloca o WinForge, com o ícone dele, na Área de Trabalho ou no Menu Iniciar') -Command "New-WinForgeAppShortcut"),
