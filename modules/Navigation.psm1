@@ -39,6 +39,8 @@ $script:WinForgeNavAccess = @{
     "diagnostics.report"         = "Read"
     "diagnostics.audit"          = "Read"
     "diagnostics.bench"          = "Read"
+    "diagnostics.certificates"   = "Read"
+    "diagnostics.pro-audit"      = "Read"
     "diagnostics.office-audit"   = "Read"
     "diagnostics.office-errors"  = "Read"
     "diagnostics.office-cache"   = "Mutation"
@@ -150,6 +152,8 @@ $script:WinForgeCommandAccess = @{
     "Get-WinForgeCheckReport"             = "Read"
     "Show-WinForgeAudit"                  = "Read"
     "Show-WinForgeBench"                  = "Read"
+    "Show-WinForgeCertificates"           = "Read"
+    "Show-WinForgeProAudit"               = "Read"
     "Show-WinForgeOfficeAudit"            = "Read"
     "Show-WinForgeOfficeErrors"           = "Read"
     "Clear-WinForgeOfficeCache"           = "Mutation"
@@ -350,6 +354,12 @@ function Get-WinForgeNavigation {
         (New-WinForgeNavItem -Id "diagnostics.bench" -Label (Get-WinForgeText 'Modo Bancada') -Group (Get-WinForgeText 'Visão geral') `
             -Keywords (Get-WinForgeText 'bancada técnico atendimento diagnóstico completo desatualizados prévia limpeza inicialização plano de ação antes depois comparação') `
             -Description (Get-WinForgeText 'Somente leitura: auditoria, desatualizados, prévia de limpeza e plano de ação') -Detail (Get-WinForgeText 'Uma tela de bancada somente leitura: auditoria por faixa de risco, programas desatualizados só listados, prévia de limpeza só com totais, espaço livre, inicialização, comparação antes/depois e plano de ação aprovável item a item') -Command "Show-WinForgeBench"),
+        (New-WinForgeNavItem -Id "diagnostics.certificates" -Label (Get-WinForgeText 'Certificados digitais') -Group (Get-WinForgeText 'Auditoria pro') `
+            -Keywords (Get-WinForgeText 'certificado digital a1 vencimento vencer renovar assinatura icp brasil token') `
+            -Description (Get-WinForgeText 'Certificados do usuário e da máquina, com alerta de vencimento') -Detail (Get-WinForgeText 'Certificados pessoais do usuário e da máquina com emissor, vencimento e alerta de 30 e 90 dias, somente leitura e sem exportar chave') -Command "Show-WinForgeCertificates"),
+        (New-WinForgeNavItem -Id "diagnostics.pro-audit" -Label (Get-WinForgeText 'Auditoria pro') -Group (Get-WinForgeText 'Auditoria pro') `
+            -Keywords (Get-WinForgeText 'auditoria pro exclusões defender portas abertas firewall entrada entra id domínio bitlocker criptografia') `
+            -Description (Get-WinForgeText 'Exclusões, portas, firewall, vínculo e BitLocker, somente leitura') -Detail (Get-WinForgeText 'Exclusões do Defender, portas abertas escutando, regras de entrada do firewall, vínculo com Entra ID ou domínio e BitLocker, somente leitura e sem mostrar chave') -Command "Show-WinForgeProAudit"),
         (New-WinForgeNavItem -Id "diagnostics.office-audit" -Label (Get-WinForgeText 'Auditoria do Office') -Group (Get-WinForgeText 'Office') `
             -Keywords (Get-WinForgeText 'office microsoft 365 word excel outlook versão canal ativação licença click to run') `
             -Description (Get-WinForgeText 'Versão, canal, ativação e aplicativos, somente leitura') -Detail (Get-WinForgeText 'Versão, plataforma, canal de atualização, ativação e aplicativos presentes do Microsoft Office, somente leitura e sem ler nenhuma chave') -Command "Show-WinForgeOfficeAudit"),

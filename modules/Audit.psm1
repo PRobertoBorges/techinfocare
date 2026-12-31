@@ -15,6 +15,7 @@
 # entram na evidência (só contagens), e chave de produto nunca é lida.
 
 $script:WinForgeAuditCache = $null
+$script:WinForgeAuditDataCache = $null
 
 
 function New-WinForgeAuditFinding {
@@ -113,6 +114,112 @@ function New-WinForgeAuditUnreadFinding {
         -Evidence (Get-WinForgeText 'Não foi possível ler esta parte agora.') `
         -Recommendation (Get-WinForgeText 'Rode a auditoria de novo, se puder como Administrador, para esta parte ser lida.'))
 }
+
+
+function Get-WinForgeCertificateRisk {
+    # A faixa de um certificado pelo vencimento: vencido é crítico (assinatura e acesso param), 30 dias
+    # alto (renovar já), 90 dias médio (planejar). Ainda não válido também é médio: não serve hoje.
+    param (
+        [Parameter(Mandatory)][int]$DaysRemaining,
+        [bool]$NotYetValid = $false
+    )
+
+    if ($DaysRemaining -lt 0) { return "Critico" }
+    if ($DaysRemaining -le 30) { return "Alto" }
+    if ($DaysRemaining -le 90 -or $NotYetValid) { return "Medio" }
+    return "Ok"
+}
+
+
+function Test-WinForgeBroadExclusion {
+    # Exclusão do Defender ampla demais: disco inteiro, raiz de pastas do sistema ou curinga. Exclusão
+    # pontual (uma pasta de trabalho, um programa) é médio; ampla é alto, porque cega o antivírus numa
+    # área inteira. Só classifica o texto; o caminho nunca entra na evidência.
+    param ([AllowEmptyString()][string]$Value, [ValidateSet("Path", "Process", "Extension")][string]$Kind = "Path")
+
+    $text = ([string]$Value).Trim().Trim('"')
+    if ([string]::IsNullOrWhiteSpace($text)) { return $false }
+    if ($text -eq "*" -or $text -eq "*.*") { return $true }
+    if ($Kind -eq "Extension") { return ($text -match '^\*?\.?(exe|dll|ps1|bat|cmd|vbs|js|msi)$') }
+    if ($Kind -eq "Process") { return ($text -match '^\*') }
+    $normalized = $text.Replace("/", "\").TrimEnd("\")
+    if ($normalized -match '^[A-Za-z]:$') { return $true }
+    if ($normalized -match '^[A-Za-z]:\\(Users|Windows|Program Files( \(x86\))?|ProgramData)$') { return $true }
+    if ($normalized -match '^%(USERPROFILE|SystemDrive|SystemRoot|ProgramFiles|ProgramData)%$') { return $true }
+    if ($normalized -match '^[A-Za-z]:\\Users\\[^\\]+$') { return $true }
+    return $false
+}
+
+
+function Get-WinForgeRiskyPortLabel {
+    # Portas escutando que merecem destaque na auditoria, com o nome do serviço em português simples.
+    param ([Parameter(Mandatory)][int]$Port)
+
+    switch ($Port) {
+        21   { return (Get-WinForgeText 'FTP (sem criptografia)') }
+        23   { return (Get-WinForgeText 'Telnet (sem criptografia)') }
+        135  { return (Get-WinForgeText 'RPC do Windows') }
+        445  { return (Get-WinForgeText 'Compartilhamento de arquivos (SMB)') }
+        3389 { return (Get-WinForgeText 'Área de Trabalho Remota (RDP)') }
+        5985 { return (Get-WinForgeText 'Gerenciamento remoto (WinRM)') }
+        5986 { return (Get-WinForgeText 'Gerenciamento remoto seguro (WinRM)') }
+        default { return "" }
+    }
+}
+
+
+function ConvertFrom-WinForgeDsregStatus {
+    # O dsregcmd /status resumido aos três vínculos. Nenhum identificador (tenant, dispositivo, usuário)
+    # é aproveitado: só sim/não de Entra ID (AzureAdJoined), domínio e conta de trabalho/escola.
+    param ([AllowEmptyString()][string]$Text)
+
+    $result = @{ AzureAdJoined = $null; DomainJoined = $null; WorkplaceJoined = $null }
+    foreach ($line in ([string]$Text -split "`r?`n")) {
+        if ($line -match '^\s*(AzureAdJoined|DomainJoined|WorkplaceJoined)\s*:\s*(YES|NO)\s*$') {
+            $result[$Matches[1]] = ($Matches[2] -eq "YES")
+        }
+    }
+    return $result
+}
+
+
+function Get-WinForgeCertificateData {
+    # Certificados pessoais do usuário e da máquina, somente leitura: assunto e emissor resumidos,
+    # vencimento, dias restantes e se há chave privada. A chave nunca é exportada nem lida, e nenhuma
+    # senha é pedida. Fora do Windows devolve $null (não lido).
+    if ([string]$env:OS -ne "Windows_NT") { return $null }
+
+    $certificates = @()
+    $readAny = $false
+    foreach ($store in @(
+        @{ Path = "Cert:\CurrentUser\My"; Name = "Usuario" },
+        @{ Path = "Cert:\LocalMachine\My"; Name = "Maquina" }
+    )) {
+        try {
+            foreach ($cert in @(Get-ChildItem -LiteralPath $store.Path -ErrorAction Stop)) {
+                $readAny = $true
+                $subject = ""
+                $issuer = ""
+                try { $subject = [string]$cert.GetNameInfo("SimpleName", $false) } catch { $subject = [string]$cert.Subject }
+                try { $issuer = [string]$cert.GetNameInfo("SimpleName", $true) } catch { $issuer = [string]$cert.Issuer }
+                $certificates += @{
+                    Store         = $store.Name
+                    Subject       = $subject
+                    Issuer        = $issuer
+                    NotAfter      = $cert.NotAfter.ToString("yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)
+                    DaysRemaining = [int][Math]::Floor(($cert.NotAfter - (Get-Date)).TotalDays)
+                    NotYetValid   = [bool]($cert.NotBefore -gt (Get-Date))
+                    HasPrivateKey = [bool]$cert.HasPrivateKey
+                }
+            }
+            $readAny = $true
+        }
+        catch { Write-Verbose "Auditoria pro, certificados $($store.Name): $($_.Exception.Message)" }
+    }
+    if (-not $readAny) { return $null }
+    return @($certificates | Sort-Object { [int]$_.DaysRemaining })
+}
+
 
 
 function Get-WinForgeAuditFindings {
@@ -397,6 +504,151 @@ function Get-WinForgeAuditFindings {
             }
         }
     }
+
+    # --- Auditoria pro (lote 15): certificados e BitLocker em todo escopo; o resto só na completa ---
+    $certificates = Get-WinForgeAuditDataValue -Data $Data -Name "Certificates"
+    if ($null -eq $certificates) {
+        $findings += New-WinForgeAuditUnreadFinding -Id "certificados.vencimento" -Area (Get-WinForgeText 'Certificados') -Title (Get-WinForgeText 'Certificados digitais e vencimento')
+    }
+    elseif (@($certificates).Count -eq 0) {
+        $findings += New-WinForgeAuditFinding -Id "certificados.vencimento" -Area (Get-WinForgeText 'Certificados') -Title (Get-WinForgeText 'Certificados digitais e vencimento') -Risk "Ok" `
+            -Evidence (Get-WinForgeText 'Nenhum certificado pessoal instalado para o usuário ou a máquina.')
+    }
+    else {
+        $expired = @($certificates | Where-Object { [int](Get-WinForgeAuditDataValue -Data $_ -Name "DaysRemaining") -lt 0 }).Count
+        $soon = @($certificates | Where-Object { $d = [int](Get-WinForgeAuditDataValue -Data $_ -Name "DaysRemaining"); $d -ge 0 -and $d -le 30 }).Count
+        $planning = @($certificates | Where-Object { $d = [int](Get-WinForgeAuditDataValue -Data $_ -Name "DaysRemaining"); $d -gt 30 -and $d -le 90 }).Count
+        $risk = "Ok"; $recommendation = ""
+        if ($expired -gt 0) { $risk = "Critico"; $recommendation = (Get-WinForgeText 'Renove o certificado vencido já: assinatura, acesso a sistemas e nota fiscal param com ele.') }
+        elseif ($soon -gt 0) { $risk = "Alto"; $recommendation = (Get-WinForgeText 'Renove nesta semana o certificado que vence em até 30 dias, antes que ele pare o trabalho.') }
+        elseif ($planning -gt 0) { $risk = "Medio"; $recommendation = (Get-WinForgeText 'Planeje a renovação do certificado que vence em até 90 dias.') }
+        $findings += New-WinForgeAuditFinding -Id "certificados.vencimento" -Area (Get-WinForgeText 'Certificados') -Title (Get-WinForgeText 'Certificados digitais e vencimento') -Risk $risk `
+            -Evidence (Get-WinForgeText '{0} certificado(s): {1} vencido(s), {2} vencendo em até 30 dias, {3} em até 90 dias.' "$(@($certificates).Count)" "$expired" "$soon" "$planning") -Recommendation $recommendation
+    }
+
+    $bitLocker = Get-WinForgeAuditDataValue -Data $Data -Name "BitLocker"
+    if ($null -eq $bitLocker) {
+        $findings += New-WinForgeAuditUnreadFinding -Id "protecao.bitlocker" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Criptografia do disco (BitLocker)')
+    }
+    else {
+        $protectionOn = Get-WinForgeAuditDataValue -Data $bitLocker -Name "ProtectionOn"
+        $hasRecovery = Get-WinForgeAuditDataValue -Data $bitLocker -Name "HasRecoveryProtector"
+        $hasTpm = Get-WinForgeAuditDataValue -Data $bitLocker -Name "HasTpmProtector"
+        if ($null -ne $protectionOn -and -not [bool]$protectionOn) {
+            $findings += New-WinForgeAuditFinding -Id "protecao.bitlocker" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Criptografia do disco (BitLocker)') -Risk $(if ($isServer) { "Medio" } else { "Alto" }) `
+                -Evidence (Get-WinForgeText 'O disco do sistema não está com a criptografia BitLocker ligada.') `
+                -Recommendation (Get-WinForgeText 'Ligue o BitLocker no disco do sistema: notebook roubado ou disco retirado expõe todos os arquivos.')
+        }
+        elseif ($null -ne $hasRecovery -and -not [bool]$hasRecovery) {
+            $findings += New-WinForgeAuditFinding -Id "protecao.bitlocker" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Criptografia do disco (BitLocker)') -Risk "Alto" `
+                -Evidence (Get-WinForgeText 'BitLocker ligado, mas sem senha de recuperação guardada como protetor.') `
+                -Recommendation (Get-WinForgeText 'Crie e guarde a senha de recuperação do BitLocker fora do PC: sem ela, uma troca de placa pode trancar o disco para sempre.')
+        }
+        else {
+            $findings += New-WinForgeAuditFinding -Id "protecao.bitlocker" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Criptografia do disco (BitLocker)') -Risk "Ok" `
+                -Evidence (Get-WinForgeText 'BitLocker ligado no disco do sistema, com senha de recuperação{0}.' "$(if ($null -ne $hasTpm -and [bool]$hasTpm) { (Get-WinForgeText ' e TPM') } else { '' })")
+        }
+    }
+
+    if ($complete) {
+        $exclusions = Get-WinForgeAuditDataValue -Data $Data -Name "DefenderExclusions"
+        if ($null -eq $exclusions) {
+            $findings += New-WinForgeAuditUnreadFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)')
+        }
+        else {
+            $paths = @(Get-WinForgeAuditDataValue -Data $exclusions -Name "Paths")
+            $processes = @(Get-WinForgeAuditDataValue -Data $exclusions -Name "Processes")
+            $extensions = @(Get-WinForgeAuditDataValue -Data $exclusions -Name "Extensions")
+            $total = $paths.Count + $processes.Count + $extensions.Count
+            $broad = @($paths | Where-Object { Test-WinForgeBroadExclusion -Value ([string]$_) -Kind Path }).Count +
+                     @($processes | Where-Object { Test-WinForgeBroadExclusion -Value ([string]$_) -Kind Process }).Count +
+                     @($extensions | Where-Object { Test-WinForgeBroadExclusion -Value ([string]$_) -Kind Extension }).Count
+            if ($total -eq 0) {
+                $findings += New-WinForgeAuditFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)') -Risk "Ok" `
+                    -Evidence (Get-WinForgeText 'Nenhuma exclusão no Defender: ele enxerga o disco inteiro.')
+            }
+            elseif ($broad -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)') -Risk "Alto" `
+                    -Evidence (Get-WinForgeText '{0} exclusão(ões) no Defender ({1} pasta(s), {2} processo(s), {3} extensão(ões)), {4} ampla(s) demais.' "$total" "$($paths.Count)" "$($processes.Count)" "$($extensions.Count)" "$broad") `
+                    -Recommendation (Get-WinForgeText 'Estreite a exclusão ampla para a pasta ou o programa exato: disco ou pasta do sistema fora do antivírus é esconderijo pronto.')
+            }
+            else {
+                $findings += New-WinForgeAuditFinding -Id "protecao.exclusoes" -Area (Get-WinForgeText 'Proteção') -Title (Get-WinForgeText 'Exclusões do antivírus (Defender)') -Risk "Medio" `
+                    -Evidence (Get-WinForgeText '{0} exclusão(ões) no Defender ({1} pasta(s), {2} processo(s), {3} extensão(ões)).' "$total" "$($paths.Count)" "$($processes.Count)" "$($extensions.Count)") `
+                    -Recommendation (Get-WinForgeText 'Confira se cada exclusão ainda é necessária e quem a criou: exclusão esquecida vira porta permanente.')
+            }
+        }
+
+        $listening = Get-WinForgeAuditDataValue -Data $Data -Name "ListeningPorts"
+        if ($null -eq $listening) {
+            $findings += New-WinForgeAuditUnreadFinding -Id "rede.portas" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Portas abertas escutando')
+        }
+        else {
+            $risky = @($listening | Where-Object { (Get-WinForgeRiskyPortLabel -Port ([int](Get-WinForgeAuditDataValue -Data $_ -Name "Port"))) -ne "" })
+            $riskyText = (@($risky | ForEach-Object {
+                $port = [int](Get-WinForgeAuditDataValue -Data $_ -Name "Port")
+                $process = [string](Get-WinForgeAuditDataValue -Data $_ -Name "Process")
+                if ([string]::IsNullOrWhiteSpace($process)) { "$port ($(Get-WinForgeRiskyPortLabel -Port $port))" }
+                else { "$port ($(Get-WinForgeRiskyPortLabel -Port $port), $process)" }
+            } | Select-Object -Unique) -join ", ")
+            if ($risky.Count -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "rede.portas" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Portas abertas escutando') -Risk "Medio" `
+                    -Evidence (Get-WinForgeText '{0} porta(s) escutando; de risco: {1}.' "$(@($listening).Count)" "$riskyText") `
+                    -Recommendation (Get-WinForgeText 'Confira se cada serviço de risco precisa estar aberto e quem pode alcançá-lo no firewall.')
+            }
+            else {
+                $findings += New-WinForgeAuditFinding -Id "rede.portas" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Portas abertas escutando') -Risk "Ok" `
+                    -Evidence (Get-WinForgeText '{0} porta(s) escutando, nenhuma das de risco conhecidas.' "$(@($listening).Count)")
+            }
+        }
+
+        $inbound = Get-WinForgeAuditDataValue -Data $Data -Name "FirewallInboundAllow"
+        if ($null -eq $inbound) {
+            $findings += New-WinForgeAuditUnreadFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall')
+        }
+        else {
+            $thirdParty = [int](Get-WinForgeAuditDataValue -Data $inbound -Name "ThirdParty")
+            $anyAny = Get-WinForgeAuditDataValue -Data $inbound -Name "AnyAny"
+            if ($null -ne $anyAny -and [int]$anyAny -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall') -Risk "Alto" `
+                    -Evidence (Get-WinForgeText '{0} regra(s) de entrada liberada(s) de terceiros, {1} aberta(s) para qualquer origem e porta.' "$thirdParty" "$([int]$anyAny)") `
+                    -Recommendation (Get-WinForgeText 'Feche a regra aberta para qualquer origem e porta ou restrinja à rede e à porta do programa.')
+            }
+            elseif ($thirdParty -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall') -Risk "Baixo" `
+                    -Evidence (Get-WinForgeText '{0} regra(s) de entrada liberada(s) de terceiros, nenhuma aberta para qualquer origem e porta.' "$thirdParty") `
+                    -Recommendation (Get-WinForgeText 'Revise de tempos em tempos as regras de entrada de programas que já saíram da máquina.')
+            }
+            else {
+                $findings += New-WinForgeAuditFinding -Id "rede.firewall-entrada" -Area (Get-WinForgeText 'Rede') -Title (Get-WinForgeText 'Regras de entrada do firewall') -Risk "Ok" `
+                    -Evidence (Get-WinForgeText 'Nenhuma regra de entrada liberada de terceiros.')
+            }
+        }
+
+        $join = Get-WinForgeAuditDataValue -Data $Data -Name "IdentityJoin"
+        if ($null -eq $join -or ($null -eq (Get-WinForgeAuditDataValue -Data $join -Name "AzureAdJoined") -and $null -eq (Get-WinForgeAuditDataValue -Data $join -Name "DomainJoined"))) {
+            $findings += New-WinForgeAuditUnreadFinding -Id "identidade.vinculo" -Area (Get-WinForgeText 'Identidade') -Title (Get-WinForgeText 'Vínculo com Entra ID ou domínio')
+        }
+        else {
+            $entra = [bool](Get-WinForgeAuditDataValue -Data $join -Name "AzureAdJoined")
+            $domain = [bool](Get-WinForgeAuditDataValue -Data $join -Name "DomainJoined")
+            $workplace = [bool](Get-WinForgeAuditDataValue -Data $join -Name "WorkplaceJoined")
+            $parts = @()
+            if ($entra) { $parts += (Get-WinForgeText 'Entra ID') }
+            if ($domain) { $parts += (Get-WinForgeText 'domínio') }
+            if ($workplace) { $parts += (Get-WinForgeText 'conta de trabalho/escola') }
+            if ($parts.Count -gt 0) {
+                $findings += New-WinForgeAuditFinding -Id "identidade.vinculo" -Area (Get-WinForgeText 'Identidade') -Title (Get-WinForgeText 'Vínculo com Entra ID ou domínio') -Risk "Ok" `
+                    -Evidence (Get-WinForgeText 'Máquina vinculada a: {0}.' ($parts -join ", "))
+            }
+            else {
+                $findings += New-WinForgeAuditFinding -Id "identidade.vinculo" -Area (Get-WinForgeText 'Identidade') -Title (Get-WinForgeText 'Vínculo com Entra ID ou domínio') -Risk $(if ($isServer) { "Medio" } else { "Baixo" }) `
+                    -Evidence (Get-WinForgeText 'Máquina sem vínculo com Entra ID, domínio ou conta de trabalho/escola.') `
+                    -Recommendation (Get-WinForgeText 'Se a máquina é da empresa, vincule ao Entra ID ou ao domínio para política, inventário e recuperação de chave funcionarem.')
+            }
+        }
+    }
+
 
     # --- Office ---------------------------------------------------------------
     $officeVersion = Get-WinForgeAuditDataValue -Data $Data -Name "OfficeVersion"
@@ -727,6 +979,114 @@ function Get-WinForgeAuditData {
     }
     catch { Write-Verbose "Auditoria, Office: $($_.Exception.Message)" }
 
+    # --- Auditoria pro (lote 15), somente leitura ---
+    try {
+        $certificates = Get-WinForgeCertificateData
+        if ($null -ne $certificates) { $data.Certificates = @($certificates) }
+    }
+    catch { Write-Verbose "Auditoria pro, certificados: $($_.Exception.Message)" }
+
+    try {
+        if (Get-Command Get-MpPreference -ErrorAction SilentlyContinue) {
+            $preference = Get-MpPreference -ErrorAction Stop
+            $data.DefenderExclusions = @{
+                Paths      = @($preference.ExclusionPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+                Processes  = @($preference.ExclusionProcess | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+                Extensions = @($preference.ExclusionExtension | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+            }
+        }
+    }
+    catch { Write-Verbose "Auditoria pro, exclusões do Defender: $($_.Exception.Message)" }
+
+    try {
+        $ports = @()
+        $processNames = @{}
+        $resolveProcess = {
+            param ([int]$ProcessId)
+            if ($ProcessId -le 0) { return "" }
+            if (-not $processNames.ContainsKey($ProcessId)) {
+                $name = ""
+                try { $name = [string](Get-Process -Id $ProcessId -ErrorAction Stop).ProcessName } catch { $name = "" }
+                $processNames[$ProcessId] = $name
+            }
+            return [string]$processNames[$ProcessId]
+        }
+        if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
+            foreach ($connection in @(Get-NetTCPConnection -State Listen -ErrorAction Stop)) {
+                $ports += @{ Port = [int]$connection.LocalPort; Protocol = "TCP"; Process = (& $resolveProcess ([int]$connection.OwningProcess)) }
+            }
+        }
+        if (Get-Command Get-NetUDPEndpoint -ErrorAction SilentlyContinue) {
+            foreach ($endpoint in @(Get-NetUDPEndpoint -ErrorAction Stop)) {
+                $ports += @{ Port = [int]$endpoint.LocalPort; Protocol = "UDP"; Process = (& $resolveProcess ([int]$endpoint.OwningProcess)) }
+            }
+        }
+        if ($ports.Count -gt 0 -or (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) {
+            $data.ListeningPorts = @($ports | Sort-Object { $_.Port }, { $_.Protocol } -Unique)
+        }
+    }
+    catch { Write-Verbose "Auditoria pro, portas: $($_.Exception.Message)" }
+
+    try {
+        if (Get-Command Get-NetFirewallRule -ErrorAction SilentlyContinue) {
+            $rules = @(Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow -ErrorAction Stop |
+                Where-Object { [string]$_.DisplayGroup -notmatch 'Microsoft|Windows' })
+            $anyAny = 0
+            $checked = 0
+            foreach ($rule in $rules) {
+                if ($checked -ge 200) { break }
+                $checked++
+                try {
+                    $address = @($rule | Get-NetFirewallAddressFilter -ErrorAction Stop)
+                    $portFilter = @($rule | Get-NetFirewallPortFilter -ErrorAction Stop)
+                    $anyAddress = @($address | Where-Object { @($_.RemoteAddress) -contains "Any" }).Count -gt 0
+                    $anyPort = @($portFilter | Where-Object { [string]$_.LocalPort -eq "Any" }).Count -gt 0
+                    if ($anyAddress -and $anyPort) { $anyAny++ }
+                }
+                catch { Write-Verbose "Auditoria pro, regra de firewall: $($_.Exception.Message)" }
+            }
+            $data.FirewallInboundAllow = @{ ThirdParty = $rules.Count; AnyAny = $anyAny }
+        }
+    }
+    catch { Write-Verbose "Auditoria pro, firewall de entrada: $($_.Exception.Message)" }
+
+    try {
+        $dsreg = Join-Path $env:SystemRoot "System32\dsregcmd.exe"
+        if (Test-Path -LiteralPath $dsreg) {
+            $output = & $dsreg /status 2>$null | Out-String
+            $join = ConvertFrom-WinForgeDsregStatus -Text $output
+            if ($null -ne $join.AzureAdJoined -or $null -ne $join.DomainJoined) { $data.IdentityJoin = $join }
+        }
+    }
+    catch { Write-Verbose "Auditoria pro, vínculo de identidade: $($_.Exception.Message)" }
+
+    try {
+        # Só estado e tipos de protetor: a senha de recuperação nunca é selecionada nem mostrada.
+        $volume = Get-CimInstance -Namespace "root\cimv2\Security\MicrosoftVolumeEncryption" -ClassName Win32_EncryptableVolume `
+            -Filter "DriveLetter='$env:SystemDrive'" -ErrorAction Stop | Select-Object -First 1
+        if ($null -ne $volume) {
+            $protectorTypes = @()
+            try {
+                $protectors = Invoke-CimMethod -InputObject $volume -MethodName "GetKeyProtectors" -ErrorAction Stop
+                foreach ($id in @($protectors.VolumeKeyProtectorID)) {
+                    try {
+                        $typeResult = Invoke-CimMethod -InputObject $volume -MethodName "GetKeyProtectorType" `
+                            -Arguments @{ VolumeKeyProtectorID = [string]$id } -ErrorAction Stop
+                        $protectorTypes += [int]$typeResult.KeyProtectorType
+                    }
+                    catch { Write-Verbose "Auditoria pro, tipo de protetor BitLocker: $($_.Exception.Message)" }
+                }
+            }
+            catch { Write-Verbose "Auditoria pro, protetores BitLocker: $($_.Exception.Message)" }
+            $data.BitLocker = @{
+                ProtectionOn         = ([int]$volume.ProtectionStatus -eq 1)
+                HasRecoveryProtector = ($protectorTypes -contains 3)
+                HasTpmProtector      = (@($protectorTypes | Where-Object { $_ -in @(1, 4, 5, 6) }).Count -gt 0)
+            }
+        }
+    }
+    catch { Write-Verbose "Auditoria pro, BitLocker: $($_.Exception.Message)" }
+
     return $data
 }
 
@@ -739,7 +1099,7 @@ function Invoke-WinForgeAudit {
     )
 
     $scope = Get-WinForgeAuditScopeForProfile
-    if ($null -eq $Data) { $Data = Get-WinForgeAuditData }
+    if ($null -eq $Data) { $Data = Get-WinForgeAuditData; $script:WinForgeAuditDataCache = $Data }
     $findings = @(Get-WinForgeAuditFindings -Data $Data -Scope $scope)
 
     if ((Get-WinForgeProfile) -eq "Tecnico") {
@@ -775,6 +1135,82 @@ function Show-WinForgeAudit {
     # Sem retorno: a janela despejaria os objetos crus (Id/Area/Risk) nos detalhes tecnicos.
     # Quem precisa dos achados usa Invoke-WinForgeAudit ou o cache acima.
 }
+
+
+function Show-WinForgeCertificates {
+    # A tela de certificados: usuário e máquina, do que vence primeiro ao mais longe. Somente leitura;
+    # a chave privada nunca é exportada nem lida, e nenhuma senha é pedida.
+    [void](Assert-WinForgeProfileAllows -Access "Read" -Name "Show-WinForgeCertificates")
+
+    Write-WinForgeSection -Title (Get-WinForgeText 'Certificados digitais')
+    Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Somente leitura: assunto, emissor, vencimento e se há chave privada. A chave nunca é exportada e nenhuma senha é pedida.')
+
+    $certificates = Get-WinForgeCertificateData
+    if ($null -eq $certificates) {
+        Write-WinForgeStatus -Type Warning -Message (Get-WinForgeText 'Não foi possível ler os certificados agora. Rode de novo, se puder como Administrador.')
+        return
+    }
+    if (@($certificates).Count -eq 0) {
+        Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Nenhum certificado pessoal instalado para o usuário ou a máquina.')
+        return
+    }
+
+    foreach ($cert in @($certificates)) {
+        $days = [int]$cert.DaysRemaining
+        $risk = Get-WinForgeCertificateRisk -DaysRemaining $days -NotYetValid ([bool]$cert.NotYetValid)
+        $level = switch ($risk) { "Critico" { "Bad" } "Alto" { "Bad" } "Medio" { "Warn" } "Ok" { "Ok" } default { "Normal" } }
+        $storeLabel = $(if ([string]$cert.Store -eq "Maquina") { (Get-WinForgeText 'máquina') } else { (Get-WinForgeText 'usuário') })
+        $expiry = [string]$cert.NotAfter
+        try { $expiry = ([datetime]::ParseExact($expiry, "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)).ToString("dd/MM/yyyy", [System.Globalization.CultureInfo]::InvariantCulture) } catch { }
+        $when = $(if ($days -lt 0) {
+            (Get-WinForgeText 'vencido há {0} dia(s), em {1}' "$([Math]::Abs($days))" "$expiry")
+        } else {
+            (Get-WinForgeText 'vence em {0}, daqui a {1} dia(s)' "$expiry" "$days")
+        })
+        Write-WinForgeKeyValue -Label ([string]$cert.Subject) -Level $level `
+            -Value (Get-WinForgeText '{0}; emissor {1}; loja do {2}; chave privada: {3}' "$when" "$([string]$cert.Issuer)" "$storeLabel" "$(if ([bool]$cert.HasPrivateKey) { (Get-WinForgeText 'sim') } else { (Get-WinForgeText 'não') })")
+    }
+}
+
+
+function Show-WinForgeProAudit {
+    # A tela da auditoria pro: os cinco blocos em detalhe (exclusões do Defender, portas, firewall de
+    # entrada, vínculo de identidade e BitLocker), reaproveitando a coleta em cache da auditoria.
+    [void](Assert-WinForgeProfileAllows -Access "Read" -Name "Show-WinForgeProAudit")
+
+    Write-WinForgeSection -Title (Get-WinForgeText 'Auditoria pro')
+    Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Somente leitura: exclusões do antivírus, portas abertas, regras de entrada, vínculo com Entra ID ou domínio e criptografia do disco. Nenhuma chave ou senha é mostrada.')
+
+    if ($null -eq $script:WinForgeAuditDataCache) {
+        $script:WinForgeAuditDataCache = Get-WinForgeAuditData
+        $script:WinForgeAuditCache = @(Get-WinForgeAuditFindings -Data $script:WinForgeAuditDataCache -Scope (Get-WinForgeAuditScopeForProfile))
+    }
+    $data = $script:WinForgeAuditDataCache
+    $proIds = @("protecao.exclusoes", "rede.portas", "rede.firewall-entrada", "identidade.vinculo", "protecao.bitlocker", "certificados.vencimento")
+    $findings = @(Get-WinForgeAuditFindings -Data $data -Scope "Completa" | Where-Object { $_.Id -in $proIds })
+
+    Write-WinForgeKeyValue -Label (Get-WinForgeText 'Resumo por faixa de risco') -Value (Format-WinForgeAuditSummary -Findings $findings)
+    foreach ($finding in $findings) {
+        $level = switch ($finding.Risk) { "Critico" { "Bad" } "Alto" { "Bad" } "Medio" { "Warn" } "Ok" { "Ok" } default { "Normal" } }
+        Write-WinForgeKeyValue -Label (Get-WinForgeText '{0} · {1}' (Get-WinForgeAuditRiskLabel -Risk $finding.Risk) "$($finding.Title)") `
+            -Value ([string]$finding.Evidence) -Level $level
+        if (-not [string]::IsNullOrWhiteSpace([string]$finding.Recommendation)) {
+            Write-WinForgeStatus -Type Info -Message (Get-WinForgeText 'Recomendação: {0}' "$($finding.Recommendation)")
+        }
+    }
+
+    $listening = Get-WinForgeAuditDataValue -Data $data -Name "ListeningPorts"
+    if ($null -ne $listening) {
+        $risky = @($listening | Where-Object { (Get-WinForgeRiskyPortLabel -Port ([int](Get-WinForgeAuditDataValue -Data $_ -Name "Port"))) -ne "" })
+        foreach ($port in $risky) {
+            $number = [int](Get-WinForgeAuditDataValue -Data $port -Name "Port")
+            $process = [string](Get-WinForgeAuditDataValue -Data $port -Name "Process")
+            Write-WinForgeKeyValue -Label (Get-WinForgeText 'Porta {0}/{1}' "$number" "$([string](Get-WinForgeAuditDataValue -Data $port -Name 'Protocol'))") `
+                -Value (Get-WinForgeText '{0}{1}' "$(Get-WinForgeRiskyPortLabel -Port $number)" "$(if ([string]::IsNullOrWhiteSpace($process)) { '' } else { (Get-WinForgeText ', processo {0}' "$process") })")
+        }
+    }
+}
+
 
 
 Export-ModuleMember -Function *
