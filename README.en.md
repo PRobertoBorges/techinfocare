@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-4.0.0%20in%20development-0E9C8C" alt="Version 4.0.0 in development">
+  <img src="https://img.shields.io/badge/version-4.0.0-0E9C8C" alt="Version 4.0.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-0B2B4B" alt="GPLv3 license"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
-  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-256%2F256-0E9C8C" alt="Tests 256 of 256"></a>
+  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-273%2F273-0E9C8C" alt="Tests 273 of 273"></a>
   <img src="https://img.shields.io/badge/language-pt--BR%20first-0B2B4B" alt="Brazilian Portuguese first">
 </p>
 
@@ -22,7 +22,7 @@
 **TechInfoCare**, by **2HBorges**, looks after Windows 10 and 11 in one place: it cleans, repairs, audits and warns before trouble starts. It shows the plan before running anything, asks before anything heavy, and remembers how things were so you can undo.
 
 > [!NOTE]
-> **Version 4.0.0 in development, not released yet.** There is no published download and no product page live. The project lives at [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) and the 2HBorges brand at [2hborges.uk](https://2hborges.uk). Nothing updates itself and no catalog is downloaded: checking for a new TechInfoCare version only queries GitHub when you click, with the hash verified before any file is swapped.
+> **Version 4.0.0.** Download from the [v4.0.0 release](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` and `SHA256SUMS.txt` to verify the hash before opening. The project lives at [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) and the 2HBorges brand at [2hborges.uk](https://2hborges.uk). Nothing updates itself and no catalog is downloaded: checking for a new TechInfoCare version only queries GitHub when you click, with the hash verified before any file is swapped.
 
 ## By the numbers
 
@@ -32,7 +32,7 @@
 | **53 Windows tweaks** | In 10 groups, each storing the original value for undo |
 | **3 profiles** | Home, Technician and Server (read-only, forced on Windows Server) |
 | **3 languages** | Portuguese, English and Spanish, following the Windows language |
-| **256 automated tests** | Full Pester suite green on every batch |
+| **273 automated tests** | Full Pester suite green on every batch |
 | **Zero cost** | No account, no telemetry, no paid service |
 
 ## What it does
@@ -66,11 +66,11 @@ Pick it in preferences or at launch: `-Profile Casa`, `-Profile Tecnico` or `-Pr
 
 ## Open and install in 3 steps
 
-While version 4 is in development, start from a copy of this repository:
+Download the installer or the ZIP from the [v4.0.0 release](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0), verify the SHA-256 and follow the steps. Starting from a copy of this repository also works:
 
 1. **Open without installing:** `TechInfoCare.cmd` for the window or `TechInfoCare-Console.cmd` for the terminal menu.
 2. **Install:** `TechInfoCare-Setup.cmd`, accept the Administrator prompt, pick the folder (default `Program Files\TechInfoCare`) and what starts enabled: shortcut yes, tray monitor and monthly maintenance unchecked, your call.
-3. **Use it:** on **Home**, the health score shows how the PC is doing; **Check this PC** checks and fixes what is safe, **Optimize** shows the plan before any step runs. Updating later means running the new copy's installer, or **About > Update TechInfoCare** once a version is published. Uninstall via **Settings > Apps**.
+3. **Use it:** on **Home**, the health score shows how the PC is doing; **Check this PC** checks and fixes what is safe, **Optimize** shows the plan before any step runs. Updating later means running the new copy's installer, or **About > Update TechInfoCare**. Uninstall via **Settings > Apps**.
 
 Coming from the original WinForge? Both coexist: separate install, shortcut, monitor, task and data, with old data copied over without deleting the original folder.
 
@@ -82,7 +82,7 @@ Coming from the original WinForge? Both coexist: separate install, shortcut, mon
 - Internet only for what depends on it.
 
 > [!IMPORTANT]
-> The scripts are not digitally signed yet and Windows may warn when opening them. Only use a copy from a source you trust. When a package is published, verify its SHA-256 before opening: `Get-FileHash .\TechInfoCare.zip -Algorithm SHA256`.
+> Verify the download's SHA-256 before opening and compare it with the release `SHA256SUMS.txt`: `Get-FileHash .\TechInfoCare-4.0.0.zip -Algorithm SHA256`. A self-issued signing certificate does not remove the SmartScreen warning on other people's machines until it builds reputation; only use a copy from a source you trust.
 
 ## Command line
 
@@ -117,7 +117,7 @@ docs/                                          technical docs and feature map (P
 ## For developers
 
 - Start with the [technical documentation](docs/documentacao-tecnica.md) and the [feature map](docs/funcionalidades.md), both in Portuguese; the index is [docs/README.md](docs/README.md).
-- Tests: `Invoke-Pester -Path .\tests` on Windows PowerShell 5.1 or PowerShell 7. The suite currently has **256 tests** and runs without touching the real machine.
+- Tests: `Invoke-Pester -Path .\tests` on Windows PowerShell 5.1 or PowerShell 7. The suite currently has **273 tests** and runs without touching the real machine.
 - New changes come with a test, English and Spanish translations with no empty strings, and a [CHANGELOG](CHANGELOG.md) entry.
 - Found a problem? Issues and Discussions in this repository, with version, profile, Windows build and steps to reproduce. Security flaws do not go to a public issue: follow the [security policy](.github/SECURITY.md).
 

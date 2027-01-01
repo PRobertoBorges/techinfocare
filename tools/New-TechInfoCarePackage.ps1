@@ -26,14 +26,14 @@
     - Com o git, só vai o que está nele: um arquivo que não é do repositório numa dessas pastas (um .bak, a sobra de
       um teste) para a montagem. As exceções são os gerados TechInfoCare.cer (o certificado público exportado pela
       assinatura) e MANIFEST.sha256/SHA256SUMS.txt antigos, que são refeitos aqui. Um ZIP que não terminou sai.
-    - A versão 4.0.0 ainda está em desenvolvimento e o nome padrão diz isso: dist\TechInfoCare-4.0.0-dev.zip.
+    - Nome padrão do pacote: dist\TechInfoCare-4.0.0.zip.
 
     Para uma versão assinada, rode antes o tools\Sign-TechInfoCare.ps1 no PC do certificado: as assinaturas ficam
     dentro dos scripts, e este empacotamento gera o manifesto sobre eles já assinados. Passo a passo em
     docs\confianca-e-assinatura.md.
 
 .PARAMETER Destination
-    O ZIP a gravar. Padrão: dist\TechInfoCare-<versão>-dev.zip, na pasta do repositório (fora do git, pelo .gitignore).
+    O ZIP a gravar. Padrão: dist\TechInfoCare-<versão>.zip, na pasta do repositório (fora do git, pelo .gitignore).
 
 .PARAMETER EntryTimestamp
     A data gravada em cada entrada do ZIP, para o pacote ser reproduzível. Padrão fixo; não use a data de hoje.
@@ -58,7 +58,7 @@ Import-Module (Join-Path $root "modules/Core.psm1") -Force -DisableNameChecking 
 Import-Module (Join-Path $root "modules/Install.psm1") -Force -DisableNameChecking -WarningAction SilentlyContinue
 
 $build = Get-WinForgeBuild
-if ([string]::IsNullOrWhiteSpace($Destination)) { $Destination = Join-Path (Join-Path $root "dist") "TechInfoCare-$build-dev.zip" }
+if ([string]::IsNullOrWhiteSpace($Destination)) { $Destination = Join-Path (Join-Path $root "dist") "TechInfoCare-$build.zip" }
 $Destination = [System.IO.Path]::GetFullPath($Destination)
 $entryTime = [System.DateTimeOffset]::Parse($EntryTimestamp, [System.Globalization.CultureInfo]::InvariantCulture)
 
@@ -173,7 +173,7 @@ $sumsPath = Join-Path $folder "SHA256SUMS.txt"
 $externalSums = "$hash  $(Split-Path -Leaf $Destination)`r`n$manifestHash  MANIFEST.sha256`r`n"
 [System.IO.File]::WriteAllText($sumsPath, $externalSums, [System.Text.Encoding]::ASCII)
 
-Write-Host ("TechInfoCare {0} (em desenvolvimento): {1} arquivos em {2}" -f $build, $fileCount, $Destination) -ForegroundColor Green
+Write-Host ("TechInfoCare {0}: {1} arquivos em {2}" -f $build, $fileCount, $Destination) -ForegroundColor Green
 Write-Host ("SHA-256 do zip: {0}" -f $hash) -ForegroundColor Cyan
 Write-Host ("SHA-256 do MANIFEST.sha256: {0}" -f $manifestHash) -ForegroundColor Cyan
 Write-Host ("Conferência externa ao lado do zip: {0} e {1}" -f $sumsPath, $manifestPath) -ForegroundColor Cyan

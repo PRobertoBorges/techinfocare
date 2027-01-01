@@ -27,7 +27,7 @@ Na pasta do clone:
 
 ```powershell
 .\tools\New-TechInfoCarePackage.ps1
-Get-FileHash .\dist\TechInfoCare-4.0.0-dev.zip -Algorithm SHA256
+Get-FileHash .\dist\TechInfoCare-4.0.0.zip -Algorithm SHA256
 Get-Content .\dist\SHA256SUMS.txt
 ```
 

@@ -1,6 +1,6 @@
 # TechInfoCare 4.0.0, da 2HBorges
 
-Primeira versão pública do TechInfoCare 4: limpa, repara, audita e avisa antes do problema no Windows 10 e 11, mostrando o plano antes de executar e perguntando antes do que tem peso.
+Primeira versão pública do TechInfoCare 4 (31/12/2026): limpa, repara, audita e avisa antes do problema no Windows 10 e 11, mostrando o plano antes de executar e perguntando antes do que tem peso.
 
 ## Download
 
@@ -20,7 +20,7 @@ e compare com a linha do mesmo arquivo no `SHA256SUMS.txt`. Divergiu, não abra:
 
 ## O que tem
 
-- **123 itens** em 12 páginas, 53 ajustes do Windows com desfazer, 3 perfis (Casa, Técnico e Servidor somente leitura, forçado no Windows Server) e 3 idiomas (português, inglês e espanhol).
+- **123 itens** em 12 páginas, 53 ajustes do Windows com desfazer, 3 perfis (Casa, Técnico e Servidor somente leitura, forçado no Windows Server), 3 idiomas (português, inglês e espanhol) e suíte automatizada de 273/273 testes.
 - **Diagnóstico de verdade:** auditoria por faixa de risco e auditoria pro (exclusões do Defender, portas, firewall, Entra ID/domínio, BitLocker, certificados, autoruns), inicialização lenta, Modo Bancada somente leitura.
 - **Office e nuvem:** auditoria e erros do Office, cache, reparo oficial, análise e correção de OST/PST, complementos do Outlook, OneDrive e cache do Teams.
 - **Relatório e laudo em PDF** com a marca, mascarados por padrão e prontos para enviar; inventário em JSON e CSV para GLPI ou planilha.

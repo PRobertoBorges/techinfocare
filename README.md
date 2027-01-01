@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-4.0.0%20em%20desenvolvimento-0E9C8C" alt="Versão 4.0.0 em desenvolvimento">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-4.0.0-0E9C8C" alt="Versão 4.0.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--only-0B2B4B" alt="Licença GPLv3"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
-  <a href="#para-quem-desenvolve"><img src="https://img.shields.io/badge/testes-256%2F256-0E9C8C" alt="Testes 256 de 256"></a>
+  <a href="#para-quem-desenvolve"><img src="https://img.shields.io/badge/testes-273%2F273-0E9C8C" alt="Testes 273 de 273"></a>
   <img src="https://img.shields.io/badge/idioma-pt--BR-0B2B4B" alt="Português do Brasil">
 </p>
 
@@ -22,7 +22,7 @@
 O **TechInfoCare**, da **2HBorges**, cuida do Windows 10 e do 11 num lugar só: limpa, repara, audita e avisa antes do problema. Mostra o plano antes de executar, pergunta antes do que tem peso e guarda como as coisas eram para você poder voltar atrás.
 
 > [!NOTE]
-> **Versão 4.0.0 em desenvolvimento, ainda não lançada.** Não há download publicado nem página do produto no ar. O projeto vive em [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) e a marca 2HBorges em [2hborges.uk](https://2hborges.uk). Nada se atualiza sozinho e nenhum catálogo é baixado: a atualização do próprio TechInfoCare só consulta o GitHub quando você clica, com hash conferido antes de trocar qualquer arquivo.
+> **Versão 4.0.0.** Download na [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` e `SHA256SUMS.txt` para conferir o hash antes de abrir. O projeto vive em [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) e a marca 2HBorges em [2hborges.uk](https://2hborges.uk). Nada se atualiza sozinho e nenhum catálogo é baixado: a atualização do próprio TechInfoCare só consulta o GitHub quando você clica, com hash conferido antes de trocar qualquer arquivo.
 
 ## Em números
 
@@ -32,7 +32,7 @@ O **TechInfoCare**, da **2HBorges**, cuida do Windows 10 e do 11 num lugar só: 
 | **53 ajustes** do Windows | Em 10 grupos, cada um guardando o valor original para desfazer |
 | **3 perfis** | Casa, Técnico e Servidor (somente leitura, forçado no Windows Server) |
 | **3 idiomas** | Português, inglês e espanhol, seguindo o idioma do Windows |
-| **256 testes** automatizados | Suíte Pester completa verde a cada lote |
+| **273 testes** automatizados | Suíte Pester completa verde a cada lote |
 | **Custo zero** | Sem conta, sem telemetria, sem serviço pago |
 
 ## O que ele faz
@@ -66,11 +66,11 @@ A escolha fica nas preferências ou na abertura: `-Profile Casa`, `-Profile Tecn
 
 ## Abrir e instalar em 3 passos
 
-Enquanto a versão 4 está em desenvolvimento, o caminho é uma cópia deste repositório:
+Baixe o instalador ou o ZIP da [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0), confira o SHA-256 e siga os passos. A partir de uma cópia deste repositório também funciona:
 
 1. **Abrir sem instalar:** `TechInfoCare.cmd` para a janela ou `TechInfoCare-Console.cmd` para o menu no terminal.
 2. **Instalar:** `TechInfoCare-Setup.cmd`, aceite o pedido de Administrador, escolha a pasta (padrão `Program Files\TechInfoCare`) e o que nasce ligado: atalho sim, monitor e manutenção mensal desmarcados, você decide.
-3. **Usar:** no **Início**, a nota de saúde mostra como o PC está; **Verificar o PC** confere e corrige o seguro, **Otimizar** mostra o plano antes de qualquer etapa rodar. Atualizar depois é rodar o instalador da cópia nova, ou **Sobre > Atualizar o TechInfoCare** quando houver versão publicada. Desinstalar é por **Configurações > Aplicativos**.
+3. **Usar:** no **Início**, a nota de saúde mostra como o PC está; **Verificar o PC** confere e corrige o seguro, **Otimizar** mostra o plano antes de qualquer etapa rodar. Atualizar depois é rodar o instalador da cópia nova, ou **Sobre > Atualizar o TechInfoCare**. Desinstalar é por **Configurações > Aplicativos**.
 
 Vindo do WinForge original? Os dois convivem: instalação, atalho, monitor, tarefa e dados separados, com os dados antigos copiados sem apagar a pasta original.
 
@@ -82,7 +82,7 @@ Vindo do WinForge original? Os dois convivem: instalação, atalho, monitor, tar
 - Internet só para o que depende dela.
 
 > [!IMPORTANT]
-> Os scripts ainda não são assinados digitalmente e o Windows pode avisar ao abrir. Use só cópia de fonte em que você confia. Quando houver pacote publicado, confira o SHA-256 antes de abrir: `Get-FileHash .\TechInfoCare.zip -Algorithm SHA256`.
+> Confira o SHA-256 do download antes de abrir e compare com o `SHA256SUMS.txt` da release: `Get-FileHash .\TechInfoCare-4.0.0.zip -Algorithm SHA256`. Assinatura com certificado próprio não elimina o aviso do SmartScreen em máquinas de terceiros até haver reputação; use só cópia de fonte em que você confia.
 
 ## Linha de comando
 
@@ -117,7 +117,7 @@ docs/                                          documentação técnica e funcion
 ## Para quem desenvolve
 
 - Comece pela [documentação técnica](docs/documentacao-tecnica.md) e pelo [mapa de funcionalidades](docs/funcionalidades.md); o índice está em [docs/README.md](docs/README.md).
-- Testes: `Invoke-Pester -Path .\tests` no Windows PowerShell 5.1 ou PowerShell 7. A suíte atual tem **256 testes** e roda sem tocar na máquina real.
+- Testes: `Invoke-Pester -Path .\tests` no Windows PowerShell 5.1 ou PowerShell 7. A suíte atual tem **273 testes** e roda sem tocar na máquina real.
 - Mudança nova entra com teste, tradução em inglês e espanhol sem texto vazio e linha no [CHANGELOG](CHANGELOG.md).
 - Achou um problema? Issues e Discussions deste repositório, com versão, perfil, build do Windows e passos para reproduzir. Falha de segurança não vai para issue pública: siga a [política de segurança](.github/SECURITY.md).
 

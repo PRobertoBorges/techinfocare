@@ -1,7 +1,7 @@
 # Confiança, assinatura e integridade
 
 Como o TechInfoCare abre, o que a assinatura digital resolve (e o que não resolve), como conferir um pacote baixado e
-como assinar uma versão no PC do certificado. Vale para a versão **4.0.0 em desenvolvimento**; nada aqui promete
+como assinar uma versão no PC do certificado. Vale para a versão **4.0.0**; nada aqui promete
 lançamento nem download no ar.
 
 ## Como o TechInfoCare abre
@@ -68,7 +68,7 @@ assinatura; por isso o hash do próprio manifesto vai no `SHA256SUMS.txt` de den
 externo, ao lado do ZIP, para conferência sem abrir o produto:
 
 ```powershell
-Get-FileHash .\TechInfoCare-4.0.0-dev.zip -Algorithm SHA256
+Get-FileHash .\TechInfoCare-4.0.0.zip -Algorithm SHA256
 Get-FileHash .\MANIFEST.sha256 -Algorithm SHA256
 ```
 
@@ -151,7 +151,7 @@ como está, de dentro da pasta do clone.
 
    ```powershell
    Get-AuthenticodeSignature .\TechInfoCare.Gui.ps1 | Select-Object Status, SignerCertificate, TimeStamperCertificate
-   Get-FileHash .\dist\TechInfoCare-4.0.0-dev.zip -Algorithm SHA256
+   Get-FileHash .\dist\TechInfoCare-4.0.0.zip -Algorithm SHA256
    ```
 
    `Status` tem de ser `Valid`, com certificado do assinante e do carimbo preenchidos. O hash do ZIP tem de bater

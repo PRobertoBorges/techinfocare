@@ -56,8 +56,8 @@ function Get-WinForgeBrandName {
 
 
 function Get-WinForgeVersionText {
-    # A versão como a tela mostra: o TechInfoCare 4 ainda está em desenvolvimento, sem fingir lançamento.
-    return (Get-WinForgeText '{0} (em desenvolvimento)' "$($script:WinForgeBuild)")
+    # A versão como a tela mostra.
+    return "$($script:WinForgeBuild)"
 }
 
 
