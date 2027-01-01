@@ -17,8 +17,11 @@
     - SHA-256 e carimbo de tempo de servidor público gratuito (padrão: http://timestamp.digicert.com; alternativa
       pública: http://timestamp.sectigo.com). O carimbo faz a assinatura continuar válida depois de o certificado
       vencer. Sem carimbo, o script avisa e falha: assinatura sem carimbo não serve para distribuir.
-    - Depois de assinar, confere cada arquivo com Get-AuthenticodeSignature: só passa com Status Valid e carimbo.
-      Qualquer falha lista os arquivos e encerra com erro, sem dizer que deu certo.
+    - Depois de assinar, confere cada arquivo com Get-AuthenticodeSignature: passa com Status Valid, ou com
+      UnknownError/UntrustedRoot quando o assinante é exatamente o certificado usado e há carimbo — é o caso da
+      raiz própria (autoassinada) ainda não instalada como confiável nesta máquina: a assinatura é
+      criptograficamente válida, mas confiar nela é decisão de quem instala, e o .cer acompanha a release para
+      isso. Qualquer outro status, outro assinante ou falta de carimbo lista os arquivos e encerra com erro.
     - Exporta só o certificado público (.cer) para TechInfoCare.cer na raiz, para instalar como confiável nas outras
       máquinas e para ir no pacote. Nunca exporta, copia ou mostra a chave privada, e nenhuma senha entra neste
       script: se o certificado pedir PIN ou senha, quem pede é o Windows, na tela dele.
@@ -62,6 +65,32 @@ param (
 
     [switch]$Yes
 )
+
+
+function Test-TechInfoCareSignatureCheck {
+    param(
+        [Parameter(Mandatory)]$Check,
+        [Parameter(Mandatory)][string]$ExpectedThumbprint
+    )
+    $status = [string]$Check.Status
+    $signer = ""
+    if ($null -ne $Check.SignerCertificate) { $signer = ([string]$Check.SignerCertificate.Thumbprint -replace '\s', '').ToUpperInvariant() }
+    $expected = ($ExpectedThumbprint -replace '\s', '').ToUpperInvariant()
+    $hasTimestamp = $null -ne $Check.TimeStamperCertificate
+    if ($signer -ne $expected) {
+        return [PSCustomObject]@{ Accepted = $false; RootUntrusted = $false; Reason = "assinante diferente do certificado usado ($signer)" }
+    }
+    if (-not $hasTimestamp) {
+        return [PSCustomObject]@{ Accepted = $false; RootUntrusted = $false; Reason = "assinado sem carimbo de tempo" }
+    }
+    if ($status -eq "Valid") {
+        return [PSCustomObject]@{ Accepted = $true; RootUntrusted = $false; Reason = "Valid com carimbo" }
+    }
+    if ($status -in @("UnknownError", "UntrustedRoot")) {
+        return [PSCustomObject]@{ Accepted = $true; RootUntrusted = $true; Reason = "${status}: raiz própria ainda não confiável nesta máquina; assinatura válida do certificado esperado, com carimbo" }
+    }
+    return [PSCustomObject]@{ Accepted = $false; RootUntrusted = $false; Reason = "${status}: $($Check.StatusMessage)" }
+}
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
@@ -144,6 +173,7 @@ if (-not $Yes -and -not $WhatIfPreference) {
 }
 
 $failures = New-Object System.Collections.Generic.List[string]
+$script:rootUntrustedCount = 0
 
 foreach ($file in $files) {
     $relative = if ($file.FullName.StartsWith($Root + [System.IO.Path]::DirectorySeparatorChar)) { $file.FullName.Substring($Root.Length + 1) } else { $file.FullName }
@@ -159,18 +189,20 @@ foreach ($file in $files) {
         continue
     }
 
-    # Conferência pós-assinatura, lendo de volta: válido e com carimbo de tempo, ou conta como falha.
+    # Conferência pós-assinatura, lendo de volta. Raiz própria não confiável aqui (UnknownError/UntrustedRoot)
+    # passa só com o assinante exato e carimbo; confiança continua sendo decisão de quem instala, via .cer.
     $check = Get-AuthenticodeSignature -LiteralPath $file.FullName
-    if ($check.Status -eq "Valid" -and $null -ne $check.TimeStamperCertificate) {
+    $verdict = Test-TechInfoCareSignatureCheck -Check $check -ExpectedThumbprint $certificate.Thumbprint
+    if ($verdict.Accepted -and $verdict.RootUntrusted) {
+        $script:rootUntrustedCount++
+        Write-Host "[OK] $relative (raiz própria ainda não confiável nesta máquina)" -ForegroundColor Yellow
+    }
+    elseif ($verdict.Accepted) {
         Write-Host "[OK] $relative" -ForegroundColor Green
     }
-    elseif ($check.Status -eq "Valid") {
-        $failures.Add("$relative (assinado sem carimbo de tempo; confira a internet e o servidor $TimestampServer)")
-        Write-Host "[FALHA] $relative (sem carimbo de tempo)" -ForegroundColor Red
-    }
     else {
-        $failures.Add("$relative ($($check.Status): $($check.StatusMessage))")
-        Write-Host "[FALHA] $relative ($($check.Status))" -ForegroundColor Red
+        $failures.Add("$relative ($($verdict.Reason))")
+        Write-Host "[FALHA] $relative ($($verdict.Reason))" -ForegroundColor Red
     }
 }
 
@@ -183,7 +215,7 @@ if ($failures.Count -gt 0) {
     Write-Host ""
     Write-Host "A assinatura NÃO terminou bem em $($failures.Count) arquivo(s):" -ForegroundColor Red
     foreach ($failure in $failures) { Write-Host "  - $failure" -ForegroundColor Red }
-    throw "Assinatura incompleta. Não monte o pacote desta pasta até todos os scripts conferirem Valid com carimbo."
+    throw "Assinatura incompleta. Não monte o pacote desta pasta até todos os scripts conferirem com o certificado esperado e carimbo."
 }
 
 # Só a parte pública: o .cer vai no pacote e é o que se instala como confiável nas outras máquinas.
@@ -193,6 +225,9 @@ $cerPath = Join-Path $Root "TechInfoCare.cer"
 Write-Host ""
 Write-Host "Assinados e conferidos: $($files.Count) arquivos." -ForegroundColor Green
 Write-Host "Certificado público exportado: $cerPath (só a parte pública; a chave privada não sai deste PC)."
+if ($script:rootUntrustedCount -gt 0) {
+    Write-Host "Aviso honesto: $($script:rootUntrustedCount) arquivo(s) assinados com raiz própria ainda não confiável nesta máquina. A assinatura é válida e tem carimbo, mas confiar nela é decisão de quem instala: o TechInfoCare.cer acompanha a release para instalar como confiável." -ForegroundColor Yellow
+}
 Write-Host "Agora monte o pacote: .\tools\New-TechInfoCarePackage.ps1 (ele gera o MANIFEST.sha256 sobre os scripts assinados e o SHA256SUMS.txt)." -ForegroundColor Cyan
 
 [PSCustomObject]@{ Root = $Root; Files = $files.Count; ExePath = $exeFull; Thumbprint = $certificate.Thumbprint; Subject = $certificate.Subject; CerPath = $cerPath }

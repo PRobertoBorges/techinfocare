@@ -75,8 +75,15 @@ $git = Get-Command -Name git -CommandType Application -ErrorAction SilentlyConti
 $tracked = @()
 
 if ($null -ne $git) {
-    $inside = (& $git.Source -C $root rev-parse --is-inside-work-tree 2>$null)
-    if ($LASTEXITCODE -eq 0 -and [string]$inside -eq "true") { $tracked = @(& $git.Source -C $root -c core.quotepath=off ls-files) }
+    # Fora de repositório o git escreve no stderr e, com ErrorActionPreference Stop, o PowerShell 5.1
+    # transforma isso em erro fatal. Sem .git é caso normal (fonte baixada como zip): só avisar depois.
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $inside = (& $git.Source -C $root rev-parse --is-inside-work-tree 2>$null)
+        if ($LASTEXITCODE -eq 0 -and [string]$inside -eq "true") { $tracked = @(& $git.Source -C $root -c core.quotepath=off ls-files 2>$null) }
+    }
+    finally { $ErrorActionPreference = $previousPreference }
 }
 
 if ($tracked.Count -gt 0) {

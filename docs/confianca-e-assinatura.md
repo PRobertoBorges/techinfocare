@@ -1,4 +1,4 @@
-# Confiança, assinatura e integridade
+﻿# Confiança, assinatura e integridade
 
 Como o TechInfoCare abre, o que a assinatura digital resolve (e o que não resolve), como conferir um pacote baixado e
 como assinar uma versão no PC do certificado. Vale para a versão **4.0.0**; nada aqui promete
@@ -124,8 +124,9 @@ como está, de dentro da pasta do clone.
 
 3. Assine. O script lista os certificados, pede a escolha pelo número (se houver mais de um) e a confirmação com
    `S`, assina os scripts do produto (raiz, `modules` e `gui`) com SHA-256 e carimbo de tempo do servidor público
-   gratuito `timestamp.digicert.com`, confere cada um de volta (`Get-AuthenticodeSignature`: só passa `Valid` com
-   carimbo) e exporta **só o certificado público** para `TechInfoCare.cer` na raiz:
+   gratuito `timestamp.digicert.com`, confere cada um de volta (`Get-AuthenticodeSignature`: passa `Valid` com carimbo, ou
+   `UnknownError`/`UntrustedRoot` quando o assinante é exatamente o certificado usado e há carimbo — raiz
+   própria ainda não confiável nesta máquina; confiar nela é decisão de quem instala, com o `.cer` da release) e exporta **só o certificado público** para `TechInfoCare.cer` na raiz:
 
    ```powershell
    .\tools\Sign-TechInfoCare.ps1
@@ -154,7 +155,8 @@ como está, de dentro da pasta do clone.
    Get-FileHash .\dist\TechInfoCare-4.0.0.zip -Algorithm SHA256
    ```
 
-   `Status` tem de ser `Valid`, com certificado do assinante e do carimbo preenchidos. O hash do ZIP tem de bater
+   `Status` `Valid` é o sinal de confiança nesta máquina; com raiz própria ainda não instalada como confiável,
+   `UnknownError`/`UntrustedRoot` com o assinante esperado e carimbo indica assinatura válida sem confiança local. O hash do ZIP tem de bater
    com o do `dist\SHA256SUMS.txt`.
 
 ## Instalar o certificado público numa máquina sua
