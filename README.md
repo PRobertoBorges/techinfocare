@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-4.0.0-0E9C8C" alt="Versão 4.0.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-4.0-0E9C8C" alt="Versão 4.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--only-0B2B4B" alt="Licença GPLv3"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
@@ -22,7 +22,7 @@
 O **TechInfoCare**, da **2HBorges**, cuida do Windows 10 e do 11 num lugar só: limpa, repara, audita e avisa antes do problema. Mostra o plano antes de executar, pergunta antes do que tem peso e guarda como as coisas eram para você poder voltar atrás.
 
 > [!NOTE]
-> **Versão 4.0.0.** Download na [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` e `SHA256SUMS.txt` para conferir o hash antes de abrir. O projeto vive em [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) e a marca 2HBorges em [2hborges.uk](https://2hborges.uk). Nada se atualiza sozinho e nenhum catálogo é baixado: a atualização do próprio TechInfoCare só consulta o GitHub quando você clica, com hash conferido antes de trocar qualquer arquivo.
+> **Versão 4.0.** Download na [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` e `SHA256SUMS.txt` para conferir o hash antes de abrir. O projeto vive em [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) e a marca 2HBorges em [2hborges.uk](https://2hborges.uk). Nada se atualiza sozinho e nenhum catálogo é baixado: a atualização do próprio TechInfoCare só consulta o GitHub quando você clica, com hash conferido antes de trocar qualquer arquivo.
 
 ## Em números
 

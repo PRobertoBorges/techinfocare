@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-4.0.0-0E9C8C" alt="Versión 4.0.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-4.0-0E9C8C" alt="Versión 4.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--only-0B2B4B" alt="Licencia GPLv3"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 y 11"></a>
   <a href="#requisitos"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
@@ -22,7 +22,7 @@
 El **TechInfoCare**, de **2HBorges**, cuida Windows 10 y 11 en un solo lugar: limpia, repara, audita y avisa antes del problema. Muestra el plan antes de ejecutar, pregunta antes de lo que pesa y guarda cómo estaban las cosas para poder volver atrás.
 
 > [!NOTE]
-> **Versión 4.0.0.** Descarga en la [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` y `SHA256SUMS.txt` para verificar el hash antes de abrir. El proyecto vive en [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) y la marca 2HBorges en [2hborges.uk](https://2hborges.uk). Nada se actualiza solo y no se descarga ningún catálogo: buscar una versión nueva del TechInfoCare solo consulta GitHub cuando haces clic, con el hash verificado antes de cambiar cualquier archivo.
+> **Versión 4.0.** Descarga en la [release v4.0.0](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` y `SHA256SUMS.txt` para verificar el hash antes de abrir. El proyecto vive en [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) y la marca 2HBorges en [2hborges.uk](https://2hborges.uk). Nada se actualiza solo y no se descarga ningún catálogo: buscar una versión nueva del TechInfoCare solo consulta GitHub cuando haces clic, con el hash verificado antes de cambiar cualquier archivo.
 
 ## En números
 

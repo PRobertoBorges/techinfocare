@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-4.0.0-0E9C8C" alt="Version 4.0.0">
+  <img src="https://img.shields.io/badge/version-4.0-0E9C8C" alt="Version 4.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-0B2B4B" alt="GPLv3 license"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/PowerShell-5.1-5391FE" alt="Windows PowerShell 5.1"></a>
@@ -22,7 +22,7 @@
 **TechInfoCare**, by **2HBorges**, looks after Windows 10 and 11 in one place: it cleans, repairs, audits and warns before trouble starts. It shows the plan before running anything, asks before anything heavy, and remembers how things were so you can undo.
 
 > [!NOTE]
-> **Version 4.0.0.** Download from the [v4.0.0 release](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` and `SHA256SUMS.txt` to verify the hash before opening. The project lives at [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) and the 2HBorges brand at [2hborges.uk](https://2hborges.uk). Nothing updates itself and no catalog is downloaded: checking for a new TechInfoCare version only queries GitHub when you click, with the hash verified before any file is swapped.
+> **Version 4.0.** Download from the [v4.0.0 release](https://github.com/PRobertoBorges/techinfocare/releases/tag/v4.0.0): `TechInfoCare-4.0.0-Setup.exe`, `TechInfoCare-4.0.0.zip` and `SHA256SUMS.txt` to verify the hash before opening. The project lives at [github.com/PRobertoBorges/techinfocare](https://github.com/PRobertoBorges/techinfocare) and the 2HBorges brand at [2hborges.uk](https://2hborges.uk). Nothing updates itself and no catalog is downloaded: checking for a new TechInfoCare version only queries GitHub when you click, with the hash verified before any file is swapped.
 
 ## By the numbers
 
